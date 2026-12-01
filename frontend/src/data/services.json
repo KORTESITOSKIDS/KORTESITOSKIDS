@@ -1,0 +1,17 @@
+[
+  { "id": 1, "name": "Corte niño", "categoryId": 2, "price": 25000, "durationMin": 30, "image": null, "active": true },
+  { "id": 2, "name": "Corte niña", "categoryId": 3, "price": 25000, "durationMin": 30, "image": null, "active": true },
+  { "id": 3, "name": "Peinado con trenzas", "categoryId": 5, "price": 30000, "durationMin": 60, "image": null, "active": true },
+  { "id": 4, "name": "Corte adulto", "categoryId": 4, "price": 30000, "durationMin": 30, "image": null, "active": true },
+  { "id": 5, "name": "Barba", "categoryId": 4, "price": 20000, "durationMin": 30, "image": null, "active": true },
+  { "id": 6, "name": "Corte + barba", "categoryId": 4, "price": 45000, "durationMin": 60, "image": null, "active": true },
+  { "id": 7, "name": "Tinte", "categoryId": 4, "price": 60000, "durationMin": 90, "image": null, "active": true },
+  { "id": 8, "name": "Lavado", "categoryId": null, "price": 10000, "durationMin": 30, "image": null, "active": true },
+  { "id": 9, "name": "Primer corte bebé", "categoryId": 1, "price": 30000, "durationMin": 30, "image": null, "active": true },
+  { "id": 10, "name": "Primer corte con recuerdo", "categoryId": 1, "price": 40000, "durationMin": 60, "image": null, "active": true },
+  { "id": 11, "name": "Corte con diseño", "categoryId": 2, "price": 32000, "durationMin": 60, "image": null, "active": true },
+  { "id": 12, "name": "Corte y cepillado niña", "categoryId": 3, "price": 38000, "durationMin": 60, "image": null, "active": true },
+  { "id": 13, "name": "Trenzas con extensiones", "categoryId": 5, "price": 65000, "durationMin": 120, "image": null, "active": true },
+  { "id": 14, "name": "Manicure infantil", "categoryId": 6, "price": 18000, "durationMin": 30, "image": null, "active": true },
+  { "id": 15, "name": "Spa de manos y pies", "categoryId": 6, "price": 40000, "durationMin": 60, "image": null, "active": true }
+]

@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import './variables.css';
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Logo letters on the magenta header: white outline like the storefront sign. */
+@utility logo-sticker {
+  -webkit-text-stroke: 0.14em #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 rgb(30 16 51 / 0.3);
+}
+
+/* Logo letters on light backgrounds: soft shadow so the yellow stays visible. */
+@utility logo-soft {
+  text-shadow: 0 0.06em 0 rgb(30 16 51 / 0.2);
+}
+
+/* Horizontal scrollers (category chips) without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Form controls shared by every form (border meets 3:1 contrast). */
+@layer components {
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+}
