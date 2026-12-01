@@ -1,0 +1,279 @@
+# STYLES — Kortesitos Kids
+
+Visual guide for the app. It covers styles only (typography, colors, shapes and responsive layout). Every value is defined ONCE in `src/assets/styles/variables.css`; components use the variables and never hard-code a color, font or size.
+
+> Colors are based on photos of the storefront sign and the Instagram logo, so they are approximate. When the owner delivers the official logo and colors, change them only in `variables.css`.
+
+---
+
+## 1. Typography
+
+**Single family: Fredoka** (Google Fonts, SIL OFL license, free for commercial use).
+Used across the WHOLE app: titles, buttons, prices, body text and forms. No other font is used.
+
+Install (the font ships inside the app, no dependency on Google servers):
+
+```bash
+npm install @fontsource/fredoka
+```
+
+In `src/main.js`:
+
+```js
+import '@fontsource/fredoka/400.css'
+import '@fontsource/fredoka/500.css'
+import '@fontsource/fredoka/600.css'
+import '@fontsource/fredoka/700.css'
+```
+
+### Weights (same letterform, only the weight changes)
+
+| Use | Weight |
+|---|---|
+| Titles, business name, buttons | 700 |
+| Subtitles, service names, prices, labels | 500–600 |
+| Paragraphs, long text, form fields | 400 |
+
+Do not use 700 for paragraphs or small text (it hurts readability).
+
+### Sizes
+
+| Variable | Size | Use |
+|---|---|---|
+| `--text-xs` | 12 px | Notes, small labels |
+| `--text-sm` | 14 px | Secondary text |
+| `--text-base` | 16 px | Normal text (minimum for paragraphs) |
+| `--text-lg` | 18 px | Service name, buttons |
+| `--text-xl` | 22 px | Section titles |
+| `--text-2xl` | 28 px | Screen title |
+| `--text-3xl` | 36 px | Main title (landing, desktop hero) |
+
+Line height: 1.5 for paragraphs, 1.2 for titles. Titles and text use a **solid color**, never multicolor.
+
+---
+
+## 2. Colors
+
+Direction: **magenta** as the primary color (the pink of the "K" and "Kids" on the storefront sign), with bright accents taken from the awning and the sign letters. Text is always dark (ink) or white on the primary magenta.
+
+### 2.1 Brand
+
+| Variable | Value | Use |
+|---|---|---|
+| `--color-primary` | `#CF1A6E` | **Primary button**, header, active tab |
+| `--color-primary-hover` | `#B3135C` | Primary button pressed; primary-colored text on soft backgrounds |
+| `--color-primary-soft` | `#FFE3F0` | Soft background: chips, icon circles, cards |
+| `--color-yellow` | `#FFD500` | Selected time slot, badges, highlights |
+| `--color-aqua` | `#19D3C5` | "Available" tags, duration tags |
+| `--color-sky` | `#3DA9FC` | Info tags, secondary highlights |
+| `--color-lime` | `#7ED321` | Fun accents, progress |
+| `--color-orange` | `#FF8A1F` | Promotions, attention-grabbing tags |
+
+### 2.2 Base
+
+| Variable | Value | Use |
+|---|---|---|
+| `--color-bg` | `#FFF6FA` | App background (very light pink) |
+| `--color-surface` | `#FFFFFF` | Cards, forms |
+| `--color-ink` | `#1E1033` | Primary text |
+| `--color-ink-soft` | `#5A4B78` | Secondary text |
+| `--color-border` | `#F3D3E2` | Borders and dividers |
+
+### 2.3 States
+
+| Variable | Value | Background | Use |
+|---|---|---|---|
+| `--color-success` | `#0E7A4F` | `--color-success-bg` `#DDF8EC` | Confirmed booking, completed service |
+| `--color-error` | `#C62828` | `--color-error-bg` `#FFECEC` | Errors, invalid fields, cancelled |
+
+The error red is close to the primary magenta. Errors must ALWAYS include an icon and a message, never color alone.
+
+### 2.4 Awning stripe (decoration only)
+
+Divider under the header and between sections. Never for text, buttons or icons.
+Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `--color-sky`, `--color-lime`, `--color-orange`, repeated.
+
+---
+
+## 3. Allowed combinations (minimum contrast 4.5:1)
+
+| Text | Background | Contrast | Use |
+|---|---|---|---|
+| White | `primary` | 5.2 | Primary button, header |
+| White | `primary-hover` | 6.6 | Primary button pressed |
+| `ink` | `bg` | 16.8 | Normal text |
+| `ink` | `primary-soft` | 14.9 | Chips, soft cards |
+| `ink-soft` | `bg` / white | 7.3 / 7.7 | Secondary text |
+| `primary` | `bg` | 4.9 | Titles, links (large text preferred) |
+| `primary-hover` | `primary-soft` | 5.5 | Active chip text |
+| `ink` | `yellow` | 12.6 | Selected slot, badges |
+| `ink` | `aqua` | 9.5 | Availability tags |
+| `ink` | `sky` | 7.0 | Info tags |
+| `ink` | `lime` | 9.5 | Accents |
+| `ink` | `orange` | 7.6 | Promotions |
+| `success` | `success-bg` | 4.8 | Success state |
+| `error` | white / `error-bg` | 5.6 / 4.9 | Error state |
+
+### Forbidden
+- White text on yellow, aqua, sky, lime or orange.
+- `primary` text on `primary-soft` (4.35, fails). Use `primary-hover` there.
+- Any color other than `primary` as the primary button.
+- Awning stripe colors used for text or buttons. Only exception: the decorative multicolor wordmark at the bottom of the footer (`BrandWordmark`, hidden from screen readers), which mimics the storefront sign.
+- Two primary buttons on the same screen.
+
+---
+
+## 4. Shapes and spacing
+
+Soft, rounded, friendly. Everything is rounded; nothing has sharp corners.
+
+| Variable | Value | Use |
+|---|---|---|
+| `--radius-sm` | 12 px | Inputs, small tags |
+| `--radius-md` | 20 px | Cards |
+| `--radius-lg` | 28 px | Header bottom corners, large panels |
+| `--radius-pill` | 999 px | Buttons, chips, search bar, badges |
+
+- **Touch targets:** minimum 48 px height for any tappable element (buttons, chips, time slots, tabs).
+- **Primary button:** full width on mobile, 52 px tall, pill-shaped, Fredoka 700.
+- **Spacing scale:** 4, 8, 12, 16, 24, 32, 48 px (`--space-1` … `--space-7`). Page side padding: 16 px on mobile, 24 px on tablet, 32 px on desktop.
+- **Shadows:** very light and rarely used (`0 2px 8px rgba(30, 16, 51, 0.08)`). Separation comes from soft backgrounds and borders.
+
+---
+
+## 5. Responsive layout
+
+Mobile first. The same screens adapt; the navigation and the grid change.
+
+| Breakpoint | Name | Width |
+|---|---|---|
+| default | Mobile | < 768 px |
+| `md` | Tablet | ≥ 768 px |
+| `lg` | Desktop | ≥ 1024 px |
+
+### Mobile (< 768 px) — the reference layout
+- **Header:** primary color block with rounded bottom corners (`--radius-lg`): greeting or screen title, and a pill search bar.
+- **Category chips:** horizontal scroll, pill-shaped; the active chip is filled with `primary`, the rest use `primary-soft`.
+- **Service row:** icon circles (`primary-soft`) with the service name underneath.
+- **Cards:** one column, photo on top, name, price and a small circular action button.
+- **Bottom tab bar:** fixed, 4 items max (5 in the admin panel). Public: Home, Services, Book (clients book without an account; staff log in from the footer link). Worker: Agenda, History, Register, Profile. Active item in `primary`, with the `fill` icon.
+- **Header and footer** are UI components (`AppHeader`, `AppFooter`) shared by every public page through `PublicLayout`.
+- **Booking CTA:** a full-width primary button fixed at the bottom of the screen ("Book appointment").
+
+### Tablet (≥ 768 px)
+- Cards in 2 columns. The bottom tab bar stays.
+- Content centered with a maximum width of 720 px.
+
+### Desktop (≥ 1024 px)
+- **Top navbar** (logo, links, "Book now" button) replaces the bottom tab bar.
+- Cards in 3 columns; content centered with a maximum width of 1120 px.
+- Booking flow: form on the left, summary card on the right.
+- **Admin and worker panels:** fixed left sidebar (240 px) + content area with tables. On mobile the same panels use the bottom tab bar and cards instead of tables.
+
+---
+
+## 6. CSS variables (copy to `variables.css`)
+
+```css
+:root {
+  /* Brand */
+  --color-primary: #CF1A6E;
+  --color-primary-hover: #B3135C;
+  --color-primary-soft: #FFE3F0;
+  --color-yellow: #FFD500;
+  --color-aqua: #19D3C5;
+  --color-sky: #3DA9FC;
+  --color-lime: #7ED321;
+  --color-orange: #FF8A1F;
+
+  /* Base */
+  --color-bg: #FFF6FA;
+  --color-surface: #FFFFFF;
+  --color-ink: #1E1033;
+  --color-ink-soft: #5A4B78;
+  --color-border: #F3D3E2;
+
+  /* States */
+  --color-success: #0E7A4F;
+  --color-success-bg: #DDF8EC;
+  --color-error: #C62828;
+  --color-error-bg: #FFECEC;
+
+  /* Typography */
+  --font-main: 'Fredoka', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  /* Shapes */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Touch target */
+  --tap-min: 48px;
+}
+```
+
+---
+
+## 7. Icons
+
+**Single family: Phosphor Icons** (https://phosphoricons.com, MIT license). Vue package: `@phosphor-icons/vue` (import only the icons that are used).
+
+```bash
+npm install @phosphor-icons/vue
+```
+
+- The icon catalog is **not** loaded all at once. Each requirement (branch) uses only the icons it needs, always from Phosphor.
+- Variants: `regular` by default; `fill` for the active tab and for states (confirmed, cancelled, error); `duotone` inside the soft circles of the service row.
+- Size: 24 px by default, 20 px inside buttons and tags.
+- Color: `primary` for active icons, `ink-soft` for inactive ones. Green and red only for the confirmed and cancelled/error states.
+- An icon never stands alone on an important button: it comes with text (accessibility).
+- Phosphor has no comb or razor icon. For those services use another icon (paint-brush, sparkle) or a real photo supplied by the owner.
+
+Reference names (examples, used only when a requirement needs them): `house`, `scissors`, `baby`, `smiley`, `hair-dryer`, `paint-brush`, `sparkle`, `tag`, `calendar-blank`, `calendar-check`, `clock`, `users-three`, `map-pin`, `phone`, `whatsapp-logo`, `instagram-logo`, `star`, `heart`, `magnifying-glass`, `list-checks`, `clock-countdown`, `receipt`, `chart-bar`, `money`, `storefront`, `pencil-simple`, `plus`, `trash`, `gear`, `sign-out`, `check-circle`, `x-circle`, `warning`, `bell`, `arrow-left`, `caret-right`, `share-network`.
+
+---
+
+## 8. Scroll and motion
+
+### 8.1 Smooth scroll — Lenis (whole app)
+- Library: **Lenis** (https://lenis.dev). Package `lenis`, with its Vue integration (`lenis/vue`).
+
+```bash
+npm install lenis
+```
+
+- Started **once**, in `App.vue`.
+- Native touch scrolling is kept on phones (Lenis does not smooth touch by default). Do not change that.
+- Scrollable areas inside the page (modals, demo bot chat, time-slot list) must have the `data-lenis-prevent` attribute.
+- On every route change, scroll back to the top (`scrollTo(0)`).
+- Respect `prefers-reduced-motion`: if the user has it on, Lenis is not started.
+
+### 8.2 Pinned scroll sections — GSAP ScrollTrigger (later, public landing only)
+- Technique: a section stays pinned on screen while scrolling drives an animation (*pin* + *scrub*), for example a "Book in 3 steps" section where the steps change as the user scrolls.
+- **Planned for a later requirement**, in its own branch (e.g. `scrum-110-landing-scroll`), after the main flows work. Not part of the first prototype.
+- Used **only** on the public landing, one or two sections at most. Never in the booking flow, the worker agenda or the admin panel.
+- Must connect to Lenis (ScrollTrigger reads Lenis scroll position) and have a plain, non-animated fallback when `prefers-reduced-motion` is on.
+- Each animated section is its own component (see the 400-line rule in `rules.md`).
+- Avoid WebGL / heavy 3D: the app must stay light on low-end phones.
+
+---
+
+## 9. Pending (to be defined later in this same file)
+- Components: button, service card, time slot, form, tab bar, sidebar.
