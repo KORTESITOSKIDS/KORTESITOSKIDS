@@ -1,0 +1,17 @@
+{
+  "width": 800,
+  "height": 500,
+  "zones": [
+    { "id": "reception", "label": "Recepción", "x": 30, "y": 360, "w": 220, "h": 110, "tone": "pink" },
+    { "id": "waiting", "label": "Sala de espera", "x": 290, "y": 360, "w": 260, "h": 110, "tone": "aqua" },
+    { "id": "entrance", "label": "Entrada", "x": 590, "y": 360, "w": 180, "h": 110, "tone": "lilac" }
+  ],
+  "stations": [
+    { "workerId": 1, "x": 30, "y": 30 },
+    { "workerId": 2, "x": 290, "y": 30 },
+    { "workerId": 3, "x": 550, "y": 30 },
+    { "workerId": 4, "x": 30, "y": 190 },
+    { "workerId": 5, "x": 290, "y": 190 },
+    { "workerId": 6, "x": 550, "y": 190 }
+  ]
+}

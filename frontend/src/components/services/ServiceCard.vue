@@ -1,0 +1,39 @@
+<script setup>
+// Service card. Without its own photo it shows its category image (or the default one).
+import { PhClock } from '@phosphor-icons/vue'
+import { formatCOP } from '../../lib/format'
+import { DEFAULT_CATEGORY_IMAGE } from '../../lib/images'
+import AppButton from '../ui/AppButton.vue'
+
+defineProps({
+  service: { type: Object, required: true },
+  category: { type: Object, default: null },
+})
+</script>
+
+<template>
+  <article class="flex flex-col overflow-hidden rounded-md border border-border bg-surface">
+    <img
+      :src="service.image || category?.image || DEFAULT_CATEGORY_IMAGE"
+      alt=""
+      loading="lazy"
+      class="aspect-[16/9] w-full object-cover"
+    />
+    <div class="flex flex-1 flex-col gap-4 p-4">
+      <div>
+        <h3 class="text-lg font-semibold text-ink">{{ service.name }}</h3>
+        <p v-if="category" class="text-sm text-ink-soft">{{ category.name }}</p>
+      </div>
+      <div class="mt-auto flex items-center justify-between gap-2">
+        <span class="inline-flex items-center gap-1 rounded-pill bg-aqua px-3 py-1 text-sm font-medium text-ink">
+          <PhClock :size="16" aria-hidden="true" />
+          {{ service.durationMin }} min
+        </span>
+        <span class="text-lg font-bold text-ink">{{ formatCOP(service.price) }}</span>
+      </div>
+      <AppButton :to="{ path: '/book', query: { service: service.id } }" variant="secondary" block>
+        Reservar
+      </AppButton>
+    </div>
+  </article>
+</template>
