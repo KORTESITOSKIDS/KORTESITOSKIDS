@@ -2,11 +2,12 @@
 import { PhCaretRight } from '@phosphor-icons/vue'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getCategories, getServices } from '../../api'
-import { formatCOP } from '../../lib/format'
-import { DEFAULT_CATEGORY_IMAGE } from '../../lib/images'
-import { useBookingStore } from '../../stores/booking'
-import CategoryChips from '../services/CategoryChips.vue'
+import { getCategories } from '@/services/categoryService'
+import { getServices } from '@/services/serviceService'
+import { formatCOP } from '@/lib/format'
+import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
+import { useBookingStore } from '@/stores/booking'
+import CategoryChips from '@/components/categories/CategoryChips.vue'
 
 const booking = useBookingStore()
 const route = useRoute()

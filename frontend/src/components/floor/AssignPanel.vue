@@ -3,11 +3,11 @@
 // and an available worker.
 // This list is also the accessible version of the floor map (the canvas is not readable).
 import { computed, ref } from 'vue'
-import { assignClient } from '../../api'
-import { canAssign } from '../../lib/floor'
-import { formatCOP } from '../../lib/format'
-import AppButton from '../ui/AppButton.vue'
-import ErrorMessage from '../ui/ErrorMessage.vue'
+import { assignClient } from '@/services/floorService'
+import { canAssign } from '@/lib/floor'
+import { formatCOP } from '@/lib/format'
+import AppButton from '@/components/ui/AppButton.vue'
+import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const props = defineProps({
   services: { type: Array, required: true },

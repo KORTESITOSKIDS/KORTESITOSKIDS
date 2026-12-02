@@ -1,6 +1,6 @@
 // Live state of each worker for the floor map, and the rule to assign a walk-in client.
 // Pure functions: the real backend will apply the same rules.
-import { formatTime, timeToMin } from './format'
+import { formatTime, timeToMin } from '@/lib/format'
 
 const UPCOMING_MIN = 30 // a booking this close marks the worker as "cita próxima"
 

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { loginAs } from '../api'
+import { loginAs } from '@/services/authService'
 
 const KEY = 'kk-demo-session'
 

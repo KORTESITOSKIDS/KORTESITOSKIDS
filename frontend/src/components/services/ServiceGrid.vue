@@ -1,6 +1,6 @@
 <script setup>
 // Grid of service cards with loading and empty states.
-import ServiceCard from './ServiceCard.vue'
+import ServiceCard from '@/components/services/ServiceCard.vue'
 
 const props = defineProps({
   services: { type: Array, required: true },

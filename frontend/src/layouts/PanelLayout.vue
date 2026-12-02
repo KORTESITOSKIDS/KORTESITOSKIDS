@@ -2,11 +2,11 @@
 // Shell for the worker and admin panels: sidebar on desktop, top bar and tab bar on mobile.
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import PanelSidebar from '../components/panel/PanelSidebar.vue'
-import PanelTopbar from '../components/panel/PanelTopbar.vue'
-import BottomNav from '../components/ui/BottomNav.vue'
-import { adminNav, workerNav } from '../router/navigation'
-import { useSessionStore } from '../stores/session'
+import PanelSidebar from '@/components/layout/PanelSidebar.vue'
+import PanelTopbar from '@/components/layout/PanelTopbar.vue'
+import BottomNav from '@/components/layout/BottomNav.vue'
+import { adminNav, workerNav } from '@/router/navigation'
+import { useSessionStore } from '@/stores/session'
 
 const session = useSessionStore()
 const router = useRouter()

@@ -1,12 +1,12 @@
 <script setup>
 import { PhFloppyDisk, PhPencilSimpleLine } from '@phosphor-icons/vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { getFloor, onExternalChange, saveFloorLayout } from '../../api'
-import AssignPanel from '../../components/floor/AssignPanel.vue'
-import FloorLegend from '../../components/floor/FloorLegend.vue'
-import FloorMap from '../../components/floor/FloorMap.vue'
-import AppButton from '../../components/ui/AppButton.vue'
-import PageTitle from '../../components/ui/PageTitle.vue'
+import { getFloor, saveFloorLayout } from '@/services/floorService'
+import AssignPanel from '@/components/floor/AssignPanel.vue'
+import FloorLegend from '@/components/floor/FloorLegend.vue'
+import FloorMap from '@/components/floor/FloorMap.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 
 const floor = ref(null)
 const editing = ref(false)
@@ -41,18 +41,13 @@ function moveZone({ id, x, y }) {
   Object.assign(draft.value.zones.find((z) => z.id === id), { x, y })
 }
 
-// Live: refresh when another tab changes data (a worker finishes) and every 30 s (minutes, upcoming bookings).
+// Live: refresh every 30 s (minutes in service, upcoming bookings).
 let timer = null
-let stopSync = null
 onMounted(() => {
   load()
   timer = setInterval(() => !editing.value && load(), 30000)
-  stopSync = onExternalChange(() => !editing.value && load())
 })
-onBeforeUnmount(() => {
-  clearInterval(timer)
-  stopSync?.()
-})
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>

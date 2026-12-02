@@ -1,6 +1,6 @@
 <script setup>
-import ClientList from '../../components/admin/ClientList.vue'
-import PageTitle from '../../components/ui/PageTitle.vue'
+import ClientList from '@/components/clients/ClientList.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 </script>
 
 <template>

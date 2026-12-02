@@ -1,9 +1,9 @@
 <script setup>
 // Service card. Without its own photo it shows its category image (or the default one).
 import { PhClock } from '@phosphor-icons/vue'
-import { formatCOP } from '../../lib/format'
-import { DEFAULT_CATEGORY_IMAGE } from '../../lib/images'
-import AppButton from '../ui/AppButton.vue'
+import { formatCOP } from '@/lib/format'
+import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
+import AppButton from '@/components/ui/AppButton.vue'
 
 defineProps({
   service: { type: Object, required: true },

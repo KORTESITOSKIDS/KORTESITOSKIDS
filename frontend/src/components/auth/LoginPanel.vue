@@ -3,22 +3,29 @@
 import { PhCrown } from '@phosphor-icons/vue'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getLoginWorkers } from '../../api'
-import { initial } from '../../lib/text'
-import { useSessionStore } from '../../stores/session'
-import AppButton from '../ui/AppButton.vue'
+import { getLoginWorkers } from '@/services/authService'
+import { initial } from '@/lib/text'
+import { useSessionStore } from '@/stores/session'
+import AppButton from '@/components/ui/AppButton.vue'
+import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const session = useSessionStore()
 const router = useRouter()
 const workers = ref([])
+const error = ref('')
 
 onMounted(async () => {
   workers.value = await getLoginWorkers()
 })
 
 async function enter(payload, path) {
-  await session.login(payload)
-  router.push(path)
+  error.value = ''
+  try {
+    await session.login(payload)
+    router.push(path)
+  } catch (e) {
+    error.value = e.message
+  }
 }
 </script>
 
@@ -32,6 +39,7 @@ async function enter(payload, path) {
     <AppButton block @click="enter({ role: 'admin' }, '/admin')">
       <PhCrown :size="22" weight="fill" aria-hidden="true" /> Entrar como administrador
     </AppButton>
+    <ErrorMessage :message="error" />
 
     <div class="space-y-3">
       <h2 class="text-sm font-medium text-ink-soft">Entrar como trabajador</h2>

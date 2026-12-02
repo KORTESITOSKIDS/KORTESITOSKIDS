@@ -1,9 +1,9 @@
 <script setup>
 // Next 7 days and the free slots of the chosen worker for the chosen service.
 import { onMounted, ref, watch } from 'vue'
-import { getSlots } from '../../api'
-import { formatTime, parseISO, todayISO } from '../../lib/format'
-import { useBookingStore } from '../../stores/booking'
+import { getSlots } from '@/services/bookingService'
+import { formatTime, parseISO, todayISO } from '@/lib/format'
+import { useBookingStore } from '@/stores/booking'
 
 const booking = useBookingStore()
 const weekday = new Intl.DateTimeFormat('es-CO', { weekday: 'short' })

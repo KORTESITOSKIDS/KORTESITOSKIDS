@@ -1,7 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
-import { getBusinessSync } from '../../api'
-import { directionsUrl } from '../../lib/maps'
+import { directionsUrl } from '@/lib/maps'
 
 defineProps({ message: { type: Object, required: true } })
 </script>
@@ -21,8 +20,8 @@ defineProps({ message: { type: Object, required: true } })
         Reservar ahora
       </RouterLink>
       <a
-        v-if="message.action === 'directions'"
-        :href="directionsUrl(getBusinessSync().location)"
+        v-if="message.action === 'directions' && message.location"
+        :href="directionsUrl(message.location)"
         target="_blank"
         rel="noopener noreferrer"
         class="mt-2 flex min-h-12 items-center justify-center rounded-pill bg-primary px-4 font-bold text-white"

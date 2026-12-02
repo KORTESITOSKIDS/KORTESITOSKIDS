@@ -1,9 +1,9 @@
 <script setup>
 // Shell for public pages: header, page content, footer and mobile tab bar.
-import AppFooter from '../components/ui/AppFooter.vue'
-import AppHeader from '../components/ui/AppHeader.vue'
-import BottomNav from '../components/ui/BottomNav.vue'
-import { publicNav } from '../router/navigation'
+import AppFooter from '@/components/layout/AppFooter.vue'
+import AppHeader from '@/components/layout/AppHeader.vue'
+import BottomNav from '@/components/layout/BottomNav.vue'
+import { publicNav } from '@/router/navigation'
 </script>
 
 <template>

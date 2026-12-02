@@ -2,8 +2,8 @@
 // WhatsApp-like demo of the bot. Answers come from the same data the admin edits.
 import { PhPaperPlaneRight } from '@phosphor-icons/vue'
 import { nextTick, ref } from 'vue'
-import { askBot } from '../../api'
-import ChatMessage from './ChatMessage.vue'
+import { askBot } from '@/services/botService'
+import ChatMessage from '@/components/bot/ChatMessage.vue'
 
 const messages = ref([
   { from: 'bot', text: '¡Hola! Soy el asistente de Kortesitos Kids. Pregúntame por precios, servicios, ubicación u horario.' },
@@ -25,9 +25,13 @@ async function send(text = input.value) {
   input.value = ''
   typing.value = true
   scrollDown()
-  const reply = await askBot(clean)
-  typing.value = false
-  messages.value.push({ from: 'bot', ...reply })
+  try {
+    messages.value.push({ from: 'bot', ...(await askBot(clean)) })
+  } catch (e) {
+    messages.value.push({ from: 'bot', text: e.message })
+  } finally {
+    typing.value = false
+  }
   scrollDown()
 }
 </script>

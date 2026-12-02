@@ -1,5 +1,5 @@
 <script setup>
-import LoginPanel from '../../components/auth/LoginPanel.vue'
+import LoginPanel from '@/components/auth/LoginPanel.vue'
 </script>
 
 <template>

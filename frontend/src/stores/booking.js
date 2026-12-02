@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { createAppointment } from '../api'
+import { createAppointment } from '@/services/bookingService'
 
 const initial = () => ({ step: 1, service: null, worker: null, date: null, time: null, result: null })
 

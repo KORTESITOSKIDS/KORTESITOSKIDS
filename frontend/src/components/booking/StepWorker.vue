@@ -1,9 +1,9 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { getWorkers } from '../../api'
-import { useBookingStore } from '../../stores/booking'
-import StarRating from '../ui/StarRating.vue'
-import WorkerAvatar from '../ui/WorkerAvatar.vue'
+import { getWorkers } from '@/services/workerService'
+import { useBookingStore } from '@/stores/booking'
+import StarRating from '@/components/ui/StarRating.vue'
+import WorkerAvatar from '@/components/workers/WorkerAvatar.vue'
 
 const booking = useBookingStore()
 const workers = ref([])

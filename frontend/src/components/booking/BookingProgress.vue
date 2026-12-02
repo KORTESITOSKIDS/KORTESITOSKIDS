@@ -1,6 +1,6 @@
 <script setup>
 import { PhArrowLeft } from '@phosphor-icons/vue'
-import { useBookingStore } from '../../stores/booking'
+import { useBookingStore } from '@/stores/booking'
 
 const booking = useBookingStore()
 const titles = ['Elige el servicio', 'Elige quién te atiende', 'Elige día y hora', 'Tus datos']
