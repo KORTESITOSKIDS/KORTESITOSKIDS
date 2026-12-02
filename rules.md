@@ -3,7 +3,7 @@
 Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, personas o asistentes de IA. Las reglas de comportamiento de los agentes de IA están en `AGENTS.md`.
 
 **Idioma:**
-- **Inglés:** el código y todo lo técnico. Esto incluye nombres de archivos, rutas, componentes, variables, funciones, tablas, comentarios y ramas.
+- **Inglés:** el código y todo lo técnico. Esto incluye nombres de carpetas, archivos, rutas, componentes, variables, funciones, tablas, comentarios y ramas.
 - **Español:** la documentación del proyecto, los tickets de Jira, los mensajes de commit (título y cuerpo) y los textos que ve el usuario de la app.
 
 ---
@@ -19,8 +19,10 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 
 ## 1. Código
 
-### 1.1 Tamaño de los componentes
-- Un componente tiene **como máximo unas 400 líneas de código**. Si crece más, se divide en componentes más pequeños o se mueve la lógica a un composable o helper.
+### 1.1 Tamaño de los archivos
+- Un componente tiene **como máximo 400 líneas**. Una vista o un layout, **como máximo 300**. Cualquier otro archivo de código, como máximo 400.
+- Se cuentan todas las líneas del archivo (script, template, estilos, comentarios y líneas en blanco), las que muestra el editor.
+- Si un componente se pasa, se divide en componentes más pequeños o su lógica se mueve a un composable o helper. Si una vista se pasa, sus bloques pasan a componentes: la vista carga los datos y arma la pantalla.
 - Un componente, una responsabilidad.
 
 ### 1.2 Comentarios
@@ -37,6 +39,8 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 |---|---|
 | Framework / compilación | Vue 3, Vite |
 | Rutas | Vue Router |
+| Estado compartido entre pantallas | `pinia` |
+| Peticiones al backend | `axios` (solo dentro de `apiClient.js`) |
 | Estilos | Tailwind CSS, con las variables de `styles.md` |
 | Fuente | `@fontsource/fredoka` |
 | Íconos | `@phosphor-icons/vue` (solo los íconos que pida cada requerimiento) |
@@ -44,6 +48,12 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
+
+### 1.5 Conexión con el backend
+- Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
+- La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
+- Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
+- Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
 
 ---
 
@@ -143,6 +153,88 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 
 ---
 
-## 4. Pendiente (se define más adelante)
-- Estructura de carpetas y convenciones de nombres.
+## 4. Estructura del proyecto
+
+### 4.1 Frontend (`frontend/src/`)
+
+```
+main.js · App.vue
+config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas las rutas del backend)
+services/       un archivo por tema (<tema>Service.js): las funciones que llaman al backend
+router/         index.js (rutas y permisos) · navigation.js (menús)
+layouts/        PublicLayout · PanelLayout
+views/          una vista por ruta, agrupadas por zona: public/, auth/, worker/, admin/
+components/     ui/ (genéricos), layout/ (marco y marca) y una carpeta por tema
+stores/         un store de Pinia por tema: llama a services/ y guarda los datos
+composables/    lógica reutilizable con estado de Vue
+lib/            funciones puras de la interfaz (formatos, textos, imágenes, mapas)
+assets/styles/  main.css · variables.css
+```
+
+Carpetas de tema en `components/` y su ticket:
+
+| Carpeta | Ticket |
+|---|---|
+| `auth/` | RQ-02 |
+| `categories/` | RQ-03 |
+| `services/` | RQ-04 |
+| `workers/` | RQ-05, RQ-16 |
+| `business/` | RQ-06 |
+| `bot/` | RQ-08 |
+| `booking/` | RQ-09 |
+| `agenda/` | RQ-11 |
+| `summary/` | RQ-12 |
+| `clients/` | RQ-13 |
+| `floor/` | RQ-14 |
+
+- Una vista por ruta, en `views/<zona>/`.
+- Un componente va en la carpeta de su tema. Si es genérico y no conoce el negocio, va en `ui/`; `ui/` no importa `services/` ni stores.
+- Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
+- El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
+- Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
+- Al cerrar sesión se vacían todos los stores.
+- Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
+- Un error al cargar se guarda en el store y se muestra en la pantalla. Un error al guardar vuelve al formulario y se muestra junto a su botón.
+- Todo lo que carga datos muestra tres estados: cargando, vacío y error.
+- Cada carpeta de tema corresponde a un ticket, para que dos personas puedan trabajar a la vez sin tocar los mismos archivos.
+- Se importa con `@/` (por ejemplo `@/components/ui/AppButton.vue`), nunca con `../`.
+- La conexión con el backend sigue la sección 1.5.
+
+### 4.2 Backend (`backend/`)
+
+Estructura estándar de Laravel. Cada carpeta se crea con el primer ticket que la necesita, no antes.
+
+```
+app/Enums/                      valores fijos (estado de una cita, rol)
+app/Http/Controllers/Api/       un controlador por tema
+app/Http/Controllers/Webhooks/  mensajes que llegan de WhatsApp
+app/Http/Requests/              validación de cada formulario
+app/Http/Resources/             forma del JSON que recibe el frontend
+app/Http/Middleware/            permiso por rol
+app/Models/                     una tabla = un modelo
+app/Actions/                    reglas del negocio, una clase por acción (CreateAppointment, AssignWalkIn)
+app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
+app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
+app/Policies/                   quién puede hacer qué
+routes/api.php                  todas las rutas de la API
+tests/Feature/Api/              una prueba por endpoint
+```
+
+- El backend no tiene interfaz propia: la interfaz vive en `frontend/`. `resources/views` solo guarda plantillas de correo.
+
+### 4.3 Nombres
+
+| Qué | Formato | Ejemplo |
+|---|---|---|
+| Componentes, vistas y layouts | `PascalCase.vue` (las vistas terminan en `View`) | `ServiceCard.vue`, `HomeView.vue` |
+| Otros archivos `.js` | `camelCase.js` | `apiClient.js`, `format.js` |
+| Servicios del frontend | `<tema>Service.js`, con el tema en singular | `categoryService.js`, `serviceService.js` |
+| Stores | `stores/<tema>.js`, que exporta `use<Tema>Store` | `stores/session.js` → `useSessionStore` |
+| Composables | `use<Algo>.js` | `useLenis.js` |
+| Carpetas | minúsculas, en inglés | `components/categories/` |
+| Backend | convenciones de Laravel: modelo en singular, tabla en plural | `Service` → `services` |
+
+---
+
+## 5. Pendiente (se define más adelante)
 - Lista de revisión de la auditoría.
