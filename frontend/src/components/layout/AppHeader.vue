@@ -1,22 +1,35 @@
 <script setup>
 // Global header: brand and "Ingresar" on every screen size; navigation links on desktop only
 // (mobile navigation lives in BottomNav). Logged-in staff see a shortcut to their panel instead.
-import { PhSignIn, PhUserCircle } from '@phosphor-icons/vue'
-import { computed } from 'vue'
+import { PhSignIn, PhSignOut, PhUserCircle } from '@phosphor-icons/vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
 import { useSessionStore } from '@/stores/session'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
+import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const route = useRoute()
 const session = useSessionStore()
+const logoutError = ref('')
 
-const account = computed(() =>
-  session.user
-    ? { to: session.isAdmin ? '/admin' : '/worker', label: 'Mi panel', icon: PhUserCircle }
-    : { to: '/login', label: 'Ingresar', icon: PhSignIn },
-)
+const account = computed(() => {
+  if (session.isAdmin) return { to: '/admin', label: 'Mi panel', icon: PhUserCircle }
+  if (session.isWorker) return { to: '/worker', label: 'Mi panel', icon: PhUserCircle }
+
+  const query = route.name === 'login' ? route.query : { returnTo: route.fullPath }
+  return { to: { name: 'login', query }, label: 'Ingresar', icon: PhSignIn }
+})
+
+async function logout() {
+  logoutError.value = ''
+  try {
+    await session.logout()
+  } catch (error) {
+    logoutError.value = error.message
+  }
+}
 </script>
 
 <template>
@@ -40,7 +53,18 @@ const account = computed(() =>
               {{ item.label }}
             </RouterLink>
           </nav>
+          <button
+            v-if="session.user?.role === 'client'"
+            type="button"
+            :disabled="session.loggingOut"
+            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60 lg:ml-3 lg:px-6"
+            @click="logout"
+          >
+            <PhSignOut :size="20" weight="bold" aria-hidden="true" />
+            {{ session.loggingOut ? 'Saliendo…' : 'Salir' }}
+          </button>
           <RouterLink
+            v-else
             :to="account.to"
             class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
           >
@@ -51,5 +75,6 @@ const account = computed(() =>
       </div>
     </div>
     <StripeDivider />
+    <ErrorMessage :message="logoutError" class="mx-4 mt-2" />
   </header>
 </template>

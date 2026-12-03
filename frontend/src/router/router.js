@@ -11,7 +11,8 @@ const routes = [
       { path: 'services', name: 'services', component: () => import('@/views/public/ServicesView.vue') },
       { path: 'about', name: 'about', component: () => import('@/views/public/AboutView.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
-      { path: 'login', name: 'login', component: () => import('@/views/auth/LoginView.vue') },
+      { path: 'login', name: 'login', component: () => import('@/views/auth/Login.vue') },
+      { path: 'register', name: 'register', component: () => import('@/views/auth/Register.vue') },
       { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
     ],
   },
@@ -47,11 +48,14 @@ const router = createRouter({
   scrollBehavior: () => false, // scrolling is handled by Lenis below
 })
 
-// Panels require the matching role; otherwise go to the login screen.
-router.beforeEach((to) => {
-  const role = to.matched.find((r) => r.meta.role)?.meta.role
-  if (!role) return true
-  return useSessionStore().user?.role === role || { name: 'login' }
+router.beforeEach(async (to) => {
+  const session = useSessionStore()
+  const restoration = session.restore()
+
+  if (to.meta.role || to.name === 'login') await restoration
+  if (!to.meta.role || session.user?.role === to.meta.role) return true
+
+  return { name: 'login' }
 })
 
 router.afterEach(() => scrollToTop())

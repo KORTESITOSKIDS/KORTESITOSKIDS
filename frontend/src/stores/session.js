@@ -1,31 +1,57 @@
 import { defineStore } from 'pinia'
-import { loginAs } from '@/services/authService'
+import { computed, ref } from 'vue'
+import * as authService from '@/services/authService'
+import { useBookingStore } from '@/stores/booking'
 
-const KEY = 'kk-demo-session'
+export const useSessionStore = defineStore('session', () => {
+  const user = ref(null)
+  const restoreError = ref('')
+  const loggingOut = ref(false)
+  const isAdmin = computed(() => user.value?.role === 'admin')
+  const isWorker = computed(() => user.value?.role === 'worker')
+  let restored = false
+  let restoreRequest
 
-function read() {
-  try {
-    return JSON.parse(sessionStorage.getItem(KEY)) ?? null
-  } catch {
-    return null
+  async function loadUser() {
+    restoreError.value = ''
+    try {
+      user.value = await authService.me()
+    } catch (error) {
+      if (error.status !== 401 && error.status !== 403) {
+        restoreError.value = error.message
+      }
+    } finally {
+      restored = true
+    }
   }
-}
 
-// Who is using the demo: null (visitor), a worker or the admin.
-export const useSessionStore = defineStore('session', {
-  state: () => ({ user: read() }),
-  getters: {
-    isAdmin: (s) => s.user?.role === 'admin',
-    isWorker: (s) => s.user?.role === 'worker',
-  },
-  actions: {
-    async login(payload) {
-      this.user = await loginAs(payload)
-      sessionStorage.setItem(KEY, JSON.stringify(this.user))
-    },
-    logout() {
-      this.user = null
-      sessionStorage.removeItem(KEY)
-    },
-  },
+  async function restore() {
+    if (restored) return
+
+    restoreRequest ??= loadUser()
+    await restoreRequest
+  }
+
+  async function login(email, password) {
+    await restoreRequest
+    restoreError.value = ''
+    user.value = await authService.login(email, password)
+    restored = true
+  }
+
+  async function logout() {
+    loggingOut.value = true
+    try {
+      await authService.logout()
+    } catch (error) {
+      if (error.status !== 401) throw error
+    } finally {
+      loggingOut.value = false
+    }
+
+    useBookingStore().reset()
+    user.value = null
+  }
+
+  return { user, isAdmin, isWorker, restoreError, loggingOut, restore, login, logout }
 })
