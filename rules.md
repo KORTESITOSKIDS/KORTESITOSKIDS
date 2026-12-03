@@ -50,6 +50,12 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
+| Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/AppToaster.vue` y `composables/useToast.js`) |
+
+Avisos:
+- Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
+- Un aviso muestra el resultado de una acción. Los errores de validación van junto a su campo y los errores al cargar datos se muestran en la pantalla.
+- El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
 
 ### 1.5 Conexión con el backend
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
@@ -69,31 +75,41 @@ const [categories, services, workers] = await Promise.all([
 ```
 
 ### 1.6 Respuestas del backend
-Toda respuesta del backend tiene la misma forma:
+Toda respuesta de la API para el frontend tiene la misma forma:
 
 ```json
 { "success": true,  "message": "Sesión iniciada.", "code": 200, "data": { } }
 { "success": false, "message": "Correo o contraseña incorrectos.", "code": 422, "errors": { "email": ["…"] } }
 ```
 
+- `code` es siempre igual al código HTTP de la respuesta: nunca un `200` con `"success": false`. Sirve para desarrollar y depurar; no se muestra en pantalla.
+- `message` es lo único que ve el usuario.
 - `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
+- Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
-- Los errores (401, 403, 404, 422, 429 y 500) se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
-- Un error 500 nunca muestra el detalle técnico.
+- Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
+- Un error 500 nunca muestra el detalle técnico; el detalle queda en el registro del servidor.
+- No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up` y `/sanctum/csrf-cookie`.
 
 | Código | Cuándo | Mensaje por defecto |
 |---|---|---|
 | 200 | Todo bien | Operación exitosa. |
 | 201 | Se creó algo (registro, cita) | Creado con éxito. |
 | 401 | No ha iniciado sesión | Inicia sesión para continuar. |
-| 403 | No tiene permiso o la cuenta está desactivada | No tienes permiso para esto. |
-| 404 | No existe | No encontramos lo que buscas. |
-| 409 | Choque con algo existente (doble reserva) | Ese horario ya no está disponible. |
+| 403 | No tiene permiso | No tienes permiso para esto. |
+| 403 | La cuenta está desactivada | Tu cuenta está desactivada. |
+| 404 | No existe, o la ruta no acepta ese método (405) | No encontramos lo que buscas. |
+| 409 | Choca con algo que ya existe | Ya existe un registro con esos datos. |
+| 413 | El archivo es demasiado grande | El archivo es demasiado grande. |
+| 419 | La sesión o la protección CSRF venció | Tu sesión expiró. Intenta de nuevo. |
 | 422 | Datos inválidos | El primer error de validación. |
-| 429 | Demasiados intentos | Demasiados intentos. Espera un minuto e inténtalo de nuevo. |
+| 429 | Demasiados intentos | Demasiados intentos. Espera un momento e inténtalo de nuevo. |
 | 500 | Error inesperado | Ocurrió un error inesperado. |
+| 503 | La app está en mantenimiento | Estamos en mantenimiento. Vuelve en unos minutos. |
 
-Usar otro código requiere agregarlo primero a esta tabla.
+- Cada acción puede usar un mensaje propio más preciso (por ejemplo, 409 en una reserva: "Ese horario ya no está disponible.").
+- Ante un 419, el frontend pide de nuevo la cookie CSRF y repite la petición una sola vez.
+- Usar otro código requiere agregarlo primero a esta tabla.
 
 ---
 
@@ -201,8 +217,8 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 main.js · App.vue
 config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas las rutas del backend)
 services/       un archivo por tema (<tema>Service.js): las funciones que llaman al backend
-router/         index.js (rutas y permisos) · navigation.js (menús)
-layouts/        PublicLayout · PanelLayout
+router/         router.js (rutas y permisos) · navigation.js (menús)
+layouts/        PublicLayout · AuthLayout (inicio de sesión y registro, sin cabecera ni pie) · PanelLayout
 views/          una vista por ruta, agrupadas por zona: public/, auth/, worker/, admin/
 components/     ui/ (genéricos), layout/ (marco y marca) y una carpeta por tema
 stores/         un store de Pinia por tema: llama a services/ y guarda los datos
@@ -269,7 +285,7 @@ tests/Feature/Api/<Tema>/       una prueba por endpoint
 
 | Qué | Formato | Ejemplo |
 |---|---|---|
-| Componentes, vistas y layouts | `PascalCase.vue` (las vistas terminan en `View`) | `ServiceCard.vue`, `HomeView.vue` |
+| Componentes, vistas y layouts | `PascalCase.vue`. Las vistas llevan el nombre de la pantalla, sin sufijo; las que aún terminan en `View` se renombran cuando su ticket las toque | `ServiceCard.vue`, `Login.vue` |
 | Otros archivos `.js` | `camelCase.js` | `apiClient.js`, `format.js` |
 | Servicios del frontend | `<tema>Service.js`, con el tema en singular | `categoryService.js`, `serviceService.js` |
 | Stores | `stores/<tema>.js`, que exporta `use<Tema>Store` | `stores/session.js` → `useSessionStore` |
