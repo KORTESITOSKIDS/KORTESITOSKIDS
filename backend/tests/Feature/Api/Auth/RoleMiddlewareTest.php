@@ -29,6 +29,8 @@ class RoleMiddlewareTest extends TestCase
     {
         $this->actingAs(User::factory()->worker()->create())->getJson('/api/test/admin')
             ->assertForbidden()
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 403)
             ->assertJsonPath('message', 'No tienes permiso para esto.');
 
         $this->actingAs(User::factory()->create())->getJson('/api/test/admin')->assertForbidden();
@@ -40,8 +42,17 @@ class RoleMiddlewareTest extends TestCase
         $this->actingAs(User::factory()->create())->getJson('/api/test/staff')->assertForbidden();
     }
 
+    public function test_deactivated_admin_is_blocked(): void
+    {
+        $this->actingAs(User::factory()->admin()->create(['active' => false]))->getJson('/api/test/admin')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Tu cuenta está desactivada.');
+    }
+
     public function test_guest_is_asked_to_log_in(): void
     {
-        $this->getJson('/api/test/admin')->assertUnauthorized();
+        $this->getJson('/api/test/admin')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Inicia sesión para continuar.');
     }
 }

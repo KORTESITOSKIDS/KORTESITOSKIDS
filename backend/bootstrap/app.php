@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
-use Illuminate\Auth\AuthenticationException;
+use App\Http\Middleware\RejectIfAuthenticated;
+use App\Http\Responses\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -17,21 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
-        $middleware->alias(['role' => EnsureUserHasRole::class]);
+        $middleware->alias([
+            'role' => EnsureUserHasRole::class,
+            'guest' => RejectIfAuthenticated::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(fn (AuthenticationException $e, Request $request) => response()->json(
-            ['message' => 'Inicia sesión para continuar.'],
-            401,
-        ));
-
-        $exceptions->render(fn (ThrottleRequestsException $e, Request $request) => response()->json(
-            ['message' => 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.'],
-            429,
-            $e->getHeaders(),
-        ));
+        $exceptions->render(
+            fn (Throwable $e, Request $request) => $request->is('api/*') ? ApiExceptionRenderer::render($e) : null,
+        );
     })->create();

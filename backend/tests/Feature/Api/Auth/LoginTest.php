@@ -22,6 +22,9 @@ class LoginTest extends TestCase
 
         $this->postJson('/api/auth/session', ['email' => ' ANA@example.com ', 'password' => 'password'])
             ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('code', 200)
+            ->assertJsonPath('message', 'Sesión iniciada.')
             ->assertJsonPath('data.id', $user->id)
             ->assertJsonPath('data.role', 'client')
             ->assertJsonMissingPath('data.password')
@@ -36,7 +39,10 @@ class LoginTest extends TestCase
 
         $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'wrong-password'])
             ->assertUnprocessable()
-            ->assertJsonPath('message', 'Correo o contraseña incorrectos.');
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 422)
+            ->assertJsonPath('message', 'Correo o contraseña incorrectos.')
+            ->assertJsonPath('errors.email.0', 'Correo o contraseña incorrectos.');
 
         $this->assertGuest();
     }
@@ -73,15 +79,29 @@ class LoginTest extends TestCase
 
         $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'password'])
             ->assertTooManyRequests()
-            ->assertJsonPath('message', 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.');
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 429)
+            ->assertJsonPath('message', 'Demasiados intentos. Espera un momento e inténtalo de nuevo.')
+            ->assertHeader('Retry-After');
     }
 
     public function test_missing_fields_show_spanish_messages(): void
     {
         $this->postJson('/api/auth/session', [])
             ->assertUnprocessable()
+            ->assertJsonPath('message', 'Escribe el correo.')
             ->assertJsonPath('errors.email.0', 'Escribe el correo.')
             ->assertJsonPath('errors.password.0', 'Escribe la contraseña.');
+    }
+
+    public function test_logged_in_user_cannot_log_in_again(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/auth/session', ['email' => $user->email, 'password' => 'password'])
+            ->assertConflict()
+            ->assertJsonPath('code', 409)
+            ->assertJsonPath('message', 'Ya iniciaste sesión.');
     }
 
     public function test_logged_in_user_gets_their_session(): void
@@ -90,6 +110,7 @@ class LoginTest extends TestCase
 
         $this->actingAs($user)->getJson('/api/auth/session')
             ->assertOk()
+            ->assertJsonPath('success', true)
             ->assertJsonPath('data.email', $user->email);
     }
 
@@ -97,6 +118,8 @@ class LoginTest extends TestCase
     {
         $this->getJson('/api/auth/session')
             ->assertUnauthorized()
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('code', 401)
             ->assertJsonPath('message', 'Inicia sesión para continuar.');
     }
 
@@ -104,14 +127,21 @@ class LoginTest extends TestCase
     {
         $user = User::factory()->create(['active' => false]);
 
-        $this->actingAs($user)->getJson('/api/auth/session')->assertForbidden();
+        $this->actingAs($user)->getJson('/api/auth/session')
+            ->assertForbidden()
+            ->assertJsonPath('code', 403)
+            ->assertJsonPath('message', 'Tu cuenta está desactivada.');
     }
 
     public function test_user_logs_out(): void
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->deleteJson('/api/auth/session')->assertNoContent();
+        $this->actingAs($user)->deleteJson('/api/auth/session')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('message', 'Sesión cerrada.')
+            ->assertJsonMissingPath('data');
 
         $this->assertGuest('web');
     }

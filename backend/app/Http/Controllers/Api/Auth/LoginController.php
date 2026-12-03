@@ -5,14 +5,15 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Http\Responses\ApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    public function login(LoginRequest $request): UserResource
+    public function login(LoginRequest $request): JsonResponse
     {
         $credentials = [...$request->validated(), 'active' => true];
 
@@ -22,21 +23,21 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return new UserResource(Auth::guard('web')->user());
+        return ApiResponse::success(new UserResource(Auth::guard('web')->user()), 'Sesión iniciada.');
     }
 
-    public function me(Request $request): UserResource
+    public function me(Request $request): JsonResponse
     {
-        return new UserResource($request->user());
+        return ApiResponse::success(new UserResource($request->user()));
     }
 
-    public function logout(Request $request): Response
+    public function logout(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->noContent();
+        return ApiResponse::success(message: 'Sesión cerrada.');
     }
 }

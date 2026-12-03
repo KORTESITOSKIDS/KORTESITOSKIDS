@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Responses\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,8 +13,16 @@ class EnsureUserHasRole
     {
         $user = $request->user();
 
-        if (! $user?->active || ! in_array($user->role->value, $roles, true)) {
-            abort(403, 'No tienes permiso para esto.');
+        if (! $user) {
+            return ApiResponse::error('Inicia sesión para continuar.', 401);
+        }
+
+        if (! $user->active) {
+            return ApiResponse::error('Tu cuenta está desactivada.', 403);
+        }
+
+        if (! in_array($user->role->value, $roles, true)) {
+            return ApiResponse::error('No tienes permiso para esto.', 403);
         }
 
         return $next($request);

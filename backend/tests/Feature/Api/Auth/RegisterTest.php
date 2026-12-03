@@ -34,6 +34,9 @@ class RegisterTest extends TestCase
     {
         $this->postJson('/api/auth/account', $this->validData())
             ->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('code', 201)
+            ->assertJsonPath('message', 'Cuenta creada.')
             ->assertJsonPath('data.role', 'client')
             ->assertJsonPath('data.phone', '+573001234567');
 
@@ -57,6 +60,7 @@ class RegisterTest extends TestCase
 
         $this->postJson('/api/auth/account', $this->validData(['email' => 'ANA@example.com']))
             ->assertUnprocessable()
+            ->assertJsonPath('message', 'El correo ya está registrado.')
             ->assertJsonPath('errors.email.0', 'El correo ya está registrado.');
     }
 
@@ -75,5 +79,15 @@ class RegisterTest extends TestCase
         $user = User::query()->sole();
         $this->assertSame(Role::Client, $user->role);
         $this->assertTrue($user->active);
+    }
+
+    public function test_logged_in_user_cannot_register_again(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->postJson('/api/auth/account', $this->validData())
+            ->assertConflict()
+            ->assertJsonPath('message', 'Ya iniciaste sesión.');
+
+        $this->assertDatabaseCount('users', 1);
     }
 }
