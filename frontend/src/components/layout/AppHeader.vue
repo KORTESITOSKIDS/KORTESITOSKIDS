@@ -57,7 +57,7 @@ async function logout() {
             v-if="session.user?.role === 'client'"
             type="button"
             :disabled="session.loggingOut"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60 lg:ml-3 lg:px-6"
+            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60 lg:ml-3 lg:px-6"
             @click="logout"
           >
             <PhSignOut :size="20" weight="bold" aria-hidden="true" />
@@ -66,7 +66,7 @@ async function logout() {
           <RouterLink
             v-else
             :to="account.to"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
+            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
           >
             <component :is="account.icon" :size="20" weight="bold" aria-hidden="true" />
             {{ account.label }}

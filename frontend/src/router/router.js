@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { scrollToTop } from '@/composables/useLenis'
+import { homeRoute } from '@/lib/authRedirect'
 import { useSessionStore } from '@/stores/session'
 
 const routes = [
@@ -11,9 +12,17 @@ const routes = [
       { path: 'services', name: 'services', component: () => import('@/views/public/ServicesView.vue') },
       { path: 'about', name: 'about', component: () => import('@/views/public/AboutView.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
+      { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
+      { path: 'privacy', name: 'privacy', component: () => import('@/views/public/Privacy.vue') },
+    ],
+  },
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    meta: { guestOnly: true },
+    children: [
       { path: 'login', name: 'login', component: () => import('@/views/auth/Login.vue') },
       { path: 'register', name: 'register', component: () => import('@/views/auth/Register.vue') },
-      { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
     ],
   },
   {
@@ -45,17 +54,22 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior: () => false, // scrolling is handled by Lenis below
+  scrollBehavior: () => false,
 })
 
 router.beforeEach(async (to) => {
   const session = useSessionStore()
   const restoration = session.restore()
 
-  if (to.meta.role || to.name === 'login') await restoration
-  if (!to.meta.role || session.user?.role === to.meta.role) return true
+  if (!to.meta.guestOnly && !to.meta.role) return true
 
-  return { name: 'login' }
+  await restoration
+
+  if (to.meta.guestOnly) return session.user ? homeRoute(session.user) : true
+  if (session.user?.role === to.meta.role) return true
+  if (session.user) return homeRoute(session.user)
+
+  return { name: 'login', query: { returnTo: to.fullPath } }
 })
 
 router.afterEach(() => scrollToTop())
