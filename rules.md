@@ -50,6 +50,12 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
+| Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/AppToaster.vue` y `composables/useToast.js`) |
+
+Avisos:
+- Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
+- Un aviso muestra el resultado de una acción. Los errores de validación van junto a su campo y los errores al cargar datos se muestran en la pantalla.
+- El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
 
 ### 1.5 Conexión con el backend
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
@@ -211,8 +217,8 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 main.js · App.vue
 config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas las rutas del backend)
 services/       un archivo por tema (<tema>Service.js): las funciones que llaman al backend
-router/         index.js (rutas y permisos) · navigation.js (menús)
-layouts/        PublicLayout · PanelLayout
+router/         router.js (rutas y permisos) · navigation.js (menús)
+layouts/        PublicLayout · AuthLayout (inicio de sesión y registro, sin cabecera ni pie) · PanelLayout
 views/          una vista por ruta, agrupadas por zona: public/, auth/, worker/, admin/
 components/     ui/ (genéricos), layout/ (marco y marca) y una carpeta por tema
 stores/         un store de Pinia por tema: llama a services/ y guarda los datos
@@ -279,7 +285,7 @@ tests/Feature/Api/<Tema>/       una prueba por endpoint
 
 | Qué | Formato | Ejemplo |
 |---|---|---|
-| Componentes, vistas y layouts | `PascalCase.vue` (las vistas terminan en `View`) | `ServiceCard.vue`, `HomeView.vue` |
+| Componentes, vistas y layouts | `PascalCase.vue`. Las vistas llevan el nombre de la pantalla, sin sufijo; las que aún terminan en `View` se renombran cuando su ticket las toque | `ServiceCard.vue`, `Login.vue` |
 | Otros archivos `.js` | `camelCase.js` | `apiClient.js`, `format.js` |
 | Servicios del frontend | `<tema>Service.js`, con el tema en singular | `categoryService.js`, `serviceService.js` |
 | Stores | `stores/<tema>.js`, que exporta `use<Tema>Store` | `stores/session.js` → `useSessionStore` |
