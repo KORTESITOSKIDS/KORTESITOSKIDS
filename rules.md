@@ -26,8 +26,9 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 - Un componente, una responsabilidad.
 
 ### 1.2 Comentarios
-- Los comentarios son **prudentes y precisos**: explican el *porqué* o una regla que no es obvia, no lo que el código ya dice.
-- Nada de código comentado, comentarios de relleno ni explicaciones largas.
+- No se dejan comentarios sin sentido: se comenta solo donde hace falta.
+- Un comentario es **básico y puntual**: una línea corta, no una explicación.
+- Nada de código comentado ni comentarios de relleno.
 
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
@@ -48,12 +49,51 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
+| Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 
 ### 1.5 Conexión con el backend
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
 - La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
+- Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
+- Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error.
+- Una consulta que necesita el resultado de otra lleva su propio `await` después de esa.
+
+```js
+const [categories, services, workers] = await Promise.all([
+  getCategories(),
+  getServices(),
+  getWorkers(),
+])
+```
+
+### 1.6 Respuestas del backend
+Toda respuesta del backend tiene la misma forma:
+
+```json
+{ "success": true,  "message": "Sesión iniciada.", "code": 200, "data": { } }
+{ "success": false, "message": "Correo o contraseña incorrectos.", "code": 422, "errors": { "email": ["…"] } }
+```
+
+- `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
+- Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
+- Los errores (401, 403, 404, 422, 429 y 500) se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
+- Un error 500 nunca muestra el detalle técnico.
+
+| Código | Cuándo | Mensaje por defecto |
+|---|---|---|
+| 200 | Todo bien | Operación exitosa. |
+| 201 | Se creó algo (registro, cita) | Creado con éxito. |
+| 401 | No ha iniciado sesión | Inicia sesión para continuar. |
+| 403 | No tiene permiso o la cuenta está desactivada | No tienes permiso para esto. |
+| 404 | No existe | No encontramos lo que buscas. |
+| 409 | Choque con algo existente (doble reserva) | Ese horario ya no está disponible. |
+| 422 | Datos inválidos | El primer error de validación. |
+| 429 | Demasiados intentos | Demasiados intentos. Espera un minuto e inténtalo de nuevo. |
+| 500 | Error inesperado | Ocurrió un error inesperado. |
+
+Usar otro código requiere agregarlo primero a esta tabla.
 
 ---
 
@@ -206,21 +246,24 @@ Estructura estándar de Laravel. Cada carpeta se crea con el primer ticket que l
 
 ```
 app/Enums/                      valores fijos (estado de una cita, rol)
-app/Http/Controllers/Api/       un controlador por tema
+app/Http/Controllers/Api/<Tema>/  una carpeta por tema, un controlador por funcionalidad (Auth/LoginController)
 app/Http/Controllers/Webhooks/  mensajes que llegan de WhatsApp
-app/Http/Requests/              validación de cada formulario
+app/Http/Requests/<Tema>/       validación de cada formulario, en la carpeta de su tema
 app/Http/Resources/             forma del JSON que recibe el frontend
-app/Http/Middleware/            permiso por rol
+app/Http/Middleware/            sesión y permiso por rol
 app/Models/                     una tabla = un modelo
 app/Actions/                    reglas del negocio, una clase por acción (CreateAppointment, AssignWalkIn)
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
-routes/api.php                  todas las rutas de la API
-tests/Feature/Api/              una prueba por endpoint
+routes/api.php                  carga un archivo de rutas por tema
+routes/api/<tema>.php           las rutas de un tema (auth.php)
+lang/es/                        textos en español de validación
+tests/Feature/Api/<Tema>/       una prueba por endpoint
 ```
 
 - El backend no tiene interfaz propia: la interfaz vive en `frontend/`. `resources/views` solo guarda plantillas de correo.
+- La sesión y los permisos se validan solo con middleware en las rutas (`auth:sanctum` y `role:<rol>`). Los controladores no revisan sesión, tokens ni roles.
 
 ### 4.3 Nombres
 
