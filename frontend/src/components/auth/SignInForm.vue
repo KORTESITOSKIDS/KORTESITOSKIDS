@@ -2,12 +2,15 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
+import { useToast } from '@/composables/useToast'
+import { routeAfterAuth } from '@/lib/authRedirect'
 import AppButton from '@/components/ui/AppButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import PasswordField from '@/components/auth/PasswordField.vue'
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
 
 const session = useSessionStore()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const email = ref('')
@@ -15,21 +18,6 @@ const password = ref('')
 const submitting = ref(false)
 const error = ref('')
 const fieldErrors = ref({})
-
-function destination() {
-  if (session.isAdmin) return { name: 'admin-summary' }
-  if (session.isWorker) return { name: 'worker-agenda' }
-
-  const returnTo = route.query.returnTo
-  if (typeof returnTo === 'string' && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
-    const target = router.resolve(returnTo)
-    if (target.name && !target.meta.role && target.name !== 'login' && target.name !== 'not-found') {
-      return { name: target.name, params: target.params, query: target.query, hash: target.hash }
-    }
-  }
-
-  return { name: 'home' }
-}
 
 async function signIn(event) {
   if (submitting.value) return
@@ -58,8 +46,9 @@ async function signIn(event) {
 
   submitting.value = true
   try {
-    await session.login(address, password.value)
-    await router.replace(destination())
+    const message = await session.login(address, password.value)
+    toast.success(message)
+    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (!Object.keys(fieldErrors.value).length) error.value = cause.message
@@ -70,7 +59,7 @@ async function signIn(event) {
 
 function showGoogleUnavailable() {
   fieldErrors.value = {}
-  error.value = 'El acceso con Google aún no está conectado al servidor.'
+  error.value = 'El acceso con Google aún no está disponible.'
 }
 </script>
 

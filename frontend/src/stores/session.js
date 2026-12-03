@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
-import { useBookingStore } from '@/stores/booking'
 
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
@@ -15,7 +14,8 @@ export const useSessionStore = defineStore('session', () => {
   async function loadUser() {
     restoreError.value = ''
     try {
-      user.value = await authService.me()
+      const { data } = await authService.me()
+      user.value = data
     } catch (error) {
       if (error.status !== 401 && error.status !== 403) {
         restoreError.value = error.message
@@ -35,23 +35,35 @@ export const useSessionStore = defineStore('session', () => {
   async function login(email, password) {
     await restoreRequest
     restoreError.value = ''
-    user.value = await authService.login(email, password)
+    const { data, message } = await authService.login(email, password)
+    user.value = data
     restored = true
+    return message
   }
 
+  async function register(account) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await authService.register(account)
+    user.value = data
+    restored = true
+    return message
+  }
+
+  // Full reload: empties every store.
   async function logout() {
     loggingOut.value = true
     try {
       await authService.logout()
     } catch (error) {
-      if (error.status !== 401) throw error
-    } finally {
-      loggingOut.value = false
+      if (error.status !== 401) {
+        loggingOut.value = false
+        throw error
+      }
     }
 
-    useBookingStore().reset()
-    user.value = null
+    window.location.replace('/')
   }
 
-  return { user, isAdmin, isWorker, restoreError, loggingOut, restore, login, logout }
+  return { user, isAdmin, isWorker, restoreError, loggingOut, restore, login, register, logout }
 })

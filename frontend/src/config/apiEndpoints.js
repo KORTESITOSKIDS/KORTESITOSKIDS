@@ -1,5 +1,3 @@
-// Every backend route the frontend uses, grouped by theme (rules.md, 1.5).
-// Each requirement adds its routes here when the backend creates them in routes/api.php.
 const sessionUrl = '/auth/session'
 
 export const API_ENDPOINTS = {
@@ -11,5 +9,6 @@ export const API_ENDPOINTS = {
     login: sessionUrl,
     me: sessionUrl,
     logout: sessionUrl,
+    register: '/auth/account',
   },
 }

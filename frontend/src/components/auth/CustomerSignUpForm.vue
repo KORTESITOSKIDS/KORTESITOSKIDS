@@ -1,130 +1,188 @@
 <script setup>
 import { ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useSessionStore } from '@/stores/session'
+import { useToast } from '@/composables/useToast'
+import { routeAfterAuth } from '@/lib/authRedirect'
 import AppButton from '@/components/ui/AppButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
 import PasswordField from '@/components/auth/PasswordField.vue'
 
-const emit = defineEmits(['submit', 'google'])
-const name = ref('')
-const email = ref('')
-const phone = ref('')
-const password = ref('')
-const passwordConfirmation = ref('')
-const terms = ref(false)
-const phoneError = ref('')
-const passwordError = ref('')
+const session = useSessionStore()
+const toast = useToast()
+const route = useRoute()
+const router = useRouter()
+const form = ref({ name: '', phone: '', email: '', password: '', password_confirmation: '', terms: false })
+const submitting = ref(false)
+const error = ref('')
+const fieldErrors = ref({})
 
-function submit(event) {
-  const normalizedPhone = phone.value.replace(/[\s-]/g, '')
-  phoneError.value = /^\+[1-9]\d{7,14}$/.test(normalizedPhone)
-    ? ''
-    : 'Escribe tu WhatsApp con el código de país.'
-  passwordError.value = password.value === passwordConfirmation.value
-    ? ''
-    : 'Las contraseñas no coinciden.'
+function validate(fields) {
+  const { name, phone, email, password, password_confirmation, terms } = form.value
+  const errors = {}
 
-  if (phoneError.value || passwordError.value) {
-    const firstInvalidField = phoneError.value ? 'phone' : 'password_confirmation'
-    event.currentTarget.elements.namedItem(firstInvalidField)?.focus()
+  if (!name.trim()) errors.name = ['Escribe el nombre.']
+  if (!/^\+[1-9]\d{7,14}$/.test(phone.replace(/[\s-]/g, ''))) {
+    errors.phone = ['Escribe el WhatsApp con indicativo, por ejemplo +573001234567.']
+  }
+  if (!email.trim()) errors.email = ['Escribe el correo.']
+  else if (fields.namedItem('email').validity.typeMismatch) errors.email = ['Escribe un correo electrónico válido.']
+  if (password.length < 8) errors.password = ['La contraseña debe tener al menos 8 caracteres.']
+  if (password !== password_confirmation) errors.password_confirmation = ['Las contraseñas no coinciden.']
+  if (!terms) errors.terms = ['Debes aceptar la autorización de tratamiento de datos.']
+
+  return errors
+}
+
+async function submit(event) {
+  if (submitting.value) return
+
+  const fields = event.currentTarget.elements
+  error.value = ''
+  fieldErrors.value = validate(fields)
+
+  const firstInvalid = Object.keys(fieldErrors.value)[0]
+  if (firstInvalid) {
+    fields.namedItem(firstInvalid)?.focus()
     return
   }
 
-  emit('submit', {
-    name: name.value,
-    email: email.value,
-    phone: normalizedPhone,
-    password: password.value,
-    password_confirmation: passwordConfirmation.value,
-    terms: terms.value,
-  })
+  submitting.value = true
+  try {
+    const message = await session.register({ ...form.value, phone: form.value.phone.replace(/[\s-]/g, '') })
+    toast.success(message)
+    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+  } catch (cause) {
+    fieldErrors.value = cause.fields ?? {}
+    if (!Object.keys(fieldErrors.value).length) error.value = cause.message
+  } finally {
+    submitting.value = false
+  }
 }
 
-function registerWithGoogle(credential) {
-  if (terms.value) emit('google', { credential, terms: true })
+function showGoogleUnavailable() {
+  fieldErrors.value = {}
+  error.value = 'El registro con Google aún no está disponible.'
 }
+
+const inputAttrs = (field) => ({
+  'aria-invalid': fieldErrors.value[field]?.length ? 'true' : undefined,
+  'aria-describedby': fieldErrors.value[field]?.length ? `register-${field}-error` : undefined,
+})
 </script>
 
 <template>
   <div class="space-y-5">
-    <form class="space-y-4" @submit.prevent="submit">
+    <form class="space-y-4" :aria-busy="submitting" novalidate @submit.prevent="submit">
       <div>
         <label for="register-name" class="field-label">Nombre completo</label>
         <input
           id="register-name"
-          v-model.trim="name"
+          v-model="form.name"
+          v-bind="inputAttrs('name')"
           class="field min-h-13 focus:border-primary"
           name="name"
           autocomplete="name"
           maxlength="255"
           required
+          @input="delete fieldErrors.name"
         />
+        <ErrorMessage id="register-name-error" :message="fieldErrors.name?.[0]" class="mt-2" />
       </div>
 
       <div>
         <label for="register-phone" class="field-label">WhatsApp</label>
         <input
           id="register-phone"
-          v-model.trim="phone"
+          v-model="form.phone"
+          v-bind="inputAttrs('phone')"
           class="field min-h-13 focus:border-primary"
           type="tel"
           name="phone"
           autocomplete="tel"
           placeholder="+57 300 123 4567"
-          :aria-invalid="phoneError ? 'true' : undefined"
-          :aria-describedby="phoneError ? 'register-phone-error' : 'register-phone-hint'"
           required
-          @input="phoneError = ''"
+          @input="delete fieldErrors.phone"
         />
-        <p id="register-phone-hint" class="mt-1 text-sm text-ink-soft">Incluye el código de país.</p>
-        <ErrorMessage id="register-phone-error" :message="phoneError" class="mt-2" />
+        <p v-if="!fieldErrors.phone" class="mt-1 text-sm text-ink-soft">Incluye el código de país.</p>
+        <ErrorMessage id="register-phone-error" :message="fieldErrors.phone?.[0]" class="mt-2" />
       </div>
 
       <div>
         <label for="register-email" class="field-label">Correo electrónico</label>
         <input
           id="register-email"
-          v-model.trim="email"
+          v-model="form.email"
+          v-bind="inputAttrs('email')"
           class="field min-h-13 focus:border-primary"
           type="email"
           name="email"
           autocomplete="email"
           maxlength="255"
           required
+          @input="delete fieldErrors.email"
         />
+        <ErrorMessage id="register-email-error" :message="fieldErrors.email?.[0]" class="mt-2" />
       </div>
 
       <div>
         <PasswordField
           id="register-password"
-          v-model="password"
+          v-model="form.password"
           autocomplete="new-password"
           :minlength="8"
-          description-id="register-password-hint"
-          @update:model-value="passwordError = ''"
+          :error="fieldErrors.password?.[0]"
+          @update:model-value="delete fieldErrors.password"
         />
-        <p id="register-password-hint" class="mt-1 text-sm text-ink-soft">Mínimo 8 caracteres.</p>
+        <p v-if="!fieldErrors.password" class="mt-1 text-sm text-ink-soft">Mínimo 8 caracteres.</p>
+        <ErrorMessage id="register-password-error" :message="fieldErrors.password?.[0]" class="mt-2" />
       </div>
 
       <div>
         <PasswordField
-          id="register-password-confirmation"
-          v-model="passwordConfirmation"
+          id="register-password_confirmation"
+          v-model="form.password_confirmation"
           label="Confirma tu contraseña"
           name="password_confirmation"
           autocomplete="new-password"
-          :error="passwordError"
-          @update:model-value="passwordError = ''"
+          :error="fieldErrors.password_confirmation?.[0]"
+          @update:model-value="delete fieldErrors.password_confirmation"
         />
-        <ErrorMessage id="register-password-confirmation-error" :message="passwordError" class="mt-2" />
+        <ErrorMessage
+          id="register-password_confirmation-error"
+          :message="fieldErrors.password_confirmation?.[0]"
+          class="mt-2"
+        />
       </div>
 
-      <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-sm bg-bg px-3 py-2 text-sm text-ink">
-        <input v-model="terms" type="checkbox" name="terms" class="size-5 shrink-0 accent-primary" required />
-        <span>Autorizo el tratamiento de mis datos personales para gestionar mi cuenta en Kortesitos Kids.</span>
-      </label>
+      <div>
+        <label class="flex min-h-12 cursor-pointer items-start gap-3 rounded-sm bg-surface px-3 py-3 text-sm text-ink">
+          <input
+            v-model="form.terms"
+            v-bind="inputAttrs('terms')"
+            type="checkbox"
+            name="terms"
+            class="mt-0.5 size-5 shrink-0 accent-primary"
+            @change="delete fieldErrors.terms"
+          />
+          <span>
+            Autorizo el tratamiento de mis datos personales según la
+            <RouterLink
+              :to="{ name: 'privacy' }"
+              target="_blank"
+              class="font-bold text-primary-hover underline"
+            >política de tratamiento de datos</RouterLink>.
+          </span>
+        </label>
+        <ErrorMessage id="register-terms-error" :message="fieldErrors.terms?.[0]" class="mt-2" />
+      </div>
 
-      <AppButton block type="submit">Crear cuenta</AppButton>
+      <ErrorMessage :message="error" />
+
+      <AppButton block type="submit" :disabled="submitting" class="disabled:opacity-60">
+        {{ submitting ? 'Creando tu cuenta…' : 'Crear cuenta' }}
+      </AppButton>
     </form>
 
     <div class="flex items-center gap-3 text-sm text-ink-soft" aria-hidden="true">
@@ -132,7 +190,8 @@ function registerWithGoogle(credential) {
       <span>o</span>
       <span class="flex-1 border-t border-border"></span>
     </div>
-    <GoogleSignInButton v-if="terms" @credential="registerWithGoogle" />
+
+    <GoogleSignInButton v-if="form.terms" @credential="showGoogleUnavailable" />
     <p v-else class="text-center text-sm text-ink-soft">
       Acepta la autorización de datos para continuar con Google.
     </p>

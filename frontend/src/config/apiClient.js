@@ -1,5 +1,7 @@
-// The only HTTP client of the app (rules.md, 1.5). Only files in src/services/ import it.
 import axios from 'axios'
+import { API_ENDPOINTS } from '@/config/apiEndpoints'
+
+const CONNECTION_ERROR = 'No pudimos conectar con el servidor. Intenta de nuevo.'
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -8,16 +10,21 @@ const apiClient = axios.create({
   headers: { Accept: 'application/json' },
 })
 
-// Screens receive plain data, or an Error whose message can be shown as is.
-// `fields` carries Laravel's per-field validation errors.
 apiClient.interceptors.response.use(
   (response) => response.data,
-  (error) => {
-    const message = error.response?.data?.message ?? 'No pudimos conectar con el servidor. Intenta de nuevo.'
+  async (error) => {
+    const { config, response } = error
+
+    if (response?.status === 419 && config && !config.csrfRetried) {
+      config.csrfRetried = true
+      await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+      return apiClient(config)
+    }
+
     return Promise.reject(
-      Object.assign(new Error(message), {
-        status: error.response?.status,
-        fields: error.response?.data?.errors,
+      Object.assign(new Error(response?.data?.message ?? CONNECTION_ERROR), {
+        status: response?.status,
+        fields: response?.data?.errors,
       }),
     )
   },
