@@ -45,7 +45,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 - **Gemini** gestiona Jira: crea, prioriza y organiza tickets, sprints y versiones. No programa.
 - **Claude y Codex** programan. En Jira solo comentan su ticket y cambian su estado:
   1. Al crear la rama del ticket (con el "sí" del usuario), lo pasan a "En curso".
-  2. Al terminarlo (auditado y verificado), lo pasan a "En revisión", con un comentario de qué se hizo y cómo probarlo.
+  2. Al terminarlo (auditado y verificado), lo pasan a "En revisión", con un comentario de qué se hizo, en qué rama y cómo probarlo.
   3. Solo cuando el usuario lo prueba y lo aprueba, lo pasan a "Listo". Si el usuario encuentra fallas, el ticket sigue en "En revisión" hasta corregirlas.
   - Si `LOCAL.md` indica que la IA no tiene acceso a Jira, no intenta configurarlo: en cada uno de esos pasos le dice al usuario qué estado y qué comentario poner.
 - **El usuario** aprueba y une las ramas a `main` y a `production`. También maneja los paneles: Railway, Cloudflare, Vercel, Meta (WhatsApp) y Google Cloud.

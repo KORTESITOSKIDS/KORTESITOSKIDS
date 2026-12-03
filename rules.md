@@ -64,59 +64,59 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 |---|---|
 | `production` | Lo que está publicado. Protegida: no se une nada "porque sí". |
 | `main` | Todo el código actualizado y auditado. |
-| `KK-<número>-<nombre>` | Una rama por requerimiento (su ticket de Jira). |
+| `RQ-<número>-<nombre>` | Una rama por requerimiento, con el número del requerimiento. |
 
 ### 2.2 Nombre de las ramas
 Cada requerimiento se implementa en **su propia rama**. La rama se nombra así:
-- Primero, la clave de su ticket de Jira (`KK-<número>`), en mayúsculas para que Jira enlace la rama con el ticket.
+- Primero, el número del requerimiento tal como aparece en el título de su ticket (`[RQ-02]` → `RQ-02`), en mayúsculas y con dos dígitos.
 - Después, un nombre corto en minúsculas, separado por guiones.
 
 ```
-KK-1-login
-KK-2-service-catalog
-KK-3-booking-flow
+RQ-02-login
+RQ-04-service-catalog
+RQ-09-booking-flow
 ```
 
 Un requerimiento = una rama. No se mezclan requerimientos en la misma rama.
 
 ### 2.3 Flujo de un requerimiento
-1. Se crea `KK-<número>-<nombre>` y el requerimiento se implementa ahí.
+1. Se crea `RQ-<número>-<nombre>` y el requerimiento se implementa ahí.
 2. **No se abre un pull request hasta que la rama y su implementación estén auditadas.**
 3. La auditoría se hace **en esa misma rama**: lo que se encuentre se corrige ahí.
 4. Una vez auditada y corregida, la rama se une a `main` (pull request).
 5. `main` tiene todo el código actualizado. Las versiones pasan de `main` a `production`.
 
 ```
-KK-1-login  --(auditoría + correcciones en la rama)-->  main  -->  production
+RQ-02-login  --(auditoría + correcciones en la rama)-->  main  -->  production
 ```
 
 ### 2.4 Reglas de `production`
 - A `production` **nunca** se une nada a la ligera. Solo recibe código que ya pasó por `main`, o la corrección de un error como se describe abajo.
-- Si se encuentra un error en producción de un requerimiento, se **corrige en la rama de ese requerimiento** (por ejemplo, `KK-1-login`), se audita ahí y luego se une a `production`.
+- Si se encuentra un error en producción de un requerimiento, se **corrige en la rama de ese requerimiento** (por ejemplo, `RQ-02-login`), se audita ahí y luego se une a `production`.
 - Después de una corrección en producción, la misma rama también se une a `main`, para que `main` y `production` no se separen.
 
 ### 2.5 Mensajes de commit
-Cada commit empieza con la clave del ticket, igual que la rama:
+Cada commit empieza con el número del requerimiento, igual que la rama:
 
 ```
-KK-<número>: <título en español>
+RQ-<número>: <título en español>
 
 <cuerpo opcional en español: el porqué del cambio>
 ```
 
 ```
-KK-10: Agrega el formulario de inicio de sesión con redirección por rol
-KK-10: Corrige la expiración del enlace para recuperar la contraseña
+RQ-02: Agrega el formulario de inicio de sesión con redirección por rol
+RQ-02: Corrige la expiración del enlace para recuperar la contraseña
 ```
 
-- La clave va en mayúsculas y seguida de dos puntos, para que Jira enlace el commit con el ticket.
+- El número va en mayúsculas, con dos dígitos y seguido de dos puntos.
 - El título va en español y empieza con un verbo en presente que dice qué hace el commit (`Agrega`, `Corrige`, `Elimina`). Tiene un máximo de 72 caracteres y no lleva punto final.
 - El cuerpo es opcional y va separado por una línea en blanco. Explica el porqué del cambio; el qué ya se ve en el código.
-- Un commit, un cambio lógico. No se mezclan tickets en un commit.
+- Un commit, un cambio lógico. No se mezclan requerimientos en un commit.
 
 ### 2.6 Resumen
-- Requerimiento → su propia rama (`KK-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
-- Cada commit empieza con `KK-N:`.
+- Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
+- Cada commit empieza con `RQ-N:`.
 - No se trabaja directamente en `main` ni en `production`.
 - No hay PR antes de la auditoría.
 
