@@ -333,6 +333,12 @@ app/Mail/
 | Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
 | Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
 
+### 4.5 Imágenes
+
+- En R2 solo se guardan imágenes WebP.
+- El administrador puede subir JPG, PNG o WebP: el servidor reduce la imagen al tamaño máximo de su tipo y la convierte a WebP con calidad 80 % antes de guardarla.
+- Las imágenes de los correos van en PNG o JPG, porque algunos programas de correo no muestran WebP.
+
 ---
 
 ## 5. Pendiente (se define más adelante)
