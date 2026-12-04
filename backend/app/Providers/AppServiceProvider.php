@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Providers;
+
+use App\Http\Responses\ApiResponse;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        View::addNamespace('emails', app_path('Mail'));
+
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
+            ->by(mb_strtolower((string) $request->input('email')).'|'.$request->ip()));
+
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute|'.$request->ip()),
+            Limit::perDay(20)->by('day|'.$request->ip())
+                ->response(fn () => ApiResponse::error('Hiciste demasiados registros hoy. Inténtalo mañana.', 429)),
+        ]);
+
+        RateLimiter::for('verification', fn (Request $request) => [
+            Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
+            Limit::perMinute(30)->by('ip|'.$request->ip()),
+        ]);
+    }
+}

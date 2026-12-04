@@ -1,0 +1,11 @@
+<script setup>
+import WorkerAdminList from '@/components/workers/WorkerAdminList.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageTitle title="Equipo" subtitle="Trabajadores, sus servicios y su horario." />
+    <WorkerAdminList />
+  </div>
+</template>

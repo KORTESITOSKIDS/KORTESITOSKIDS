@@ -1,0 +1,11 @@
+<script setup>
+import ClientList from '@/components/clients/ClientList.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+</script>
+
+<template>
+  <div class="space-y-6">
+    <PageTitle title="Clientes" subtitle="Personas que han reservado, con su historial. Se arma solo con las reservas." />
+    <ClientList />
+  </div>
+</template>
