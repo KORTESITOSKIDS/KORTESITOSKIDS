@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\EnsureVerificationPending;
 use App\Http\Middleware\RejectIfAuthenticated;
 use App\Http\Responses\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
             'guest' => RejectIfAuthenticated::class,
+            'verification.pending' => EnsureVerificationPending::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

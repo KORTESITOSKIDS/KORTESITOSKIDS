@@ -115,4 +115,12 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    'markdown' => [
+        'theme' => 'kortesitos',
+
+        'paths' => [
+            app_path('Mail/Layout'),
+        ],
+    ],
+
 ];

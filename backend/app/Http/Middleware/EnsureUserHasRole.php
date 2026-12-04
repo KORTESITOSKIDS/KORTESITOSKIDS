@@ -21,6 +21,10 @@ class EnsureUserHasRole
             return ApiResponse::error('Tu cuenta está desactivada.', 403);
         }
 
+        if (! $user->hasVerifiedEmail()) {
+            return ApiResponse::error('Verifica tu correo para continuar.', 403);
+        }
+
         if (! in_array($user->role->value, $roles, true)) {
             return ApiResponse::error('No tienes permiso para esto.', 403);
         }

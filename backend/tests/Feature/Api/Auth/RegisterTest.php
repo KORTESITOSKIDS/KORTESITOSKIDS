@@ -3,8 +3,14 @@
 namespace Tests\Feature\Api\Auth;
 
 use App\Enums\Role;
+use App\Mail\Auth\VerificationCode\VerificationCodeMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\MailManager;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class RegisterTest extends TestCase
@@ -15,6 +21,7 @@ class RegisterTest extends TestCase
     {
         parent::setUp();
         $this->fromFrontend();
+        Mail::fake();
     }
 
     private function validData(array $overrides = []): array
@@ -30,19 +37,23 @@ class RegisterTest extends TestCase
         ];
     }
 
-    public function test_client_registers_and_is_logged_in(): void
+    public function test_client_registers_and_receives_a_code_without_a_session(): void
     {
         $this->postJson('/api/auth/account', $this->validData())
             ->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('code', 201)
-            ->assertJsonPath('message', 'Cuenta creada.')
-            ->assertJsonPath('data.role', 'client')
-            ->assertJsonPath('data.phone', '+573001234567');
+            ->assertJsonPath('message', 'Cuenta creada. Te enviamos un código a tu correo.')
+            ->assertJsonPath('data.verification.email', 'ana@example.com')
+            ->assertJsonPath('data.verification.resend_in', 300);
 
         $user = User::query()->sole();
+        $this->assertSame('+573001234567', $user->phone);
+        $this->assertSame(Role::Client, $user->role);
         $this->assertNotNull($user->terms_accepted_at);
-        $this->assertAuthenticatedAs($user);
+        $this->assertNull($user->email_verified_at);
+        $this->assertGuest();
+        Mail::assertSent(VerificationCodeMail::class, fn (VerificationCodeMail $mail) => $mail->hasTo('ana@example.com'));
     }
 
     public function test_registration_requires_accepting_the_data_authorization(): void
@@ -62,6 +73,67 @@ class RegisterTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('message', 'El correo ya está registrado.')
             ->assertJsonPath('errors.email.0', 'El correo ya está registrado.');
+    }
+
+    public function test_an_unverified_client_account_can_be_registered_again(): void
+    {
+        $squatter = User::factory()->unverified()->create(['email' => 'ana@example.com', 'name' => 'Otra persona']);
+
+        $this->postJson('/api/auth/account', $this->validData())
+            ->assertCreated()
+            ->assertJsonPath('data.verification.email', 'ana@example.com');
+
+        $user = User::query()->sole();
+        $this->assertSame($squatter->id, $user->id);
+        $this->assertSame('Ana Pérez', $user->name);
+        $this->assertTrue(Hash::check('secret-password', $user->password));
+        Mail::assertSent(VerificationCodeMail::class, 1);
+    }
+
+    public function test_an_unverified_staff_account_cannot_be_taken_over(): void
+    {
+        User::factory()->admin()->unverified()->create(['email' => 'ana@example.com']);
+
+        $this->postJson('/api/auth/account', $this->validData())
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'El correo ya está registrado.');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_nothing_is_saved_when_the_email_cannot_be_sent(): void
+    {
+        Exceptions::fake();
+        Mail::swap(new MailManager($this->app));
+        config([
+            'mail.default' => 'unreachable',
+            'mail.mailers.unreachable' => ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 1],
+        ]);
+
+        $this->postJson('/api/auth/account', $this->validData())
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'No pudimos enviar el código. Inténtalo de nuevo en unos minutos.');
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('email_verification_codes', 0);
+        $this->assertGuest();
+        Exceptions::assertReported(TransportException::class);
+    }
+
+    public function test_one_connection_can_register_twenty_accounts_a_day(): void
+    {
+        foreach (range(1, 20) as $i) {
+            if ($i % 5 === 1) {
+                $this->travel(1)->minutes();
+            }
+            $this->postJson('/api/auth/account', $this->validData(['email' => "ana{$i}@example.com"]))->assertCreated();
+            $this->app['session']->flush();
+        }
+
+        $this->travel(1)->minutes();
+        $this->postJson('/api/auth/account', $this->validData(['email' => 'ana21@example.com']))
+            ->assertStatus(429)
+            ->assertJsonPath('message', 'Hiciste demasiados registros hoy. Inténtalo mañana.');
     }
 
     public function test_phone_needs_country_code(): void

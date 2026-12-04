@@ -2,25 +2,25 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Actions\Auth\RegisterClient;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Http\Resources\UserResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
-    public function register(RegisterRequest $request): JsonResponse
+    public function register(RegisterRequest $request, RegisterClient $registerClient): JsonResponse
     {
-        $user = new User($request->safe()->only(['name', 'email', 'phone', 'password']));
-        $user->terms_accepted_at = now();
-        $user->save();
+        $result = $registerClient->handle($request, $request->safe()->only(['name', 'email', 'phone', 'password']));
+        $verification = $result['verification'];
 
-        Auth::guard('web')->login($user);
-        $request->session()->regenerate();
+        $message = match (true) {
+            $result['sent'] => 'Cuenta creada. Te enviamos un código a tu correo.',
+            $verification['resend_in'] === null => 'Cuenta creada. Hoy no podemos enviar más códigos; inténtalo mañana.',
+            default => 'Cuenta creada. Escribe el código que te enviamos a tu correo.',
+        };
 
-        return ApiResponse::success(new UserResource($user->refresh()), 'Cuenta creada.', 201);
+        return ApiResponse::success(['verification' => $verification], $message, 201);
     }
 }
