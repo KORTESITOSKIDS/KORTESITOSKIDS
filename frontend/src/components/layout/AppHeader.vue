@@ -1,6 +1,4 @@
 <script setup>
-// Global header: brand and "Ingresar" on every screen size; navigation links on desktop only
-// (mobile navigation lives in BottomNav). Logged-in staff see a shortcut to their panel instead.
 import { PhSignIn, PhSignOut, PhUserCircle } from '@phosphor-icons/vue'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'

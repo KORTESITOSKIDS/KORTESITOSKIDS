@@ -1,6 +1,4 @@
 <script setup>
-// Global footer: white like the storefront sign, with the multicolor name at the bottom.
-// Contact info comes from the business data (same source the bot will use).
 import { PhArrowUpRight, PhClock, PhInstagramLogo, PhMapPin, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -21,7 +19,7 @@ const links = [
   { to: '/login', label: 'Acceso del equipo' },
 ]
 
-// External links only render as links when the business data has a real URL.
+// Only real URLs become links.
 const contacts = computed(() =>
   business.value
     ? [

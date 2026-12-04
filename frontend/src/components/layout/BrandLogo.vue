@@ -1,6 +1,5 @@
 <script setup>
-// "Kortesitos Kids" in one line with the multicolor letters of the storefront sign.
-// inverted: on the magenta header, letters get a white outline (like the sign) so every color stays visible.
+// inverted: white outline for the magenta header.
 import { brandLetters } from '@/components/layout/brandLetters'
 
 defineProps({ inverted: { type: Boolean, default: false } })
