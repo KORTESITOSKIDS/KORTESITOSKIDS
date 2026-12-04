@@ -1,6 +1,6 @@
 <script setup>
-import CategoryAdminList from '../../components/admin/CategoryAdminList.vue'
-import PageTitle from '../../components/ui/PageTitle.vue'
+import CategoryAdminList from '@/components/categories/CategoryAdminList.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 </script>
 
 <template>

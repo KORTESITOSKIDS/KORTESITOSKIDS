@@ -1,19 +1,13 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { onExternalChange } from '../../api'
-import PageTitle from '../../components/ui/PageTitle.vue'
-import AgendaList from '../../components/worker/AgendaList.vue'
-import WalkInRegister from '../../components/worker/WalkInRegister.vue'
-import WorkerStats from '../../components/worker/WorkerStats.vue'
-import { useSessionStore } from '../../stores/session'
+import { ref } from 'vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
+import AgendaList from '@/components/agenda/AgendaList.vue'
+import WalkInRegister from '@/components/agenda/WalkInRegister.vue'
+import WorkerStats from '@/components/agenda/WorkerStats.vue'
+import { useSessionStore } from '@/stores/session'
 
 const session = useSessionStore()
 const version = ref(0) // shared refresh signal: stats and agenda reload after a change
-
-// Reception may assign a client from another tab: reload when the data changes.
-let stopSync = null
-onMounted(() => (stopSync = onExternalChange(() => version.value++)))
-onBeforeUnmount(() => stopSync?.())
 </script>
 
 <template>

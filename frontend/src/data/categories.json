@@ -1,8 +1,0 @@
-[
-  { "id": 1, "name": "Primer corte", "image": "/categories/primer-corte.svg", "sort": 1, "active": true },
-  { "id": 2, "name": "Niños", "image": "/categories/ninos.svg", "sort": 2, "active": true },
-  { "id": 3, "name": "Niñas", "image": "/categories/ninas.svg", "sort": 3, "active": true },
-  { "id": 4, "name": "Adultos", "image": "/categories/adultos.svg", "sort": 4, "active": true },
-  { "id": 5, "name": "Peinados y trenzas", "image": "/categories/peinados.svg", "sort": 5, "active": true },
-  { "id": 6, "name": "Spa", "image": "/categories/spa.svg", "sort": 6, "active": true }
-]

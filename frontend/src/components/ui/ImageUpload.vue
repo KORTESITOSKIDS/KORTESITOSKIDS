@@ -2,8 +2,8 @@
 // Pick an image, preview it and remove it. The value is an image URL (or null).
 import { PhImage, PhTrash, PhUploadSimple } from '@phosphor-icons/vue'
 import { ref } from 'vue'
-import { resizeImage } from '../../lib/images'
-import ErrorMessage from './ErrorMessage.vue'
+import { resizeImage } from '@/lib/images'
+import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const model = defineModel({ type: String, default: null })
 defineProps({

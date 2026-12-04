@@ -1,8 +1,8 @@
 <script setup>
 import { PhCheckCircle, PhEnvelopeSimple, PhWhatsappLogo } from '@phosphor-icons/vue'
-import { formatCOP, formatDateLong, formatPhone, formatTime } from '../../lib/format'
-import { useBookingStore } from '../../stores/booking'
-import AppButton from '../ui/AppButton.vue'
+import { formatCOP, formatDateLong, formatPhone, formatTime } from '@/lib/format'
+import { useBookingStore } from '@/stores/booking'
+import AppButton from '@/components/ui/AppButton.vue'
 
 const booking = useBookingStore()
 </script>

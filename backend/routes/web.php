@@ -1,7 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+// The interface lives in frontend/. API routes go in routes/api.php (rules.md, 4.2).

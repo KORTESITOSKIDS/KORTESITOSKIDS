@@ -3,8 +3,8 @@
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { getCategories } from '../../api'
-import { DEFAULT_CATEGORY_IMAGE } from '../../lib/images'
+import { getCategories } from '@/services/categoryService'
+import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 
 const categories = ref([])
 const track = ref(null)

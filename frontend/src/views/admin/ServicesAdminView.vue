@@ -1,8 +1,8 @@
 <script setup>
 import { PhTag } from '@phosphor-icons/vue'
-import ServiceAdminList from '../../components/admin/ServiceAdminList.vue'
-import AppButton from '../../components/ui/AppButton.vue'
-import PageTitle from '../../components/ui/PageTitle.vue'
+import ServiceAdminList from '@/components/services/ServiceAdminList.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import PageTitle from '@/components/ui/PageTitle.vue'
 </script>
 
 <template>

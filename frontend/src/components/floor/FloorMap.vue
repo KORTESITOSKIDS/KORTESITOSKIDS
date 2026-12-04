@@ -15,7 +15,7 @@ import {
   Stage as VStage,
   Text as VText,
 } from 'vue-konva/core'
-import { initial } from '../../lib/text'
+import { initial } from '@/lib/text'
 
 const props = defineProps({
   layout: { type: Object, required: true },

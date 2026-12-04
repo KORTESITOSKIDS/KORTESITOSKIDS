@@ -1,6 +1,4 @@
 <script setup>
-// Pill button, minimum 48 px tall. One "primary" per screen (see styles.md).
-// Renders a RouterLink with "to", an external link (new tab) with "href", otherwise a button.
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 

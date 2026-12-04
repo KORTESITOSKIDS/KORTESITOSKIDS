@@ -1,5 +1,5 @@
 <script setup>
-// Error text always comes with an icon (the error red is close to the brand magenta).
+// Always with an icon: the error red is close to the brand magenta.
 import { PhWarningCircle } from '@phosphor-icons/vue'
 
 defineProps({ message: { type: String, default: '' } })
