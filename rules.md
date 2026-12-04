@@ -32,6 +32,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
+- Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.
@@ -278,6 +279,8 @@ app/Http/Middleware/            sesión y permiso por rol
 app/Models/                     una tabla = un modelo
 app/Actions/<Tema>/             reglas del negocio, una clase por acción (Auth/SendVerificationCode)
 app/Exceptions/                 ApiException: un error con un mensaje propio para el usuario
+app/Mail/<Tema>/<Correo>/       un correo = una carpeta con su clase y su plantilla (sección 4.4)
+app/Mail/Layout/                el marco común de los correos: encabezado, pie, piezas y colores
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
@@ -287,7 +290,7 @@ lang/es/                        textos en español de validación
 tests/Feature/Api/<Tema>/       una prueba por endpoint
 ```
 
-- El backend no tiene interfaz propia: la interfaz vive en `frontend/`. `resources/views` solo guarda plantillas de correo.
+- El backend no tiene interfaz propia: la interfaz vive en `frontend/`. Las plantillas de correo viven con su correo en `app/Mail/`; no se usa `resources/views`.
 - La sesión y los permisos se validan solo con middleware en las rutas (`auth:sanctum` y `role:<rol>`). Los controladores no revisan sesión, tokens ni roles.
 
 ### 4.3 Nombres
@@ -301,6 +304,34 @@ tests/Feature/Api/<Tema>/       una prueba por endpoint
 | Composables | `use<Algo>.js` | `useLenis.js` |
 | Carpetas | minúsculas, en inglés | `components/categories/` |
 | Backend | convenciones de Laravel: modelo en singular, tabla en plural | `Service` → `services` |
+
+### 4.4 Correos
+
+Todos los correos comparten un marco (encabezado con la marca, tarjeta y pie) y cada correo tiene su propia carpeta con todo lo suyo.
+
+```
+app/Mail/
+├─ Layout/                    marco común: html/, text/ y html/themes/kortesitos.css
+└─ <Tema>/                    Auth, Workers…
+   └─ <Correo>/               VerificationCode, PasswordReset…
+      ├─ <Correo>Mail.php     asunto y datos
+      └─ template.blade.php   el texto del correo, en Markdown
+```
+
+- Un correo nuevo se crea en dos pasos:
+  1. `php artisan make:mail <Tema>/<Correo>/<Correo>Mail` crea la clase en su carpeta.
+  2. En esa misma carpeta se crea `template.blade.php`, y la clase lo usa con `markdown: 'emails::<Tema>.<Correo>.template'`.
+- La plantilla usa el marco `<x-mail::message>` y sus piezas: `button` (la acción principal), `code` (un código o una contraseña temporal), `panel` (un dato destacado), `table` y `subcopy` (la nota final). No lleva HTML propio ni colores: el aspecto vive en `app/Mail/Layout/`.
+- El asunto y los textos van en español. Cada correo dice una sola cosa y tiene una sola acción principal.
+- Los correos de seguridad (códigos y contraseñas) dicen cuánto dura lo que envían y terminan con «Si no pediste esto, puedes ignorar este correo».
+- El plan gratuito de Brevo envía 300 correos al día. Antes de agregar un correo, se calcula cuántos enviará al día.
+
+| Correo | Carpeta | Ticket |
+|---|---|---|
+| Código de verificación | `app/Mail/Auth/VerificationCode/` | RQ-02 |
+| Recuperar la contraseña | `app/Mail/Auth/PasswordReset/` | RQ-02 |
+| Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
+| Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
 
 ---
 
