@@ -32,6 +32,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
+- Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.
@@ -51,11 +52,18 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | PWA (al final) | `vite-plugin-pwa` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/AppToaster.vue` y `composables/useToast.js`) |
+| Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
 - Un aviso muestra el resultado de una acción. Los errores de validación van junto a su campo y los errores al cargar datos se muestran en la pantalla.
 - El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
+
+Componentes de Vue Bits:
+- Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
+- Si un componente trae otra librería, esa librería se aprueba primero.
+- Las vistas no importan `motion-v`: solo la usan los componentes.
+- Toda animación respeta la opción de reducir el movimiento del dispositivo.
 
 ### 1.5 Conexión con el backend
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
@@ -88,6 +96,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
+- Para responder un error con un mensaje propio, el código lanza `App\Exceptions\ApiException(<código>, '<mensaje>')` y `bootstrap/app.php` lo convierte a esta forma.
 - Un error 500 nunca muestra el detalle técnico; el detalle queda en el registro del servidor.
 - No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up` y `/sanctum/csrf-cookie`.
 
@@ -265,10 +274,14 @@ app/Enums/                      valores fijos (estado de una cita, rol)
 app/Http/Controllers/Api/<Tema>/  una carpeta por tema, un controlador por funcionalidad (Auth/LoginController)
 app/Http/Controllers/Webhooks/  mensajes que llegan de WhatsApp
 app/Http/Requests/<Tema>/       validación de cada formulario, en la carpeta de su tema
+app/Rules/                      validaciones que usan varios formularios (PhoneNumber)
 app/Http/Resources/             forma del JSON que recibe el frontend
 app/Http/Middleware/            sesión y permiso por rol
 app/Models/                     una tabla = un modelo
-app/Actions/                    reglas del negocio, una clase por acción (CreateAppointment, AssignWalkIn)
+app/Actions/<Tema>/             reglas del negocio, una clase por acción (Auth/SendVerificationCode)
+app/Exceptions/                 ApiException: un error con un mensaje propio para el usuario
+app/Mail/<Tema>/<Correo>/       un correo = una carpeta con su clase y su plantilla (sección 4.4)
+app/Mail/Layout/                el marco común de los correos: encabezado, pie, piezas y colores
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
@@ -278,7 +291,7 @@ lang/es/                        textos en español de validación
 tests/Feature/Api/<Tema>/       una prueba por endpoint
 ```
 
-- El backend no tiene interfaz propia: la interfaz vive en `frontend/`. `resources/views` solo guarda plantillas de correo.
+- El backend no tiene interfaz propia: la interfaz vive en `frontend/`. Las plantillas de correo viven con su correo en `app/Mail/`; no se usa `resources/views`.
 - La sesión y los permisos se validan solo con middleware en las rutas (`auth:sanctum` y `role:<rol>`). Los controladores no revisan sesión, tokens ni roles.
 
 ### 4.3 Nombres
@@ -292,6 +305,40 @@ tests/Feature/Api/<Tema>/       una prueba por endpoint
 | Composables | `use<Algo>.js` | `useLenis.js` |
 | Carpetas | minúsculas, en inglés | `components/categories/` |
 | Backend | convenciones de Laravel: modelo en singular, tabla en plural | `Service` → `services` |
+
+### 4.4 Correos
+
+Todos los correos comparten un marco (encabezado con la marca, tarjeta y pie) y cada correo tiene su propia carpeta con todo lo suyo.
+
+```
+app/Mail/
+├─ Layout/                    marco común: html/, text/ y html/themes/kortesitos.css
+└─ <Tema>/                    Auth, Workers…
+   └─ <Correo>/               VerificationCode, PasswordReset…
+      ├─ <Correo>Mail.php     asunto y datos
+      └─ template.blade.php   el texto del correo, en Markdown
+```
+
+- Un correo nuevo se crea en dos pasos:
+  1. `php artisan make:mail <Tema>/<Correo>/<Correo>Mail` crea la clase en su carpeta.
+  2. En esa misma carpeta se crea `template.blade.php`, y la clase lo usa con `markdown: 'emails::<Tema>.<Correo>.template'`.
+- La plantilla usa el marco `<x-mail::message>` y sus piezas: `button` (la acción principal), `code` (un código o una contraseña temporal), `panel` (un dato destacado), `table` y `subcopy` (la nota final). No lleva HTML propio ni colores: el aspecto vive en `app/Mail/Layout/`.
+- El asunto y los textos van en español. Cada correo dice una sola cosa y tiene una sola acción principal.
+- Los correos de seguridad (códigos y contraseñas) dicen cuánto dura lo que envían y terminan con «Si no pediste esto, puedes ignorar este correo».
+- El plan gratuito de Brevo envía 300 correos al día. Antes de agregar un correo, se calcula cuántos enviará al día.
+
+| Correo | Carpeta | Ticket |
+|---|---|---|
+| Código de verificación | `app/Mail/Auth/VerificationCode/` | RQ-02 |
+| Recuperar la contraseña | `app/Mail/Auth/PasswordReset/` | RQ-02 |
+| Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
+| Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+
+### 4.5 Imágenes
+
+- En R2 solo se guardan imágenes WebP.
+- El administrador puede subir JPG, PNG o WebP: el servidor reduce la imagen al tamaño máximo de su tipo y la convierte a WebP con calidad 80 % antes de guardarla.
+- Las imágenes de los correos van en PNG o JPG, porque algunos programas de correo no muestran WebP.
 
 ---
 
