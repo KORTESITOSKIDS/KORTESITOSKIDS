@@ -29,7 +29,8 @@ import { onMounted, onUnmounted, ref } from 'vue'
 const emit = defineEmits(['credential'])
 const button = ref(null)
 const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
-const status = ref(clientId ? 'Cargando acceso con Google…' : 'El acceso con Google aún no está disponible.')
+const loading = ref(Boolean(clientId))
+const status = ref(clientId ? '' : 'El acceso con Google aún no está disponible.')
 let observer
 
 onMounted(async () => {
@@ -60,7 +61,7 @@ onMounted(async () => {
         locale: 'es',
         width,
       })
-      status.value = ''
+      loading.value = false
     }
 
     render()
@@ -72,6 +73,7 @@ onMounted(async () => {
     })
     observer.observe(button.value)
   } catch {
+    loading.value = false
     status.value = 'No se pudo cargar el acceso con Google.'
   }
 })
@@ -80,8 +82,17 @@ onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
-  <div>
+  <div class="relative flex min-h-10 w-full items-center justify-center">
     <div ref="button" class="flex w-full justify-center"></div>
-    <p v-if="status" role="status" class="text-center text-sm text-ink-soft">{{ status }}</p>
+    <div
+      v-if="loading"
+      role="status"
+      class="absolute inset-0 mx-auto max-w-100 rounded-full bg-primary-soft motion-safe:animate-pulse"
+    >
+      <span class="sr-only">Cargando acceso con Google…</span>
+    </div>
+    <p v-else-if="status" role="status" class="absolute inset-0 flex items-center justify-center text-center text-sm text-ink-soft">
+      {{ status }}
+    </p>
   </div>
 </template>

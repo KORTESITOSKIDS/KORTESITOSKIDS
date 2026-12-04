@@ -42,7 +42,7 @@ import StripeDivider from '@/components/layout/StripeDivider.vue'
         </RouterLink>
       </div>
 
-      <main class="flex flex-1 items-center justify-center px-4 pt-4 pb-12 md:px-6 lg:px-12">
+      <main class="flex flex-1 items-start justify-center px-4 pt-4 pb-12 md:px-6 lg:px-12 lg:pt-12">
         <div class="w-full max-w-md">
           <RouterView />
         </div>
