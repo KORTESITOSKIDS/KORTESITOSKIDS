@@ -29,7 +29,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 ## Cómo trabajar
 
 - Preguntas sobre el código: si `LOCAL.md` indica que graphify está instalado, usar primero el grafo (`graphify query "<pregunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concepto>"`) y luego abrir los archivos. El grafo puede estar desactualizado: confirmar contra el código antes de afirmar algo. Si graphify no está instalado, buscar directamente en los archivos.
-- Después de modificar código, si graphify está instalado, correr `graphify update .`.
+- El grafo se actualiza solo cuando el usuario aprueba el cambio: nunca con cambios que aún no ha aprobado. Si graphify está instalado, correr `graphify update .` para el código y, si cambiaron documentos o imágenes, la actualización completa (`/graphify --update`) donde el agente la tenga.
 - Antes de crear o modificar cualquier componente visual, leer `styles.md` y aplicarlo.
 - Si algo incumple una regla de `rules.md`, en el código que lees o en lo que te piden, avísale al trabajador antes de seguir: qué regla, en qué archivo y línea, y cómo se corrige. No escribes código que incumpla una regla aunque te lo pidan: cambiar una regla se acuerda en equipo y se escribe en `rules.md`.
 - Base de datos: cada vez que se cree o modifique una tabla, hacer esto antes de crear la migración:
