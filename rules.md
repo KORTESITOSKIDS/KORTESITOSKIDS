@@ -88,6 +88,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
+- Para responder un error con un mensaje propio, el código lanza `App\Exceptions\ApiException(<código>, '<mensaje>')` y `bootstrap/app.php` lo convierte a esta forma.
 - Un error 500 nunca muestra el detalle técnico; el detalle queda en el registro del servidor.
 - No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up` y `/sanctum/csrf-cookie`.
 
@@ -268,7 +269,8 @@ app/Http/Requests/<Tema>/       validación de cada formulario, en la carpeta de
 app/Http/Resources/             forma del JSON que recibe el frontend
 app/Http/Middleware/            sesión y permiso por rol
 app/Models/                     una tabla = un modelo
-app/Actions/                    reglas del negocio, una clase por acción (CreateAppointment, AssignWalkIn)
+app/Actions/<Tema>/             reglas del negocio, una clase por acción (Auth/SendVerificationCode)
+app/Exceptions/                 ApiException: un error con un mensaje propio para el usuario
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
