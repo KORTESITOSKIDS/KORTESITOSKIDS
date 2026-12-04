@@ -274,6 +274,7 @@ app/Enums/                      valores fijos (estado de una cita, rol)
 app/Http/Controllers/Api/<Tema>/  una carpeta por tema, un controlador por funcionalidad (Auth/LoginController)
 app/Http/Controllers/Webhooks/  mensajes que llegan de WhatsApp
 app/Http/Requests/<Tema>/       validación de cada formulario, en la carpeta de su tema
+app/Rules/                      validaciones que usan varios formularios (PhoneNumber)
 app/Http/Resources/             forma del JSON que recibe el frontend
 app/Http/Middleware/            sesión y permiso por rol
 app/Models/                     una tabla = un modelo
