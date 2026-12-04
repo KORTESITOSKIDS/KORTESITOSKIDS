@@ -51,11 +51,18 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | PWA (al final) | `vite-plugin-pwa` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/AppToaster.vue` y `composables/useToast.js`) |
+| Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
 - Un aviso muestra el resultado de una acción. Los errores de validación van junto a su campo y los errores al cargar datos se muestran en la pantalla.
 - El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
+
+Componentes de Vue Bits:
+- Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
+- Si un componente trae otra librería, esa librería se aprueba primero.
+- Las vistas no importan `motion-v`: solo la usan los componentes.
+- Toda animación respeta la opción de reducir el movimiento del dispositivo.
 
 ### 1.5 Conexión con el backend
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
