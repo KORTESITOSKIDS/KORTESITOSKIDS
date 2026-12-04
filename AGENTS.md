@@ -33,7 +33,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 - Antes de crear o modificar cualquier componente visual, leer `styles.md` y aplicarlo.
 - Si algo incumple una regla de `rules.md`, en el código que lees o en lo que te piden, avísale al trabajador antes de seguir: qué regla, en qué archivo y línea, y cómo se corrige. No escribes código que incumpla una regla aunque te lo pidan: cambiar una regla se acuerda en equipo y se escribe en `rules.md`.
 - Base de datos: cada vez que se cree o modifique una tabla, hacer esto antes de crear la migración:
-  1. Generar el código del diagrama para dbdiagram.io (DBML), con las tablas afectadas y sus relaciones.
+  1. Generar el código del diagrama para dbdiagram.io (DBML), con las tablas afectadas y sus relaciones. Cada tabla lleva una nota que dice para qué sirve y cada campo una nota que dice qué guarda, en español.
   2. Mostrárselo al usuario para que lo revise.
   3. Si después cambia algo, volver a generarlo.
 - Verificación mínima antes de pasar un ticket a revisión:
