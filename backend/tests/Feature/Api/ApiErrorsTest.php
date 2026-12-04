@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Api;
 
+use App\Exceptions\ApiException;
+use App\Http\Responses\ApiResponse;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +21,24 @@ class ApiErrorsTest extends TestCase
         Route::middleware('api')->get('/api/test/too-large', fn () => throw new PostTooLargeException);
         Route::middleware('api')->get('/api/test/maintenance', fn () => abort(503));
         Route::middleware('api')->get('/api/test/crash', fn () => throw new RuntimeException('secret database detail'));
+        Route::middleware('api')->get('/api/test/custom', fn () => throw new ApiException(409, 'Ese horario ya no está disponible.'));
+        Route::middleware('api')->get('/api/test/response', fn () => throw new HttpResponseException(
+            ApiResponse::error('Hiciste demasiados registros hoy. Inténtalo mañana.', 429),
+        ));
+    }
+
+    public function test_an_action_can_use_its_own_message(): void
+    {
+        $this->getJson('/api/test/custom')
+            ->assertConflict()
+            ->assertExactJson(['success' => false, 'message' => 'Ese horario ya no está disponible.', 'code' => 409]);
+    }
+
+    public function test_a_prepared_response_passes_through(): void
+    {
+        $this->getJson('/api/test/response')
+            ->assertStatus(429)
+            ->assertJsonPath('message', 'Hiciste demasiados registros hoy. Inténtalo mañana.');
     }
 
     public function test_unknown_route_answers_404(): void

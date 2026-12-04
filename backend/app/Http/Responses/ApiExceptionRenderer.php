@@ -2,9 +2,11 @@
 
 namespace App\Http\Responses;
 
+use App\Exceptions\ApiException;
 use Illuminate\Auth\AuthenticationException;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Throwable;
@@ -23,14 +25,22 @@ class ApiExceptionRenderer
         503 => 'Estamos en mantenimiento. Vuelve en unos minutos.',
     ];
 
-    public static function render(Throwable $e): JsonResponse
+    public static function render(Throwable $e): Response
     {
+        if ($e instanceof HttpResponseException) {
+            return $e->getResponse();
+        }
+
         if ($e instanceof ValidationException) {
             return ApiResponse::error($e->validator->errors()->first(), 422, $e->errors());
         }
 
         if ($e instanceof AuthenticationException) {
             return ApiResponse::error(self::MESSAGES[401], 401);
+        }
+
+        if ($e instanceof ApiException) {
+            return ApiResponse::error($e->getMessage(), $e->getStatusCode());
         }
 
         if ($e instanceof MethodNotAllowedHttpException) {
