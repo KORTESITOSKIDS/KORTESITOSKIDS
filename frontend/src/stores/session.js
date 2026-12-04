@@ -6,6 +6,9 @@ export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
   const restoreError = ref('')
   const loggingOut = ref(false)
+  const verification = ref(null)
+  const verificationLoading = ref(false)
+  const verificationError = ref('')
   const isAdmin = computed(() => user.value?.role === 'admin')
   const isWorker = computed(() => user.value?.role === 'worker')
   let restored = false
@@ -32,21 +35,62 @@ export const useSessionStore = defineStore('session', () => {
     await restoreRequest
   }
 
+  function applyAuthResult(data) {
+    if (data?.verification) {
+      setVerification(data.verification)
+      return true
+    }
+    user.value = data
+    restored = true
+    return false
+  }
+
   async function login(email, password) {
     await restoreRequest
     restoreError.value = ''
     const { data, message } = await authService.login(email, password)
-    user.value = data
-    restored = true
-    return message
+    return { message, needsVerification: applyAuthResult(data) }
   }
 
   async function register(account) {
     await restoreRequest
     restoreError.value = ''
     const { data, message } = await authService.register(account)
+    return { message, needsVerification: applyAuthResult(data) }
+  }
+
+  function setVerification(data) {
+    verification.value = {
+      email: data.email,
+      limitReached: data.resend_in === null,
+      resendAvailableAt: Date.now() + (data.resend_in ?? 0) * 1000,
+    }
+  }
+
+  async function loadVerification() {
+    verificationLoading.value = true
+    verificationError.value = ''
+    try {
+      const { data } = await authService.verification()
+      setVerification(data)
+    } catch (error) {
+      verification.value = null
+      if (error.status !== 404) verificationError.value = error.message
+    } finally {
+      verificationLoading.value = false
+    }
+  }
+
+  async function verifyEmail(code) {
+    const { data, message } = await authService.verifyEmail(code)
     user.value = data
     restored = true
+    return message
+  }
+
+  async function resendVerificationCode() {
+    const { data, message } = await authService.resendVerificationCode()
+    setVerification(data)
     return message
   }
 
@@ -65,5 +109,21 @@ export const useSessionStore = defineStore('session', () => {
     window.location.replace('/')
   }
 
-  return { user, isAdmin, isWorker, restoreError, loggingOut, restore, login, register, logout }
+  return {
+    user,
+    isAdmin,
+    isWorker,
+    restoreError,
+    loggingOut,
+    verification,
+    verificationLoading,
+    verificationError,
+    restore,
+    login,
+    register,
+    logout,
+    loadVerification,
+    verifyEmail,
+    resendVerificationCode,
+  }
 })

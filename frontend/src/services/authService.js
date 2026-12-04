@@ -18,3 +18,15 @@ export async function me() {
 export async function logout() {
   return apiClient.delete(API_ENDPOINTS.auth.logout)
 }
+
+export async function verification() {
+  return apiClient.get(API_ENDPOINTS.auth.verification)
+}
+
+export async function verifyEmail(code) {
+  return apiClient.post(API_ENDPOINTS.auth.verification, { code })
+}
+
+export async function resendVerificationCode() {
+  return apiClient.post(API_ENDPOINTS.auth.verificationCode)
+}

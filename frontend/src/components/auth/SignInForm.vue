@@ -46,9 +46,13 @@ async function signIn(event) {
 
   submitting.value = true
   try {
-    const message = await session.login(address, password.value)
+    const { message, needsVerification } = await session.login(address, password.value)
     toast.success(message)
-    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+    await router.replace(
+      needsVerification
+        ? { name: 'verify-email', query: route.query }
+        : routeAfterAuth(session.user, route.query.returnTo, router),
+    )
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (!Object.keys(fieldErrors.value).length) error.value = cause.message

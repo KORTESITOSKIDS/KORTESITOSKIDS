@@ -50,9 +50,14 @@ async function submit(event) {
 
   submitting.value = true
   try {
-    const message = await session.register({ ...form.value, phone: form.value.phone.replace(/[\s-]/g, '') })
+    const account = { ...form.value, phone: form.value.phone.replace(/[\s-]/g, '') }
+    const { message, needsVerification } = await session.register(account)
     toast.success(message)
-    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+    await router.replace(
+      needsVerification
+        ? { name: 'verify-email', query: route.query }
+        : routeAfterAuth(session.user, route.query.returnTo, router),
+    )
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (!Object.keys(fieldErrors.value).length) error.value = cause.message
