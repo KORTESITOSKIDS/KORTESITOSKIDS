@@ -1,3 +1,5 @@
+@props(['title' => null])
+
 <x-mail::layout>
     <x-slot:header>
         <x-mail::header :url="config('app.frontend_url')">
@@ -5,6 +7,10 @@
         </x-mail::header>
     </x-slot:header>
 
+    @if ($title)
+        {{ $title }}
+
+    @endif
     {{ $slot }}
 
     @isset($subcopy)

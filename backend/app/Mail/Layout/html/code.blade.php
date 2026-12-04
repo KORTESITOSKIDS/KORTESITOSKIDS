@@ -4,4 +4,9 @@
 {{ $slot }}
 </td>
 </tr>
+@isset($expiry)
+<tr>
+<td class="code-expiry"><span aria-hidden="true">◷</span> {{ $expiry }}</td>
+</tr>
+@endisset
 </table>

@@ -13,7 +13,7 @@ class VerificationCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Tu código de verificación de Kortesitos Kids');
+        return new Envelope(subject: 'Confirma tu correo en Kortesitos Kids');
     }
 
     public function content(): Content

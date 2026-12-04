@@ -115,6 +115,15 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    'assets' => [
+        'brand_logo' => 'about/logos/icon.webp',
+        'designs' => [
+            'verification' => [
+                'banner' => 'emails/register/banner-white.webp',
+            ],
+        ],
+    ],
+
     'markdown' => [
         'theme' => 'kortesitos',
 

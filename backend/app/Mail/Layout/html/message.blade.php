@@ -1,9 +1,78 @@
+@props(['design' => null, 'title' => null, 'preheader' => null])
+
+@php
+    $mediaUrl = rtrim((string) config('filesystems.disks.s3.url'), '/');
+    $assetUrl = static fn (?string $path): ?string => $path && str_starts_with($mediaUrl, 'https://')
+        ? $mediaUrl.'/'.ltrim($path, '/')
+        : null;
+    $logoUrl = $assetUrl(config('mail.assets.brand_logo'));
+    $designAssets = $design ? config('mail.assets.designs.'.$design, []) : [];
+    $bannerUrl = !isset($header) ? $assetUrl($designAssets['banner'] ?? null) : null;
+    $coverUrl = $assetUrl($designAssets['cover'] ?? null);
+@endphp
+
 <x-mail::layout>
+<x-slot:head>
+<style>
+@font-face {
+    font-family: Fredoka;
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89XgHPyh.woff2') format('woff2');
+}
+</style>
+</x-slot:head>
+
 <x-slot:header>
-<x-mail::header :url="config('app.frontend_url')">
+@if ($preheader)
+<tr class="mail-preheader" aria-hidden="true">
+<td>{{ $preheader }}</td>
+</tr>
+@endif
+@isset($header)
+{!! $header !!}
+@else
+<tr>
+<td align="center" class="mail-banner">
+<table class="inner-body mail-brand-panel" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
+@if ($bannerUrl)
+<tr>
+<td class="mail-banner-header">
+<h1 class="mail-banner-heading">
+<a href="{{ config('app.frontend_url') }}">
+<img src="{{ $bannerUrl }}" width="570" alt="{{ config('app.name') }}{{ $title ? '. '.$title : '' }}" class="mail-banner-image">
+</a>
+</h1>
+</td>
+</tr>
+@else
+<tr>
+<td class="mail-brand">
+<a href="{{ config('app.frontend_url') }}">
+@if ($logoUrl)
+<img src="{{ $logoUrl }}" width="188" height="44" alt="{{ config('app.name') }}" class="mail-logo">
+@else
 {{ config('app.name') }}
-</x-mail::header>
+@endif
+</a>
+</td>
+</tr>
+@endif
+@if ($coverUrl && !$bannerUrl)
+<tr>
+<td><img src="{{ $coverUrl }}" width="570" alt="" class="mail-banner-image"></td>
+</tr>
+@endif
+</table>
+</td>
+</tr>
+@endisset
 </x-slot:header>
+
+@if ($title && !$bannerUrl)
+<h1>{{ $title }}</h1>
+@endif
 
 {!! $slot !!}
 

@@ -1,15 +1,14 @@
-<x-mail::message>
-# Tu código de verificación
-
-Escribe este código en la app para confirmar tu correo:
+<x-mail::message design="verification" title="Confirma tu correo" preheader="Usa este código para completar tu registro.">
+Escribe este código en la app.
 
 <x-mail::code>
 {{ $code }}
+<x-slot:expiry>
+Vence en {{ $minutes }} minutos.
+</x-slot:expiry>
 </x-mail::code>
 
-El código vence en {{ $minutes }} minutos.
-
 <x-slot:subcopy>
-Si no pediste este código, puedes ignorar este correo.
+Si no solicitaste este código, puedes ignorar este correo.
 </x-slot:subcopy>
 </x-mail::message>
