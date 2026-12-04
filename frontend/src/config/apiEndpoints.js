@@ -13,4 +13,7 @@ export const API_ENDPOINTS = {
     verification: '/auth/verification',
     verificationCode: '/auth/verification/code',
   },
+  countries: {
+    list: '/countries',
+  },
 }

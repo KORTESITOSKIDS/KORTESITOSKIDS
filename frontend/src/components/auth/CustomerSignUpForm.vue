@@ -1,31 +1,60 @@
 <script setup>
-import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useCountryStore } from '@/stores/country'
 import { useSessionStore } from '@/stores/session'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
+import { digitsHint, fitsCountry } from '@/lib/phone'
 import AppButton from '@/components/ui/AppButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import PhoneField from '@/components/ui/PhoneField.vue'
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
 import PasswordField from '@/components/auth/PasswordField.vue'
 
 const session = useSessionStore()
+const countryStore = useCountryStore()
+const { countries, loading: countriesLoading, error: countriesError, defaultCountry } = storeToRefs(countryStore)
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
-const form = ref({ name: '', phone: '', email: '', password: '', password_confirmation: '', terms: false })
+const form = ref({
+  name: '',
+  phone_country_id: null,
+  phone: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+  terms: false,
+})
 const submitting = ref(false)
 const error = ref('')
 const fieldErrors = ref({})
+const phoneError = computed(() => fieldErrors.value.phone_country_id?.[0] ?? fieldErrors.value.phone?.[0] ?? '')
+
+countryStore.load()
+watch(
+  defaultCountry,
+  (country) => {
+    form.value.phone_country_id ??= country?.id ?? null
+  },
+  { immediate: true },
+)
+
+function clearPhoneErrors() {
+  delete fieldErrors.value.phone_country_id
+  delete fieldErrors.value.phone
+}
 
 function validate(fields) {
-  const { name, phone, email, password, password_confirmation, terms } = form.value
+  const { name, phone_country_id, phone, email, password, password_confirmation, terms } = form.value
+  const country = countries.value.find((item) => item.id === phone_country_id)
   const errors = {}
 
   if (!name.trim()) errors.name = ['Escribe el nombre.']
-  if (!/^\+[1-9]\d{7,14}$/.test(phone.replace(/[\s-]/g, ''))) {
-    errors.phone = ['Escribe el WhatsApp con indicativo, por ejemplo +573001234567.']
-  }
+  if (!country) errors.phone_country_id = ['Elige el país del WhatsApp.']
+  else if (!fitsCountry(phone, country)) errors.phone = [digitsHint(country)]
   if (!email.trim()) errors.email = ['Escribe el correo.']
   else if (fields.namedItem('email').validity.typeMismatch) errors.email = ['Escribe un correo electrónico válido.']
   if (password.length < 8) errors.password = ['La contraseña debe tener al menos 8 caracteres.']
@@ -50,8 +79,7 @@ async function submit(event) {
 
   submitting.value = true
   try {
-    const account = { ...form.value, phone: form.value.phone.replace(/[\s-]/g, '') }
-    const { message, needsVerification } = await session.register(account)
+    const { message, needsVerification } = await session.register({ ...form.value })
     toast.success(message)
     await router.replace(
       needsVerification
@@ -97,21 +125,19 @@ const inputAttrs = (field) => ({
       </div>
 
       <div>
-        <label for="register-phone" class="field-label">WhatsApp</label>
-        <input
+        <PhoneField
           id="register-phone"
-          v-model="form.phone"
-          v-bind="inputAttrs('phone')"
-          class="field min-h-13 focus:border-primary"
-          type="tel"
-          name="phone"
-          autocomplete="tel"
-          placeholder="+57 300 123 4567"
-          required
-          @input="delete fieldErrors.phone"
+          v-model:country-id="form.phone_country_id"
+          v-model:number="form.phone"
+          :countries="countries"
+          :loading="countriesLoading"
+          :load-error="countriesError"
+          :error="phoneError"
+          @update:country-id="clearPhoneErrors"
+          @update:number="clearPhoneErrors"
+          @retry="countryStore.load()"
         />
-        <p v-if="!fieldErrors.phone" class="mt-1 text-sm text-ink-soft">Incluye el código de país.</p>
-        <ErrorMessage id="register-phone-error" :message="fieldErrors.phone?.[0]" class="mt-2" />
+        <ErrorMessage id="register-phone-error" :message="phoneError" class="mt-2" />
       </div>
 
       <div>
