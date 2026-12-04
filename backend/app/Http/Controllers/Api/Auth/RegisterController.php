@@ -12,7 +12,7 @@ class RegisterController extends Controller
 {
     public function register(RegisterRequest $request, RegisterClient $registerClient): JsonResponse
     {
-        $result = $registerClient->handle($request, $request->safe()->only(['name', 'email', 'phone', 'password']));
+        $result = $registerClient->handle($request, $request->safe()->only(['name', 'email', 'phone_country_id', 'phone', 'password']));
         $verification = $result['verification'];
 
         $message = match (true) {

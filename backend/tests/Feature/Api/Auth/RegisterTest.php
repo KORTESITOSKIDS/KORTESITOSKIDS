@@ -4,6 +4,7 @@ namespace Tests\Feature\Api\Auth;
 
 use App\Enums\Role;
 use App\Mail\Auth\VerificationCode\VerificationCodeMail;
+use App\Models\Country;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\MailManager;
@@ -24,12 +25,18 @@ class RegisterTest extends TestCase
         Mail::fake();
     }
 
+    private function countryId(string $isoCode): int
+    {
+        return Country::query()->where('iso_code', $isoCode)->value('id');
+    }
+
     private function validData(array $overrides = []): array
     {
         return [
             'name' => 'Ana Pérez',
             'email' => 'ana@example.com',
-            'phone' => '+57 300 123 4567',
+            'phone_country_id' => $this->countryId('CO'),
+            'phone' => '300 123 4567',
             'password' => 'secret-password',
             'password_confirmation' => 'secret-password',
             'terms' => true,
@@ -48,7 +55,8 @@ class RegisterTest extends TestCase
             ->assertJsonPath('data.verification.resend_in', 300);
 
         $user = User::query()->sole();
-        $this->assertSame('+573001234567', $user->phone);
+        $this->assertSame($this->countryId('CO'), $user->phone_country_id);
+        $this->assertSame('3001234567', $user->phone);
         $this->assertSame(Role::Client, $user->role);
         $this->assertNotNull($user->terms_accepted_at);
         $this->assertNull($user->email_verified_at);
@@ -63,6 +71,51 @@ class RegisterTest extends TestCase
             ->assertJsonPath('errors.terms.0', 'Debes aceptar la autorización de tratamiento de datos.');
 
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_registration_requires_the_whatsapp_country(): void
+    {
+        $this->postJson('/api/auth/account', $this->validData(['phone_country_id' => null]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone_country_id.0', 'Elige el país del WhatsApp.');
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_an_inactive_country_cannot_be_chosen(): void
+    {
+        Country::query()->where('iso_code', 'VE')->update(['active' => false]);
+
+        $this->postJson('/api/auth/account', $this->validData(['phone_country_id' => $this->countryId('VE')]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone_country_id.0', 'Ese país no está disponible.');
+    }
+
+    public function test_the_number_must_have_the_digits_of_its_country(): void
+    {
+        $this->postJson('/api/auth/account', $this->validData(['phone' => '300 123 456']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'El número de Colombia tiene 10 dígitos.');
+
+        $this->postJson('/api/auth/account', $this->validData(['phone_country_id' => $this->countryId('PE'), 'phone' => '1234567']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'El número de Perú tiene entre 8 y 9 dígitos.');
+
+        $this->postJson('/api/auth/account', $this->validData(['phone' => '+57 300 123 4567']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'Escribe solo los números del WhatsApp.');
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_a_number_of_another_country_is_saved_with_its_country(): void
+    {
+        $this->postJson('/api/auth/account', $this->validData(['phone_country_id' => $this->countryId('EC'), 'phone' => '98 765 4321']))
+            ->assertCreated();
+
+        $user = User::query()->sole();
+        $this->assertSame($this->countryId('EC'), $user->phone_country_id);
+        $this->assertSame('987654321', $user->phone);
     }
 
     public function test_email_cannot_be_registered_twice(): void
@@ -134,13 +187,6 @@ class RegisterTest extends TestCase
         $this->postJson('/api/auth/account', $this->validData(['email' => 'ana21@example.com']))
             ->assertStatus(429)
             ->assertJsonPath('message', 'Hiciste demasiados registros hoy. Inténtalo mañana.');
-    }
-
-    public function test_phone_needs_country_code(): void
-    {
-        $this->postJson('/api/auth/account', $this->validData(['phone' => '3001234567']))
-            ->assertUnprocessable()
-            ->assertJsonPath('errors.phone.0', 'Escribe el WhatsApp con indicativo, por ejemplo +573001234567.');
     }
 
     public function test_nobody_can_register_as_admin(): void

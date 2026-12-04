@@ -14,7 +14,12 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role->value,
-            'phone' => $this->phone,
+            'phone' => $this->phone === null ? null : [
+                'country_id' => $this->phone_country_id,
+                'iso_code' => $this->phoneCountry?->iso_code,
+                'dial_code' => $this->phoneCountry?->dial_code,
+                'number' => $this->phone,
+            ],
             'gender' => $this->gender?->value,
             'avatar' => $this->avatar,
         ];

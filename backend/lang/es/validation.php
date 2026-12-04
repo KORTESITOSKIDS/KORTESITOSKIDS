@@ -12,7 +12,11 @@ return [
     'unique' => ':Attribute ya está registrado.',
 
     'custom' => [
-        'phone' => ['regex' => 'Escribe el WhatsApp con indicativo, por ejemplo +573001234567.'],
+        'phone_country_id' => [
+            'required' => 'Elige el país del WhatsApp.',
+            'integer' => 'Elige el país del WhatsApp.',
+            'exists' => 'Ese país no está disponible.',
+        ],
     ],
 
     'attributes' => [
