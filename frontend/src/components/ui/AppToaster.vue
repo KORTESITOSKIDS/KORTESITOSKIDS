@@ -32,5 +32,11 @@ const toastOptions = {
 </script>
 
 <template>
-  <Toaster position="top-center" :icons="icons" :toast-options="toastOptions" :visible-toasts="3" />
+  <Toaster
+    position="bottom-right"
+    :mobile-offset="{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }"
+    :icons="icons"
+    :toast-options="toastOptions"
+    :visible-toasts="3"
+  />
 </template>
