@@ -1,52 +1,53 @@
 <script setup>
-import { ref } from 'vue'
+import { PhEnvelopeSimple } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
+import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
+import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/AppButton.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import TextField from '@/components/ui/TextField.vue'
 import PasswordField from '@/components/auth/PasswordField.vue'
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
 
 const session = useSessionStore()
+const { restoreError } = storeToRefs(session)
+const { reportErrors } = useFormErrors()
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
+const form = ref(null)
 const email = ref('')
 const password = ref('')
 const submitting = ref(false)
-const error = ref('')
 const fieldErrors = ref({})
 
-async function signIn(event) {
+watch(restoreError, (message) => message && toast.error(message), { immediate: true })
+
+function validate() {
+  const found = {}
+
+  if (!email.value.trim()) found.email = ['Escribe el correo.']
+  else if (form.value.elements.namedItem('email').validity.typeMismatch) {
+    found.email = ['Escribe un correo electrónico válido.']
+  }
+  if (!password.value.trim()) found.password = ['Escribe la contraseña.']
+
+  return found
+}
+
+async function signIn() {
   if (submitting.value) return
 
-  error.value = ''
-  const address = email.value.trim()
-  const fields = event.currentTarget.elements
-  const emailInput = fields.namedItem('email')
-  const errors = {}
-
-  if (!address) {
-    errors.email = ['Escribe el correo.']
-  } else if (emailInput.validity.typeMismatch) {
-    errors.email = ['Escribe un correo electrónico válido.']
-  }
-  if (!password.value.trim()) {
-    errors.password = ['Escribe la contraseña.']
-  }
-
-  fieldErrors.value = errors
-  if (errors.email || errors.password) {
-    const firstInvalidInput = errors.email ? emailInput : fields.namedItem('password')
-    firstInvalidInput.focus()
-    return
-  }
+  fieldErrors.value = validate()
+  if (hasErrors(fieldErrors.value)) return reportErrors(fieldErrors.value, form.value)
 
   submitting.value = true
   try {
-    const { message, needsVerification } = await session.login(address, password.value)
+    const { message, needsVerification } = await session.login(email.value.trim(), password.value)
     toast.success(message)
     await router.replace(
       needsVerification
@@ -55,50 +56,42 @@ async function signIn(event) {
     )
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
-    if (!Object.keys(fieldErrors.value).length) error.value = cause.message
+    if (hasErrors(fieldErrors.value)) reportErrors(fieldErrors.value, form.value, { message: cause.message })
+    else toast.error(cause.message)
   } finally {
     submitting.value = false
   }
-}
-
-function showGoogleUnavailable() {
-  fieldErrors.value = {}
-  error.value = 'El acceso con Google aún no está disponible.'
 }
 </script>
 
 <template>
   <div class="space-y-5">
-    <form class="space-y-4" :aria-busy="submitting" novalidate @submit.prevent="signIn">
-      <div>
-        <label for="login-email" class="field-label">Correo electrónico</label>
-        <input
-          id="login-email"
-          v-model="email"
-          class="field min-h-13 focus:border-primary"
-          :aria-invalid="fieldErrors.email?.length ? 'true' : undefined"
-          :aria-describedby="fieldErrors.email?.length ? 'login-email-error' : undefined"
-          type="email"
-          name="email"
-          autocomplete="username"
-          required
-          @input="delete fieldErrors.email"
-        />
-        <ErrorMessage id="login-email-error" :message="fieldErrors.email?.[0]" class="mt-2" />
-      </div>
+    <form ref="form" class="space-y-4" :aria-busy="submitting" novalidate @submit.prevent="signIn">
+      <TextField
+        id="login-email"
+        v-model="email"
+        label="Correo electrónico"
+        :icon="PhEnvelopeSimple"
+        :error="fieldErrors.email?.[0]"
+        type="email"
+        name="email"
+        autocomplete="username"
+        inputmode="email"
+        enterkeyhint="next"
+        placeholder="tucorreo@ejemplo.com"
+        required
+        @input="delete fieldErrors.email"
+      />
 
-      <div>
-        <PasswordField
-          id="login-password"
-          v-model="password"
-          autocomplete="current-password"
-          :error="fieldErrors.password?.[0]"
-          @update:model-value="delete fieldErrors.password"
-        />
-        <ErrorMessage id="login-password-error" :message="fieldErrors.password?.[0]" class="mt-2" />
-      </div>
-
-      <ErrorMessage :message="error || session.restoreError" />
+      <PasswordField
+        id="login-password"
+        v-model="password"
+        autocomplete="current-password"
+        placeholder="Escribe tu contraseña"
+        enterkeyhint="go"
+        :error="fieldErrors.password?.[0]"
+        @update:model-value="delete fieldErrors.password"
+      />
 
       <AppButton block type="submit" :disabled="submitting" class="disabled:opacity-60">
         {{ submitting ? 'Entrando…' : 'Iniciar sesión' }}
@@ -111,6 +104,6 @@ function showGoogleUnavailable() {
       <span class="flex-1 border-t border-border"></span>
     </div>
 
-    <GoogleSignInButton @credential="showGoogleUnavailable" />
+    <GoogleSignInButton @credential="toast.info('El acceso con Google aún no está disponible.')" />
   </div>
 </template>

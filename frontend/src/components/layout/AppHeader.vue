@@ -1,16 +1,16 @@
 <script setup>
 import { PhSignIn, PhSignOut, PhUserCircle } from '@phosphor-icons/vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
 import { useSessionStore } from '@/stores/session'
+import { useToast } from '@/composables/useToast'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const route = useRoute()
 const session = useSessionStore()
-const logoutError = ref('')
+const toast = useToast()
 
 const account = computed(() => {
   if (session.isAdmin) return { to: '/admin', label: 'Mi panel', icon: PhUserCircle }
@@ -21,11 +21,10 @@ const account = computed(() => {
 })
 
 async function logout() {
-  logoutError.value = ''
   try {
     await session.logout()
   } catch (error) {
-    logoutError.value = error.message
+    toast.error(error.message)
   }
 }
 </script>
@@ -73,6 +72,5 @@ async function logout() {
       </div>
     </div>
     <StripeDivider />
-    <ErrorMessage :message="logoutError" class="mx-4 mt-2" />
   </header>
 </template>

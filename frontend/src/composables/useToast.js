@@ -4,12 +4,13 @@ const UNEXPECTED_ERROR = 'Ocurrió un error inesperado.'
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 
+// options.action = { label, onClick } shows a button inside the toast (retry, go to login…).
 export function useToast() {
   return {
-    success: (message) => toast.success(message, { duration: 3000 }),
-    error: (message) => toast.error(message || UNEXPECTED_ERROR, { duration: 6000 }),
-    info: (message) => toast.info(message, { duration: 4000 }),
-    warning: (message) => toast.warning(message, { duration: 5000 }),
+    success: (message, options) => toast.success(message, { duration: 3000, ...options }),
+    error: (message, options) => toast.error(message || UNEXPECTED_ERROR, { duration: 6000, ...options }),
+    info: (message, options) => toast.info(message, { duration: 4000, ...options }),
+    warning: (message, options) => toast.warning(message, { duration: 5000, ...options }),
     promise: (promise, { loading, success, error }) =>
       toast.promise(promise, {
         loading,
