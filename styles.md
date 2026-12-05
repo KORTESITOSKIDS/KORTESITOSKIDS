@@ -68,6 +68,7 @@ Direction: **magenta** as the primary color (the pink of the "K" and "Kids" on t
 | `--color-sky` | `#3DA9FC` | Info tags, secondary highlights |
 | `--color-lime` | `#7ED321` | Fun accents, progress |
 | `--color-orange` | `#FF8A1F` | Promotions, attention-grabbing tags |
+| `--color-whatsapp` | `#25D366` | WhatsApp logo only (its official color). Never for text, buttons or states |
 
 ### 2.2 Base
 
@@ -188,6 +189,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
   --color-sky: #3DA9FC;
   --color-lime: #7ED321;
   --color-orange: #FF8A1F;
+  --color-whatsapp: #25D366;
 
   /* Base */
   --color-bg: #FFF6FA;
@@ -246,6 +248,7 @@ npm install @phosphor-icons/vue
 - Variants: `regular` by default; `fill` for the active tab and for states (confirmed, cancelled, error); `duotone` inside the soft circles of the service row.
 - Size: 24 px by default, 20 px inside buttons and tags.
 - Color: `primary` for active icons, `ink-soft` for inactive ones. Green and red only for the confirmed and cancelled/error states.
+- Exception: brand logos keep their official color. The WhatsApp logo uses `whatsapp`, always, also inside fields.
 - An icon never stands alone on an important button: it comes with text (accessibility).
 - Phosphor has no comb or razor icon. For those services use another icon (paint-brush, sparkle) or a real photo supplied by the owner.
 
