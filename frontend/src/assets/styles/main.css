@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import './variables.css';
+@import '@fontsource/fredoka/700.css';
+@import './startup.css';
 
 @layer base {
   html {
