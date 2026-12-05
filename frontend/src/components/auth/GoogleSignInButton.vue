@@ -21,6 +21,32 @@ function loadGoogleIdentity() {
 
   return scriptReady
 }
+
+const BUTTON_TIMEOUT_MS = 4000
+
+// Google draws the button in its own iframe: keep the skeleton until that iframe loads.
+function buttonLoaded(container) {
+  return new Promise((resolve) => {
+    let observer
+    const done = () => {
+      clearTimeout(timer)
+      observer?.disconnect()
+      resolve()
+    }
+    const timer = setTimeout(done, BUTTON_TIMEOUT_MS)
+    const watch = (frame) => frame.addEventListener('load', done, { once: true })
+    const frame = container.querySelector('iframe')
+    if (frame) return watch(frame)
+
+    observer = new MutationObserver(() => {
+      const added = container.querySelector('iframe')
+      if (!added) return
+      observer.disconnect()
+      watch(added)
+    })
+    observer.observe(container, { childList: true, subtree: true })
+  })
+}
 </script>
 
 <script setup>
@@ -61,10 +87,13 @@ onMounted(async () => {
         locale: 'es',
         width,
       })
-      loading.value = false
     }
 
     render()
+    await buttonLoaded(button.value)
+    loading.value = false
+    if (!button.value) return
+
     let lastWidth = button.value.clientWidth
     observer = new ResizeObserver(() => {
       if (!button.value || lastWidth === button.value.clientWidth) return
@@ -83,7 +112,11 @@ onUnmounted(() => observer?.disconnect())
 
 <template>
   <div class="relative flex min-h-10 w-full items-center justify-center">
-    <div ref="button" class="flex w-full justify-center"></div>
+    <div
+      ref="button"
+      class="flex w-full justify-center transition-opacity duration-200 motion-reduce:transition-none"
+      :class="loading ? 'opacity-0' : 'opacity-100'"
+    ></div>
     <div
       v-if="loading"
       role="status"
