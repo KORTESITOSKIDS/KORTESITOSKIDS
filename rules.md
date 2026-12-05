@@ -59,6 +59,9 @@ Avisos:
 - Toda respuesta al usuario (resultados, errores de validación y errores al cargar) se muestra solo con un aviso. Un intento con errores muestra un solo aviso que resume qué falta; cada campo con error se marca con borde rojo, recibe el foco y lleva su texto oculto para lectores de pantalla. No se usan cajas, badges ni alertas propias.
 - El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
 
+Ventanas:
+- Toda ventana emergente se muestra solo con `components/ui/BottomSheet.vue`: desde abajo en el celular y centrada en el computador. Cada pantalla solo le pone su contenido.
+
 Componentes de Vue Bits:
 - Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
 - Si un componente trae otra librería, esa librería se aprueba primero.
