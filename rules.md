@@ -56,8 +56,11 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
-- Un aviso muestra el resultado de una acción. Los errores de validación van junto a su campo y los errores al cargar datos se muestran en la pantalla.
+- Toda respuesta al usuario (resultados, errores de validación y errores al cargar) se muestra solo con un aviso. Un intento con errores muestra un solo aviso que resume qué falta; cada campo con error se marca con borde rojo, recibe el foco y lleva su texto oculto para lectores de pantalla. No se usan cajas, badges ni alertas propias.
 - El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
+
+Ventanas:
+- Toda ventana emergente se muestra solo con `components/ui/BottomSheet.vue`: desde abajo en el celular y centrada en el computador. Cada pantalla solo le pone su contenido.
 
 Componentes de Vue Bits:
 - Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
@@ -259,7 +262,7 @@ Carpetas de tema en `components/` y su ticket:
 - Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
 - Al cerrar sesión se vacían todos los stores.
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
-- Un error al cargar se guarda en el store y se muestra en la pantalla. Un error al guardar vuelve al formulario y se muestra junto a su botón.
+- Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.
 - Todo lo que carga datos muestra tres estados: cargando, vacío y error.
 - Cada carpeta de tema corresponde a un ticket, para que dos personas puedan trabajar a la vez sin tocar los mismos archivos.
 - Se importa con `@/` (por ejemplo `@/components/ui/AppButton.vue`), nunca con `../`.

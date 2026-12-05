@@ -10,6 +10,7 @@
   --color-lime: #7ed321;
   --color-orange: #ff8a1f;
   --color-star: #f2b705; /* rating stars (always shown with the number) */
+  --color-whatsapp: #25d366; /* WhatsApp logo only (official brand green) */
 
   /* Base */
   --color-bg: #fff6fa;
@@ -40,4 +41,7 @@
   --radius-md: 20px;
   --radius-lg: 28px;
   --radius-pill: 999px;
+
+  /* Motion */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* BottomSheet slide, like native iOS sheets */
 }

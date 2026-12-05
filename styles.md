@@ -68,6 +68,7 @@ Direction: **magenta** as the primary color (the pink of the "K" and "Kids" on t
 | `--color-sky` | `#3DA9FC` | Info tags, secondary highlights |
 | `--color-lime` | `#7ED321` | Fun accents, progress |
 | `--color-orange` | `#FF8A1F` | Promotions, attention-grabbing tags |
+| `--color-whatsapp` | `#25D366` | WhatsApp logo only (its official color). Never for text, buttons or states |
 
 ### 2.2 Base
 
@@ -159,7 +160,8 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Bottom tab bar:** fixed, 4 items max (5 in the admin panel). Public: Home, Services, Book (clients book without an account; staff log in from the footer link). Worker: Agenda, History, Register, Profile. Active item in `primary`, with the `fill` icon.
 - **Header and footer** are UI components (`AppHeader`, `AppFooter`) shared by every public page through `PublicLayout`.
 - **Login and register** use `AuthLayout`: no header, footer or tab bar. Mobile: logo and awning stripe on top, form below. Desktop: magenta brand panel on the left (white logo, short message, illustration, awning stripe) and the form on the right.
-- **Toasts** appear at the bottom right; on mobile they sit above the tab bar so they never cover it. Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
+- **Toasts** appear at the bottom right on desktop and at the top center on mobile, where the on-screen keyboard never covers them. They are the only way the app shows a message: results, validation errors and loading errors. A field with an error only gets an `error` border, with no text box. Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
+- **Modals** use `BottomSheet`: on mobile a floating sheet that slides up from the bottom (8 px margin, `radius-lg`, up to 3/4 of the screen, grab handle, drag down to close) over an `ink` overlay at 40% with a light blur; on desktop the same content in a centered dialog. The slide uses the `sheet` easing.
 - **Booking CTA:** a full-width primary button fixed at the bottom of the screen ("Book appointment").
 
 ### Tablet (≥ 768 px)
@@ -187,6 +189,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
   --color-sky: #3DA9FC;
   --color-lime: #7ED321;
   --color-orange: #FF8A1F;
+  --color-whatsapp: #25D366;
 
   /* Base */
   --color-bg: #FFF6FA;
@@ -245,6 +248,7 @@ npm install @phosphor-icons/vue
 - Variants: `regular` by default; `fill` for the active tab and for states (confirmed, cancelled, error); `duotone` inside the soft circles of the service row.
 - Size: 24 px by default, 20 px inside buttons and tags.
 - Color: `primary` for active icons, `ink-soft` for inactive ones. Green and red only for the confirmed and cancelled/error states.
+- Exception: brand logos keep their official color. The WhatsApp logo uses `whatsapp`, always, also inside fields.
 - An icon never stands alone on an important button: it comes with text (accessibility).
 - Phosphor has no comb or razor icon. For those services use another icon (paint-brush, sparkle) or a real photo supplied by the owner.
 
