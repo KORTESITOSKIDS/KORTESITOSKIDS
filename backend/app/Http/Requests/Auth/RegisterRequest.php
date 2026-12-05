@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Enums\Role;
+use App\Rules\AvailableEmail;
 use App\Rules\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,12 +13,7 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required', 'string', 'email', 'max:255',
-                Rule::unique('users', 'email')->where(
-                    fn ($query) => $query->whereNotNull('email_verified_at')->orWhere('role', '!=', Role::Client->value),
-                ),
-            ],
+            'email' => ['required', 'string', 'email', 'max:255', new AvailableEmail],
             'phone_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
             'phone' => ['required', 'string', new PhoneNumber($this->input('phone_country_id'))],
             'password' => ['required', 'string', 'min:8', 'confirmed'],

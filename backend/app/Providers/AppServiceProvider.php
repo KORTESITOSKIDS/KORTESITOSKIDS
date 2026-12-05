@@ -24,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn () => ApiResponse::error('Hiciste demasiados registros hoy. Inténtalo mañana.', 429)),
         ]);
 
+        RateLimiter::for('email-check', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),
