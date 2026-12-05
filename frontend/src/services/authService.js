@@ -11,6 +11,10 @@ export async function register(account) {
   return apiClient.post(API_ENDPOINTS.auth.register, account)
 }
 
+export async function checkEmail(email) {
+  return apiClient.post(API_ENDPOINTS.auth.emailCheck, { email })
+}
+
 export async function me() {
   return apiClient.get(API_ENDPOINTS.auth.me)
 }

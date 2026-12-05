@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
     me: sessionUrl,
     logout: sessionUrl,
     register: '/auth/account',
+    emailCheck: '/auth/email-check',
     verification: '/auth/verification',
     verificationCode: '/auth/verification/code',
   },
