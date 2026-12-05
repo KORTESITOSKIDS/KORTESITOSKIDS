@@ -159,7 +159,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Bottom tab bar:** fixed, 4 items max (5 in the admin panel). Public: Home, Services, Book (clients book without an account; staff log in from the footer link). Worker: Agenda, History, Register, Profile. Active item in `primary`, with the `fill` icon.
 - **Header and footer** are UI components (`AppHeader`, `AppFooter`) shared by every public page through `PublicLayout`.
 - **Login and register** use `AuthLayout`: no header, footer or tab bar. Mobile: logo and awning stripe on top, form below. Desktop: magenta brand panel on the left (white logo, short message, illustration, awning stripe) and the form on the right.
-- **Toasts** appear at the top center (they never cover the mobile tab bar). Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
+- **Toasts** appear at the bottom right on desktop and at the top center on mobile, where the on-screen keyboard never covers them. They are the only way the app shows a message: results, validation errors and loading errors. A field with an error only gets an `error` border, with no text box. Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
 - **Booking CTA:** a full-width primary button fixed at the bottom of the screen ("Book appointment").
 
 ### Tablet (≥ 768 px)
