@@ -1,14 +1,58 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
-// PWA plugin is configured at the end of the project, not in the prototype.
+const variables = readFileSync(new URL('./src/assets/styles/variables.css', import.meta.url), 'utf8')
+
+function brandColor(name) {
+  const color = variables.match(new RegExp(`--color-${name}:\\s*(#[a-f0-9]{6})\\s*;`, 'i'))?.[1]
+  if (!color) throw new Error(`Missing hex color --color-${name} in variables.css.`)
+  return color
+}
+
+const themeColor = brandColor('primary')
+
 export default defineConfig({
   devtools: {
     apply: 'serve',
   },
-  plugins: [vue(), tailwindcss()],
+  plugins: [
+    vue(),
+    tailwindcss(),
+    {
+      name: 'site-theme-color',
+      transformIndexHtml() {
+        return [{ tag: 'meta', attrs: { name: 'theme-color', content: themeColor }, injectTo: 'head' }]
+      },
+    },
+    VitePWA({
+      injectRegister: 'script-defer',
+      includeManifestIcons: false,
+      manifest: {
+        id: '/',
+        name: 'Kortesitos Kids',
+        short_name: 'Kortesitos Kids',
+        lang: 'es',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        theme_color: themeColor,
+        background_color: brandColor('bg'),
+        icons: [
+          { src: '/icons/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['assets/**/*.{js,css,woff2}'],
+        navigateFallback: null,
+      },
+    }),
+  ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
