@@ -1,8 +1,7 @@
 <script setup>
-import { PhCaretDown, PhGlobe } from '@phosphor-icons/vue'
+import { PhArrowClockwise, PhCaretDown, PhGlobe, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 import { flagUrl } from '@/lib/flags'
 import { digitsHint, onlyDigits } from '@/lib/phone'
 
@@ -23,6 +22,7 @@ const number = defineModel('number', { type: String, default: '' })
 const country = computed(() => props.countries.find((item) => item.id === countryId.value) ?? null)
 const flag = computed(() => flagUrl(country.value?.iso_code))
 const hint = computed(() => digitsHint(country.value))
+const placeholder = computed(() => (country.value ? `Número sin el ${country.value.dial_code}` : 'Número de WhatsApp'))
 
 function updateNumber(event) {
   const digits = onlyDigits(event.target.value).slice(0, country.value?.max_digits)
@@ -39,10 +39,10 @@ function updateNumber(event) {
       <span class="sr-only">Cargando países…</span>
     </div>
 
-    <div v-else-if="loadError" class="space-y-3">
-      <ErrorMessage :message="loadError" />
-      <AppButton variant="secondary" @click="emit('retry')">Reintentar</AppButton>
-    </div>
+    <AppButton v-else-if="loadError" variant="secondary" block @click="emit('retry')">
+      <PhArrowClockwise :size="20" weight="bold" aria-hidden="true" />
+      Cargar los países de nuevo
+    </AppButton>
 
     <p v-else-if="!countries.length" class="rounded-sm bg-surface p-3 text-sm text-ink-soft">
       Por ahora no hay países disponibles.
@@ -73,22 +73,32 @@ function updateNumber(event) {
           </div>
         </div>
 
-        <input
-          :id="id"
-          :value="number"
-          :name="name"
-          :aria-invalid="error ? 'true' : undefined"
-          :aria-describedby="error ? `${id}-error` : `${id}-hint`"
-          class="field min-h-13 min-w-0 flex-1 focus:border-primary"
-          type="tel"
-          inputmode="numeric"
-          autocomplete="tel-national"
-          required
-          @input="updateNumber"
-        />
+        <div class="relative min-w-0 flex-1">
+          <PhWhatsappLogo
+            :size="20"
+            aria-hidden="true"
+            class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-whatsapp"
+          />
+          <input
+            :id="id"
+            :value="number"
+            :name="name"
+            :aria-invalid="error ? 'true' : undefined"
+            :aria-describedby="[error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined"
+            :placeholder="placeholder"
+            class="field min-h-13 ps-11 placeholder:text-ink-soft"
+            :class="error ? 'border-error' : 'focus:border-primary'"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            required
+            @input="updateNumber"
+          />
+        </div>
       </div>
 
-      <p v-if="!error && hint" :id="`${id}-hint`" class="mt-1 text-sm text-ink-soft">{{ hint }}</p>
+      <p v-if="hint" :id="`${id}-hint`" class="mt-1 text-sm text-ink-soft">{{ hint }}</p>
+      <span v-if="error" :id="`${id}-error`" class="sr-only">{{ error }}</span>
     </template>
   </div>
 </template>
