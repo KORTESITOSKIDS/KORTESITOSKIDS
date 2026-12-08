@@ -1,15 +1,18 @@
 <script setup>
 import { PhArrowRight, PhBaby, PhQuotes, PhScissors, PhSmiley, PhSparkle } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { getBusiness, getTestimonials } from '@/services/businessService'
+import { getTestimonials } from '@/services/businessService'
+import { useBusinessStore } from '@/stores/business'
 import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
 import CategoryCarousel from '@/components/categories/CategoryCarousel.vue'
 import ServiceGrid from '@/components/services/ServiceGrid.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 
-const business = ref(null)
+const businessStore = useBusinessStore()
+const { business } = storeToRefs(businessStore)
 const services = ref([])
 const categories = ref([])
 const testimonials = ref([])
@@ -26,11 +29,11 @@ const tiles = [
 ]
 
 onMounted(async () => {
-  ;[business.value, services.value, categories.value, testimonials.value] = await Promise.all([
-    getBusiness(),
+  ;[services.value, categories.value, testimonials.value] = await Promise.all([
     getServices(),
     getCategories(),
     getTestimonials(),
+    businessStore.load(),
   ])
   loading.value = false
 })
@@ -79,7 +82,7 @@ onMounted(async () => {
   <section v-if="business" class="mx-auto max-w-6xl px-4 py-8 lg:px-8">
     <div class="space-y-3 rounded-lg bg-primary-soft p-6 lg:p-10">
       <h2 class="text-xl lg:text-2xl">Sobre nosotros</h2>
-      <p class="max-w-3xl text-lg">{{ business.about }}</p>
+      <p class="max-w-3xl text-lg">{{ business.description }}</p>
       <RouterLink to="/about" class="inline-flex min-h-12 items-center gap-1 font-medium text-primary-hover">
         Conoce nuestra misión y visión <PhArrowRight :size="20" aria-hidden="true" />
       </RouterLink>

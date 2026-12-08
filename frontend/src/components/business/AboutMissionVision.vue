@@ -1,12 +1,10 @@
 <script setup>
 import { PhEye, PhTarget } from '@phosphor-icons/vue'
-import { computed, onMounted, ref } from 'vue'
-import { getBusiness } from '@/services/businessService'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { useBusinessStore } from '@/stores/business'
 
-const business = ref(null)
-onMounted(async () => {
-  business.value = await getBusiness()
-})
+const { business } = storeToRefs(useBusinessStore())
 
 const blocks = computed(() =>
   business.value
@@ -19,7 +17,7 @@ const blocks = computed(() =>
 </script>
 
 <template>
-  <section class="mx-auto grid max-w-6xl gap-4 px-4 py-10 md:grid-cols-2 lg:px-8 lg:py-16">
+  <section v-if="blocks.length" class="mx-auto grid max-w-6xl gap-4 px-4 py-10 md:grid-cols-2 lg:px-8 lg:py-16">
     <article v-for="block in blocks" :key="block.title" class="space-y-4 rounded-lg border border-border bg-surface p-6 lg:p-8">
       <span class="grid size-14 place-items-center rounded-full text-ink" :class="block.tile" aria-hidden="true">
         <component :is="block.icon" :size="28" weight="duotone" />

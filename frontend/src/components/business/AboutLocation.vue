@@ -1,15 +1,20 @@
 <script setup>
 // Location: Google Maps embed plus a button that opens directions in Google Maps.
-import { PhClock, PhMapPin, PhNavigationArrow, PhPhone } from '@phosphor-icons/vue'
-import { onMounted, ref } from 'vue'
-import { getBusiness } from '@/services/businessService'
+import { PhMapPin, PhNavigationArrow, PhPhone } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { useBusinessStore } from '@/stores/business'
 import { directionsUrl, mapEmbedUrl } from '@/lib/maps'
 import AppButton from '@/components/ui/AppButton.vue'
+import BusinessHours from '@/components/business/BusinessHours.vue'
 
-const business = ref(null)
-onMounted(async () => {
-  business.value = await getBusiness()
-})
+const { business } = storeToRefs(useBusinessStore())
+
+const location = computed(() => ({
+  lat: business.value.latitude,
+  lng: business.value.longitude,
+  placeId: business.value.google_place_id,
+}))
 </script>
 
 <template>
@@ -21,19 +26,19 @@ onMounted(async () => {
           <li class="flex items-start gap-2">
             <PhMapPin :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.address }}
           </li>
-          <li class="flex items-start gap-2">
-            <PhClock :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.hours }}
+          <li>
+            <BusinessHours :hours="business.hours" :icon-size="22" />
           </li>
           <li class="flex items-start gap-2">
             <PhPhone :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.phone }}
           </li>
         </ul>
-        <AppButton :href="directionsUrl(business.location)" block>
+        <AppButton :href="directionsUrl(location)" block>
           <PhNavigationArrow :size="22" weight="fill" aria-hidden="true" /> Abrir en Google Maps
         </AppButton>
       </div>
       <iframe
-        :src="mapEmbedUrl(business.location)"
+        :src="mapEmbedUrl(location)"
         title="Mapa con la ubicación de Kortesitos Kids"
         class="h-72 w-full border-0 lg:h-full lg:min-h-96"
         loading="lazy"

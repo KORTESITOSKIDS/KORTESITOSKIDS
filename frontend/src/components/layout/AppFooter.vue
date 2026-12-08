@@ -1,13 +1,23 @@
 <script setup>
-import { PhArrowUpRight, PhClock, PhInstagramLogo, PhMapPin, PhWhatsappLogo } from '@phosphor-icons/vue'
-import { computed, onMounted, ref } from 'vue'
+import {
+  PhArrowUpRight,
+  PhFacebookLogo,
+  PhInstagramLogo,
+  PhMapPin,
+  PhTiktokLogo,
+  PhWhatsappLogo,
+} from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
-import { getBusiness } from '@/services/businessService'
+import { useBusinessStore } from '@/stores/business'
+import BusinessHours from '@/components/business/BusinessHours.vue'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import BrandWordmark from '@/components/layout/BrandWordmark.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
-const business = ref(null)
+const businessStore = useBusinessStore()
+const { business } = storeToRefs(businessStore)
 const year = new Date().getFullYear()
 
 const links = [
@@ -19,19 +29,19 @@ const links = [
   { to: '/login', label: 'Acceso del equipo' },
 ]
 
-// Only real URLs become links.
-const contacts = computed(() =>
-  business.value
-    ? [
-        { icon: PhWhatsappLogo, label: business.value.whatsapp, url: business.value.whatsappUrl },
-        { icon: PhInstagramLogo, label: business.value.instagram, url: business.value.instagramUrl },
-      ]
-    : [],
-)
+const contacts = computed(() => {
+  if (!business.value) return []
 
-onMounted(async () => {
-  business.value = await getBusiness()
+  const { whatsapp, whatsapp_url, instagram, instagram_url, tiktok, tiktok_url, facebook_url } = business.value
+  return [
+    { icon: PhWhatsappLogo, label: `+${whatsapp}`, url: whatsapp_url },
+    instagram && { icon: PhInstagramLogo, label: `@${instagram}`, url: instagram_url },
+    tiktok && { icon: PhTiktokLogo, label: `@${tiktok}`, url: tiktok_url },
+    facebook_url && { icon: PhFacebookLogo, label: 'Facebook', url: facebook_url },
+  ].filter(Boolean)
 })
+
+onMounted(businessStore.load)
 </script>
 
 <template>
@@ -42,7 +52,6 @@ onMounted(async () => {
       <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div class="col-span-2 space-y-3 lg:col-span-1">
           <BrandLogo />
-          <p v-if="business" class="max-w-xs text-ink-soft">{{ business.tagline }}</p>
         </div>
 
         <div v-if="business" class="col-span-2 lg:col-span-1">
@@ -51,8 +60,8 @@ onMounted(async () => {
             <li class="flex min-h-12 items-center gap-2">
               <PhMapPin :size="20" class="shrink-0 text-primary" aria-hidden="true" />{{ business.address }}
             </li>
-            <li class="flex min-h-12 items-center gap-2">
-              <PhClock :size="20" class="shrink-0 text-primary" aria-hidden="true" />{{ business.hours }}
+            <li class="py-3">
+              <BusinessHours :hours="business.hours" />
             </li>
           </ul>
         </div>
