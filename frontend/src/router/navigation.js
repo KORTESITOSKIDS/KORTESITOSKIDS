@@ -28,6 +28,7 @@ export const adminNav = [
   { to: '/admin/categories', label: 'Categorías', icon: PhTag, desktopOnly: true },
   { to: '/admin/workers', label: 'Equipo', icon: PhUsersThree },
   { to: '/admin/clients', label: 'Clientes', icon: PhAddressBook },
+  { to: '/admin/business', label: 'Negocio', icon: PhStorefront, desktopOnly: true },
 ]
 
 export const isActive = (currentPath, item) =>

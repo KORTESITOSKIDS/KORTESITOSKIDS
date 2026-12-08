@@ -43,6 +43,7 @@ const routes = [
       { path: 'categories', name: 'admin-categories', component: () => import('@/views/admin/CategoriesAdminView.vue') },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/WorkersAdminView.vue') },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/ClientsAdminView.vue') },
+      { path: 'business', name: 'admin-business', component: () => import('@/views/admin/Business.vue') },
     ],
   },
   {
