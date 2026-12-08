@@ -2,10 +2,14 @@
 
 return [
     'accepted' => 'Debes aceptar :attribute.',
+    'between' => ['numeric' => ':Attribute debe estar entre :min y :max.'],
+    'boolean' => ':Attribute debe ser sí o no.',
     'confirmed' => 'La confirmación de :attribute no coincide.',
+    'digits_between' => ':Attribute debe tener entre :min y :max dígitos.',
     'email' => ':Attribute no es válido.',
     'max' => ['string' => ':Attribute no puede tener más de :max caracteres.'],
     'min' => ['string' => ':Attribute debe tener al menos :min caracteres.'],
+    'numeric' => ':Attribute debe ser un número.',
     'regex' => ':Attribute no tiene un formato válido.',
     'required' => 'Escribe :attribute.',
     'string' => ':Attribute debe ser texto.',
