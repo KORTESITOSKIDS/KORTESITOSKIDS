@@ -5,6 +5,7 @@ import { useRoute } from 'vue-router'
 import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
 import { formatCOP } from '@/lib/format'
+import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useBookingStore } from '@/stores/booking'
 import CategoryChips from '@/components/categories/CategoryChips.vue'
@@ -42,7 +43,7 @@ onMounted(async () => {
           <img :src="imageOf(service)" alt="" class="h-12 w-16 shrink-0 rounded-sm object-cover" />
           <span class="flex-1">
             <span class="block text-lg font-semibold">{{ service.name }}</span>
-            <span class="text-sm text-ink-soft">{{ service.durationMin }} min</span>
+            <span class="text-sm text-ink-soft">{{ formatDuration(service.durationMin) }}</span>
           </span>
           <span class="font-bold">{{ formatCOP(service.price) }}</span>
           <PhCaretRight :size="20" class="text-ink-soft" aria-hidden="true" />

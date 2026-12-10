@@ -4,7 +4,8 @@
 import { PhCheck, PhPhone, PhPlay } from '@phosphor-icons/vue'
 import { onMounted, ref, watch } from 'vue'
 import { completeAppointment, getAgenda, startAppointment } from '@/services/agendaService'
-import { formatCOP, formatTime, todayISO } from '@/lib/format'
+import { formatCOP } from '@/lib/format'
+import { dayLabel, formatDuration, formatTime, todayISO } from '@/lib/dateTime'
 import StatusBadge from '@/components/agenda/StatusBadge.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
@@ -14,10 +15,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['changed'])
 
-const days = [
-  { iso: todayISO(), label: 'Hoy' },
-  { iso: todayISO(1), label: 'Mañana' },
-]
+const days = [todayISO(), todayISO(1)].map((iso) => ({ iso, label: dayLabel(iso) }))
 const date = ref(days[0].iso)
 const items = ref([])
 const loading = ref(true)
@@ -78,7 +76,7 @@ watch([date, () => props.version], load)
               {{ item.serviceName }}
               <span v-if="item.custom" class="ml-1 rounded-pill bg-yellow px-2 py-0.5 text-xs font-medium text-ink">Personalizado</span>
             </p>
-            <p class="text-ink-soft">{{ item.clientName }} · {{ item.durationMin }} min · {{ formatCOP(item.price) }}</p>
+            <p class="text-ink-soft">{{ item.clientName }} · {{ formatDuration(item.durationMin) }} · {{ formatCOP(item.price) }}</p>
             <p v-if="item.clientPhone" class="mt-1 flex items-center gap-1 text-sm text-ink-soft">
               <PhPhone :size="16" aria-hidden="true" /> {{ item.clientPhone }}
             </p>

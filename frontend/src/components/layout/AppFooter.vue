@@ -3,12 +3,13 @@ import { PhArrowUpRight, PhClock, PhInstagramLogo, PhMapPin, PhWhatsappLogo } fr
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getBusiness } from '@/services/businessService'
+import { currentYear } from '@/lib/dateTime'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import BrandWordmark from '@/components/layout/BrandWordmark.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
 const business = ref(null)
-const year = new Date().getFullYear()
+const year = currentYear()
 
 const links = [
   { to: '/', label: 'Inicio' },

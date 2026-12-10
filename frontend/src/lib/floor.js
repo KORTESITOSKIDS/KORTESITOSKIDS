@@ -1,10 +1,8 @@
 // Live state of each worker for the floor map, and the rule to assign a walk-in client.
 // Pure functions: the real backend will apply the same rules.
-import { formatTime, timeToMin } from '@/lib/format'
+import { formatDuration, formatTime, minutesOfDay, minutesSince, nowTimestamp, timeToMin } from '@/lib/dateTime'
 
 const UPCOMING_MIN = 30 // a booking this close marks the worker as "cita próxima"
-
-export const minutesOfDay = (now = new Date()) => now.getHours() * 60 + now.getMinutes()
 
 const byTime = (a, b) => a.time.localeCompare(b.time)
 
@@ -12,14 +10,13 @@ const byTime = (a, b) => a.time.localeCompare(b.time)
  * kind: busy | soon | free | off
  * todays: today's appointments of every worker.
  */
-export function workerStatus(worker, todays, now = new Date()) {
+export function workerStatus(worker, todays, now = nowTimestamp()) {
   const n = minutesOfDay(now)
   const mine = todays.filter((a) => a.workerId === worker.id)
 
   const current = mine.find((a) => a.status === 'in_progress')
   if (current) {
-    const minutes = Math.max(0, Math.round((now.getTime() - current.startedAt) / 60000))
-    return { kind: 'busy', label: `En servicio · ${minutes} min`, detail: current.serviceName }
+    return { kind: 'busy', label: `En servicio · ${formatDuration(minutesSince(current.startedAt, now))}`, detail: current.serviceName }
   }
 
   const next = mine
@@ -37,7 +34,7 @@ export function workerStatus(worker, todays, now = new Date()) {
 }
 
 // Can reception give this worker a client for this service right now?
-export function canAssign(worker, service, todays, now = new Date()) {
+export function canAssign(worker, service, todays, now = nowTimestamp()) {
   // Custom services (created by the admin for one client) are not tied to the catalog.
   if (!service.custom && !worker.serviceIds.includes(service.id)) return { ok: false, reason: 'No hace este servicio' }
   if (todays.some((a) => a.workerId === worker.id && a.status === 'in_progress')) {

@@ -2,6 +2,7 @@
 // Create or edit a service. Category is optional; workers define who can do it.
 import { computed, reactive, ref } from 'vue'
 import { saveService } from '@/services/serviceService'
+import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
@@ -58,7 +59,7 @@ async function submit() {
         <div>
           <label for="svc-duration" class="field-label">Duración</label>
           <select id="svc-duration" v-model.number="form.durationMin" class="field">
-            <option v-for="d in durations" :key="d" :value="d">{{ d }} min</option>
+            <option v-for="d in durations" :key="d" :value="d">{{ formatDuration(d) }}</option>
           </select>
         </div>
       </div>
