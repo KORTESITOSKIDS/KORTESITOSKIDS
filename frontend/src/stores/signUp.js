@@ -22,9 +22,13 @@ export const useSignUpStore = defineStore('signUp', () => {
   const draft = ref(emptyDraft())
   const errors = ref({})
   const checkedEmail = ref('')
+  const google = ref(null)
+
+  const email = computed(() => google.value?.email ?? normalizeEmail(draft.value.email))
 
   const reachedStep = computed(() => {
-    if (!checkedEmail.value || checkedEmail.value !== normalizeEmail(draft.value.email)) return 1
+    const methodDone = google.value || (checkedEmail.value && checkedEmail.value === normalizeEmail(draft.value.email))
+    if (!methodDone) return 1
     if (!draft.value.name.trim() || !draft.value.phone) return 2
     return 3
   })
@@ -44,24 +48,37 @@ export const useSignUpStore = defineStore('signUp', () => {
     fields.forEach((field) => delete errors.value[field])
   }
 
-  // Skips the request when this email was already confirmed as available.
+  // Choosing the email path drops a previous Google identity.
   async function checkEmail() {
-    const email = normalizeEmail(draft.value.email)
-    if (email === checkedEmail.value) return
+    google.value = null
+    const normalized = normalizeEmail(draft.value.email)
+    if (normalized === checkedEmail.value) return
 
     try {
-      await authService.checkEmail(email)
-      checkedEmail.value = email
+      await authService.checkEmail(normalized)
+      checkedEmail.value = normalized
     } catch (error) {
       setErrors(error.fields)
       throw error
     }
   }
 
+  async function startWithGoogle(credential) {
+    const { data } = await authService.startGoogleRegistration(credential)
+    google.value = data.registration
+    if (!draft.value.name.trim()) draft.value.name = data.registration.name
+  }
+
   async function submit() {
+    const session = useSessionStore()
     try {
-      return await useSessionStore().register({ ...draft.value, email: normalizeEmail(draft.value.email) })
+      if (!google.value) return await session.register({ ...draft.value, email: email.value })
+
+      const { name, phone_country_id, phone, terms } = draft.value
+      return await session.registerWithGoogle({ name, phone_country_id, phone, terms })
     } catch (error) {
+      // 404: the Google identity expired on the server, so step 1 starts again.
+      if (google.value && error.status === 404) google.value = null
       setErrors(error.fields)
       throw error
     }
@@ -71,7 +88,21 @@ export const useSignUpStore = defineStore('signUp', () => {
     draft.value = emptyDraft()
     errors.value = {}
     checkedEmail.value = ''
+    google.value = null
   }
 
-  return { draft, errors, reachedStep, errorStep, addErrors, clearErrors, checkEmail, submit, reset }
+  return {
+    draft,
+    errors,
+    google,
+    email,
+    reachedStep,
+    errorStep,
+    addErrors,
+    clearErrors,
+    checkEmail,
+    startWithGoogle,
+    submit,
+    reset,
+  }
 })

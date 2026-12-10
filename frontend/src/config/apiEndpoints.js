@@ -13,6 +13,9 @@ export const API_ENDPOINTS = {
     emailCheck: '/auth/email-check',
     verification: '/auth/verification',
     verificationCode: '/auth/verification/code',
+    googleLogin: '/auth/google/session',
+    googleRegistration: '/auth/google/registration',
+    googleRegister: '/auth/google/account',
   },
   countries: {
     list: '/countries',

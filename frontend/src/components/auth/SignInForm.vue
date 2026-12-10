@@ -5,6 +5,7 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { useGoogleIdentity } from '@/composables/useGoogleIdentity'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import { hasErrors } from '@/lib/formErrors'
@@ -17,12 +18,14 @@ const session = useSessionStore()
 const { restoreError } = storeToRefs(session)
 const { reportErrors } = useFormErrors()
 const toast = useToast()
+const { available: googleAvailable } = useGoogleIdentity()
 const route = useRoute()
 const router = useRouter()
 const form = ref(null)
 const email = ref('')
 const password = ref('')
 const submitting = ref(false)
+const connecting = ref(false)
 const fieldErrors = ref({})
 
 watch(restoreError, (message) => message && toast.error(message), { immediate: true })
@@ -40,7 +43,7 @@ function validate() {
 }
 
 async function signIn() {
-  if (submitting.value) return
+  if (submitting.value || connecting.value) return
 
   fieldErrors.value = validate()
   if (hasErrors(fieldErrors.value)) return reportErrors(fieldErrors.value, form.value)
@@ -60,6 +63,23 @@ async function signIn() {
     else toast.error(cause.message)
   } finally {
     submitting.value = false
+  }
+}
+
+// Only existing accounts get in; 404 means the person has to register first.
+async function signInWithGoogle(credential) {
+  if (submitting.value || connecting.value) return
+
+  connecting.value = true
+  try {
+    const { message } = await session.loginWithGoogle(credential)
+    toast.success(message)
+    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+  } catch (cause) {
+    const register = { label: 'Regístrate', onClick: () => router.push({ name: 'register', query: route.query }) }
+    toast.error(cause.message, cause.status === 404 ? { action: register } : undefined)
+  } finally {
+    connecting.value = false
   }
 }
 </script>
@@ -98,12 +118,14 @@ async function signIn() {
       </AppButton>
     </form>
 
-    <div class="flex items-center gap-3 text-sm text-ink-soft" aria-hidden="true">
-      <span class="flex-1 border-t border-border"></span>
-      <span>o</span>
-      <span class="flex-1 border-t border-border"></span>
-    </div>
+    <template v-if="googleAvailable">
+      <div class="flex items-center gap-3 text-sm text-ink-soft" aria-hidden="true">
+        <span class="flex-1 border-t border-border"></span>
+        <span>o</span>
+        <span class="flex-1 border-t border-border"></span>
+      </div>
 
-    <GoogleSignInButton @credential="toast.info('El acceso con Google aún no está disponible.')" />
+      <GoogleSignInButton :busy="connecting" @credential="signInWithGoogle" />
+    </template>
   </div>
 </template>

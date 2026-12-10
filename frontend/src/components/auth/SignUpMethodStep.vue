@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import { useCountryStore } from '@/stores/country'
 import { useSignUpStore } from '@/stores/signUp'
 import { useFormErrors } from '@/composables/useFormErrors'
+import { useGoogleIdentity } from '@/composables/useGoogleIdentity'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -21,8 +22,10 @@ const { draft, errors } = storeToRefs(signUp)
 const countryStore = useCountryStore()
 const { reportErrors } = useFormErrors()
 const toast = useToast()
+const { available: googleAvailable } = useGoogleIdentity()
 const form = ref(null)
 const checking = ref(false)
+const connecting = ref(false)
 
 function validate() {
   const { email, password, password_confirmation } = draft.value
@@ -43,7 +46,7 @@ function validate() {
 
 // Countries load with the email check, so the next step opens ready.
 async function next() {
-  if (checking.value) return
+  if (checking.value || connecting.value) return
 
   const found = validate()
   signUp.clearErrors(...FIELDS)
@@ -65,6 +68,22 @@ async function next() {
     checking.value = false
   }
 }
+
+// 409 means the account already exists: it has to log in instead.
+async function continueWithGoogle(credential) {
+  if (checking.value || connecting.value) return
+
+  connecting.value = true
+  try {
+    await Promise.all([signUp.startWithGoogle(credential), countryStore.load()])
+    emit('next')
+  } catch (cause) {
+    const login = { label: 'Inicia sesión', onClick: () => emit('login') }
+    toast.error(cause.message, cause.status === 409 ? { action: login } : undefined)
+  } finally {
+    connecting.value = false
+  }
+}
 </script>
 
 <template>
@@ -74,13 +93,15 @@ async function next() {
       <p class="text-ink-soft">Elige cómo quieres registrarte.</p>
     </div>
 
-    <GoogleSignInButton @credential="toast.info('El registro con Google aún no está disponible.')" />
+    <template v-if="googleAvailable">
+      <GoogleSignInButton :busy="connecting" @credential="continueWithGoogle" />
 
-    <div class="flex items-center gap-3 text-sm text-ink-soft" aria-hidden="true">
-      <span class="flex-1 border-t border-border"></span>
-      <span>o con tu correo</span>
-      <span class="flex-1 border-t border-border"></span>
-    </div>
+      <div class="flex items-center gap-3 text-sm text-ink-soft" aria-hidden="true">
+        <span class="flex-1 border-t border-border"></span>
+        <span>o con tu correo</span>
+        <span class="flex-1 border-t border-border"></span>
+      </div>
+    </template>
 
     <form ref="form" class="space-y-4" :aria-busy="checking" novalidate @submit.prevent="next">
       <TextField

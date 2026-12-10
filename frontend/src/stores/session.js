@@ -59,6 +59,20 @@ export const useSessionStore = defineStore('session', () => {
     return { message, needsVerification: applyAuthResult(data) }
   }
 
+  async function loginWithGoogle(credential) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await authService.loginWithGoogle(credential)
+    return { message, needsVerification: applyAuthResult(data) }
+  }
+
+  async function registerWithGoogle(details) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await authService.registerWithGoogle(details)
+    return { message, needsVerification: applyAuthResult(data) }
+  }
+
   function setVerification(data) {
     verification.value = {
       email: data.email,
@@ -121,6 +135,8 @@ export const useSessionStore = defineStore('session', () => {
     restore,
     login,
     register,
+    loginWithGoogle,
+    registerWithGoogle,
     logout,
     loadVerification,
     verifyEmail,

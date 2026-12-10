@@ -1,5 +1,5 @@
 <script setup>
-import { PhUser } from '@phosphor-icons/vue'
+import { PhGoogleLogo, PhUser } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useCountryStore } from '@/stores/country'
@@ -16,7 +16,7 @@ const FIELDS = ['name', 'phone_country_id', 'phone']
 
 const emit = defineEmits(['next', 'back'])
 const signUp = useSignUpStore()
-const { draft, errors } = storeToRefs(signUp)
+const { draft, errors, google } = storeToRefs(signUp)
 const countryStore = useCountryStore()
 const { countries, loading, error: loadError, defaultCountry } = storeToRefs(countryStore)
 const { reportErrors } = useFormErrors()
@@ -73,6 +73,11 @@ function next() {
       <h1 tabindex="-1" class="text-2xl text-ink outline-none lg:text-3xl">Tus datos</h1>
       <p class="text-ink-soft">Los usamos para confirmar tus citas por WhatsApp.</p>
     </div>
+
+    <p v-if="google" class="flex items-center gap-3 rounded-md bg-surface px-4 py-3 text-sm text-ink">
+      <PhGoogleLogo :size="20" weight="bold" class="shrink-0 text-primary" aria-hidden="true" />
+      <span class="min-w-0 break-all">Conectado con Google: <strong>{{ google.email }}</strong></span>
+    </p>
 
     <form ref="form" class="space-y-4" novalidate @submit.prevent="next">
       <TextField

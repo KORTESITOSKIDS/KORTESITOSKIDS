@@ -1,27 +1,4 @@
 <script>
-let scriptReady
-
-function loadGoogleIdentity() {
-  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id)
-
-  scriptReady ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    script.onload = () => resolve(window.google?.accounts?.id)
-    script.onerror = () => {
-      script.remove()
-      reject(new Error('Google Identity Services failed to load.'))
-    }
-    document.head.append(script)
-  }).catch((error) => {
-    scriptReady = undefined
-    throw error
-  })
-
-  return scriptReady
-}
-
 const BUTTON_TIMEOUT_MS = 4000
 
 // Google draws the button in its own iframe: keep the skeleton until that iframe loads.
@@ -51,27 +28,25 @@ function buttonLoaded(container) {
 
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { useGoogleIdentity } from '@/composables/useGoogleIdentity'
+import { useToast } from '@/composables/useToast'
+
+defineProps({ busy: { type: Boolean, default: false } })
 
 const emit = defineEmits(['credential'])
+const google = useGoogleIdentity()
+const toast = useToast()
 const button = ref(null)
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim()
-const loading = ref(Boolean(clientId))
-const status = ref(clientId ? '' : 'El acceso con Google aún no está disponible.')
+const loading = ref(true)
 let observer
+let stopListening
 
 onMounted(async () => {
-  if (!clientId) return
+  stopListening = google.listen((credential) => emit('credential', credential))
 
   try {
-    const googleIdentity = await loadGoogleIdentity()
+    const googleIdentity = await google.load()
     if (!button.value) return
-
-    googleIdentity.initialize({
-      client_id: clientId,
-      callback: ({ credential }) => {
-        if (button.value && credential) emit('credential', credential)
-      },
-    })
 
     const render = () => {
       const width = Math.min(Math.floor(button.value.clientWidth), 400)
@@ -103,19 +78,22 @@ onMounted(async () => {
     observer.observe(button.value)
   } catch {
     loading.value = false
-    status.value = 'No se pudo cargar el acceso con Google.'
+    toast.error('No se pudo cargar el acceso con Google. Usa tu correo.')
   }
 })
 
-onUnmounted(() => observer?.disconnect())
+onUnmounted(() => {
+  observer?.disconnect()
+  stopListening?.()
+})
 </script>
 
 <template>
-  <div class="relative flex min-h-10 w-full items-center justify-center">
+  <div class="relative flex min-h-10 w-full items-center justify-center" :class="{ 'pointer-events-none': busy }">
     <div
       ref="button"
       class="flex w-full justify-center transition-opacity duration-200 motion-reduce:transition-none"
-      :class="loading ? 'opacity-0' : 'opacity-100'"
+      :class="loading || busy ? 'opacity-0' : 'opacity-100'"
     ></div>
     <div
       v-if="loading"
@@ -124,8 +102,12 @@ onUnmounted(() => observer?.disconnect())
     >
       <span class="sr-only">Cargando acceso con Google…</span>
     </div>
-    <p v-else-if="status" role="status" class="absolute inset-0 flex items-center justify-center text-center text-sm text-ink-soft">
-      {{ status }}
+    <p
+      v-else-if="busy"
+      role="status"
+      class="absolute inset-0 mx-auto flex max-w-100 items-center justify-center rounded-full border border-border bg-surface text-sm font-medium text-ink"
+    >
+      Conectando con Google…
     </p>
   </div>
 </template>

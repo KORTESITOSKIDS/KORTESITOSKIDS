@@ -10,9 +10,9 @@ import AppButton from '@/components/ui/AppButton.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import PrivacyPolicyContent from '@/components/auth/PrivacyPolicyContent.vue'
 
-const emit = defineEmits(['back', 'created', 'fix'])
+const emit = defineEmits(['back', 'created', 'fix', 'login'])
 const signUp = useSignUpStore()
-const { draft, errors } = storeToRefs(signUp)
+const { draft, errors, email } = storeToRefs(signUp)
 const { countries } = storeToRefs(useCountryStore())
 const { reportErrors } = useFormErrors()
 const toast = useToast()
@@ -25,7 +25,7 @@ const summary = computed(() => {
   return [
     { label: 'Nombre', value: draft.value.name.trim() },
     { label: 'WhatsApp', value: `${country?.dial_code ?? ''} ${draft.value.phone}`.trim() },
-    { label: 'Correo', value: draft.value.email.trim() },
+    { label: 'Correo', value: email.value },
   ]
 })
 
@@ -44,8 +44,10 @@ async function create() {
     toast.success(result.message)
     emit('created', result.needsVerification)
   } catch (cause) {
-    toast.error(cause.message)
+    const login = { label: 'Inicia sesión', onClick: () => emit('login') }
+    toast.error(cause.message, cause.status === 409 ? { action: login } : undefined)
     if (hasErrors(cause.fields)) emit('fix', signUp.errorStep)
+    else if (signUp.reachedStep < 3) emit('fix', signUp.reachedStep)
   } finally {
     creating.value = false
   }
