@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Business days and hours (daily limits, schedule) use Bogotá time; dates stay in UTC.
+    'business_timezone' => 'America/Bogota',
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
