@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\Auth\EmailCheckController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
+use App\Http\Controllers\Api\Auth\GoogleLoginController;
+use App\Http\Controllers\Api\Auth\GoogleRegisterController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +12,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/session', [LoginController::class, 'login'])->middleware('throttle:login');
     Route::post('/account', [RegisterController::class, 'register'])->middleware('throttle:register');
     Route::post('/email-check', [EmailCheckController::class, 'check'])->middleware('throttle:email-check');
+
+    Route::prefix('google')->group(function () {
+        Route::post('/session', [GoogleLoginController::class, 'login'])->middleware('throttle:google');
+        Route::post('/registration', [GoogleRegisterController::class, 'start'])->middleware('throttle:google');
+        Route::post('/account', [GoogleRegisterController::class, 'register'])->middleware('throttle:register');
+    });
 
     Route::middleware('verification.pending')->group(function () {
         Route::get('/verification', [EmailVerificationController::class, 'show']);

@@ -57,4 +57,10 @@ class User extends Authenticatable
     {
         return $this->email_verified_at !== null;
     }
+
+    // An unverified client account does not count: its email can be registered again.
+    public function isRegistered(): bool
+    {
+        return $this->hasVerifiedEmail() || $this->role !== Role::Client;
+    }
 }

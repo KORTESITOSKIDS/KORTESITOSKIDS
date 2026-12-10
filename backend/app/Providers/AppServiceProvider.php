@@ -26,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('email-check', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
+        RateLimiter::for('google', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),
