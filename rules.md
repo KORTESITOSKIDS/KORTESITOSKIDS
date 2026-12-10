@@ -123,6 +123,13 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - Ante un 419, el frontend pide de nuevo la cookie CSRF y repite la petición una sola vez.
 - Usar otro código requiere agregarlo primero a esta tabla.
 
+### 1.7 Fechas y horas
+- En el frontend, todo lo de fechas y horas vive en un solo archivo: `src/lib/dateTime.js`. Ningún otro archivo arma, convierte ni formatea una fecha, una hora o una duración, ni usa `new Date()`, `Date.now()` o `Intl.DateTimeFormat`.
+- La app usa la hora de Bogotá (`America/Bogota`): "hoy", "ahora" y cada hora en pantalla se calculan en esa zona, sin importar la zona del dispositivo.
+- El backend guarda y envía las fechas en UTC. La zona del negocio sale solo de `config('app.business_timezone')`; ningún otro archivo escribe `America/Bogota`.
+- Un formato nuevo se agrega a `dateTime.js` y se reutiliza; nunca se crea dentro de un componente.
+- No aplica a la duración de las animaciones ni de los avisos.
+
 ---
 
 ## 2. Flujo de Git
@@ -235,7 +242,7 @@ views/          una vista por ruta, agrupadas por zona: public/, auth/, worker/,
 components/     ui/ (genéricos), layout/ (marco y marca) y una carpeta por tema
 stores/         un store de Pinia por tema: llama a services/ y guarda los datos
 composables/    lógica reutilizable con estado de Vue
-lib/            funciones puras de la interfaz (formatos, textos, imágenes, mapas)
+lib/            funciones puras de la interfaz (formatos, textos, imágenes, mapas) · dateTime.js (todas las fechas y horas, sección 1.7)
 assets/styles/  main.css · variables.css
 ```
 
