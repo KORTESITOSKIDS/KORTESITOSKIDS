@@ -3,7 +3,8 @@
 import { PhCaretRight, PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { computed, onMounted, ref } from 'vue'
 import { listClients } from '@/services/clientService'
-import { formatDateLong, formatPhone, formatTime } from '@/lib/format'
+import { formatPhone } from '@/lib/format'
+import { formatDateLong, formatTime } from '@/lib/dateTime'
 import { initial, normalize } from '@/lib/text'
 import ClientDetail from '@/components/clients/ClientDetail.vue'
 
