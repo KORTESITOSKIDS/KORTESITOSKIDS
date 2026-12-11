@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Business;
 
+use App\Actions\Business\UpdateBusiness;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Business\UpdateBusinessRequest;
 use App\Http\Resources\BusinessResource;
@@ -16,12 +17,9 @@ class ManageBusinessController extends Controller
         return ApiResponse::success(new BusinessResource(Business::current()));
     }
 
-    public function update(UpdateBusinessRequest $request): JsonResponse
+    public function update(UpdateBusinessRequest $request, UpdateBusiness $updateBusiness): JsonResponse
     {
-        $business = Business::current();
-        $business->fill($request->validated());
-        $business->user()->associate($request->user());
-        $business->save();
+        $business = $updateBusiness->handle($request->user(), $request->validated());
 
         return ApiResponse::success(new BusinessResource($business), 'Datos del negocio guardados.');
     }
