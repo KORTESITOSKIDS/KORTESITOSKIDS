@@ -130,6 +130,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 | `production` | Lo que está publicado. Protegida: no se une nada "porque sí". |
 | `main` | Todo el código actualizado y auditado. |
 | `RQ-<número>-<nombre>` | Una rama por requerimiento, con el número del requerimiento. |
+| `FIX-<número>-<nombre>` | Una rama por arreglo, con el número del arreglo. |
 
 ### 2.2 Nombre de las ramas
 Cada requerimiento se implementa en **su propia rama**. La rama se nombra así:
@@ -143,6 +144,15 @@ RQ-09-booking-flow
 ```
 
 Un requerimiento = una rama. No se mezclan requerimientos en la misma rama.
+
+**Arreglos.** Un cambio pedido sobre algo ya hecho, que no es un requerimiento nuevo, es un arreglo. Lleva su propio ticket `[FIX-NN]` en Jira, con la plantilla de la sección 3.1 (encabezado "Arreglo FIX-NN"), y su propia rama, nombrada igual que la de un requerimiento:
+
+```
+FIX-01-remove-footer-wordmark
+```
+
+- Sigue el mismo flujo que un requerimiento (2.3).
+- Si depende de una rama que todavía no está en `main`, sale de esa rama y se une a `main` después de ella.
 
 ### 2.3 Flujo de un requerimiento
 1. Se crea `RQ-<número>-<nombre>` y el requerimiento se implementa ahí.
@@ -161,7 +171,7 @@ RQ-02-login  --(auditoría + correcciones en la rama)-->  main  -->  production
 - Después de una corrección en producción, la misma rama también se une a `main`, para que `main` y `production` no se separen.
 
 ### 2.5 Mensajes de commit
-Cada commit empieza con el número del requerimiento, igual que la rama:
+Cada commit empieza con el número del requerimiento o del arreglo, igual que la rama:
 
 ```
 RQ-<número>: <título en español>
@@ -172,6 +182,7 @@ RQ-<número>: <título en español>
 ```
 RQ-02: Agrega el formulario de inicio de sesión con redirección por rol
 RQ-02: Corrige la expiración del enlace para recuperar la contraseña
+FIX-01: Quita las letras de colores grandes del pie de página
 ```
 
 - El número va en mayúsculas, con dos dígitos y seguido de dos puntos.
@@ -181,7 +192,8 @@ RQ-02: Corrige la expiración del enlace para recuperar la contraseña
 
 ### 2.6 Resumen
 - Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
-- Cada commit empieza con `RQ-N:`.
+- Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
+- Cada commit empieza con `RQ-N:` o `FIX-N:`.
 - No se trabaja directamente en `main` ni en `production`.
 - No hay PR antes de la auditoría.
 
