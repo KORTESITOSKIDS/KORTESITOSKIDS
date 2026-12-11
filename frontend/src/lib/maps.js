@@ -4,4 +4,4 @@ export const mapEmbedUrl = ({ lat, lng }) =>
 
 export const directionsUrl = ({ lat, lng, placeId }) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` +
-  (placeId ? `&destination_place_id=${placeId}` : '')
+  (placeId ? `&destination_place_id=${encodeURIComponent(placeId)}` : '')

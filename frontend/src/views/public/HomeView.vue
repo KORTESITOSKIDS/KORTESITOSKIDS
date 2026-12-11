@@ -3,19 +3,18 @@ import { PhArrowRight, PhBaby, PhQuotes, PhScissors, PhSmiley, PhSparkle } from 
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { getTestimonials } from '@/services/businessService'
 import { useBusinessStore } from '@/stores/business'
 import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
+import BusinessLoadError from '@/components/business/BusinessLoadError.vue'
 import CategoryCarousel from '@/components/categories/CategoryCarousel.vue'
 import ServiceGrid from '@/components/services/ServiceGrid.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 
 const businessStore = useBusinessStore()
-const { business } = storeToRefs(businessStore)
+const { business, error: businessError, testimonials } = storeToRefs(businessStore)
 const services = ref([])
 const categories = ref([])
-const testimonials = ref([])
 const loading = ref(true)
 
 const featured = computed(() => services.value.slice(0, 3))
@@ -28,13 +27,18 @@ const tiles = [
   { icon: PhSparkle, bg: 'bg-orange' },
 ]
 
+const valueOf = (result, fallback) => (result.status === 'fulfilled' ? result.value : fallback)
+
+// Each part shows what did load; the business store keeps its own error.
 onMounted(async () => {
-  ;[services.value, categories.value, testimonials.value] = await Promise.all([
+  const [servicesResult, categoriesResult] = await Promise.allSettled([
     getServices(),
     getCategories(),
-    getTestimonials(),
+    businessStore.loadTestimonials(),
     businessStore.load(),
   ])
+  services.value = valueOf(servicesResult, [])
+  categories.value = valueOf(categoriesResult, [])
   loading.value = false
 })
 </script>
@@ -79,10 +83,11 @@ onMounted(async () => {
   </section>
 
   <!-- About -->
-  <section v-if="business" class="mx-auto max-w-6xl px-4 py-8 lg:px-8">
+  <section v-if="business || businessError" class="mx-auto max-w-6xl px-4 py-8 lg:px-8">
     <div class="space-y-3 rounded-lg bg-primary-soft p-6 lg:p-10">
       <h2 class="text-xl lg:text-2xl">Sobre nosotros</h2>
-      <p class="max-w-3xl text-lg">{{ business.description }}</p>
+      <p v-if="business" class="max-w-3xl text-lg">{{ business.description }}</p>
+      <BusinessLoadError v-else />
       <RouterLink to="/about" class="inline-flex min-h-12 items-center gap-1 font-medium text-primary-hover">
         Conoce nuestra misión y visión <PhArrowRight :size="20" aria-hidden="true" />
       </RouterLink>

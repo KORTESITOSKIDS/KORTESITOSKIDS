@@ -10,7 +10,7 @@ const routes = [
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue') },
       { path: 'services', name: 'services', component: () => import('@/views/public/ServicesView.vue') },
-      { path: 'about', name: 'about', component: () => import('@/views/public/AboutView.vue') },
+      { path: 'about', name: 'about', component: () => import('@/views/public/About.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
       { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/views/public/Privacy.vue') },
