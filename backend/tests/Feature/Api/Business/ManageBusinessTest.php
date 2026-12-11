@@ -27,24 +27,24 @@ class ManageBusinessTest extends TestCase
             'hours' => 'Lunes a domingo, 8:00 am a 8:00 pm',
             'phone' => '602 555 1234',
             'whatsapp' => '+57 300 123 4567',
-            'instagram' => '@kortesitos.cali',
-            'tiktok' => '@kortesitos_tk',
+            'instagram_url' => 'https://www.instagram.com/kortesitos.cali/?igsh=abc123',
+            'tiktok_url' => 'https://www.tiktok.com/@kortesitos_tk?is_from_webapp=1&sender_device=pc',
             'facebook_url' => 'https://www.facebook.com/kortesitoskids',
             'description' => 'Nueva descripción.',
             'mission' => 'Nueva misión.',
             'vision' => 'Nueva visión.',
-            'assets' => true,
+            'is_visible' => true,
             ...$overrides,
         ];
     }
 
     public function test_admin_reads_the_business_even_when_hidden(): void
     {
-        Business::current()->update(['assets' => false]);
+        Business::current()->update(['is_visible' => false]);
 
         $this->actingAs(User::factory()->admin()->create())->getJson('/api/admin/business')
             ->assertOk()
-            ->assertJsonPath('data.assets', false);
+            ->assertJsonPath('data.is_visible', false);
     }
 
     public function test_admin_updates_the_business_and_is_saved_as_editor(): void
@@ -56,15 +56,14 @@ class ManageBusinessTest extends TestCase
             ->assertJsonPath('message', 'Datos del negocio guardados.')
             ->assertJsonPath('data.hours', 'Lunes a domingo, 8:00 am a 8:00 pm')
             ->assertJsonPath('data.whatsapp', '573001234567')
-            ->assertJsonPath('data.instagram', 'kortesitos.cali')
-            ->assertJsonPath('data.tiktok', 'kortesitos_tk')
+            ->assertJsonPath('data.instagram_url', 'https://www.instagram.com/kortesitos.cali/')
             ->assertJsonPath('data.tiktok_url', 'https://www.tiktok.com/@kortesitos_tk')
             ->assertJsonPath('data.facebook_url', 'https://www.facebook.com/kortesitoskids')
             ->assertJsonPath('data.google_place_id', null);
 
         $business = Business::current();
         $this->assertSame('Calle 5 #20-30, Cali', $business->address);
-        $this->assertSame($admin->id, $business->user_id);
+        $this->assertSame($admin->id, $business->updated_by);
     }
 
     public function test_the_public_sees_the_change(): void
@@ -77,10 +76,10 @@ class ManageBusinessTest extends TestCase
     public function test_admin_can_hide_the_business_from_the_public(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->putJson('/api/admin/business', $this->payload(['assets' => false]))
+            ->putJson('/api/admin/business', $this->payload(['is_visible' => false]))
             ->assertOk();
 
-        $this->assertFalse(Business::current()->assets);
+        $this->assertFalse(Business::current()->is_visible);
     }
 
     public function test_invalid_data_is_rejected_by_field(): void
@@ -94,24 +93,31 @@ class ManageBusinessTest extends TestCase
             ->assertJsonValidationErrors(['hours', 'whatsapp', 'latitude']);
     }
 
-    public function test_facebook_only_accepts_facebook_addresses(): void
+    public function test_each_social_field_only_accepts_its_own_network(): void
     {
         $admin = User::factory()->admin()->create();
-        $message = 'Escribe la dirección completa de la página de Facebook, que empiece por https://www.facebook.com/.';
+        $cases = [
+            'instagram_url' => ['https://www.tiktok.com/@otro', 'instagram.com/kortesitos', '@kortesitos', 'del perfil de Instagram, que empiece por https://www.instagram.com/'],
+            'tiktok_url' => ['https://www.instagram.com/otro/', 'https://www.tiktok.com/kortesitos', 'kortesitos', 'del perfil de TikTok, que empiece por https://www.tiktok.com/@'],
+            'facebook_url' => ['https://www.tiktok.com/@otro', 'facebook.com/kortesitos', 'kortesitoskids', 'de la página de Facebook, que empiece por https://www.facebook.com/'],
+        ];
 
-        foreach (['https://www.tiktok.com/@otro', 'facebook.com/kortesitos', 'kortesitoskids'] as $address) {
-            $this->actingAs($admin)
-                ->putJson('/api/admin/business', $this->payload(['facebook_url' => $address]))
-                ->assertUnprocessable()
-                ->assertJsonPath('errors.facebook_url.0', $message);
+        foreach ($cases as $field => [$wrongNetwork, $withoutHttps, $plainText, $where]) {
+            foreach ([$wrongNetwork, $withoutHttps, $plainText] as $address) {
+                $this->actingAs($admin)
+                    ->putJson('/api/admin/business', $this->payload([$field => $address]))
+                    ->assertUnprocessable()
+                    ->assertJsonPath("errors.{$field}.0", "Escribe la dirección completa {$where}.");
+            }
         }
     }
 
     public function test_social_networks_can_be_left_empty(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->putJson('/api/admin/business', $this->payload(['tiktok' => '', 'facebook_url' => '']))
+            ->putJson('/api/admin/business', $this->payload(['instagram_url' => '', 'tiktok_url' => '', 'facebook_url' => '']))
             ->assertOk()
+            ->assertJsonPath('data.instagram_url', null)
             ->assertJsonPath('data.tiktok_url', null)
             ->assertJsonPath('data.facebook_url', null);
     }
@@ -142,6 +148,6 @@ class ManageBusinessTest extends TestCase
 
         $admin->delete();
 
-        $this->assertNull(Business::current()->user_id);
+        $this->assertNull(Business::current()->updated_by);
     }
 }

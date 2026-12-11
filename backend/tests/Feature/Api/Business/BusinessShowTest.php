@@ -24,34 +24,28 @@ class BusinessShowTest extends TestCase
             ->assertJsonPath('data.facebook_url', 'https://www.facebook.com/profile.php?id=100078459033698')
             ->assertJsonStructure(['data' => [
                 'address', 'latitude', 'longitude', 'google_place_id', 'hours', 'phone', 'whatsapp',
-                'instagram', 'tiktok', 'facebook_url', 'description', 'mission', 'vision', 'assets',
+                'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
             ]]);
     }
 
     public function test_social_links_are_empty_when_not_set(): void
     {
-        Business::current()->update(['tiktok' => null, 'facebook_url' => null]);
+        Business::current()->update(['instagram_url' => null, 'tiktok_url' => null, 'facebook_url' => null]);
 
         $this->getJson('/api/business')
             ->assertOk()
+            ->assertJsonPath('data.instagram_url', null)
             ->assertJsonPath('data.tiktok_url', null)
             ->assertJsonPath('data.facebook_url', null);
     }
 
     public function test_hidden_business_information_is_not_public(): void
     {
-        Business::current()->update(['assets' => false]);
+        Business::current()->update(['is_visible' => false]);
 
         $this->getJson('/api/business')
             ->assertNotFound()
             ->assertJsonPath('success', false)
             ->assertJsonPath('message', 'No encontramos lo que buscas.');
-    }
-
-    public function test_instagram_link_is_empty_without_a_user(): void
-    {
-        Business::current()->update(['instagram' => null]);
-
-        $this->getJson('/api/business')->assertOk()->assertJsonPath('data.instagram_url', null);
     }
 }

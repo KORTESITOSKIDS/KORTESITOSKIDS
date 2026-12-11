@@ -6,6 +6,13 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBusinessRequest extends FormRequest
 {
+    // Each social field only accepts a link to its own network.
+    private const SOCIAL = [
+        'instagram_url' => ['#^https://(www\.)?instagram\.com/.+#', 'del perfil de Instagram, que empiece por https://www.instagram.com/'],
+        'tiktok_url' => ['#^https://(www\.|m\.)?tiktok\.com/@.+#', 'del perfil de TikTok, que empiece por https://www.tiktok.com/@'],
+        'facebook_url' => ['#^https://(www\.|m\.)?facebook\.com/.+#', 'de la página de Facebook, que empiece por https://www.facebook.com/'],
+    ];
+
     public function rules(): array
     {
         return [
@@ -16,13 +23,11 @@ class UpdateBusinessRequest extends FormRequest
             'hours' => ['required', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:20'],
             'whatsapp' => ['required', 'digits_between:8,15'],
-            'instagram' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._]+$/'],
-            'tiktok' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._]+$/'],
-            'facebook_url' => ['nullable', 'string', 'max:255', 'url:https', 'regex:#^https://(www\.|m\.)?facebook\.com/.+#'],
+            ...array_map(fn ($social) => ['nullable', 'string', 'max:255', 'url:https', "regex:{$social[0]}"], self::SOCIAL),
             'description' => ['required', 'string', 'max:2000'],
             'mission' => ['required', 'string', 'max:2000'],
             'vision' => ['required', 'string', 'max:2000'],
-            'assets' => ['required', 'boolean'],
+            'is_visible' => ['required', 'boolean'],
         ];
     }
 
@@ -37,34 +42,35 @@ class UpdateBusinessRequest extends FormRequest
             'hours' => 'el horario',
             'phone' => 'el teléfono',
             'whatsapp' => 'el WhatsApp',
-            'instagram' => 'el usuario de Instagram',
-            'tiktok' => 'el usuario de TikTok',
+            'instagram_url' => 'el perfil de Instagram',
+            'tiktok_url' => 'el perfil de TikTok',
             'facebook_url' => 'la página de Facebook',
             'description' => 'la descripción',
             'mission' => 'la misión',
             'vision' => 'la visión',
-            'assets' => 'la visibilidad',
+            'is_visible' => 'la visibilidad',
         ];
     }
 
     public function messages(): array
     {
-        return [
-            'whatsapp.digits_between' => 'Escribe el WhatsApp con el indicativo del país, solo números (por ejemplo 573001234567).',
-            'instagram.regex' => 'Escribe solo el usuario de Instagram, sin espacios ni enlaces.',
-            'tiktok.regex' => 'Escribe solo el usuario de TikTok, sin espacios ni enlaces.',
-            'facebook_url.url' => 'Escribe la dirección completa de la página de Facebook, que empiece por https://www.facebook.com/.',
-            'facebook_url.regex' => 'Escribe la dirección completa de la página de Facebook, que empiece por https://www.facebook.com/.',
-        ];
+        $messages = ['whatsapp.digits_between' => 'Escribe el WhatsApp con el indicativo del país, solo números (por ejemplo 573001234567).'];
+
+        foreach (self::SOCIAL as $field => [, $where]) {
+            $messages["{$field}.url"] = $messages["{$field}.regex"] = "Escribe la dirección completa {$where}.";
+        }
+
+        return $messages;
     }
 
     protected function prepareForValidation(): void
     {
         $this->merge([
             'whatsapp' => preg_replace('/\D/', '', (string) $this->input('whatsapp')),
-            'instagram' => ltrim(trim((string) $this->input('instagram')), '@') ?: null,
-            'tiktok' => ltrim(trim((string) $this->input('tiktok')), '@') ?: null,
-            'facebook_url' => trim((string) $this->input('facebook_url')) ?: null,
+            // Instagram and TikTok links work without their tracking parameters.
+            'instagram_url' => strtok(trim((string) $this->input('instagram_url')), '?#') ?: null,
+            'tiktok_url' => strtok(trim((string) $this->input('tiktok_url')), '?#') ?: null,
+            'facebook_url' => strtok(trim((string) $this->input('facebook_url')), '#') ?: null,
             'google_place_id' => trim((string) $this->input('google_place_id')) ?: null,
         ]);
     }

@@ -18,15 +18,13 @@ class BusinessResource extends JsonResource
             'phone' => $this->phone,
             'whatsapp' => $this->whatsapp,
             'whatsapp_url' => "https://wa.me/{$this->whatsapp}",
-            'instagram' => $this->instagram,
-            'instagram_url' => $this->instagram ? "https://www.instagram.com/{$this->instagram}/" : null,
-            'tiktok' => $this->tiktok,
-            'tiktok_url' => $this->tiktok ? "https://www.tiktok.com/@{$this->tiktok}" : null,
+            'instagram_url' => $this->instagram_url,
+            'tiktok_url' => $this->tiktok_url,
             'facebook_url' => $this->facebook_url,
             'description' => $this->description,
             'mission' => $this->mission,
             'vision' => $this->vision,
-            'assets' => $this->assets,
+            'is_visible' => $this->is_visible,
         ];
     }
 }

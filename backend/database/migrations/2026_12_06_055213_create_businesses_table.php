@@ -18,14 +18,14 @@ return new class extends Migration
             $table->text('hours');
             $table->string('phone', 20);
             $table->string('whatsapp', 20);
-            $table->string('instagram', 50)->nullable();
-            $table->string('tiktok', 50)->nullable();
+            $table->string('instagram_url')->nullable();
+            $table->string('tiktok_url')->nullable();
             $table->string('facebook_url')->nullable();
             $table->text('description');
             $table->text('mission');
             $table->text('vision');
-            $table->boolean('assets')->default(true);
-            $table->foreignUuid('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->boolean('is_visible')->default(true);
+            $table->foreignUuid('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
 
@@ -38,13 +38,13 @@ return new class extends Migration
             'hours' => "Lunes a sábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar",
             'phone' => '304 450 5010',
             'whatsapp' => '573044505010',
-            'instagram' => 'kortesitoskidspeluqueria',
-            'tiktok' => 'kortesitoskids1',
+            'instagram_url' => 'https://www.instagram.com/kortesitoskidspeluqueria/',
+            'tiktok_url' => 'https://www.tiktok.com/@kortesitoskids1',
             'facebook_url' => 'https://www.facebook.com/profile.php?id=100078459033698',
             'description' => 'Peluquería para niños con servicios también para adultos. Un lugar alegre donde los más pequeños disfrutan su corte.',
             'mission' => 'Brindar cortes y cuidado del cabello a niños y adultos en un espacio alegre y seguro, con paciencia, puntualidad y precios claros, para que cada visita sea una experiencia feliz para toda la familia.',
             'vision' => 'Ser la peluquería infantil de referencia en Cali, reconocida por la confianza de las familias, la calidad de su equipo y una atención cercana y moderna.',
-            'assets' => true,
+            'is_visible' => true,
             'created_at' => now(),
             'updated_at' => now(),
         ]);

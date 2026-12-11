@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'address', 'latitude', 'longitude', 'google_place_id', 'hours', 'phone',
-    'whatsapp', 'instagram', 'tiktok', 'facebook_url', 'description', 'mission', 'vision', 'assets',
+    'whatsapp', 'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
 ])]
 class Business extends Model
 {
@@ -17,7 +17,7 @@ class Business extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
-            'assets' => 'boolean',
+            'is_visible' => 'boolean',
         ];
     }
 
@@ -27,8 +27,8 @@ class Business extends Model
         return static::query()->firstOrFail();
     }
 
-    public function user(): BelongsTo
+    public function editor(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

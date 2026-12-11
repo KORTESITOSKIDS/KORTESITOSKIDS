@@ -13,7 +13,7 @@ class BusinessController extends Controller
     public function show(): JsonResponse
     {
         $business = Business::current();
-        abort_unless($business->assets, 404);
+        abort_unless($business->is_visible, 404);
 
         return ApiResponse::success(new BusinessResource($business));
     }
