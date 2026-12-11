@@ -118,7 +118,7 @@ Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `
 - White text on yellow, aqua, sky, lime or orange.
 - `primary` text on `primary-soft` (4.35, fails). Use `primary-hover` there.
 - Any color other than `primary` as the primary button.
-- Awning stripe colors used for text or buttons. Only exception: the decorative multicolor wordmark at the bottom of the footer (`BrandWordmark`, hidden from screen readers), which mimics the storefront sign.
+- Awning stripe colors used for text or buttons. Only exception: the multicolor letters of the logo (`BrandLogo`), which mimic the storefront sign.
 - Two primary buttons on the same screen.
 
 ---
