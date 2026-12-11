@@ -17,8 +17,8 @@ const rows = computed(() => parseHours(props.hours))
     <PhClock :size="iconSize" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
       <template v-for="(row, index) in rows" :key="index">
-        <dt v-if="row.days" class="font-medium">{{ row.days }}</dt>
-        <dd :class="row.days ? '' : 'col-span-2'">{{ row.time }}</dd>
+        <dt v-if="row.days" class="whitespace-nowrap font-medium">{{ row.days }}</dt>
+        <dd :class="row.days ? 'whitespace-nowrap' : 'col-span-2'">{{ row.time }}</dd>
       </template>
     </dl>
   </div>

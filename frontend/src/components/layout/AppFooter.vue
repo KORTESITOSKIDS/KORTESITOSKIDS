@@ -1,23 +1,20 @@
 <script setup>
-import {
-  PhArrowUpRight,
-  PhFacebookLogo,
-  PhInstagramLogo,
-  PhMapPin,
-  PhTiktokLogo,
-  PhWhatsappLogo,
-} from '@phosphor-icons/vue'
+// Public footer: links and social icons on top, visit details in the middle, copyright at the bottom.
+import { PhFacebookLogo, PhInstagramLogo, PhMapPin, PhPhone, PhTiktokLogo, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
+import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/business/BusinessHours.vue'
+import BusinessLoadError from '@/components/business/BusinessLoadError.vue'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import BrandWordmark from '@/components/layout/BrandWordmark.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
 const businessStore = useBusinessStore()
-const { business } = storeToRefs(businessStore)
+const { business, error } = storeToRefs(businessStore)
+const toast = useToast()
 const year = new Date().getFullYear()
 
 const links = [
@@ -25,21 +22,23 @@ const links = [
   { to: '/services', label: 'Servicios' },
   { to: '/about', label: 'Nosotros' },
   { to: '/book', label: 'Reservar' },
-  { to: '/bot', label: 'Asistente de WhatsApp' },
-  { to: '/login', label: 'Acceso del equipo' },
+  { to: '/bot', label: 'Asistente' },
 ]
 
-const contacts = computed(() => {
+const socials = computed(() => {
   if (!business.value) return []
 
-  const { whatsapp, whatsapp_url, instagram, instagram_url, tiktok, tiktok_url, facebook_url } = business.value
+  const { whatsapp_url, instagram_url, tiktok_url, facebook_url } = business.value
   return [
-    { icon: PhWhatsappLogo, label: `+${whatsapp}`, url: whatsapp_url },
-    instagram && { icon: PhInstagramLogo, label: `@${instagram}`, url: instagram_url },
-    tiktok && { icon: PhTiktokLogo, label: `@${tiktok}`, url: tiktok_url },
-    facebook_url && { icon: PhFacebookLogo, label: 'Facebook', url: facebook_url },
-  ].filter(Boolean)
+    { icon: PhWhatsappLogo, label: 'WhatsApp', url: whatsapp_url },
+    { icon: PhInstagramLogo, label: 'Instagram', url: instagram_url },
+    { icon: PhTiktokLogo, label: 'TikTok', url: tiktok_url },
+    { icon: PhFacebookLogo, label: 'Facebook', url: facebook_url },
+  ].filter((social) => social.url)
 })
+
+// The footer is on every public page, so it is the one that warns about a failed load.
+watch(error, (message) => message && toast.error(message))
 
 onMounted(businessStore.load)
 </script>
@@ -48,61 +47,63 @@ onMounted(businessStore.load)
   <footer class="overflow-hidden bg-surface text-ink">
     <StripeDivider />
 
-    <div class="mx-auto max-w-6xl px-4 pt-12 lg:px-8 lg:pt-16">
-      <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div class="col-span-2 space-y-3 lg:col-span-1">
+    <div class="mx-auto max-w-6xl space-y-8 px-4 pt-10 lg:px-8 lg:pt-12">
+      <!-- Mobile: centered column. Tablet: logo and socials, links centered below. Desktop: one row. -->
+      <div class="grid justify-items-center gap-6 sm:grid-cols-[1fr_auto] sm:items-center sm:justify-items-stretch lg:flex lg:justify-between lg:gap-10">
+        <RouterLink to="/" class="inline-flex min-h-12 items-center sm:justify-self-start">
           <BrandLogo />
-        </div>
+        </RouterLink>
 
-        <div v-if="business" class="col-span-2 lg:col-span-1">
-          <h2 class="mb-2 text-sm font-medium text-ink-soft">Visítanos</h2>
-          <ul>
-            <li class="flex min-h-12 items-center gap-2">
-              <PhMapPin :size="20" class="shrink-0 text-primary" aria-hidden="true" />{{ business.address }}
-            </li>
-            <li class="py-3">
-              <BusinessHours :hours="business.hours" />
-            </li>
-          </ul>
-        </div>
-
-        <div v-if="business">
-          <h2 class="mb-2 text-sm font-medium text-ink-soft">Contacto</h2>
-          <ul>
-            <li v-for="item in contacts" :key="item.label">
-              <component
-                :is="item.url ? 'a' : 'span'"
-                :href="item.url || undefined"
-                :target="item.url ? '_blank' : undefined"
-                :rel="item.url ? 'noopener noreferrer' : undefined"
-                class="inline-flex min-h-12 items-center gap-2"
-                :class="item.url ? 'hover:text-primary-hover' : ''"
-              >
-                <component :is="item.icon" :size="20" class="shrink-0 text-primary" aria-hidden="true" />
-                {{ item.label }}
-                <PhArrowUpRight v-if="item.url" :size="16" aria-hidden="true" />
-              </component>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h2 class="mb-2 text-sm font-medium text-ink-soft">Enlaces</h2>
-          <ul>
+        <nav aria-label="Enlaces del pie de página" class="order-3 sm:col-span-2 lg:order-2">
+          <ul class="flex flex-wrap justify-center gap-x-6 sm:gap-x-8">
             <li v-for="link in links" :key="link.to">
-              <RouterLink :to="link.to" class="inline-flex min-h-12 items-center hover:text-primary-hover">
+              <RouterLink :to="link.to" class="inline-flex min-h-12 items-center font-medium hover:text-primary-hover">
                 {{ link.label }}
               </RouterLink>
             </li>
           </ul>
-        </div>
+        </nav>
+
+        <ul v-if="socials.length" class="order-2 flex gap-1 sm:justify-self-end lg:order-3">
+          <li v-for="social in socials" :key="social.label">
+            <a
+              :href="social.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`${social.label} de Kortesitos Kids`"
+              :title="social.label"
+              class="grid size-12 place-items-center rounded-full transition-colors hover:bg-primary-soft hover:text-primary-hover"
+            >
+              <component :is="social.icon" :size="24" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
       </div>
 
-      <p class="mt-10 border-t border-border py-6 text-sm text-ink-soft">
-        © {{ year }} Kortesitos Kids. Todos los derechos reservados.
-      </p>
+      <div v-if="error" class="flex justify-center border-t border-border pt-8 sm:justify-start">
+        <BusinessLoadError />
+      </div>
 
-      <BrandWordmark />
+      <div v-else-if="business" class="grid justify-items-center gap-8 border-t border-border pt-8 sm:grid-cols-2 sm:justify-items-start sm:gap-14">
+        <ul class="space-y-3">
+          <li class="flex items-start gap-2">
+            <PhMapPin :size="20" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+            {{ business.address }}
+          </li>
+          <li class="flex items-start gap-2">
+            <PhPhone :size="20" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+            <span><span class="sr-only">Teléfono: </span>{{ business.phone }}</span>
+          </li>
+        </ul>
+        <BusinessHours :hours="business.hours" />
+      </div>
+
+      <div>
+        <p class="border-t border-border py-6 text-center text-sm text-ink-soft sm:text-left">
+          © {{ year }} Kortesitos Kids. Todos los derechos reservados.
+        </p>
+        <BrandWordmark />
+      </div>
     </div>
   </footer>
 </template>
