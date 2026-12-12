@@ -264,6 +264,9 @@ Carpetas de tema en `components/` y su ticket:
 
 - Una vista por ruta, en `views/<zona>/`.
 - Un componente va en la carpeta de su tema. Si es genérico y no conoce el negocio, va en `ui/`; `ui/` no importa `services/` ni stores.
+- Dentro de una carpeta de tema, los componentes se agrupan en subcarpetas por funcionalidad (`components/auth/login/`, `components/auth/account/`). Lo que usan varias funcionalidades del tema va en `shared/`.
+- Las vistas usan las mismas subcarpetas: `views/<zona>/<funcionalidad>/` (`views/auth/password/ResetPassword.vue` usa `components/auth/password/ResetPasswordForm.vue`).
+- Las carpetas que ya existen se reorganizan cuando su ticket las toque.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
 - Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
