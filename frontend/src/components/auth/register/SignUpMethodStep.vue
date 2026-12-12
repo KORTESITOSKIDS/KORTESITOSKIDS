@@ -10,8 +10,8 @@ import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/AppButton.vue'
 import TextField from '@/components/ui/TextField.vue'
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
-import PasswordField from '@/components/auth/PasswordField.vue'
+import GoogleSignInButton from '@/components/auth/shared/GoogleSignInButton.vue'
+import PasswordField from '@/components/auth/shared/PasswordField.vue'
 
 const MIN_PASSWORD_LENGTH = 8
 const FIELDS = ['email', 'password', 'password_confirmation']

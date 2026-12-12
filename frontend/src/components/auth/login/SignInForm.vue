@@ -11,8 +11,8 @@ import { routeAfterAuth } from '@/lib/authRedirect'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/AppButton.vue'
 import TextField from '@/components/ui/TextField.vue'
-import PasswordField from '@/components/auth/PasswordField.vue'
-import GoogleSignInButton from '@/components/auth/GoogleSignInButton.vue'
+import PasswordField from '@/components/auth/shared/PasswordField.vue'
+import GoogleSignInButton from '@/components/auth/shared/GoogleSignInButton.vue'
 
 const session = useSessionStore()
 const { restoreError } = storeToRefs(session)

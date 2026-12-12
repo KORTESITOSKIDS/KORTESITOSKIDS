@@ -9,7 +9,7 @@ import { formatDurationSeconds } from '@/lib/dateTime'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/AppButton.vue'
 import TextField from '@/components/ui/TextField.vue'
-import ResendCodeButton from '@/components/auth/ResendCodeButton.vue'
+import ResendCodeButton from '@/components/auth/shared/ResendCodeButton.vue'
 
 const passwordReset = usePasswordResetStore()
 const { email: sentTo, availableAt, limitReached, expiresIn } = storeToRefs(passwordReset)

@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useToast } from '@/composables/useToast'
 import AppButton from '@/components/ui/AppButton.vue'
-import VerifyEmailForm from '@/components/auth/VerifyEmailForm.vue'
+import VerifyEmailForm from '@/components/auth/verification/VerifyEmailForm.vue'
 
 const session = useSessionStore()
 const { verification, verificationLoading, verificationError } = storeToRefs(session)

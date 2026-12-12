@@ -1,5 +1,5 @@
 <script setup>
-import PrivacyPolicyContent from '@/components/auth/PrivacyPolicyContent.vue'
+import PrivacyPolicyContent from '@/components/auth/shared/PrivacyPolicyContent.vue'
 </script>
 
 <template>

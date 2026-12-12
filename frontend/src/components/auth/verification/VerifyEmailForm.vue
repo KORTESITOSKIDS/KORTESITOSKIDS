@@ -6,7 +6,7 @@ import { useSessionStore } from '@/stores/session'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import CodeSlots from '@/components/ui/CodeSlots.vue'
-import ResendCodeButton from '@/components/auth/ResendCodeButton.vue'
+import ResendCodeButton from '@/components/auth/shared/ResendCodeButton.vue'
 
 const SUCCESS_PAUSE_MS = 700
 

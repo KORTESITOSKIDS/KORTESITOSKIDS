@@ -1,5 +1,5 @@
 <script setup>
-import ForgotPasswordForm from '@/components/auth/ForgotPasswordForm.vue'
+import ForgotPasswordForm from '@/components/auth/password/ForgotPasswordForm.vue'
 </script>
 
 <template>

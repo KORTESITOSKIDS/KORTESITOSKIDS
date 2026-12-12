@@ -6,9 +6,9 @@ import { useSignUpStore } from '@/stores/signUp'
 import { scrollToTop } from '@/composables/useLenis'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import StepProgress from '@/components/ui/StepProgress.vue'
-import SignUpConsentStep from '@/components/auth/SignUpConsentStep.vue'
-import SignUpDetailsStep from '@/components/auth/SignUpDetailsStep.vue'
-import SignUpMethodStep from '@/components/auth/SignUpMethodStep.vue'
+import SignUpConsentStep from '@/components/auth/register/SignUpConsentStep.vue'
+import SignUpDetailsStep from '@/components/auth/register/SignUpDetailsStep.vue'
+import SignUpMethodStep from '@/components/auth/register/SignUpMethodStep.vue'
 
 const STEPS = { 1: SignUpMethodStep, 2: SignUpDetailsStep, 3: SignUpConsentStep }
 const TOTAL_STEPS = Object.keys(STEPS).length

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useToast } from '@/composables/useToast'
-import ResetPasswordForm from '@/components/auth/ResetPasswordForm.vue'
+import ResetPasswordForm from '@/components/auth/password/ResetPasswordForm.vue'
 
 const route = useRoute()
 const router = useRouter()
