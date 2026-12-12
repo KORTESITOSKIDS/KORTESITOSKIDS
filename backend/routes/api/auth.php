@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Auth\AccountController;
 use App\Http\Controllers\Api\Auth\EmailCheckController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\GoogleLoginController;
@@ -32,4 +33,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/session', [LoginController::class, 'me'])->middleware('role:admin,worker,client');
     Route::delete('/session', [LoginController::class, 'logout']);
+
+    Route::middleware('role:client')->group(function () {
+        Route::put('/account', [AccountController::class, 'update']);
+        Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:account-password');
+    });
 });
