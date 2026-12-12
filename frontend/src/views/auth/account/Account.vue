@@ -1,0 +1,56 @@
+<script setup>
+import { PhSignOut } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { useSessionStore } from '@/stores/session'
+import { useToast } from '@/composables/useToast'
+import AccountDetailsForm from '@/components/auth/account/AccountDetailsForm.vue'
+import AccountSectionNav from '@/components/auth/account/AccountSectionNav.vue'
+import AccountSummary from '@/components/auth/account/AccountSummary.vue'
+import ChangePasswordForm from '@/components/auth/account/ChangePasswordForm.vue'
+
+const route = useRoute()
+const session = useSessionStore()
+const { user, loggingOut } = storeToRefs(session)
+const toast = useToast()
+const section = computed(() => (route.query.section === 'password' ? 'password' : 'details'))
+
+async function logout() {
+  try {
+    await session.logout()
+  } catch (error) {
+    toast.error(error.message)
+  }
+}
+</script>
+
+<template>
+  <section class="mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-6 lg:px-8 lg:py-12">
+    <h1 class="text-2xl text-ink lg:text-3xl">Mi cuenta</h1>
+
+    <div class="grid gap-4 lg:grid-cols-[280px_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
+      <aside class="space-y-4 rounded-md bg-surface p-4 lg:p-5">
+        <AccountSummary :name="user.name" :email="user.email" />
+        <div class="border-t border-border pt-4">
+          <AccountSectionNav :current="section" :has-password="user.has_password" />
+        </div>
+      </aside>
+
+      <div class="rounded-md bg-surface p-5 md:p-8 lg:row-span-2">
+        <ChangePasswordForm v-if="section === 'password'" />
+        <AccountDetailsForm v-else />
+      </div>
+
+      <button
+        type="button"
+        :disabled="loggingOut"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary-hover disabled:opacity-60 lg:justify-start"
+        @click="logout"
+      >
+        <PhSignOut :size="20" aria-hidden="true" />
+        {{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+      </button>
+    </div>
+  </section>
+</template>

@@ -43,6 +43,14 @@ export async function me() {
   return apiClient.get(API_ENDPOINTS.auth.me)
 }
 
+export async function updateAccount(details) {
+  return apiClient.put(API_ENDPOINTS.auth.account, details)
+}
+
+export async function changePassword(details) {
+  return apiClient.put(API_ENDPOINTS.auth.accountPassword, details)
+}
+
 export async function logout() {
   return apiClient.delete(API_ENDPOINTS.auth.logout)
 }

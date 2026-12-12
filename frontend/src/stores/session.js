@@ -109,6 +109,24 @@ export const useSessionStore = defineStore('session', () => {
     return message
   }
 
+  // A 401 means the session ended: reload on the login page to empty every store.
+  async function updateSignedInUser(request) {
+    try {
+      const { data, message } = await request()
+      user.value = data
+      return message
+    } catch (error) {
+      if (error.status === 401) {
+        const returnTo = window.location.pathname + window.location.search
+        window.location.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+      }
+      throw error
+    }
+  }
+
+  const updateAccount = (details) => updateSignedInUser(() => authService.updateAccount(details))
+  const changePassword = (details) => updateSignedInUser(() => authService.changePassword(details))
+
   // Full reload: empties every store.
   async function logout() {
     loggingOut.value = true
@@ -138,6 +156,8 @@ export const useSessionStore = defineStore('session', () => {
     register,
     loginWithGoogle,
     registerWithGoogle,
+    updateAccount,
+    changePassword,
     logout,
     loadVerification,
     verifyEmail,

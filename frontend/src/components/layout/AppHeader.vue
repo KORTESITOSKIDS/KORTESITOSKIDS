@@ -1,32 +1,23 @@
 <script setup>
-import { PhSignIn, PhSignOut, PhUserCircle } from '@phosphor-icons/vue'
+import { PhSignIn, PhUserCircle } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
 import { useSessionStore } from '@/stores/session'
-import { useToast } from '@/composables/useToast'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
 const route = useRoute()
 const session = useSessionStore()
-const toast = useToast()
 
 const account = computed(() => {
   if (session.isAdmin) return { to: '/admin', label: 'Mi panel', icon: PhUserCircle }
   if (session.isWorker) return { to: '/worker', label: 'Mi panel', icon: PhUserCircle }
+  if (session.user) return { to: { name: 'account' }, label: 'Mi cuenta', icon: PhUserCircle }
 
   const query = route.name === 'login' ? route.query : { returnTo: route.fullPath }
   return { to: { name: 'login', query }, label: 'Ingresar', icon: PhSignIn }
 })
-
-async function logout() {
-  try {
-    await session.logout()
-  } catch (error) {
-    toast.error(error.message)
-  }
-}
 </script>
 
 <template>
@@ -50,18 +41,7 @@ async function logout() {
               {{ item.label }}
             </RouterLink>
           </nav>
-          <button
-            v-if="session.user?.role === 'client'"
-            type="button"
-            :disabled="session.loggingOut"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60 lg:ml-3 lg:px-6"
-            @click="logout"
-          >
-            <PhSignOut :size="20" weight="bold" aria-hidden="true" />
-            {{ session.loggingOut ? 'Saliendo…' : 'Salir' }}
-          </button>
           <RouterLink
-            v-else
             :to="account.to"
             class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
           >

@@ -1,4 +1,5 @@
 const sessionUrl = '/auth/session'
+const accountUrl = '/auth/account'
 
 export const API_ENDPOINTS = {
   auth: {
@@ -9,7 +10,9 @@ export const API_ENDPOINTS = {
     login: sessionUrl,
     me: sessionUrl,
     logout: sessionUrl,
-    register: '/auth/account',
+    register: accountUrl,
+    account: accountUrl,
+    accountPassword: '/auth/account/password',
     emailCheck: '/auth/email-check',
     verification: '/auth/verification',
     verificationCode: '/auth/verification/code',

@@ -1,6 +1,7 @@
 const FIELD_NAMES = {
   name: 'el nombre',
   email: 'el correo',
+  current_password: 'la contraseña actual',
   password: 'la contraseña',
   password_confirmation: 'la confirmación de la contraseña',
   phone_country_id: 'el WhatsApp',

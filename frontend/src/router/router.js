@@ -14,6 +14,7 @@ const routes = [
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
       { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/views/public/Privacy.vue') },
+      { path: 'account', name: 'account', component: () => import('@/views/auth/account/Account.vue'), meta: { role: 'client' } },
     ],
   },
   {
