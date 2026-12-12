@@ -113,6 +113,15 @@ async function signInWithGoogle(credential) {
         @update:model-value="delete fieldErrors.password"
       />
 
+      <p class="-mt-2 text-end text-sm">
+        <RouterLink
+          :to="{ name: 'forgot-password' }"
+          class="inline-flex min-h-12 items-center font-bold text-primary-hover hover:underline"
+        >
+          ¿Olvidaste tu contraseña?
+        </RouterLink>
+      </p>
+
       <AppButton block type="submit" :disabled="submitting" class="disabled:opacity-60">
         {{ submitting ? 'Entrando…' : 'Iniciar sesión' }}
       </AppButton>

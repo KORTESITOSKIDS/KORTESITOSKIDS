@@ -25,6 +25,16 @@ export async function registerWithGoogle(details) {
   return apiClient.post(API_ENDPOINTS.auth.googleRegister, details)
 }
 
+export async function requestPasswordReset(email) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.post(API_ENDPOINTS.auth.passwordReset, { email })
+}
+
+export async function resetPassword(details) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.put(API_ENDPOINTS.auth.password, details)
+}
+
 export async function checkEmail(email) {
   return apiClient.post(API_ENDPOINTS.auth.emailCheck, { email })
 }

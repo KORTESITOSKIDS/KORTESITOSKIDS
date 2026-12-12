@@ -16,6 +16,8 @@ export const API_ENDPOINTS = {
     googleLogin: '/auth/google/session',
     googleRegistration: '/auth/google/registration',
     googleRegister: '/auth/google/account',
+    passwordReset: '/auth/password-reset',
+    password: '/auth/password',
   },
   countries: {
     list: '/countries',

@@ -77,6 +77,7 @@ export function dayLabel(iso) {
 }
 
 export const formatDuration = (minutes) => `${minutes} min`
+export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seconds / 60))
 
 // 272 -> "4:32"
 export const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`

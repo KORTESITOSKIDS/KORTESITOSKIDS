@@ -6,6 +6,8 @@ const props = defineProps({
   availableAt: { type: Number, required: true },
   limitReached: { type: Boolean, default: false },
   sending: { type: Boolean, default: false },
+  label: { type: String, default: 'Reenviar código' },
+  limitMessage: { type: String, default: 'Hoy ya no podemos enviarte más códigos. Inténtalo mañana.' },
 })
 
 const emit = defineEmits(['resend'])
@@ -26,10 +28,10 @@ const countdown = computed(() => formatCountdown(secondsLeft.value))
 
 <template>
   <p class="flex min-h-12 flex-wrap items-center gap-x-1">
-    <template v-if="limitReached">Hoy ya no podemos enviarte más códigos. Inténtalo mañana.</template>
+    <template v-if="limitReached">{{ limitMessage }}</template>
     <template v-else>
       ¿No te llegó?
-      <span v-if="secondsLeft > 0" class="tabular-nums">Reenviar código en {{ countdown }}</span>
+      <span v-if="secondsLeft > 0" class="tabular-nums">{{ label }} en {{ countdown }}</span>
       <button
         v-else
         type="button"
@@ -37,7 +39,7 @@ const countdown = computed(() => formatCountdown(secondsLeft.value))
         :disabled="sending"
         @click="emit('resend')"
       >
-        {{ sending ? 'Enviando…' : 'Reenviar código' }}
+        {{ sending ? 'Enviando…' : label }}
       </button>
     </template>
   </p>
