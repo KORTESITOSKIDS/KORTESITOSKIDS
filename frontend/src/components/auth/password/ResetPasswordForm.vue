@@ -77,7 +77,7 @@ async function save() {
 
 <template>
   <form ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
-    <input type="hidden" name="username" autocomplete="username" :value="email" />
+    <input type="email" name="username" autocomplete="username" :value="email" hidden />
 
     <PasswordField
       id="reset-password"
