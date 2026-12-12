@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { formatCountdown, nowTimestamp, secondsUntil } from '@/lib/dateTime'
 
 const props = defineProps({
   availableAt: { type: Number, required: true },
@@ -8,22 +9,19 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['resend'])
-const now = ref(Date.now())
+const now = ref(nowTimestamp())
 let timer
 
 onMounted(() => {
   timer = setInterval(() => {
-    now.value = Date.now()
+    now.value = nowTimestamp()
   }, 1000)
 })
 
 onUnmounted(() => clearInterval(timer))
 
-const secondsLeft = computed(() => Math.max(0, Math.ceil((props.availableAt - now.value) / 1000)))
-const countdown = computed(() => {
-  const seconds = secondsLeft.value
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-})
+const secondsLeft = computed(() => secondsUntil(props.availableAt, now.value))
+const countdown = computed(() => formatCountdown(secondsLeft.value))
 </script>
 
 <template>

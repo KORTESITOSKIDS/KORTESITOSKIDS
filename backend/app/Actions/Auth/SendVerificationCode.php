@@ -23,8 +23,6 @@ class SendVerificationCode
     // Brevo free plan: 300 emails a day.
     public const DAILY_LIMIT_TOTAL = 250;
 
-    private const TIMEZONE = 'America/Bogota';
-
     public function handle(User $user): void
     {
         if ($reason = $this->blockedReason($user)) {
@@ -103,6 +101,6 @@ class SendVerificationCode
 
     private function startOfDay(): Carbon
     {
-        return now(self::TIMEZONE)->startOfDay()->utc();
+        return now(config('app.business_timezone'))->startOfDay()->utc();
     }
 }

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
+import { timestampIn } from '@/lib/dateTime'
 
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
@@ -77,7 +78,7 @@ export const useSessionStore = defineStore('session', () => {
     verification.value = {
       email: data.email,
       limitReached: data.resend_in === null,
-      resendAvailableAt: Date.now() + (data.resend_in ?? 0) * 1000,
+      resendAvailableAt: timestampIn(data.resend_in ?? 0),
     }
   }
 
