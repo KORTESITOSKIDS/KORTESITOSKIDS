@@ -3,7 +3,7 @@ import { storeToRefs } from 'pinia'
 import { onMounted } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
-import BusinessForm from '@/components/business/BusinessForm.vue'
+import BusinessForm from '@/components/business/settings/BusinessForm.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import PageTitle from '@/components/ui/PageTitle.vue'
 

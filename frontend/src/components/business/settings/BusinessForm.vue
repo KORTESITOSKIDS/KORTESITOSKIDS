@@ -12,7 +12,7 @@ import {
   isTab,
   validateBusiness,
 } from '@/lib/businessForm'
-import BusinessFields from '@/components/business/BusinessFields.vue'
+import BusinessFields from '@/components/business/settings/BusinessFields.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppTabs from '@/components/ui/AppTabs.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'

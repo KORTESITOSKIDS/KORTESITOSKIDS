@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import { directionsUrl, mapEmbedUrl } from '@/lib/maps'
 import AppButton from '@/components/ui/AppButton.vue'
-import BusinessHours from '@/components/business/BusinessHours.vue'
+import BusinessHours from '@/components/business/shared/BusinessHours.vue'
 
 const { business } = storeToRefs(useBusinessStore())
 

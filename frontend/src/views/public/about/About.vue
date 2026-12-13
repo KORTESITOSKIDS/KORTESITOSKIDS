@@ -2,10 +2,10 @@
 import { storeToRefs } from 'pinia'
 import { onMounted } from 'vue'
 import { useBusinessStore } from '@/stores/business'
-import AboutIntro from '@/components/business/AboutIntro.vue'
-import AboutLocation from '@/components/business/AboutLocation.vue'
-import AboutMissionVision from '@/components/business/AboutMissionVision.vue'
-import BusinessLoadError from '@/components/business/BusinessLoadError.vue'
+import AboutIntro from '@/components/business/about/AboutIntro.vue'
+import AboutLocation from '@/components/business/about/AboutLocation.vue'
+import AboutMissionVision from '@/components/business/about/AboutMissionVision.vue'
+import BusinessLoadError from '@/components/business/shared/BusinessLoadError.vue'
 import AboutTeam from '@/components/workers/AboutTeam.vue'
 
 const businessStore = useBusinessStore()
