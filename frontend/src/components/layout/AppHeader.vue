@@ -1,23 +1,12 @@
 <script setup>
-import { PhSignIn, PhUserCircle } from '@phosphor-icons/vue'
-import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
-import { useSessionStore } from '@/stores/session'
+import { useAccountLink } from '@/composables/useAccountLink'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
 const route = useRoute()
-const session = useSessionStore()
-
-const account = computed(() => {
-  if (session.isAdmin) return { to: '/admin', label: 'Mi panel', icon: PhUserCircle }
-  if (session.isWorker) return { to: '/worker', label: 'Mi panel', icon: PhUserCircle }
-  if (session.user) return { to: { name: 'account' }, label: 'Mi cuenta', icon: PhUserCircle }
-
-  const query = route.name === 'login' ? route.query : { returnTo: route.fullPath }
-  return { to: { name: 'login', query }, label: 'Ingresar', icon: PhSignIn }
-})
+const account = useAccountLink()
 </script>
 
 <template>
@@ -43,7 +32,7 @@ const account = computed(() => {
           </nav>
           <RouterLink
             :to="account.to"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
+            class="hidden min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:inline-flex lg:px-6"
           >
             <component :is="account.icon" :size="20" weight="bold" aria-hidden="true" />
             {{ account.label }}

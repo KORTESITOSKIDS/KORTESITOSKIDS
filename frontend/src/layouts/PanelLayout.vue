@@ -25,7 +25,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="min-h-dvh lg:pl-64" :class="hasTabs ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : ''">
+  <div class="min-h-dvh lg:pl-64" :class="hasTabs ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0' : ''">
     <PanelSidebar :items="items" :user-name="session.user?.name ?? ''" @logout="logout" />
     <PanelTopbar :user-name="session.user?.name ?? ''" @logout="logout" />
     <main class="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-10">

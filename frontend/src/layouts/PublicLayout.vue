@@ -1,19 +1,25 @@
 <script setup>
 // Shell for public pages: header, page content, footer and mobile tab bar.
+import { computed } from 'vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import BottomNav from '@/components/layout/BottomNav.vue'
-import { publicNav } from '@/router/navigation'
+import { publicTabs } from '@/router/navigation'
+import { useAccountLink } from '@/composables/useAccountLink'
+
+const account = useAccountLink()
+const tabs = computed(() => [...publicTabs, account.value])
 </script>
 
 <template>
-  <!-- Bottom padding keeps the footer visible above the fixed mobile tab bar. -->
-  <div class="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+  <div class="flex min-h-dvh flex-col">
     <AppHeader />
     <main class="flex-1">
       <RouterView />
     </main>
     <AppFooter />
-    <BottomNav :items="publicNav" />
+    <!-- Keeps the end of the footer visible above the floating tab bar. -->
+    <div class="h-[calc(6rem+env(safe-area-inset-bottom))] bg-surface lg:hidden" aria-hidden="true" />
+    <BottomNav :items="tabs" />
   </div>
 </template>
