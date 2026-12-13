@@ -1,25 +1,25 @@
 <script setup>
 import { PhSignOut } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useIsDesktop } from '@/composables/useIsDesktop'
-import { useToast } from '@/composables/useToast'
 import AccountDetailsForm from '@/components/auth/account/AccountDetailsForm.vue'
 import AccountMenu from '@/components/auth/account/AccountMenu.vue'
 import AccountSectionNav from '@/components/auth/account/AccountSectionNav.vue'
 import AccountSheet from '@/components/auth/account/AccountSheet.vue'
 import AccountSummary from '@/components/auth/account/AccountSummary.vue'
 import ChangePasswordForm from '@/components/auth/account/ChangePasswordForm.vue'
+import LogoutConfirm from '@/components/auth/shared/LogoutConfirm.vue'
 
 const SHEET_SECTIONS = ['details', 'password']
 
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
-const { user, loggingOut } = storeToRefs(session)
-const toast = useToast()
+const { user } = storeToRefs(session)
+const logoutOpen = ref(false)
 const isDesktop = useIsDesktop()
 const section = computed(() => (route.query.section === 'password' ? 'password' : 'details'))
 const sheetSection = computed(() => (SHEET_SECTIONS.includes(route.query.section) ? route.query.section : null))
@@ -28,14 +28,6 @@ const sheetSection = computed(() => (SHEET_SECTIONS.includes(route.query.section
 function closeSheet() {
   if (router.options.history.state.back === route.path) router.back()
   else router.replace({ query: {} })
-}
-
-async function logout() {
-  try {
-    await session.logout()
-  } catch (error) {
-    toast.error(error.message)
-  }
 }
 </script>
 
@@ -59,15 +51,15 @@ async function logout() {
 
       <button
         type="button"
-        :disabled="loggingOut"
-        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary-hover disabled:opacity-60 lg:justify-start"
-        @click="logout"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary-hover lg:justify-start"
+        @click="logoutOpen = true"
       >
         <PhSignOut :size="20" aria-hidden="true" />
-        {{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+        Cerrar sesión
       </button>
     </div>
 
     <AccountSheet v-if="!isDesktop" :section="sheetSection" @close="closeSheet" />
+    <LogoutConfirm v-model:open="logoutOpen" />
   </section>
 </template>

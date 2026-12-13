@@ -9,6 +9,7 @@ const props = defineProps({
   dismissible: { type: Boolean, default: true },
   canClose: { type: Boolean, default: true }, // false: closing emits "blocked" (unsaved changes)
   tall: { type: Boolean, default: false }, // fixed 3/4 height on phones
+  icon: { type: [Object, Function], default: null }, // centered header with this icon on top (confirmations)
 })
 
 const emit = defineEmits(['blocked'])
@@ -117,13 +118,20 @@ onBeforeUnmount(deactivate)
           >
             <span class="h-1.5 w-11 rounded-pill bg-border" />
           </div>
-          <div class="flex items-center justify-between gap-3 pr-2 pl-5 lg:pt-4" :class="{ 'pt-4': !dismissible }">
+          <div
+            class="relative flex gap-3 lg:pt-4"
+            :class="[icon ? 'flex-col items-center px-14 text-center' : 'items-center justify-between pr-2 pl-5', { 'pt-4': !dismissible }]"
+          >
+            <span v-if="icon" class="grid size-16 place-items-center rounded-pill bg-primary-soft text-primary-hover" aria-hidden="true">
+              <component :is="icon" :size="32" weight="duotone" />
+            </span>
             <h2 :id="titleId" class="text-xl">{{ title }}</h2>
             <button
               v-if="dismissible"
               type="button"
               aria-label="Cerrar"
               class="grid size-11 shrink-0 place-items-center rounded-pill text-ink-soft hover:bg-primary-soft"
+              :class="{ 'absolute top-0 right-2 lg:top-3': icon }"
               @click="close"
             >
               <PhX :size="22" aria-hidden="true" />
