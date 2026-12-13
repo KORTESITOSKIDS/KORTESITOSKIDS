@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSessionStore } from '@/stores/session'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
@@ -9,6 +9,12 @@ import AppButton from '@/components/ui/AppButton.vue'
 import PasswordField from '@/components/auth/shared/PasswordField.vue'
 
 const MIN_PASSWORD_LENGTH = 8
+
+const props = defineProps({
+  formId: { type: String, default: null }, // set inside a sheet: its footer button submits this form
+})
+
+const emit = defineEmits(['state', 'saved'])
 
 const session = useSessionStore()
 const { user } = storeToRefs(session)
@@ -21,6 +27,10 @@ const confirmation = ref('')
 const saving = ref(false)
 const fieldErrors = ref({})
 const hasPassword = computed(() => user.value.has_password)
+const inSheet = computed(() => props.formId !== null)
+const dirty = computed(() => Boolean(current.value || password.value || confirmation.value))
+
+watch([dirty, saving], ([isDirty, isSaving]) => emit('state', { dirty: isDirty, saving: isSaving }), { immediate: true })
 
 function clearErrors(...fields) {
   fields.forEach((field) => delete fieldErrors.value[field])
@@ -54,6 +64,7 @@ async function save() {
     })
     current.value = password.value = confirmation.value = ''
     toast.success(message)
+    emit('saved')
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (hasErrors(fieldErrors.value)) reportErrors(fieldErrors.value, form.value, { message: cause.message })
@@ -67,7 +78,7 @@ async function save() {
 <template>
   <div class="space-y-6">
     <div class="space-y-1">
-      <h2 class="text-xl text-ink">{{ hasPassword ? 'Cambiar contraseña' : 'Crear contraseña' }}</h2>
+      <h2 v-if="!inSheet" class="text-xl text-ink">{{ hasPassword ? 'Cambiar contraseña' : 'Crear contraseña' }}</h2>
       <p class="text-ink-soft">
         {{
           hasPassword
@@ -77,7 +88,7 @@ async function save() {
       </p>
     </div>
 
-    <form ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
+    <form :id="formId" ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
       <input type="email" name="username" autocomplete="username" :value="user.email" hidden />
 
       <PasswordField
@@ -118,7 +129,7 @@ async function save() {
         @update:model-value="clearErrors('password_confirmation')"
       />
 
-      <AppButton type="submit" :disabled="saving" class="w-full disabled:opacity-60 md:w-auto">
+      <AppButton v-if="!inSheet" type="submit" :disabled="saving" class="w-full disabled:opacity-60 md:w-auto">
         {{ saving ? 'Guardando…' : hasPassword ? 'Cambiar contraseña' : 'Crear contraseña' }}
       </AppButton>
     </form>

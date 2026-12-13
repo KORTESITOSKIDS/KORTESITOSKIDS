@@ -7,7 +7,11 @@ import { useSheetDrag } from '@/composables/useSheetDrag'
 const props = defineProps({
   title: { type: String, required: true },
   dismissible: { type: Boolean, default: true },
+  canClose: { type: Boolean, default: true }, // false: closing emits "blocked" (unsaved changes)
+  tall: { type: Boolean, default: false }, // fixed 3/4 height on phones
 })
+
+const emit = defineEmits(['blocked'])
 
 const open = defineModel('open', { type: Boolean, default: false })
 const titleId = useId()
@@ -24,7 +28,11 @@ const wrapperStyle = computed(() => ({
 }))
 
 function close() {
-  if (props.dismissible) open.value = false
+  if (!props.dismissible) return
+  if (props.canClose) return (open.value = false)
+
+  reset()
+  emit('blocked')
 }
 
 function onKeydown(event) {
@@ -97,8 +105,8 @@ onBeforeUnmount(deactivate)
           aria-modal="true"
           :aria-labelledby="titleId"
           tabindex="-1"
-          class="pointer-events-auto flex max-h-3/4 w-full flex-col rounded-lg bg-bg text-ink outline-none lg:max-w-xl"
-          :class="{ 'transition-transform duration-200 ease-sheet': !dragging }"
+          class="pointer-events-auto flex max-h-3/4 w-full flex-col rounded-lg bg-surface text-ink outline-none lg:max-w-xl"
+          :class="{ 'transition-transform duration-200 ease-sheet': !dragging, 'h-3/4 lg:h-auto': tall }"
           :style="{ transform: `translateY(${offset}px)` }"
         >
           <div
@@ -124,7 +132,7 @@ onBeforeUnmount(deactivate)
           <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2 pb-4" data-lenis-prevent>
             <slot />
           </div>
-          <div v-if="$slots.footer" class="px-5 pb-5">
+          <div v-if="$slots.footer" class="border-t border-border px-5 pt-3 pb-5">
             <slot name="footer" />
           </div>
         </section>

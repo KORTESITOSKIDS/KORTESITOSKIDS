@@ -2,19 +2,33 @@
 import { PhSignOut } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
+import { useIsDesktop } from '@/composables/useIsDesktop'
 import { useToast } from '@/composables/useToast'
 import AccountDetailsForm from '@/components/auth/account/AccountDetailsForm.vue'
+import AccountMenu from '@/components/auth/account/AccountMenu.vue'
 import AccountSectionNav from '@/components/auth/account/AccountSectionNav.vue'
+import AccountSheet from '@/components/auth/account/AccountSheet.vue'
 import AccountSummary from '@/components/auth/account/AccountSummary.vue'
 import ChangePasswordForm from '@/components/auth/account/ChangePasswordForm.vue'
 
+const SHEET_SECTIONS = ['details', 'password']
+
 const route = useRoute()
+const router = useRouter()
 const session = useSessionStore()
 const { user, loggingOut } = storeToRefs(session)
 const toast = useToast()
+const isDesktop = useIsDesktop()
 const section = computed(() => (route.query.section === 'password' ? 'password' : 'details'))
+const sheetSection = computed(() => (SHEET_SECTIONS.includes(route.query.section) ? route.query.section : null))
+
+// Opened from the menu: go back, so the back button doesn't reopen it.
+function closeSheet() {
+  if (router.options.history.state.back === route.path) router.back()
+  else router.replace({ query: {} })
+}
 
 async function logout() {
   try {
@@ -32,15 +46,16 @@ async function logout() {
     <div class="grid gap-4 lg:grid-cols-[280px_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
       <aside class="space-y-4 rounded-md bg-surface p-4 lg:p-5">
         <AccountSummary :name="user.name" :email="user.email" />
-        <div class="border-t border-border pt-4">
+        <div v-if="isDesktop" class="border-t border-border pt-4">
           <AccountSectionNav :current="section" :has-password="user.has_password" />
         </div>
       </aside>
 
-      <div class="rounded-md bg-surface p-5 md:p-8 lg:row-span-2">
+      <div v-if="isDesktop" class="rounded-md bg-surface p-5 md:p-8 lg:row-span-2">
         <ChangePasswordForm v-if="section === 'password'" />
         <AccountDetailsForm v-else />
       </div>
+      <AccountMenu v-else :user="user" />
 
       <button
         type="button"
@@ -52,5 +67,7 @@ async function logout() {
         {{ loggingOut ? 'Cerrando sesión…' : 'Cerrar sesión' }}
       </button>
     </div>
+
+    <AccountSheet v-if="!isDesktop" :section="sheetSection" @close="closeSheet" />
   </section>
 </template>

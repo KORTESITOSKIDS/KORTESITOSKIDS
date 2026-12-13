@@ -1,5 +1,5 @@
 <script setup>
-import { PhEnvelopeSimple, PhUser } from '@phosphor-icons/vue'
+import { PhEnvelopeSimple, PhLockSimple, PhUser } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useCountryStore } from '@/stores/country'
@@ -12,6 +12,12 @@ import AppButton from '@/components/ui/AppButton.vue'
 import PhoneField from '@/components/ui/PhoneField.vue'
 import TextField from '@/components/ui/TextField.vue'
 
+const props = defineProps({
+  formId: { type: String, default: null }, // set inside a sheet: its footer button submits this form
+})
+
+const emit = defineEmits(['state', 'saved'])
+
 const session = useSessionStore()
 const { user } = storeToRefs(session)
 const countryStore = useCountryStore()
@@ -21,12 +27,23 @@ const toast = useToast()
 const form = ref(null)
 const saving = ref(false)
 const fieldErrors = ref({})
-const draft = ref({
-  name: user.value.name,
-  phone_country_id: user.value.phone?.country_id ?? null,
-  phone: user.value.phone?.number ?? '',
-})
+const draft = ref(draftFrom(user.value))
+const inSheet = computed(() => props.formId !== null)
 const phoneError = computed(() => fieldErrors.value.phone_country_id?.[0] ?? fieldErrors.value.phone?.[0] ?? '')
+const dirty = computed(() => {
+  const { name, phone_country_id, phone } = draft.value
+  const saved = user.value.phone
+
+  return name.trim() !== user.value.name || phone !== (saved?.number ?? '') || (saved !== null && phone_country_id !== saved.country_id)
+})
+
+function draftFrom(account) {
+  return {
+    name: account.name,
+    phone_country_id: account.phone?.country_id ?? defaultCountry.value?.id ?? null,
+    phone: account.phone?.number ?? '',
+  }
+}
 
 countryStore.load()
 
@@ -37,6 +54,8 @@ watch(
   },
   { immediate: true },
 )
+
+watch([dirty, saving], ([isDirty, isSaving]) => emit('state', { dirty: isDirty, saving: isSaving }), { immediate: true })
 
 watch(
   loadError,
@@ -71,7 +90,10 @@ async function save() {
 
   saving.value = true
   try {
-    toast.success(await session.updateAccount({ ...draft.value, name: draft.value.name.trim() }))
+    const message = await session.updateAccount({ ...draft.value, name: draft.value.name.trim() })
+    draft.value = draftFrom(user.value)
+    toast.success(message)
+    emit('saved')
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (hasErrors(fieldErrors.value)) reportErrors(fieldErrors.value, form.value, { message: cause.message })
@@ -85,11 +107,11 @@ async function save() {
 <template>
   <div class="space-y-6">
     <div class="space-y-1">
-      <h2 class="text-xl text-ink">Mis datos</h2>
+      <h2 v-if="!inSheet" class="text-xl text-ink">Mis datos</h2>
       <p class="text-ink-soft">Los usamos para confirmar tus citas por WhatsApp.</p>
     </div>
 
-    <form ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
+    <form :id="formId" ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
       <TextField
         id="account-name"
         v-model="draft.name"
@@ -100,6 +122,7 @@ async function save() {
         autocomplete="name"
         placeholder="Nombre y apellido"
         maxlength="255"
+        enterkeyhint="next"
         required
         @input="clearErrors('name')"
       />
@@ -117,7 +140,15 @@ async function save() {
         @retry="countryStore.load()"
       />
 
-      <div>
+      <div v-if="inSheet" class="flex items-start gap-3 rounded-md bg-bg px-3.5 py-3">
+        <PhLockSimple :size="20" aria-hidden="true" class="mt-0.5 shrink-0 text-ink-soft" />
+        <div class="min-w-0">
+          <p class="wrap-anywhere text-ink"><span class="sr-only">Correo: </span>{{ user.email }}</p>
+          <p class="text-sm text-ink-soft">Es tu correo para iniciar sesión. No se puede cambiar.</p>
+        </div>
+      </div>
+
+      <div v-else>
         <label for="account-email" class="field-label">Correo</label>
         <div class="relative">
           <PhEnvelopeSimple
@@ -137,7 +168,7 @@ async function save() {
         <p id="account-email-hint" class="mt-1 text-sm text-ink-soft">Es el correo con el que inicias sesión. No se puede cambiar.</p>
       </div>
 
-      <AppButton type="submit" :disabled="saving" class="w-full disabled:opacity-60 md:w-auto">
+      <AppButton v-if="!inSheet" type="submit" :disabled="saving" class="w-full disabled:opacity-60 md:w-auto">
         {{ saving ? 'Guardando…' : 'Guardar cambios' }}
       </AppButton>
     </form>
