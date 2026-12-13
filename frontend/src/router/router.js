@@ -10,7 +10,7 @@ const routes = [
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue') },
       { path: 'services', name: 'services', component: () => import('@/views/public/ServicesView.vue') },
-      { path: 'about', name: 'about', component: () => import('@/views/public/AboutView.vue') },
+      { path: 'about', name: 'about', component: () => import('@/views/public/about/About.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
       { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/views/public/Privacy.vue') },
@@ -46,6 +46,7 @@ const routes = [
       { path: 'categories', name: 'admin-categories', component: () => import('@/views/admin/CategoriesAdminView.vue') },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/WorkersAdminView.vue') },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/ClientsAdminView.vue') },
+      { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
     ],
   },
   {
