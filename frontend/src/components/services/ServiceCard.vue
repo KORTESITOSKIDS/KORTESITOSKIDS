@@ -2,6 +2,7 @@
 // Service card. Without its own photo it shows its category image (or the default one).
 import { PhClock } from '@phosphor-icons/vue'
 import { formatCOP } from '@/lib/format'
+import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import AppButton from '@/components/ui/AppButton.vue'
 
@@ -27,7 +28,7 @@ defineProps({
       <div class="mt-auto flex items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1 rounded-pill bg-aqua px-3 py-1 text-sm font-medium text-ink">
           <PhClock :size="16" aria-hidden="true" />
-          {{ service.durationMin }} min
+          {{ formatDuration(service.durationMin) }}
         </span>
         <span class="text-lg font-bold text-ink">{{ formatCOP(service.price) }}</span>
       </div>

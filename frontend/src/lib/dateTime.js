@@ -1,0 +1,83 @@
+// Every date and time of the app, always in Bogotá time (rules.md 1.7).
+export const TIME_ZONE = 'America/Bogota'
+
+const LOCALE = 'es-CO'
+const pad = (n) => String(n).padStart(2, '0')
+const toMs = (value) => new Date(value).getTime()
+
+const calendarDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+// A calendar day is read and shown in UTC, so no time zone can move it to another day.
+const longDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
+const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
+
+function calendarDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
+export const nowTimestamp = () => Date.now()
+
+export const timestampIn = (seconds) => Date.now() + seconds * 1000
+
+export const secondsUntil = (timestamp, now = Date.now()) => Math.max(0, Math.ceil((toMs(timestamp) - toMs(now)) / 1000))
+
+export const minutesSince = (timestamp, now = Date.now()) => Math.max(0, Math.round((toMs(now) - toMs(timestamp)) / 60000))
+
+// "2026-12-10", moved by offset days.
+export function todayISO(offset = 0) {
+  const [y, m, d] = calendarDay.format(new Date()).split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10)
+}
+
+export const currentYear = () => Number(calendarDay.format(new Date()).slice(0, 4))
+
+// 14:05 -> 845
+export function minutesOfDay(now = new Date()) {
+  const [h, m] = clock.format(now).split(':').map(Number)
+  return h * 60 + m
+}
+
+export function timeToMin(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
+}
+
+export const minToTime = (min) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`
+
+// "15:30" -> "3:30 pm"
+export function formatTime(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  const suffix = h >= 12 ? 'pm' : 'am'
+  return `${h % 12 || 12}:${pad(m)} ${suffix}`
+}
+
+// "2026-12-10" -> "jueves, 10 de diciembre"
+export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
+
+// "2026-12-14" -> "lun"
+export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')
+
+export const dayOfMonth = (iso) => Number(iso.slice(8, 10))
+
+export function dayLabel(iso) {
+  if (iso === todayISO()) return 'Hoy'
+  if (iso === todayISO(1)) return 'Mañana'
+  return formatWeekdayShort(iso)
+}
+
+export const formatDuration = (minutes) => `${minutes} min`
+export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seconds / 60))
+
+// 272 -> "4:32"
+export const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`

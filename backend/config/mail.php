@@ -121,6 +121,11 @@ return [
             'verification' => [
                 'banner' => 'emails/register/banner-white.webp',
             ],
+            'password-reset' => [
+                'use_frontend_assets' => true,
+                'logo' => 'mail/brand-logo.png',
+                'cover' => 'mail/password-reset/cover.jpg',
+            ],
         ],
     ],
 

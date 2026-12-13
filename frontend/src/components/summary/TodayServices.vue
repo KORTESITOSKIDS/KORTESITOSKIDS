@@ -1,7 +1,8 @@
 <script setup>
 // Every service completed today (what used to be written down from the paper tickets).
 import { computed, ref } from 'vue'
-import { formatCOP, formatTime } from '@/lib/format'
+import { formatCOP } from '@/lib/format'
+import { formatTime } from '@/lib/dateTime'
 
 const props = defineProps({
   services: { type: Array, required: true },

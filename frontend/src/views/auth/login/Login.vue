@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute } from 'vue-router'
-import SignInForm from '@/components/auth/SignInForm.vue'
+import SignInForm from '@/components/auth/login/SignInForm.vue'
 
 const route = useRoute()
 </script>

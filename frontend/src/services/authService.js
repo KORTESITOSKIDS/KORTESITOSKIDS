@@ -11,8 +11,44 @@ export async function register(account) {
   return apiClient.post(API_ENDPOINTS.auth.register, account)
 }
 
+export async function loginWithGoogle(credential) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.post(API_ENDPOINTS.auth.googleLogin, { credential })
+}
+
+export async function startGoogleRegistration(credential) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.post(API_ENDPOINTS.auth.googleRegistration, { credential })
+}
+
+export async function registerWithGoogle(details) {
+  return apiClient.post(API_ENDPOINTS.auth.googleRegister, details)
+}
+
+export async function requestPasswordReset(email) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.post(API_ENDPOINTS.auth.passwordReset, { email })
+}
+
+export async function resetPassword(details) {
+  await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
+  return apiClient.put(API_ENDPOINTS.auth.password, details)
+}
+
+export async function checkEmail(email) {
+  return apiClient.post(API_ENDPOINTS.auth.emailCheck, { email })
+}
+
 export async function me() {
   return apiClient.get(API_ENDPOINTS.auth.me)
+}
+
+export async function updateAccount(details) {
+  return apiClient.put(API_ENDPOINTS.auth.account, details)
+}
+
+export async function changePassword(details) {
+  return apiClient.put(API_ENDPOINTS.auth.accountPassword, details)
 }
 
 export async function logout() {

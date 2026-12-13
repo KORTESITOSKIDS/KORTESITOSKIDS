@@ -1,19 +1,26 @@
 <script setup>
-import { onMounted } from 'vue'
+import { PhArrowClockwise } from '@phosphor-icons/vue'
+import { onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
-import VerifyEmailForm from '@/components/auth/VerifyEmailForm.vue'
+import { useToast } from '@/composables/useToast'
+import AppButton from '@/components/ui/AppButton.vue'
+import VerifyEmailForm from '@/components/auth/verification/VerifyEmailForm.vue'
 
 const session = useSessionStore()
 const { verification, verificationLoading, verificationError } = storeToRefs(session)
+const toast = useToast()
 const router = useRouter()
 
-onMounted(async () => {
+watch(verificationError, (message) => message && toast.error(message))
+
+async function load() {
   await session.loadVerification()
   if (!verification.value && !verificationError.value) router.replace({ name: 'login' })
-})
+}
+
+onMounted(load)
 </script>
 
 <template>
@@ -31,10 +38,12 @@ onMounted(async () => {
       </div>
     </div>
 
-    <ErrorMessage :message="verificationError" />
-
     <VerifyEmailForm v-if="verification" />
-    <div v-else-if="!verificationError" class="space-y-6" aria-hidden="true">
+    <AppButton v-else-if="verificationError" variant="secondary" :disabled="verificationLoading" @click="load">
+      <PhArrowClockwise :size="20" weight="bold" aria-hidden="true" />
+      Reintentar
+    </AppButton>
+    <div v-else class="space-y-6" aria-hidden="true">
       <div class="flex gap-2">
         <span v-for="n in 6" :key="n" class="h-14 w-12 min-w-0 shrink rounded-sm bg-primary-soft motion-safe:animate-pulse" />
       </div>

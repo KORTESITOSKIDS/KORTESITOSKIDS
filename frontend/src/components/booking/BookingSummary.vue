@@ -1,6 +1,7 @@
 <script setup>
 // What the client has chosen so far. "compact" is the one-line mobile version.
-import { formatCOP, formatDateLong, formatTime } from '@/lib/format'
+import { formatCOP } from '@/lib/format'
+import { formatDateLong, formatTime } from '@/lib/dateTime'
 import { useBookingStore } from '@/stores/booking'
 
 defineProps({ compact: { type: Boolean, default: false } })

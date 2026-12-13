@@ -5,6 +5,7 @@ import { listCategories } from '@/services/categoryService'
 import { listServices } from '@/services/serviceService'
 import { listWorkers } from '@/services/workerService'
 import { formatCOP } from '@/lib/format'
+import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import AppButton from '@/components/ui/AppButton.vue'
 import ServiceForm from '@/components/services/ServiceForm.vue'
@@ -41,7 +42,7 @@ onMounted(load)
             {{ s.name }}
             <span v-if="!s.active" class="ml-1 rounded-pill bg-bg px-2 py-0.5 text-xs font-medium text-ink-soft">Oculto</span>
           </p>
-          <p class="text-sm text-ink-soft">{{ categoryName(s.categoryId) }} · {{ s.durationMin }} min</p>
+          <p class="text-sm text-ink-soft">{{ categoryName(s.categoryId) }} · {{ formatDuration(s.durationMin) }}</p>
         </div>
         <p class="font-bold">{{ formatCOP(s.price) }}</p>
         <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover" :aria-label="`Editar ${s.name}`" @click="editing = s">

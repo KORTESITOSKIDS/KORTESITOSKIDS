@@ -2,16 +2,13 @@
 // Next 7 days and the free slots of the chosen worker for the chosen service.
 import { onMounted, ref, watch } from 'vue'
 import { getSlots } from '@/services/bookingService'
-import { formatTime, parseISO, todayISO } from '@/lib/format'
+import { dayLabel, dayOfMonth, formatTime, todayISO } from '@/lib/dateTime'
 import { useBookingStore } from '@/stores/booking'
 
 const booking = useBookingStore()
-const weekday = new Intl.DateTimeFormat('es-CO', { weekday: 'short' })
-
 const days = Array.from({ length: 7 }, (_, i) => {
   const iso = todayISO(i)
-  const label = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : weekday.format(parseISO(iso)).replace('.', '')
-  return { iso, label, day: parseISO(iso).getDate() }
+  return { iso, label: dayLabel(iso), day: dayOfMonth(iso) }
 })
 
 const date = ref(booking.date ?? days[0].iso)

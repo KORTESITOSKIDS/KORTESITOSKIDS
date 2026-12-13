@@ -1,6 +1,7 @@
 <script setup>
 // One client's booking history (newest first).
-import { formatCOP, formatDateLong, formatPhone, formatTime } from '@/lib/format'
+import { formatCOP, formatPhone } from '@/lib/format'
+import { formatDateLong, formatTime } from '@/lib/dateTime'
 import StatusBadge from '@/components/agenda/StatusBadge.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 

@@ -17,7 +17,7 @@ import StripeDivider from '@/components/layout/StripeDivider.vue'
           <p class="max-w-sm text-lg">Con tu cuenta reservas más rápido y llevamos el registro de cada visita.</p>
         </div>
 
-        <img src="/categories/first-haircut.svg" alt="" class="mx-auto w-full max-w-xs rounded-lg" />
+        <img src="@/assets/image/about/LogoK.png" alt="" class="mx-auto w-full max-w-xs rounded-lg" />
       </div>
       <StripeDivider />
     </aside>
