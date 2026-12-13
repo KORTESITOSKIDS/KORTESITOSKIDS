@@ -1,12 +1,17 @@
 <script setup>
 // "Explora por categoría": swipe on phones; arrows appear only when the cards don't fit.
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
-import { getCategories } from '@/services/categoryService'
+import AppButton from '@/components/ui/AppButton.vue'
+import { useToast } from '@/composables/useToast'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
+import { useCategoryStore } from '@/stores/category'
 
-const categories = ref([])
+const store = useCategoryStore()
+const { categories, loading, error } = storeToRefs(store)
+const toast = useToast()
 const track = ref(null)
 const canPrev = ref(false)
 const canNext = ref(false)
@@ -22,9 +27,17 @@ function page(direction) {
   track.value.scrollBy({ left: direction * track.value.clientWidth * 0.85, behavior: 'smooth' })
 }
 
-onMounted(async () => {
-  categories.value = await getCategories()
+watch(categories, async () => {
   await nextTick()
+  update()
+})
+
+watch(error, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.load() } })
+})
+
+onMounted(() => {
+  void store.load()
   update()
   window.addEventListener('resize', update)
 })
@@ -32,7 +45,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', update))
 </script>
 
 <template>
-  <section v-if="categories.length" class="mx-auto max-w-6xl space-y-5 px-4 py-8 lg:px-8">
+  <section v-if="categories.length || loading || error" class="mx-auto max-w-6xl space-y-5 px-4 py-8 lg:px-8">
     <div class="flex items-center justify-between gap-4">
       <h2 class="text-xl lg:text-2xl">Explora por categoría</h2>
       <div v-if="canPrev || canNext" class="hidden gap-2 sm:flex">
@@ -58,7 +71,10 @@ onBeforeUnmount(() => window.removeEventListener('resize', update))
     </div>
 
     <!-- data-lenis-prevent-horizontal: Lenis leaves horizontal swipes/scrolls to the browser -->
+    <p v-if="loading" role="status" class="text-ink-soft">Cargando categorías…</p>
+    <AppButton v-else-if="error" variant="secondary" @click="store.load()">Reintentar</AppButton>
     <ul
+      v-else
       ref="track"
       data-lenis-prevent-horizontal
       class="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 lg:mx-0 lg:scroll-px-0 lg:px-0"
@@ -70,7 +86,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', update))
         class="w-[78%] shrink-0 snap-start sm:w-[calc((100%_-_1rem)/2)] lg:w-[calc((100%_-_3rem)/4)]"
       >
         <RouterLink
-          :to="{ path: '/services', query: { category: category.id } }"
+          :to="{ path: '/services', query: { category: category.slug } }"
           class="group relative block aspect-[4/3] overflow-hidden rounded-lg"
         >
           <img

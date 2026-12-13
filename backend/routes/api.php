@@ -4,3 +4,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(base_path('routes/api/auth.php'));
 Route::prefix('countries')->group(base_path('routes/api/countries.php'));
+Route::group([], base_path('routes/api/categories.php'));

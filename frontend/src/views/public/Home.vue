@@ -1,17 +1,18 @@
 <script setup>
 import { PhArrowRight, PhBaby, PhQuotes, PhScissors, PhSmiley, PhSparkle } from '@phosphor-icons/vue'
 import { computed, onMounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import { RouterLink } from 'vue-router'
 import { getBusiness, getTestimonials } from '@/services/businessService'
-import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
 import CategoryCarousel from '@/components/categories/CategoryCarousel.vue'
 import ServiceGrid from '@/components/services/ServiceGrid.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import { useCategoryStore } from '@/stores/category'
 
 const business = ref(null)
 const services = ref([])
-const categories = ref([])
+const { categories } = storeToRefs(useCategoryStore())
 const testimonials = ref([])
 const loading = ref(true)
 
@@ -26,10 +27,9 @@ const tiles = [
 ]
 
 onMounted(async () => {
-  ;[business.value, services.value, categories.value, testimonials.value] = await Promise.all([
+  ;[business.value, services.value, testimonials.value] = await Promise.all([
     getBusiness(),
     getServices(),
-    getCategories(),
     getTestimonials(),
   ])
   loading.value = false

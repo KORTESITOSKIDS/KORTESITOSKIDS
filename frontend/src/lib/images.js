@@ -1,6 +1,6 @@
 // Shrinks an uploaded photo in the browser before saving it, so the demo data stays small.
 // The real app will upload the file to Cloudflare R2 through the API instead.
-const MAX_BYTES = 10 * 1024 * 1024
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 export const DEFAULT_CATEGORY_IMAGE = '/categories/default.svg'
 
@@ -15,7 +15,7 @@ function loadImage(src) {
 
 export async function resizeImage(file, maxSide = 800, quality = 0.8) {
   if (!file.type.startsWith('image/')) throw new Error('El archivo debe ser una imagen (JPG, PNG o WebP).')
-  if (file.size > MAX_BYTES) throw new Error('La imagen pesa más de 10 MB. Elige una más liviana.')
+  if (file.size > MAX_IMAGE_BYTES) throw new Error('La imagen pesa más de 10 MB. Elige una más liviana.')
   const url = URL.createObjectURL(file)
   try {
     const img = await loadImage(url)

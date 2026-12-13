@@ -25,4 +25,9 @@ export const API_ENDPOINTS = {
   countries: {
     list: '/countries',
   },
+  categories: {
+    publicList: '/categories',
+    adminList: '/admin/categories',
+    manage: (id) => `/admin/categories/${encodeURIComponent(id)}`,
+  },
 }
