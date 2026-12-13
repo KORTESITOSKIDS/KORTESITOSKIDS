@@ -268,6 +268,24 @@ img {
     text-decoration: none;
 }
 
+.mail-brand-panel--password-reset {
+    background-color: #ffffff;
+}
+
+.mail-brand-panel--password-reset .mail-brand {
+    text-align: center;
+}
+
+.mail-brand-panel--password-reset .mail-brand a {
+    color: #1e1033;
+}
+
+.mail-brand-panel--password-reset .mail-logo {
+    height: auto;
+    margin: 0 auto;
+    width: 228px;
+}
+
 .mail-logo,
 .mail-banner-image,
 .mail-banner-header a {
@@ -285,6 +303,14 @@ img {
 .mail-banner-image {
     height: auto;
     width: 100%;
+}
+
+.mail-cover {
+    padding: 0 16px;
+}
+
+.mail-cover .mail-banner-image {
+    border-radius: 12px;
 }
 
 .code {

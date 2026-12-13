@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
+import { timestampIn } from '@/lib/dateTime'
 
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
@@ -59,11 +60,25 @@ export const useSessionStore = defineStore('session', () => {
     return { message, needsVerification: applyAuthResult(data) }
   }
 
+  async function loginWithGoogle(credential) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await authService.loginWithGoogle(credential)
+    return { message, needsVerification: applyAuthResult(data) }
+  }
+
+  async function registerWithGoogle(details) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await authService.registerWithGoogle(details)
+    return { message, needsVerification: applyAuthResult(data) }
+  }
+
   function setVerification(data) {
     verification.value = {
       email: data.email,
       limitReached: data.resend_in === null,
-      resendAvailableAt: Date.now() + (data.resend_in ?? 0) * 1000,
+      resendAvailableAt: timestampIn(data.resend_in ?? 0),
     }
   }
 
@@ -94,6 +109,24 @@ export const useSessionStore = defineStore('session', () => {
     return message
   }
 
+  // A 401 means the session ended: reload on the login page to empty every store.
+  async function updateSignedInUser(request) {
+    try {
+      const { data, message } = await request()
+      user.value = data
+      return message
+    } catch (error) {
+      if (error.status === 401) {
+        const returnTo = window.location.pathname + window.location.search
+        window.location.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`)
+      }
+      throw error
+    }
+  }
+
+  const updateAccount = (details) => updateSignedInUser(() => authService.updateAccount(details))
+  const changePassword = (details) => updateSignedInUser(() => authService.changePassword(details))
+
   // Full reload: empties every store.
   async function logout() {
     loggingOut.value = true
@@ -121,6 +154,10 @@ export const useSessionStore = defineStore('session', () => {
     restore,
     login,
     register,
+    loginWithGoogle,
+    registerWithGoogle,
+    updateAccount,
+    changePassword,
     logout,
     loadVerification,
     verifyEmail,

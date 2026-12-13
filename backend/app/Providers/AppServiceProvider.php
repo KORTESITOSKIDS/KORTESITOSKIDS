@@ -24,6 +24,20 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn () => ApiResponse::error('Hiciste demasiados registros hoy. Inténtalo mañana.', 429)),
         ]);
 
+        RateLimiter::for('email-check', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('google', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('password-reset', fn (Request $request) => [
+            Limit::perMinute(10)->by('minute|'.$request->ip()),
+            Limit::perDay(10)->by('day|'.$request->ip())
+                ->response(fn () => ApiResponse::error('Pediste demasiados enlaces hoy. Inténtalo mañana.', 429)),
+        ]);
+
+        RateLimiter::for('password', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('account-password', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->id ?: $request->ip()));
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),

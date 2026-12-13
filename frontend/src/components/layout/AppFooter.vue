@@ -4,6 +4,7 @@ import { PhFacebookLogo, PhInstagramLogo, PhMapPin, PhPhone, PhTiktokLogo, PhWha
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { currentYear } from '@/lib/dateTime'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/business/BusinessHours.vue'
@@ -15,7 +16,7 @@ import StripeDivider from '@/components/layout/StripeDivider.vue'
 const businessStore = useBusinessStore()
 const { business, error } = storeToRefs(businessStore)
 const toast = useToast()
-const year = new Date().getFullYear()
+const year = currentYear()
 
 const links = [
   { to: '/', label: 'Inicio' },

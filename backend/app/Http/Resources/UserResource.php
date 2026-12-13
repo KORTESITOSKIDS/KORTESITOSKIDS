@@ -22,6 +22,7 @@ class UserResource extends JsonResource
             ],
             'gender' => $this->gender?->value,
             'avatar' => $this->avatar,
+            'has_password' => $this->password !== null,
         ];
     }
 }

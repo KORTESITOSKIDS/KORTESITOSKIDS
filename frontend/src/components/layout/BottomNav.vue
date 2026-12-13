@@ -1,32 +1,17 @@
 <script setup>
-// Mobile tab bar (hidden on desktop). Active tab uses the "fill" icon variant.
+// Mobile tab bar: picks the tabs and the active one; TabBar draws it.
 // Items marked desktopOnly live only in the desktop sidebar (max 5 tabs on phones).
 import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { isActive } from '@/router/navigation'
+import TabBar from '@/components/ui/TabBar.vue'
 
 const props = defineProps({ items: { type: Array, required: true } })
-const tabs = computed(() => props.items.filter((item) => !item.desktopOnly))
 const route = useRoute()
+const tabs = computed(() => props.items.filter((item) => !item.desktopOnly))
+const current = computed(() => tabs.value.findIndex((item) => isActive(route.path, item)))
 </script>
 
 <template>
-  <nav
-    class="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-    aria-label="Principal"
-  >
-    <ul class="mx-auto flex max-w-xl">
-      <li v-for="item in tabs" :key="item.to" class="flex-1">
-        <RouterLink
-          :to="item.to"
-          class="flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium"
-          :class="isActive(route.path, item) ? 'text-primary' : 'text-ink-soft'"
-          :aria-current="isActive(route.path, item) ? 'page' : undefined"
-        >
-          <component :is="item.icon" :size="24" :weight="isActive(route.path, item) ? 'fill' : 'regular'" aria-hidden="true" />
-          {{ item.label }}
-        </RouterLink>
-      </li>
-    </ul>
-  </nav>
+  <TabBar :items="tabs" :current="current" class="lg:hidden" />
 </template>

@@ -2,7 +2,7 @@
 // Create or edit a worker: type, services and working hours.
 import { reactive, ref } from 'vue'
 import { saveWorker } from '@/services/workerService'
-import { minToTime } from '@/lib/format'
+import { minToTime } from '@/lib/dateTime'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'

@@ -14,6 +14,7 @@ const routes = [
       { path: 'book', name: 'book', component: () => import('@/views/public/BookingView.vue') },
       { path: 'bot', name: 'bot', component: () => import('@/views/public/BotView.vue') },
       { path: 'privacy', name: 'privacy', component: () => import('@/views/public/Privacy.vue') },
+      { path: 'account', name: 'account', component: () => import('@/views/auth/account/Account.vue'), meta: { role: 'client' } },
     ],
   },
   {
@@ -21,9 +22,11 @@ const routes = [
     component: () => import('@/layouts/AuthLayout.vue'),
     meta: { guestOnly: true },
     children: [
-      { path: 'login', name: 'login', component: () => import('@/views/auth/Login.vue') },
-      { path: 'register', name: 'register', component: () => import('@/views/auth/Register.vue') },
-      { path: 'verify-email', name: 'verify-email', component: () => import('@/views/auth/VerifyEmail.vue') },
+      { path: 'login', name: 'login', component: () => import('@/views/auth/login/Login.vue') },
+      { path: 'register', name: 'register', component: () => import('@/views/auth/register/Register.vue') },
+      { path: 'verify-email', name: 'verify-email', component: () => import('@/views/auth/verification/VerifyEmail.vue') },
+      { path: 'forgot-password', name: 'forgot-password', component: () => import('@/views/auth/password/ForgotPassword.vue') },
+      { path: 'reset-password', name: 'reset-password', component: () => import('@/views/auth/password/ResetPassword.vue') },
     ],
   },
   {

@@ -1,33 +1,12 @@
 <script setup>
-import { PhSignIn, PhSignOut, PhUserCircle } from '@phosphor-icons/vue'
-import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
-import { useSessionStore } from '@/stores/session'
+import { useAccountLink } from '@/composables/useAccountLink'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
 const route = useRoute()
-const session = useSessionStore()
-const logoutError = ref('')
-
-const account = computed(() => {
-  if (session.isAdmin) return { to: '/admin', label: 'Mi panel', icon: PhUserCircle }
-  if (session.isWorker) return { to: '/worker', label: 'Mi panel', icon: PhUserCircle }
-
-  const query = route.name === 'login' ? route.query : { returnTo: route.fullPath }
-  return { to: { name: 'login', query }, label: 'Ingresar', icon: PhSignIn }
-})
-
-async function logout() {
-  logoutError.value = ''
-  try {
-    await session.logout()
-  } catch (error) {
-    logoutError.value = error.message
-  }
-}
+const account = useAccountLink()
 </script>
 
 <template>
@@ -51,20 +30,9 @@ async function logout() {
               {{ item.label }}
             </RouterLink>
           </nav>
-          <button
-            v-if="session.user?.role === 'client'"
-            type="button"
-            :disabled="session.loggingOut"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60 lg:ml-3 lg:px-6"
-            @click="logout"
-          >
-            <PhSignOut :size="20" weight="bold" aria-hidden="true" />
-            {{ session.loggingOut ? 'Saliendo…' : 'Salir' }}
-          </button>
           <RouterLink
-            v-else
             :to="account.to"
-            class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:px-6"
+            class="hidden min-h-12 items-center gap-2 rounded-pill bg-surface px-4 font-bold text-primary transition-colors hover:bg-primary-soft lg:ml-3 lg:inline-flex lg:px-6"
           >
             <component :is="account.icon" :size="20" weight="bold" aria-hidden="true" />
             {{ account.label }}
@@ -73,6 +41,5 @@ async function logout() {
       </div>
     </div>
     <StripeDivider />
-    <ErrorMessage :message="logoutError" class="mx-4 mt-2" />
   </header>
 </template>

@@ -6,6 +6,7 @@ import { computed, ref } from 'vue'
 import { assignClient } from '@/services/floorService'
 import { canAssign } from '@/lib/floor'
 import { formatCOP } from '@/lib/format'
+import { formatDuration } from '@/lib/dateTime'
 import AppButton from '@/components/ui/AppButton.vue'
 import ErrorMessage from '@/components/ui/ErrorMessage.vue'
 
@@ -94,7 +95,7 @@ async function submit() {
       <select id="assign-service" v-model="serviceId" class="field" @change="error = ''">
         <option :value="null" disabled>Elige el servicio</option>
         <option :value="CUSTOM">Servicio personalizado…</option>
-        <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }} · {{ s.durationMin }} min · {{ formatCOP(s.price) }}</option>
+        <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }} · {{ formatDuration(s.durationMin) }} · {{ formatCOP(s.price) }}</option>
       </select>
     </div>
 
@@ -112,7 +113,7 @@ async function submit() {
         <div>
           <label for="custom-duration" class="field-label">Duración</label>
           <select id="custom-duration" v-model.number="custom.durationMin" class="field">
-            <option v-for="d in durations" :key="d" :value="d">{{ d }} min</option>
+            <option v-for="d in durations" :key="d" :value="d">{{ formatDuration(d) }}</option>
           </select>
         </div>
       </div>

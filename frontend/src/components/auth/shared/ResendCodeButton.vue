@@ -1,37 +1,37 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { formatCountdown, nowTimestamp, secondsUntil } from '@/lib/dateTime'
 
 const props = defineProps({
   availableAt: { type: Number, required: true },
   limitReached: { type: Boolean, default: false },
   sending: { type: Boolean, default: false },
+  label: { type: String, default: 'Reenviar código' },
+  limitMessage: { type: String, default: 'Hoy ya no podemos enviarte más códigos. Inténtalo mañana.' },
 })
 
 const emit = defineEmits(['resend'])
-const now = ref(Date.now())
+const now = ref(nowTimestamp())
 let timer
 
 onMounted(() => {
   timer = setInterval(() => {
-    now.value = Date.now()
+    now.value = nowTimestamp()
   }, 1000)
 })
 
 onUnmounted(() => clearInterval(timer))
 
-const secondsLeft = computed(() => Math.max(0, Math.ceil((props.availableAt - now.value) / 1000)))
-const countdown = computed(() => {
-  const seconds = secondsLeft.value
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-})
+const secondsLeft = computed(() => secondsUntil(props.availableAt, now.value))
+const countdown = computed(() => formatCountdown(secondsLeft.value))
 </script>
 
 <template>
   <p class="flex min-h-12 flex-wrap items-center gap-x-1">
-    <template v-if="limitReached">Hoy ya no podemos enviarte más códigos. Inténtalo mañana.</template>
+    <template v-if="limitReached">{{ limitMessage }}</template>
     <template v-else>
       ¿No te llegó?
-      <span v-if="secondsLeft > 0" class="tabular-nums">Reenviar código en {{ countdown }}</span>
+      <span v-if="secondsLeft > 0" class="tabular-nums">{{ label }} en {{ countdown }}</span>
       <button
         v-else
         type="button"
@@ -39,7 +39,7 @@ const countdown = computed(() => {
         :disabled="sending"
         @click="emit('resend')"
       >
-        {{ sending ? 'Enviando…' : 'Reenviar código' }}
+        {{ sending ? 'Enviando…' : label }}
       </button>
     </template>
   </p>
