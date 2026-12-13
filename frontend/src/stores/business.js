@@ -12,6 +12,7 @@ export const useBusinessStore = defineStore('business', () => {
   const editError = ref('')
   const testimonials = ref([])
   let request = null
+  let editRequest = null
 
   async function fetchBusiness() {
     loading.value = true
@@ -36,7 +37,7 @@ export const useBusinessStore = defineStore('business', () => {
     await request
   }
 
-  async function loadEditable() {
+  async function fetchEditable() {
     editLoading.value = true
     editError.value = ''
     try {
@@ -46,7 +47,16 @@ export const useBusinessStore = defineStore('business', () => {
       editError.value = cause.message
     } finally {
       editLoading.value = false
+      editRequest = null
     }
+  }
+
+  // Asked once per session, like the public data; save() keeps it up to date.
+  async function loadEditable() {
+    if (editable.value) return
+
+    editRequest ??= fetchEditable()
+    await editRequest
   }
 
   // Placeholder until RQ-19 brings the Google reviews.
