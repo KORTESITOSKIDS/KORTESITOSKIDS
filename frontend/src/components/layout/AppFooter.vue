@@ -31,7 +31,7 @@ const socials = computed(() => {
 
   const { whatsapp_url, instagram_url, tiktok_url, facebook_url } = business.value
   return [
-    { icon: PhWhatsappLogo, label: 'WhatsApp', url: whatsapp_url },
+    { icon: PhWhatsappLogo, label: 'WhatsApp', url: whatsapp_url, tone: 'text-whatsapp' },
     { icon: PhInstagramLogo, label: 'Instagram', url: instagram_url },
     { icon: PhTiktokLogo, label: 'TikTok', url: tiktok_url },
     { icon: PhFacebookLogo, label: 'Facebook', url: facebook_url },
@@ -75,7 +75,7 @@ onMounted(businessStore.load)
               :title="social.label"
               class="grid size-12 place-items-center rounded-full transition-colors hover:bg-primary-soft hover:text-primary-hover"
             >
-              <component :is="social.icon" :size="24" aria-hidden="true" />
+              <component :is="social.icon" :size="24" :class="social.tone" aria-hidden="true" />
             </a>
           </li>
         </ul>
