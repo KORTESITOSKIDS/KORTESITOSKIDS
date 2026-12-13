@@ -1,12 +1,14 @@
 @props(['design' => null, 'title' => null, 'preheader' => null])
 
 @php
-    $mediaUrl = rtrim((string) config('filesystems.disks.s3.url'), '/');
+    $designAssets = $design ? config('mail.assets.designs.'.$design, []) : [];
+    $mediaUrl = rtrim((string) config(($designAssets['use_frontend_assets'] ?? false)
+        ? 'app.frontend_url'
+        : 'filesystems.disks.s3.url'), '/');
     $assetUrl = static fn (?string $path): ?string => $path && str_starts_with($mediaUrl, 'https://')
         ? $mediaUrl.'/'.ltrim($path, '/')
         : null;
-    $logoUrl = $assetUrl(config('mail.assets.brand_logo'));
-    $designAssets = $design ? config('mail.assets.designs.'.$design, []) : [];
+    $logoUrl = $assetUrl($designAssets['logo'] ?? config('mail.assets.brand_logo'));
     $bannerUrl = !isset($header) ? $assetUrl($designAssets['banner'] ?? null) : null;
     $coverUrl = $assetUrl($designAssets['cover'] ?? null);
 @endphp
@@ -35,7 +37,7 @@
 @else
 <tr>
 <td align="center" class="mail-banner">
-<table class="inner-body mail-brand-panel" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
+<table class="inner-body mail-brand-panel{{ $design ? ' mail-brand-panel--'.$design : '' }}" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
 @if ($bannerUrl)
 <tr>
 <td class="mail-banner-header">
@@ -61,7 +63,7 @@
 @endif
 @if ($coverUrl && !$bannerUrl)
 <tr>
-<td><img src="{{ $coverUrl }}" width="570" alt="" class="mail-banner-image"></td>
+<td class="mail-cover"><img src="{{ $coverUrl }}" width="538" alt="" class="mail-banner-image"></td>
 </tr>
 @endif
 </table>

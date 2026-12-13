@@ -12,7 +12,7 @@ class PasswordResetMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Crea tu contraseña nueva en Kortesitos Kids');
+        return new Envelope(subject: 'Restablece tu contraseña de Kortesitos Kids');
     }
 
     public function content(): Content

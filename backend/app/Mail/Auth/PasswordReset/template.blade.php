@@ -1,11 +1,11 @@
-<x-mail::message title="Crea tu contraseña nueva" preheader="Este enlace vence en {{ $minutes }} minutos.">
-Toca el botón para crear una contraseña nueva para tu cuenta.
+<x-mail::message design="password-reset" title="Restablece tu contraseña" preheader="El enlace para crear una nueva contraseña vence en {{ $minutes }} minutos.">
+Usa este enlace para crear una nueva contraseña para tu cuenta de Kortesitos Kids.
 
 <x-mail::button :url="$url">
-Crear contraseña nueva
+Crear nueva contraseña
 </x-mail::button>
 
-El enlace vence en {{ $minutes }} minutos y sirve una sola vez.
+**Vence en {{ $minutes }} minutos.** El enlace se puede usar una sola vez.
 
 <x-slot:subcopy>
 Si no pediste esto, puedes ignorar este correo.
