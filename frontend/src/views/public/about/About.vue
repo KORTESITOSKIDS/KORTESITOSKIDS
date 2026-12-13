@@ -5,6 +5,7 @@ import { useBusinessStore } from '@/stores/business'
 import AboutIntro from '@/components/business/about/AboutIntro.vue'
 import AboutLocation from '@/components/business/about/AboutLocation.vue'
 import AboutMissionVision from '@/components/business/about/AboutMissionVision.vue'
+import AboutSkeleton from '@/components/business/about/AboutSkeleton.vue'
 import BusinessLoadError from '@/components/business/shared/BusinessLoadError.vue'
 import AboutTeam from '@/components/workers/AboutTeam.vue'
 
@@ -17,13 +18,14 @@ onMounted(businessStore.load)
 <template>
   <AboutIntro />
 
-  <section v-if="loading || error || hidden" class="mx-auto max-w-6xl px-4 pt-6 lg:px-8">
-    <p v-if="loading" role="status" class="text-ink-soft">Cargando la información del negocio…</p>
-    <BusinessLoadError v-else-if="error" />
+  <AboutSkeleton v-if="loading" part="cards" />
+  <section v-else-if="error || hidden" class="mx-auto max-w-6xl px-4 pt-6 lg:px-8">
+    <BusinessLoadError v-if="error" />
     <p v-else class="text-ink-soft">La información del negocio no está disponible en este momento.</p>
   </section>
 
   <AboutMissionVision />
   <AboutTeam />
+  <AboutSkeleton v-if="loading" part="location" />
   <AboutLocation />
 </template>

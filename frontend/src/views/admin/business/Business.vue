@@ -4,6 +4,7 @@ import { onMounted } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessForm from '@/components/business/settings/BusinessForm.vue'
+import BusinessFormSkeleton from '@/components/business/settings/BusinessFormSkeleton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import PageTitle from '@/components/ui/PageTitle.vue'
 
@@ -25,7 +26,7 @@ onMounted(load)
       <div id="business-visibility" class="w-full sm:w-auto" />
     </PageTitle>
 
-    <p v-if="editLoading" role="status" class="text-ink-soft">Cargando los datos del negocio…</p>
+    <BusinessFormSkeleton v-if="editLoading" />
     <div v-else-if="editError" class="space-y-3">
       <p class="text-ink-soft">No pudimos cargar los datos del negocio.</p>
       <AppButton variant="secondary" @click="load">Reintentar</AppButton>
