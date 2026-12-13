@@ -19,7 +19,7 @@ export const BUSINESS_TABS = [
     shortLabel: 'Contacto',
     fields: [
       { key: 'phone', label: 'Teléfono', name: 'el teléfono', maxlength: 20, type: 'tel', hint: 'Como se mostrará en la web, por ejemplo 304 450 5010.' },
-      { key: 'whatsapp', label: 'WhatsApp', name: 'el WhatsApp', maxlength: 20, type: 'tel', hint: 'Con el indicativo del país, solo números. Ejemplo: 573044505010.' },
+      { key: 'whatsapp', label: 'WhatsApp', name: 'el WhatsApp', type: 'phone', countryKey: 'whatsapp_country_id', countryError: 'Elige el país del WhatsApp.' },
       { key: 'instagram_url', label: 'Perfil de Instagram (opcional)', name: 'el perfil de Instagram', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.instagram.com/kortesitoskidspeluqueria/' },
       { key: 'tiktok_url', label: 'Perfil de TikTok (opcional)', name: 'el perfil de TikTok', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.tiktok.com/@kortesitoskids1' },
       { key: 'facebook_url', label: 'Página de Facebook (opcional)', name: 'la página de Facebook', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección de la página. Ejemplo: https://www.facebook.com/profile.php?id=100078459033698' },
@@ -40,13 +40,28 @@ export const BUSINESS_TABS = [
 export const VISIBILITY_FIELD = 'is_visible'
 
 const FIELDS = BUSINESS_TABS.flatMap((tab) => tab.fields.map((field) => ({ ...field, tab })))
-export const BUSINESS_FIELD_KEYS = FIELDS.map((field) => field.key)
+const ownsKey = (field, key) => key === field.key || key === field.countryKey
 
 export const isTab = (key) => BUSINESS_TABS.some((tab) => tab.key === key)
+
+// The WhatsApp arrives as { country_id, number } and is sent as two fields, like the client's phone.
+export function toBusinessForm(business) {
+  const form = { [VISIBILITY_FIELD]: business[VISIBILITY_FIELD] }
+  for (const field of FIELDS) {
+    if (field.countryKey) {
+      form[field.countryKey] = business[field.key]?.country_id ?? null
+      form[field.key] = business[field.key]?.number ?? ''
+    } else {
+      form[field.key] = business[field.key] ?? ''
+    }
+  }
+  return form
+}
 
 export function validateBusiness(form) {
   const errors = {}
   for (const field of FIELDS) {
+    if (field.countryKey && !form[field.countryKey]) errors[field.countryKey] = [field.countryError]
     if (!field.optional && String(form[field.key] ?? '').trim() === '') errors[field.key] = [`Escribe ${field.name}.`]
   }
   return errors
@@ -57,7 +72,7 @@ const joinNames = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', '
 // One error keeps its own text; several are grouped by tab. Returns the tab to open.
 export function businessErrorSummary(errors, activeTab) {
   const keys = Object.keys(errors)
-  const known = FIELDS.filter((field) => keys.includes(field.key))
+  const known = FIELDS.filter((field) => keys.some((key) => ownsKey(field, key)))
   if (!known.length) return { message: errors[keys[0]]?.[0], tab: activeTab }
 
   const firstTab = known[0].tab

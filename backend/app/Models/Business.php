@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'address', 'latitude', 'longitude', 'google_place_id', 'hours', 'phone',
-    'whatsapp', 'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
+    'whatsapp_country_id', 'whatsapp', 'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
 ])]
 class Business extends Model
 {
@@ -25,6 +25,11 @@ class Business extends Model
     public static function current(): self
     {
         return static::query()->firstOrFail();
+    }
+
+    public function whatsappCountry(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'whatsapp_country_id');
     }
 
     public function editor(): BelongsTo

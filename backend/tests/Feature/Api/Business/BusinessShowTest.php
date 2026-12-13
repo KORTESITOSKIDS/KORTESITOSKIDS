@@ -18,6 +18,8 @@ class BusinessShowTest extends TestCase
             ->assertJsonPath('code', 200)
             ->assertJsonPath('data.address', 'Cra. 80 #10a-10, Cali, Valle del Cauca')
             ->assertJsonPath('data.hours', "Lunes a sábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar")
+            ->assertJsonPath('data.whatsapp.iso_code', 'CO')
+            ->assertJsonPath('data.whatsapp.number', '3044505010')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/573044505010')
             ->assertJsonPath('data.instagram_url', 'https://www.instagram.com/kortesitoskidspeluqueria/')
             ->assertJsonPath('data.tiktok_url', 'https://www.tiktok.com/@kortesitoskids1')

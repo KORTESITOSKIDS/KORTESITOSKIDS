@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api\Business;
 
 use App\Models\Business;
+use App\Models\Country;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +18,11 @@ class ManageBusinessTest extends TestCase
         $this->fromFrontend();
     }
 
+    private function countryId(string $isoCode): int
+    {
+        return Country::query()->where('iso_code', $isoCode)->value('id');
+    }
+
     private function payload(array $overrides = []): array
     {
         return [
@@ -26,7 +32,8 @@ class ManageBusinessTest extends TestCase
             'google_place_id' => '',
             'hours' => 'Lunes a domingo, 8:00 am a 8:00 pm',
             'phone' => '602 555 1234',
-            'whatsapp' => '+57 300 123 4567',
+            'whatsapp_country_id' => $this->countryId('CO'),
+            'whatsapp' => '300 123 4567',
             'instagram_url' => 'https://www.instagram.com/kortesitos.cali/?igsh=abc123',
             'tiktok_url' => 'https://www.tiktok.com/@kortesitos_tk?is_from_webapp=1&sender_device=pc',
             'facebook_url' => 'https://www.facebook.com/kortesitoskids',
@@ -55,7 +62,9 @@ class ManageBusinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message', 'Datos del negocio guardados.')
             ->assertJsonPath('data.hours', 'Lunes a domingo, 8:00 am a 8:00 pm')
-            ->assertJsonPath('data.whatsapp', '573001234567')
+            ->assertJsonPath('data.whatsapp.number', '3001234567')
+            ->assertJsonPath('data.whatsapp.dial_code', '+57')
+            ->assertJsonPath('data.whatsapp_url', 'https://wa.me/573001234567')
             ->assertJsonPath('data.instagram_url', 'https://www.instagram.com/kortesitos.cali/')
             ->assertJsonPath('data.tiktok_url', 'https://www.tiktok.com/@kortesitos_tk')
             ->assertJsonPath('data.facebook_url', 'https://www.facebook.com/kortesitoskids')
@@ -90,7 +99,35 @@ class ManageBusinessTest extends TestCase
             ->assertJsonPath('code', 422)
             ->assertJsonPath('message', 'La latitud debe estar entre -90 y 90.')
             ->assertJsonPath('errors.hours.0', 'Escribe el horario.')
+            ->assertJsonPath('errors.whatsapp.0', 'El número de Colombia tiene 10 dígitos.')
             ->assertJsonValidationErrors(['hours', 'whatsapp', 'latitude']);
+    }
+
+    public function test_whatsapp_uses_an_available_country_like_the_clients(): void
+    {
+        $admin = User::factory()->admin()->create();
+        Country::query()->where('iso_code', 'VE')->update(['active' => false]);
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['whatsapp_country_id' => null]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.whatsapp_country_id.0', 'Elige el país del WhatsApp.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['whatsapp_country_id' => $this->countryId('VE')]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.whatsapp_country_id.0', 'Ese país no está disponible.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['whatsapp' => '300 ABC 4567']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.whatsapp.0', 'Escribe solo los números del WhatsApp.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['whatsapp_country_id' => $this->countryId('EC'), 'whatsapp' => '99 123 4567']))
+            ->assertOk()
+            ->assertJsonPath('data.whatsapp.iso_code', 'EC')
+            ->assertJsonPath('data.whatsapp_url', 'https://wa.me/593991234567');
     }
 
     public function test_each_social_field_only_accepts_its_own_network(): void

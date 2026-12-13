@@ -1,15 +1,17 @@
 <script setup>
 // Business data form in tabs; one toast per attempt and the focus goes to the first field with an error.
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { storeToRefs } from 'pinia'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
+import { useCountryStore } from '@/stores/country'
 import { useToast } from '@/composables/useToast'
 import {
-  BUSINESS_FIELD_KEYS,
   BUSINESS_TABS,
   VISIBILITY_FIELD,
   businessErrorSummary,
   isTab,
+  toBusinessForm,
   validateBusiness,
 } from '@/lib/businessForm'
 import BusinessFields from '@/components/business/settings/BusinessFields.vue'
@@ -20,17 +22,22 @@ import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 const props = defineProps({ business: { type: Object, required: true } })
 
 const store = useBusinessStore()
+const countryStore = useCountryStore()
+const { error: countriesError } = storeToRefs(countryStore)
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const formEl = useTemplateRef('formEl')
 
-const form = ref({
-  ...Object.fromEntries(BUSINESS_FIELD_KEYS.map((key) => [key, props.business[key] ?? ''])),
-  [VISIBILITY_FIELD]: props.business[VISIBILITY_FIELD],
-})
+const form = ref(toBusinessForm(props.business))
 const errors = ref({})
 const submitting = ref(false)
+
+countryStore.load()
+
+watch(countriesError, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => countryStore.load() } })
+})
 
 // The open tab lives in the URL (?tab=contact).
 const activeTab = computed({

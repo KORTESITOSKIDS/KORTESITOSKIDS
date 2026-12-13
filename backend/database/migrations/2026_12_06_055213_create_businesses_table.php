@@ -17,7 +17,8 @@ return new class extends Migration
             $table->string('google_place_id')->nullable();
             $table->text('hours');
             $table->string('phone', 20);
-            $table->string('whatsapp', 20);
+            $table->foreignId('whatsapp_country_id')->constrained('countries')->restrictOnDelete();
+            $table->string('whatsapp', 15);
             $table->string('instagram_url')->nullable();
             $table->string('tiktok_url')->nullable();
             $table->string('facebook_url')->nullable();
@@ -37,7 +38,8 @@ return new class extends Migration
             'google_place_id' => 'ChIJT9dRqV2hMI4Rm1NtmoBK7JM',
             'hours' => "Lunes a sábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar",
             'phone' => '304 450 5010',
-            'whatsapp' => '573044505010',
+            'whatsapp_country_id' => DB::table('countries')->where('iso_code', 'CO')->value('id'),
+            'whatsapp' => '3044505010',
             'instagram_url' => 'https://www.instagram.com/kortesitoskidspeluqueria/',
             'tiktok_url' => 'https://www.tiktok.com/@kortesitoskids1',
             'facebook_url' => 'https://www.facebook.com/profile.php?id=100078459033698',

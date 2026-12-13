@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Business;
 
+use App\Rules\PhoneNumber;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateBusinessRequest extends FormRequest
 {
@@ -22,7 +24,8 @@ class UpdateBusinessRequest extends FormRequest
             'google_place_id' => ['nullable', 'string', 'max:255'],
             'hours' => ['required', 'string', 'max:500'],
             'phone' => ['required', 'string', 'max:20'],
-            'whatsapp' => ['required', 'digits_between:8,15'],
+            'whatsapp_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
+            'whatsapp' => ['required', 'string', new PhoneNumber($this->input('whatsapp_country_id'))],
             ...array_map(fn ($social) => ['nullable', 'string', 'max:255', 'url:https', "regex:{$social[0]}"], self::SOCIAL),
             'description' => ['required', 'string', 'max:2000'],
             'mission' => ['required', 'string', 'max:2000'],
@@ -41,6 +44,7 @@ class UpdateBusinessRequest extends FormRequest
             'google_place_id' => 'el identificador de Google Maps',
             'hours' => 'el horario',
             'phone' => 'el teléfono',
+            'whatsapp_country_id' => 'el país del WhatsApp',
             'whatsapp' => 'el WhatsApp',
             'instagram_url' => 'el perfil de Instagram',
             'tiktok_url' => 'el perfil de TikTok',
@@ -54,7 +58,11 @@ class UpdateBusinessRequest extends FormRequest
 
     public function messages(): array
     {
-        $messages = ['whatsapp.digits_between' => 'Escribe el WhatsApp con el indicativo del país, solo números (por ejemplo 573001234567).'];
+        $messages = [
+            'whatsapp_country_id.required' => 'Elige el país del WhatsApp.',
+            'whatsapp_country_id.integer' => 'Elige el país del WhatsApp.',
+            'whatsapp_country_id.exists' => 'Ese país no está disponible.',
+        ];
 
         foreach (self::SOCIAL as $field => [, $where]) {
             $messages["{$field}.url"] = $messages["{$field}.regex"] = "Escribe la dirección completa {$where}.";
@@ -66,7 +74,7 @@ class UpdateBusinessRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'whatsapp' => preg_replace('/\D/', '', (string) $this->input('whatsapp')),
+            'whatsapp' => preg_replace('/[\s().-]/', '', (string) $this->input('whatsapp')),
             // Instagram and TikTok links work without their tracking parameters.
             'instagram_url' => strtok(trim((string) $this->input('instagram_url')), '?#') ?: null,
             'tiktok_url' => strtok(trim((string) $this->input('tiktok_url')), '?#') ?: null,
