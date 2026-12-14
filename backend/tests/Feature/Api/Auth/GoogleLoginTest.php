@@ -158,4 +158,17 @@ class GoogleLoginTest extends TestCase
 
         $this->signIn()->assertConflict()->assertJsonPath('message', 'Ya iniciaste sesión.');
     }
+
+    public function test_google_profile_picture_is_saved_on_login(): void
+    {
+        $user = User::factory()->create(['email' => 'ana@gmail.com', 'google_id' => 'google-ana', 'avatar' => null]);
+        $picture = 'https://lh3.googleusercontent.com/a/avatar-ana';
+        $this->googleReturns(new GoogleIdentity('google-ana', 'ana@gmail.com', 'Ana Pérez', null, $picture));
+
+        $this->signIn()
+            ->assertOk()
+            ->assertJsonPath('data.avatar', $picture);
+
+        $this->assertSame($picture, $user->fresh()->avatar);
+    }
 }

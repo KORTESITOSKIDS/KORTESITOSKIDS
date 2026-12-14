@@ -156,4 +156,19 @@ class GoogleRegisterTest extends TestCase
         $this->assertDatabaseCount('users', 1);
         $this->assertGuest();
     }
+
+    public function test_google_profile_picture_is_saved_on_registration(): void
+    {
+        $picture = 'https://lh3.googleusercontent.com/a/avatar-new';
+        $this->mock(GoogleIdTokenVerifier::class)
+            ->shouldReceive('verify')
+            ->andReturn(new GoogleIdentity('google-ana', 'ana@gmail.com', 'Ana Pérez', null, $picture));
+
+        $this->start()->assertOk();
+        $this->postJson('/api/auth/google/account', $this->details())
+            ->assertCreated()
+            ->assertJsonPath('data.avatar', $picture);
+
+        $this->assertSame($picture, User::query()->sole()->avatar);
+    }
 }
