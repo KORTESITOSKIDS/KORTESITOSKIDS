@@ -29,7 +29,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 <template>
   <nav
     aria-label="Principal"
-    class="tab-bar fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-pill border border-surface/85 p-1.5"
+    class="glass-pill fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-pill border border-surface/85 p-1.5"
   >
     <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/70 to-transparent to-55%" aria-hidden="true" />
     <span
@@ -53,30 +53,3 @@ onBeforeUnmount(() => clearTimeout(timer))
     </ul>
   </nav>
 </template>
-
-<style scoped>
-/* Glass where the browser can blur; solid when it can't or the phone asks for less transparency. */
-.tab-bar {
-  background: var(--color-surface);
-  box-shadow:
-    0 2px 8px color-mix(in srgb, var(--color-ink) 8%, transparent),
-    0 12px 32px color-mix(in srgb, var(--color-primary) 12%, transparent),
-    inset 0 1px 1px var(--color-surface);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .tab-bar {
-    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .tab-bar {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-</style>

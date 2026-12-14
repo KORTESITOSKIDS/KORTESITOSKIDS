@@ -1,6 +1,7 @@
 <script setup>
 // Adapted from Dock by Vue Bits (MIT + Commons Clause, © David Haz).
 import { useMotionValue, useReducedMotion } from 'motion-v'
+import { watch } from 'vue'
 import DockItem from '@/components/ui/DockItem.vue'
 
 defineProps({
@@ -15,17 +16,26 @@ defineProps({
 
 const mouseX = useMotionValue(Infinity)
 const reducedMotion = useReducedMotion()
+
+function onMouseMove(event) {
+  if (!reducedMotion.value) mouseX.set(event.clientX)
+}
+
+watch(reducedMotion, (reduced) => {
+  if (reduced) mouseX.set(Infinity)
+})
 </script>
 
 <template>
   <nav
     :aria-label="ariaLabel"
-    class="dock-glass pointer-events-auto flex items-end rounded-pill border border-surface/85 px-3 pb-2.5"
+    class="glass-pill pointer-events-auto relative flex items-end rounded-pill border border-surface/85 px-3 pb-2.5"
     :style="{ height: `${panelHeight}px` }"
-    @mousemove="(event) => !reducedMotion && mouseX.set(event.clientX)"
+    @mousemove="onMouseMove"
     @mouseleave="mouseX.set(Infinity)"
   >
-    <ul class="flex items-end gap-2.5">
+    <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/70 to-transparent to-55%" aria-hidden="true" />
+    <ul class="relative flex items-end gap-2.5">
       <DockItem
         v-for="(item, index) in items"
         :key="item.to ?? item.label"
@@ -40,30 +50,3 @@ const reducedMotion = useReducedMotion()
     </ul>
   </nav>
 </template>
-
-<style scoped>
-/* Glass matching TabBar: solid fallback when blur is unsupported or reduced transparency is active. */
-.dock-glass {
-  background: var(--color-surface);
-  box-shadow:
-    0 2px 8px color-mix(in srgb, var(--color-ink) 8%, transparent),
-    0 12px 32px color-mix(in srgb, var(--color-primary) 12%, transparent),
-    inset 0 1px 1px var(--color-surface);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .dock-glass {
-    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .dock-glass {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-</style>

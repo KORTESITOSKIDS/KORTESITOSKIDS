@@ -16,8 +16,8 @@ const emit = defineEmits(['logout'])
         <BrandLogo inverted class="lg:hidden" />
         <BrandLogo class="hidden lg:inline-flex" />
       </RouterLink>
-      <div class="flex items-center gap-2 lg:gap-4">
-        <span class="text-sm font-medium lg:text-ink-soft">
+      <div class="flex min-w-0 items-center gap-2 lg:gap-4">
+        <span class="min-w-0 max-w-40 truncate text-sm font-medium sm:max-w-none lg:text-ink-soft">
           <span class="hidden lg:inline">Sesión de </span>
           <span class="lg:font-semibold lg:text-ink">{{ userName }}</span>
         </span>
