@@ -9,9 +9,9 @@ import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
-import BrandLogo from '@/components/layout/BrandLogo.vue'
-import BrandWordmark from '@/components/layout/BrandWordmark.vue'
-import StripeDivider from '@/components/layout/StripeDivider.vue'
+import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+import BrandWordmark from '@/components/layout/brand/BrandWordmark.vue'
+import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 
 const businessStore = useBusinessStore()
 const { business, error } = storeToRefs(businessStore)

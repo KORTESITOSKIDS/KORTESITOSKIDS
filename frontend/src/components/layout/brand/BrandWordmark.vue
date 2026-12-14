@@ -1,5 +1,5 @@
 <script setup>
-import { brandLetters as letters } from '@/components/layout/brandLetters'
+import { brandLetters as letters } from '@/components/layout/brand/brandLetters'
 </script>
 
 <template>
