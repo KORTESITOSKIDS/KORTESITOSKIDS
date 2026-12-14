@@ -4,7 +4,7 @@ import { getSummary } from '@/services/summaryService'
 import SummaryTiles from '@/components/admin/summary/SummaryTiles.vue'
 import TodayServices from '@/components/admin/summary/TodayServices.vue'
 import WorkerCounts from '@/components/admin/summary/WorkerCounts.vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 
 const summary = ref(null)
 const load = async () => (summary.value = await getSummary())

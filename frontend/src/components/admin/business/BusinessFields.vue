@@ -2,7 +2,7 @@
 // Fields of one business tab: short fields in two columns on desktop, an error only marks its field.
 import { storeToRefs } from 'pinia'
 import { useCountryStore } from '@/stores/country'
-import PhoneField from '@/components/ui/PhoneField.vue'
+import PhoneField from '@/components/ui/forms/PhoneField.vue'
 
 const props = defineProps({
   fields: { type: Array, required: true },

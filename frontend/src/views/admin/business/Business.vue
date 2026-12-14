@@ -5,8 +5,8 @@ import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessForm from '@/components/admin/business/BusinessForm.vue'
 import BusinessFormSkeleton from '@/components/admin/business/BusinessFormSkeleton.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 
 const businessStore = useBusinessStore()
 const { editable, editLoading, editError } = storeToRefs(businessStore)

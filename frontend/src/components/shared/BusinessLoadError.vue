@@ -1,7 +1,7 @@
 <script setup>
 // Shown where the business data failed to load; the toast comes from the footer, once per attempt.
 import { useBusinessStore } from '@/stores/business'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 
 const businessStore = useBusinessStore()
 </script>

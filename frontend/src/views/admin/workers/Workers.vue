@@ -1,6 +1,6 @@
 <script setup>
 import WorkerAdminList from '@/components/admin/workers/WorkerAdminList.vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 </script>
 
 <template>

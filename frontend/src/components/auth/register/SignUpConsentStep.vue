@@ -6,8 +6,8 @@ import { useSignUpStore } from '@/stores/signUp'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
-import AppButton from '@/components/ui/AppButton.vue'
-import BottomSheet from '@/components/ui/BottomSheet.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import PrivacyPolicyContent from '@/components/auth/shared/PrivacyPolicyContent.vue'
 
 const emit = defineEmits(['back', 'created', 'fix', 'login'])

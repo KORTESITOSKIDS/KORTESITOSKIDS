@@ -1,6 +1,6 @@
 <script setup>
-import AppButton from '@/components/ui/AppButton.vue'
-import BottomSheet from '@/components/ui/BottomSheet.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 
 defineProps({
   title: { type: String, required: true },

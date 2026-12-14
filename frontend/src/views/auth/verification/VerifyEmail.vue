@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useToast } from '@/composables/useToast'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import VerifyEmailForm from '@/components/auth/verification/VerifyEmailForm.vue'
 
 const session = useSessionStore()

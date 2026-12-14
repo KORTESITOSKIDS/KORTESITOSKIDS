@@ -5,7 +5,7 @@ import { usePasswordResetStore } from '@/stores/passwordReset'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import PasswordField from '@/components/auth/shared/PasswordField.vue'
 
 const MIN_PASSWORD_LENGTH = 8

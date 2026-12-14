@@ -51,7 +51,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
-| Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/AppToaster.vue` y `composables/useToast.js`) |
+| Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
 
 Avisos:
@@ -60,7 +60,7 @@ Avisos:
 - El texto del aviso es el `message` del backend; los textos de respaldo viven en `useToast.js`.
 
 Ventanas:
-- Toda ventana emergente se muestra solo con `components/ui/BottomSheet.vue`: desde abajo en el celular y centrada en el computador. Cada pantalla solo le pone su contenido.
+- Toda ventana emergente se muestra solo con `components/ui/overlays/BottomSheet.vue`: desde abajo en el celular y centrada en el computador. Cada pantalla solo le pone su contenido. Los menús anclados del topbar usan `components/ui/overlays/AppDropdown.vue`.
 
 Componentes de Vue Bits:
 - Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
@@ -267,8 +267,8 @@ Carpetas de `components/` por zona y sección:
 | `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
-| `layout/` | Marco y marca en subcarpetas: `brand/`, `header/`, `footer/`, `navbar/`, `panel/dock/` y `panel/topbar/` |
-| `ui/` | Componentes genéricos sin conocimiento del negocio (`AppButton`, `BellToggle`, `BottomSheet`, `Dock`, `ImageUpload`, `SwipeRow`…) |
+| `layout/` | Marco y marca en subcarpetas: `brand/`, `header/` (`public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Un componente va en `components/<zona>/<sección>/` según quién lo usa. Si es genérico y no conoce el negocio, va en `ui/` (`ui/` no importa `services/` ni stores). Si conoce el negocio y lo usan varias zonas (o `layout/`), va en `shared/`.
@@ -282,7 +282,7 @@ Carpetas de `components/` por zona y sección:
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.
 - Todo lo que carga datos muestra tres estados: cargando, vacío y error.
 - Cada subcarpeta `<zona>/<sección>/` corresponde a su ticket, para que dos personas puedan trabajar a la vez sin tocar los mismos archivos; si dos tickets tocan `shared/` o la misma sección, van uno después del otro.
-- Se importa con `@/` (por ejemplo `@/components/ui/AppButton.vue`), nunca con `../`.
+- Se importa con `@/` (por ejemplo `@/components/ui/controls/AppButton.vue`), nunca con `../`.
 - La conexión con el backend sigue la sección 1.5.
 
 ### 4.2 Backend (`backend/`)

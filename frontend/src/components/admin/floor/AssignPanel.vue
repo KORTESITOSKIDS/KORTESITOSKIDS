@@ -7,8 +7,8 @@ import { assignClient } from '@/services/floorService'
 import { canAssign } from '@/lib/floor'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
-import AppButton from '@/components/ui/AppButton.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
 
 const props = defineProps({
   services: { type: Array, required: true },

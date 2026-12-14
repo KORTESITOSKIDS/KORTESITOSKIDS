@@ -3,11 +3,11 @@
 import { reactive, ref } from 'vue'
 import { saveWorker } from '@/services/workerService'
 import { minToTime } from '@/lib/dateTime'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppModal from '@/components/ui/AppModal.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
-import ImageUpload from '@/components/ui/ImageUpload.vue'
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import AppModal from '@/components/ui/overlays/AppModal.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
+import ImageUpload from '@/components/ui/forms/ImageUpload.vue'
+import ToggleSwitch from '@/components/ui/forms/ToggleSwitch.vue'
 
 const props = defineProps({
   worker: { type: Object, default: null }, // null = new worker

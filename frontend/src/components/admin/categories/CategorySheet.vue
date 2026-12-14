@@ -4,8 +4,8 @@ import { computed, nextTick, ref, useId } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from 'vue-router'
 import CategoryEditorSkeleton from '@/components/admin/categories/CategoryEditorSkeleton.vue'
 import CategoryForm from '@/components/admin/categories/CategoryForm.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import BottomSheet from '@/components/ui/BottomSheet.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { useCategoryStore } from '@/stores/category'
 
 const props = defineProps({ id: { type: String, default: null } })

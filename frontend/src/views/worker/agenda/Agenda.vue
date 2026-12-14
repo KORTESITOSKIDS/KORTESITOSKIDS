@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 import AgendaList from '@/components/worker/agenda/AgendaList.vue'
 import WalkInRegister from '@/components/worker/agenda/WalkInRegister.vue'
 import WorkerStats from '@/components/worker/agenda/WorkerStats.vue'

@@ -4,11 +4,11 @@ import { computed, reactive, ref } from 'vue'
 import { saveService } from '@/services/serviceService'
 import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppModal from '@/components/ui/AppModal.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
-import ImageUpload from '@/components/ui/ImageUpload.vue'
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import AppModal from '@/components/ui/overlays/AppModal.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
+import ImageUpload from '@/components/ui/forms/ImageUpload.vue'
+import ToggleSwitch from '@/components/ui/forms/ToggleSwitch.vue'
 
 const props = defineProps({
   service: { type: Object, default: null }, // null = new service

@@ -9,7 +9,7 @@ import { getServices } from '@/services/serviceService'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
 import CategoryCarousel from '@/components/public/categories/CategoryCarousel.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 
 const businessStore = useBusinessStore()
 const { business, error: businessError, testimonials } = storeToRefs(businessStore)

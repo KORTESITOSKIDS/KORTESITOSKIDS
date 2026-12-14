@@ -2,7 +2,7 @@
 // Shell for public pages: header, page content, footer and mobile tab bar.
 import { computed } from 'vue'
 import AppFooter from '@/components/layout/footer/AppFooter.vue'
-import AppHeader from '@/components/layout/header/AppHeader.vue'
+import PublicHeader from '@/components/layout/header/public/PublicHeader.vue'
 import BottomNav from '@/components/layout/navbar/BottomNav.vue'
 import { publicTabs } from '@/router/navigation'
 import { useAccountLink } from '@/composables/useAccountLink'
@@ -13,7 +13,7 @@ const tabs = computed(() => [...publicTabs, account.value])
 
 <template>
   <div class="flex min-h-dvh flex-col">
-    <AppHeader />
+    <PublicHeader />
     <main class="flex-1">
       <RouterView />
     </main>

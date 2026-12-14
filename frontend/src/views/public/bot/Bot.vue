@@ -1,6 +1,6 @@
 <script setup>
 import BotChat from '@/components/public/bot/BotChat.vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 </script>
 
 <template>
