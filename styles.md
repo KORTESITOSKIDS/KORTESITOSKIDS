@@ -119,7 +119,7 @@ Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `
 - White text on yellow, aqua, sky, lime or orange.
 - `primary` text on `primary-soft` (4.35, fails). Use `primary-hover` there.
 - Any color other than `primary` as the primary button.
-- Awning stripe colors used for text or buttons. Only exception: the decorative multicolor wordmark at the bottom of the footer (`BrandWordmark`, hidden from screen readers), which mimics the storefront sign.
+- Awning stripe colors used for text or buttons. Only exception: the multicolor letters of the logo (`BrandLogo`), which mimic the storefront sign.
 - Two primary buttons on the same screen.
 
 ---
@@ -173,7 +173,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Top navbar** (logo, links, "Book now" button) replaces the bottom tab bar.
 - Cards in 3 columns; content centered with a maximum width of 1120 px.
 - Booking flow: form on the left, summary card on the right.
-- **Admin and worker panels:** fixed left sidebar (240 px) + content area with tables. On mobile the same panels use the bottom tab bar and cards instead of tables.
+- **Admin and worker panels:** light top bar (logo, user name, sign-out) + full-width content area (1120 px max) and a bottom floating glass dock (`ui/Dock`, filled by `layout/panel/PanelDock`, 48 px → 62 px subtle magnification with reduced motion support) when the role has more than one section. On mobile the panels keep the magenta top bar and bottom tab bar.
 
 ---
 

@@ -140,6 +140,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 | `production` | Lo que está publicado. Protegida: no se une nada "porque sí". |
 | `main` | Todo el código actualizado y auditado. |
 | `RQ-<número>-<nombre>` | Una rama por requerimiento, con el número del requerimiento. |
+| `FIX-<número>-<nombre>` | Una rama por arreglo, con el número del arreglo. |
 
 ### 2.2 Nombre de las ramas
 Cada requerimiento se implementa en **su propia rama**. La rama se nombra así:
@@ -153,6 +154,15 @@ RQ-09-booking-flow
 ```
 
 Un requerimiento = una rama. No se mezclan requerimientos en la misma rama.
+
+**Arreglos.** Un cambio pedido sobre algo ya hecho, que no es un requerimiento nuevo, es un arreglo. Lleva su propio ticket `[FIX-NN]` en Jira, con la plantilla de la sección 3.1 (encabezado "Arreglo FIX-NN"), y su propia rama, nombrada igual que la de un requerimiento:
+
+```
+FIX-01-remove-footer-wordmark
+```
+
+- Sigue el mismo flujo que un requerimiento (2.3).
+- Si depende de una rama que todavía no está en `main`, sale de esa rama y se une a `main` después de ella.
 
 ### 2.3 Flujo de un requerimiento
 1. Se crea `RQ-<número>-<nombre>` y el requerimiento se implementa ahí.
@@ -171,7 +181,7 @@ RQ-02-login  --(auditoría + correcciones en la rama)-->  main  -->  production
 - Después de una corrección en producción, la misma rama también se une a `main`, para que `main` y `production` no se separen.
 
 ### 2.5 Mensajes de commit
-Cada commit empieza con el número del requerimiento, igual que la rama:
+Cada commit empieza con el número del requerimiento o del arreglo, igual que la rama:
 
 ```
 RQ-<número>: <título en español>
@@ -182,6 +192,7 @@ RQ-<número>: <título en español>
 ```
 RQ-02: Agrega el formulario de inicio de sesión con redirección por rol
 RQ-02: Corrige la expiración del enlace para recuperar la contraseña
+FIX-01: Quita las letras de colores grandes del pie de página
 ```
 
 - El número va en mayúsculas, con dos dígitos y seguido de dos puntos.
@@ -191,7 +202,8 @@ RQ-02: Corrige la expiración del enlace para recuperar la contraseña
 
 ### 2.6 Resumen
 - Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
-- Cada commit empieza con `RQ-N:`.
+- Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
+- Cada commit empieza con `RQ-N:` o `FIX-N:`.
 - No se trabaja directamente en `main` ni en `production`.
 - No hay PR antes de la auditoría.
 
@@ -238,35 +250,30 @@ config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas 
 services/       un archivo por tema (<tema>Service.js): las funciones que llaman al backend
 router/         router.js (rutas y permisos) · navigation.js (menús)
 layouts/        PublicLayout · AuthLayout (inicio de sesión y registro, sin cabecera ni pie) · PanelLayout
-views/          una vista por ruta, agrupadas por zona: public/, auth/, worker/, admin/
-components/     ui/ (genéricos), layout/ (marco y marca) y una carpeta por tema
+views/          una vista por ruta, agrupadas por zona y sección: public/, auth/, worker/, admin/
+components/     ui/ (genéricos), shared/ (piezas compartidas), layout/ (marco y marca) y carpetas por zona: public/, auth/, worker/, admin/
 stores/         un store de Pinia por tema: llama a services/ y guarda los datos
 composables/    lógica reutilizable con estado de Vue
 lib/            funciones puras de la interfaz (formatos, textos, imágenes, mapas) · dateTime.js (todas las fechas y horas, sección 1.7)
 assets/styles/  main.css · variables.css
 ```
 
-Carpetas de tema en `components/` y su ticket:
+Carpetas de `components/` por zona y sección:
 
-| Carpeta | Ticket |
+| Carpeta | Contenido y ticket |
 |---|---|
-| `auth/` | RQ-02 |
-| `categories/` | RQ-03 |
-| `services/` | RQ-04 |
-| `workers/` | RQ-05, RQ-16 |
-| `business/` | RQ-06 |
-| `bot/` | RQ-08 |
-| `booking/` | RQ-09 |
-| `agenda/` | RQ-11 |
-| `summary/` | RQ-12 |
-| `clients/` | RQ-13 |
-| `floor/` | RQ-14 |
+| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-06) |
+| `worker/` | `agenda/` (RQ-11) |
+| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
+| `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
+| `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
+| `layout/` | Marco y marca (`AppHeader`, `AppFooter`, `BottomNav`, `BrandLogo`, `StripeDivider` y `panel/` para `PanelDock` y `PanelTopbar`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio (`AppButton`, `BottomSheet`, `Dock`, `ImageUpload`…) |
 
-- Una vista por ruta, en `views/<zona>/`.
-- Un componente va en la carpeta de su tema. Si es genérico y no conoce el negocio, va en `ui/`; `ui/` no importa `services/` ni stores.
-- Dentro de una carpeta de tema, los componentes se agrupan en subcarpetas por funcionalidad (`components/auth/login/`, `components/auth/account/`). Lo que usan varias funcionalidades del tema va en `shared/`.
-- Las vistas usan las mismas subcarpetas: `views/<zona>/<funcionalidad>/` (`views/auth/password/ResetPassword.vue` usa `components/auth/password/ResetPasswordForm.vue`).
-- Las carpetas que ya existen se reorganizan cuando su ticket las toque.
+- Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
+- Un componente va en `components/<zona>/<sección>/` según quién lo usa. Si es genérico y no conoce el negocio, va en `ui/` (`ui/` no importa `services/` ni stores). Si conoce el negocio y lo usan varias zonas (o `layout/`), va en `shared/`.
+- `public/` y `worker/` nunca importan desde `admin/`, ni `admin/` desde `worker/`.
+- Dentro de `auth/`, los componentes mantienen sus subcarpetas por funcionalidad y su propia carpeta `shared/`.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
 - Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
@@ -274,7 +281,7 @@ Carpetas de tema en `components/` y su ticket:
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.
 - Todo lo que carga datos muestra tres estados: cargando, vacío y error.
-- Cada carpeta de tema corresponde a un ticket, para que dos personas puedan trabajar a la vez sin tocar los mismos archivos.
+- Cada subcarpeta `<zona>/<sección>/` corresponde a su ticket, para que dos personas puedan trabajar a la vez sin tocar los mismos archivos; si dos tickets tocan `shared/` o la misma sección, van uno después del otro.
 - Se importa con `@/` (por ejemplo `@/components/ui/AppButton.vue`), nunca con `../`.
 - La conexión con el backend sigue la sección 1.5.
 
@@ -311,12 +318,12 @@ tests/Feature/Api/<Tema>/       una prueba por endpoint
 
 | Qué | Formato | Ejemplo |
 |---|---|---|
-| Componentes, vistas y layouts | `PascalCase.vue`. Las vistas llevan el nombre de la pantalla, sin sufijo; las que aún terminan en `View` se renombran cuando su ticket las toque | `ServiceCard.vue`, `Login.vue` |
+| Componentes, vistas y layouts | `PascalCase.vue`. Las vistas llevan el nombre de la pantalla, sin sufijo `View` | `ServiceCard.vue`, `Login.vue` |
 | Otros archivos `.js` | `camelCase.js` | `apiClient.js`, `format.js` |
 | Servicios del frontend | `<tema>Service.js`, con el tema en singular | `categoryService.js`, `serviceService.js` |
 | Stores | `stores/<tema>.js`, que exporta `use<Tema>Store` | `stores/session.js` → `useSessionStore` |
 | Composables | `use<Algo>.js` | `useLenis.js` |
-| Carpetas | minúsculas, en inglés | `components/categories/` |
+| Carpetas | minúsculas, en inglés | `components/admin/categories/` |
 | Backend | convenciones de Laravel: modelo en singular, tabla en plural | `Service` → `services` |
 
 ### 4.4 Correos
