@@ -10,7 +10,6 @@ import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
 import BrandLogo from '@/components/layout/BrandLogo.vue'
-import BrandWordmark from '@/components/layout/BrandWordmark.vue'
 import StripeDivider from '@/components/layout/StripeDivider.vue'
 
 const businessStore = useBusinessStore()
@@ -45,10 +44,10 @@ onMounted(businessStore.load)
 </script>
 
 <template>
-  <footer class="overflow-hidden bg-surface text-ink">
+  <footer class="bg-surface text-ink">
     <StripeDivider />
 
-    <div class="mx-auto max-w-6xl space-y-8 px-4 pt-10 lg:px-8 lg:pt-12">
+    <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 lg:px-8 lg:py-12">
       <!-- Mobile: centered column. Tablet: logo and socials, links centered below. Desktop: one row. -->
       <div class="grid justify-items-center gap-6 sm:grid-cols-[1fr_auto] sm:items-center sm:justify-items-stretch lg:flex lg:justify-between lg:gap-10">
         <RouterLink to="/" class="inline-flex min-h-12 items-center sm:justify-self-start">
@@ -99,12 +98,9 @@ onMounted(businessStore.load)
         <BusinessHours :hours="business.hours" />
       </div>
 
-      <div>
-        <p class="border-t border-border py-6 text-center text-sm text-ink-soft sm:text-left">
-          © {{ year }} Kortesitos Kids. Todos los derechos reservados.
-        </p>
-        <BrandWordmark />
-      </div>
+      <p class="border-t border-border pt-6 text-center text-sm text-ink-soft sm:text-left">
+        © {{ year }} Kortesitos Kids. Todos los derechos reservados.
+      </p>
     </div>
   </footer>
 </template>
