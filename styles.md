@@ -173,7 +173,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Top navbar** (logo, links, "Book now" button) replaces the bottom tab bar.
 - Cards in 3 columns; content centered with a maximum width of 1120 px.
 - Booking flow: form on the left, summary card on the right.
-- **Admin and worker panels:** light top bar (logo, user name, sign-out) + full-width content area (1120 px max) and a bottom floating glass dock (`ui/Dock`, filled by `layout/panel/PanelDock`, 48 px → 62 px subtle magnification with reduced motion support) when the role has more than one section. On mobile the panels keep the magenta top bar and bottom tab bar.
+- **Admin and worker panels:** unified floating Liquid Glass top bar (`layout/panel/topbar/`, brand pill on the left + notification bell and user avatar bubbles on the right, opening `BottomSheet`s) + full-width content area (1120 px max), bottom floating glass dock (`ui/Dock`, filled by `layout/panel/dock/PanelDock`, 48 px → 62 px subtle magnification with reduced motion support) on desktop when the role has more than one section, and the bottom tab bar on mobile.
 
 ---
 

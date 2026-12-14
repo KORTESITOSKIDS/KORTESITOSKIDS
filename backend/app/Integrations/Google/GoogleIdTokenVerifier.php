@@ -24,12 +24,15 @@ class GoogleIdTokenVerifier
         }
 
         $email = mb_strtolower(trim($payload['email']));
+        $picture = trim((string) ($payload['picture'] ?? ''));
+        $avatar = str_starts_with($picture, 'https://') && filter_var($picture, FILTER_VALIDATE_URL) ? $picture : null;
 
         return new GoogleIdentity(
             id: (string) $payload['sub'],
             email: $email,
             name: trim((string) ($payload['name'] ?? '')) ?: Str::before($email, '@'),
             hostedDomain: $payload['hd'] ?? null,
+            avatar: $avatar,
         );
     }
 }

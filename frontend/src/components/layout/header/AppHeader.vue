@@ -2,8 +2,8 @@
 import { RouterLink, useRoute } from 'vue-router'
 import { isActive, publicNav } from '@/router/navigation'
 import { useAccountLink } from '@/composables/useAccountLink'
-import BrandLogo from '@/components/layout/BrandLogo.vue'
-import StripeDivider from '@/components/layout/StripeDivider.vue'
+import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 
 const route = useRoute()
 const account = useAccountLink()

@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import { brandLetters } from './src/components/layout/brandLetters.js'
+import { brandLetters } from './src/components/layout/brand/brandLetters.js'
 
 const variables = readFileSync(new URL('./src/assets/styles/variables.css', import.meta.url), 'utf8')
 
@@ -15,7 +15,7 @@ function brandColor(name) {
 }
 
 const themeColor = brandColor('primary')
-const startupTemplate = new URL('./src/components/layout/startup-screen.html', import.meta.url)
+const startupTemplate = new URL('./src/components/layout/brand/startup-screen.html', import.meta.url)
 
 function renderStartupScreen() {
   const [initial, ...letters] = brandLetters

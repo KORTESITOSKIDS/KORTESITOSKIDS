@@ -1,7 +1,7 @@
 <script setup>
 import { PhArrowLeft } from '@phosphor-icons/vue'
-import BrandLogo from '@/components/layout/BrandLogo.vue'
-import StripeDivider from '@/components/layout/StripeDivider.vue'
+import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 </script>
 
 <template>

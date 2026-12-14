@@ -1,9 +1,9 @@
 <script setup>
 // Shell for the worker and admin panels: top bar + desktop dock / mobile tab bar.
 import { computed, ref } from 'vue'
-import PanelDock from '@/components/layout/panel/PanelDock.vue'
-import PanelTopbar from '@/components/layout/panel/PanelTopbar.vue'
-import BottomNav from '@/components/layout/BottomNav.vue'
+import PanelDock from '@/components/layout/panel/dock/PanelDock.vue'
+import PanelTopbar from '@/components/layout/panel/topbar/PanelTopbar.vue'
+import BottomNav from '@/components/layout/navbar/BottomNav.vue'
 import LogoutConfirm from '@/components/auth/shared/LogoutConfirm.vue'
 import { adminNav, workerNav } from '@/router/navigation'
 import { useSessionStore } from '@/stores/session'
@@ -16,8 +16,8 @@ const logoutOpen = ref(false)
 
 <template>
   <div class="min-h-dvh" :class="hasTabs ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-28' : ''">
-    <PanelTopbar :user-name="session.user?.name ?? ''" @logout="logoutOpen = true" />
-    <main class="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-10">
+    <PanelTopbar :user="session.user" @logout="logoutOpen = true" />
+    <main class="mx-auto max-w-6xl px-4 py-5 lg:px-8 lg:py-8">
       <RouterView />
     </main>
     <PanelDock v-if="hasTabs" :items="items" />

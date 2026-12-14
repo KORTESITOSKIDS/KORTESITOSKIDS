@@ -19,9 +19,20 @@ class SignInWithGoogle
             throw new ApiException(403, 'Tu cuenta está desactivada.');
         }
 
+        $dirty = false;
+
         if ($user->google_id === null) {
             $user->google_id = $identity->id;
             $user->email_verified_at ??= now();
+            $dirty = true;
+        }
+
+        if ($identity->avatar !== null && $user->avatar !== $identity->avatar) {
+            $user->avatar = $identity->avatar;
+            $dirty = true;
+        }
+
+        if ($dirty) {
             $user->save();
         }
 

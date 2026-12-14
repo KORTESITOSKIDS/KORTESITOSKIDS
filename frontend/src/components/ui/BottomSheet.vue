@@ -25,7 +25,7 @@ const { offset, dragging, handlers, reset } = useSheetDrag(close)
 
 const overlayStyle = computed(() => (dragging.value ? { opacity: 1 - Math.min(offset.value / 500, 0.7) } : undefined))
 const wrapperStyle = computed(() => ({
-  paddingBottom: `calc(0.5rem + ${keyboardInset.value}px + env(safe-area-inset-bottom))`,
+  '--sheet-keyboard-inset': `${keyboardInset.value}px`,
 }))
 
 function close() {
@@ -81,23 +81,25 @@ onBeforeUnmount(deactivate)
 <template>
   <Teleport to="body">
     <Transition
-      enter-active-class="transition-opacity duration-300 motion-reduce:transition-none"
-      enter-from-class="opacity-0"
-      leave-active-class="transition-opacity duration-200 motion-reduce:transition-none"
-      leave-to-class="opacity-0"
+      appear
+      enter-active-class="motion-safe:transition-opacity motion-safe:duration-300"
+      enter-from-class="motion-safe:opacity-0"
+      leave-active-class="motion-safe:transition-opacity motion-safe:duration-200"
+      leave-to-class="motion-safe:opacity-0"
     >
       <div v-if="open" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs" :style="overlayStyle" aria-hidden="true" @click="close" />
     </Transition>
 
     <Transition
-      enter-active-class="transition duration-300 ease-sheet motion-reduce:transition-none"
-      enter-from-class="translate-y-full lg:translate-y-0 lg:scale-95 lg:opacity-0"
-      leave-active-class="transition duration-200 ease-sheet motion-reduce:transition-none"
-      leave-to-class="translate-y-full lg:translate-y-0 lg:scale-95 lg:opacity-0"
+      appear
+      enter-active-class="motion-safe:transition motion-safe:duration-300 motion-safe:ease-sheet"
+      enter-from-class="motion-safe:translate-y-full lg:motion-safe:translate-y-2 lg:motion-safe:scale-97 lg:motion-safe:opacity-0"
+      leave-active-class="motion-safe:transition motion-safe:duration-200 motion-safe:ease-sheet"
+      leave-to-class="motion-safe:translate-y-full lg:motion-safe:translate-y-0 lg:motion-safe:scale-95 lg:motion-safe:opacity-0"
     >
       <div
         v-if="open"
-        class="pointer-events-none fixed inset-0 z-50 flex items-end px-2 pt-2 lg:items-center lg:justify-center lg:p-6"
+        class="pointer-events-none fixed inset-0 z-50 flex items-end px-2 pt-2 pb-[calc(--spacing(2)+var(--sheet-keyboard-inset)+env(safe-area-inset-bottom))] lg:items-center lg:justify-center lg:p-6 lg:pb-[calc(--spacing(6)+var(--sheet-keyboard-inset))]"
         :style="wrapperStyle"
       >
         <section
@@ -107,7 +109,7 @@ onBeforeUnmount(deactivate)
           :aria-labelledby="titleId"
           tabindex="-1"
           class="pointer-events-auto flex max-h-3/4 w-full flex-col rounded-lg bg-surface text-ink outline-none lg:max-w-xl"
-          :class="{ 'transition-transform duration-200 ease-sheet': !dragging, 'h-3/4 lg:h-auto': tall }"
+          :class="{ 'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-sheet': !dragging, 'h-3/4 lg:h-auto': tall }"
           :style="{ transform: `translateY(${offset}px)` }"
         >
           <div

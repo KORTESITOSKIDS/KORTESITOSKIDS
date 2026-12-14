@@ -24,6 +24,7 @@ class RegisterGoogleClient
             $user = User::query()->where('email', $identity->email)->first() ?? new User;
             $user->fill([...$data, 'email' => $identity->email, 'password' => null]);
             $user->google_id = $identity->id;
+            $user->avatar = $identity->avatar ?? $user->avatar;
             $user->email_verified_at = now();
             $user->terms_accepted_at = now();
             $user->save();

@@ -37,7 +37,7 @@ function closeSheet() {
 
     <div class="grid gap-4 lg:grid-cols-[280px_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
       <aside class="space-y-4 rounded-md bg-surface p-4 lg:p-5">
-        <AccountSummary :name="user.name" :email="user.email" />
+        <AccountSummary :name="user.name" :email="user.email" :avatar="user.avatar" />
         <div v-if="isDesktop" class="border-t border-border pt-4">
           <AccountSectionNav :current="section" :has-password="user.has_password" />
         </div>

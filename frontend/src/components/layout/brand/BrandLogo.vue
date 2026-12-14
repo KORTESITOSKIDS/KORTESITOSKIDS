@@ -1,6 +1,6 @@
 <script setup>
 // inverted: white outline for the magenta header.
-import { brandLetters } from '@/components/layout/brandLetters'
+import { brandLetters } from '@/components/layout/brand/brandLetters'
 
 defineProps({ inverted: { type: Boolean, default: false } })
 </script>

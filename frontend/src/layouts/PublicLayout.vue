@@ -1,9 +1,9 @@
 <script setup>
 // Shell for public pages: header, page content, footer and mobile tab bar.
 import { computed } from 'vue'
-import AppFooter from '@/components/layout/AppFooter.vue'
-import AppHeader from '@/components/layout/AppHeader.vue'
-import BottomNav from '@/components/layout/BottomNav.vue'
+import AppFooter from '@/components/layout/footer/AppFooter.vue'
+import AppHeader from '@/components/layout/header/AppHeader.vue'
+import BottomNav from '@/components/layout/navbar/BottomNav.vue'
 import { publicTabs } from '@/router/navigation'
 import { useAccountLink } from '@/composables/useAccountLink'
 
