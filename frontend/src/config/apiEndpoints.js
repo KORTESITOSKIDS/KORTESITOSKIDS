@@ -25,6 +25,10 @@ export const API_ENDPOINTS = {
   countries: {
     list: '/countries',
   },
+  business: {
+    show: '/business',
+    manage: '/admin/business',
+  },
   categories: {
     publicList: '/categories',
     adminList: '/admin/categories',
