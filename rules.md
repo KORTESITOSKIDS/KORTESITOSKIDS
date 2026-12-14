@@ -255,8 +255,8 @@ Carpetas de `components/` por zona y sección:
 | `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
-| `layout/` | Marco y marca (`AppHeader`, `AppFooter`, `BottomNav`, `BrandLogo`, `StripeDivider` y `panel/` para `PanelSidebar` y `PanelTopbar`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio (`AppButton`, `BottomSheet`, `ImageUpload`…) |
+| `layout/` | Marco y marca (`AppHeader`, `AppFooter`, `BottomNav`, `BrandLogo`, `StripeDivider` y `panel/` para `PanelDock` y `PanelTopbar`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio (`AppButton`, `BottomSheet`, `Dock`, `ImageUpload`…) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Un componente va en `components/<zona>/<sección>/` según quién lo usa. Si es genérico y no conoce el negocio, va en `ui/` (`ui/` no importa `services/` ni stores). Si conoce el negocio y lo usan varias zonas (o `layout/`), va en `shared/`.
