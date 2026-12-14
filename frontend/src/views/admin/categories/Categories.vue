@@ -7,5 +7,8 @@ import PageTitle from '@/components/ui/PageTitle.vue'
   <div class="space-y-6">
     <PageTitle title="Categorías" subtitle="Agrupan los servicios. Un servicio también puede no tener categoría." />
     <CategoryAdminList />
+    <RouterView v-slot="{ Component, route }">
+      <component :is="Component" :key="route.path" />
+    </RouterView>
   </div>
 </template>

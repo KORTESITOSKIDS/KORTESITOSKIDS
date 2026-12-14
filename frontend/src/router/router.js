@@ -43,9 +43,15 @@ const routes = [
       { path: '', name: 'admin-summary', component: () => import('@/views/admin/summary/Summary.vue') },
       { path: 'floor', name: 'admin-floor', component: () => import('@/views/admin/floor/Floor.vue') },
       { path: 'services', name: 'admin-services', component: () => import('@/views/admin/services/Services.vue') },
-      { path: 'categories', name: 'admin-categories', component: () => import('@/views/admin/categories/Categories.vue') },
-      { path: 'categories/new', name: 'admin-category-create', component: () => import('@/views/admin/categories/CategoryEditor.vue') },
-      { path: 'categories/edit/:id', name: 'admin-category-edit', component: () => import('@/views/admin/categories/CategoryEditor.vue') },
+      {
+        path: 'categories',
+        name: 'admin-categories',
+        component: () => import('@/views/admin/categories/Categories.vue'),
+        children: [
+          { path: 'new', name: 'admin-category-create', component: () => import('@/components/admin/categories/CategorySheet.vue') },
+          { path: 'edit/:id', name: 'admin-category-edit', component: () => import('@/components/admin/categories/CategorySheet.vue'), props: true },
+        ],
+      },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
@@ -79,6 +85,11 @@ router.beforeEach(async (to) => {
   return { name: 'login', query: { returnTo: to.fullPath } }
 })
 
-router.afterEach(() => scrollToTop())
+router.afterEach((to, from, failure) => {
+  if (failure) return
+
+  const staysInCategories = [to, from].every((route) => route.matched.some(({ name }) => name === 'admin-categories'))
+  if (!staysInCategories) scrollToTop()
+})
 
 export default router

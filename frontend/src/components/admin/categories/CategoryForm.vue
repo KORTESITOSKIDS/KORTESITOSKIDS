@@ -1,8 +1,7 @@
 <script setup>
 import { PhArrowUpRight, PhClock } from '@phosphor-icons/vue'
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import AppButton from '@/components/ui/AppButton.vue'
 import ImageUpload from '@/components/ui/ImageUpload.vue'
 import TextField from '@/components/ui/TextField.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
@@ -10,12 +9,15 @@ import UploadProgress from '@/components/ui/UploadProgress.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { formatDateTime } from '@/lib/dateTime'
-import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useCategoryStore } from '@/stores/category'
 
-const props = defineProps({ category: { type: Object, default: null } })
-const emit = defineEmits(['saved', 'cancel'])
+const props = defineProps({
+  formId: { type: String, required: true },
+  category: { type: Object, default: null },
+})
+const emit = defineEmits(['saved'])
 const busy = defineModel('busy', { type: Boolean, default: false })
+const dirty = defineModel('dirty', { type: Boolean, default: false })
 const store = useCategoryStore()
 const toast = useToast()
 const { reportErrors } = useFormErrors()
@@ -24,11 +26,16 @@ const errors = ref({})
 const uploadPercent = ref(null)
 const uploadStage = ref(null)
 
-const fields = reactive({
+const initial = {
   name: props.category?.name ?? '',
   image: props.category?.image ?? null,
   active: props.category?.active ?? true,
-})
+}
+const fields = reactive({ ...initial })
+
+watch(fields, () => {
+  dirty.value = fields.name !== initial.name || fields.image !== initial.image || fields.active !== initial.active
+}, { flush: 'sync' })
 
 function updateProgress({ loaded, total }) {
   if (!Number.isFinite(total) || total <= 0) return
@@ -79,41 +86,26 @@ async function submit() {
 </script>
 
 <template>
-  <form ref="formElement" class="rounded-lg border border-border bg-surface p-4 sm:p-6" novalidate @submit.prevent="submit">
-    <fieldset :disabled="busy" class="grid min-w-0 gap-6 lg:grid-cols-2">
-      <div class="min-w-0 space-y-5">
-        <TextField id="category-name" v-model="fields.name" label="Nombre" :error="errors.name" maxlength="100" required />
-        <ToggleSwitch v-model="fields.active" label="Visible para los clientes" />
-
-        <div v-if="category" class="space-y-3 border-t border-border pt-3">
-          <RouterLink
-            v-if="category.active"
-            :to="{ name: 'services', query: { category: category.slug } }"
-            :aria-disabled="busy || undefined"
-            :tabindex="busy ? -1 : undefined"
-            class="inline-flex min-h-12 items-center gap-2 font-medium text-primary-hover aria-disabled:pointer-events-none aria-disabled:text-ink-soft"
-          >
-            Ver enlace público <PhArrowUpRight :size="16" aria-hidden="true" />
-          </RouterLink>
-          <div v-if="category.updated_at" class="flex items-start gap-2 text-sm">
-            <PhClock :size="18" class="mt-0.5 shrink-0 text-ink-soft" aria-hidden="true" />
-            <div>
-              <p class="font-medium text-ink">Última modificación</p>
-              <p class="text-ink-soft">
-                <span v-if="category.updated_by">{{ category.updated_by }} · </span>
-                <time :datetime="category.updated_at">{{ formatDateTime(category.updated_at) }}</time>
-              </p>
-            </div>
-          </div>
-        </div>
+  <form :id="formId" ref="formElement" class="space-y-4 pt-2" novalidate @submit.prevent="submit">
+    <fieldset :disabled="busy" class="grid min-w-0 gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-5">
+      <div class="min-w-0 lg:col-start-1 lg:row-start-1">
+        <TextField
+          id="category-name"
+          v-model="fields.name"
+          label="Nombre"
+          placeholder="Ej. Cortes infantiles"
+          :error="errors.name"
+          maxlength="100"
+          required
+        />
       </div>
-
       <ImageUpload
         v-model="fields.image"
-        label="Imagen de la categoría (opcional)"
-        hint="JPG, PNG o WebP de hasta 10 MB."
-        :fallback="DEFAULT_CATEGORY_IMAGE"
+        class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        label="Imagen"
+        hint="1200 × 900 px recomendados · JPG, PNG o WebP."
         :error="errors.image"
+        optional
         upload-original
         expanded
       >
@@ -125,13 +117,35 @@ async function submit() {
           />
         </template>
       </ImageUpload>
+      <ToggleSwitch
+        v-model="fields.active"
+        class="rounded-sm border border-border bg-bg px-3 py-2 lg:col-start-1 lg:row-start-2 lg:self-start"
+        label="Visible en el catálogo"
+        :description="fields.active ? 'Los clientes pueden ver esta categoría.' : 'La categoría queda fuera del catálogo.'"
+        tone="primary"
+      />
     </fieldset>
 
-    <div class="mt-6 flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
-      <AppButton variant="secondary" :disabled="busy" class="disabled:opacity-60" @click="emit('cancel')">Cancelar</AppButton>
-      <AppButton type="submit" :disabled="busy" class="disabled:opacity-60">
-        {{ busy ? 'Guardando…' : category ? 'Guardar cambios' : 'Crear categoría' }}
-      </AppButton>
+    <div v-if="category?.updated_at || category?.active" class="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+      <p v-if="category.updated_at" class="flex items-center gap-2 text-ink-soft">
+        <PhClock :size="16" class="shrink-0" aria-hidden="true" />
+        <span>
+          Última edición<span v-if="category.updated_by"> por {{ category.updated_by }}</span>
+          <time :datetime="category.updated_at"> · {{ formatDateTime(category.updated_at) }}</time>
+        </span>
+      </p>
+      <RouterLink
+        v-if="category.active"
+        :to="{ name: 'services', query: { category: category.slug } }"
+        target="_blank"
+        rel="noopener noreferrer"
+        :aria-disabled="busy || undefined"
+        :tabindex="busy ? -1 : undefined"
+        class="inline-flex min-h-12 items-center gap-2 font-medium text-primary-hover aria-disabled:pointer-events-none aria-disabled:text-ink-soft"
+      >
+        Ver enlace público <PhArrowUpRight :size="16" aria-hidden="true" />
+        <span class="sr-only">(abre en otra pestaña)</span>
+      </RouterLink>
     </div>
   </form>
 </template>

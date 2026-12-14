@@ -52,7 +52,7 @@ onMounted(() => store.loadAdmin())
   <div class="space-y-4">
     <AppButton :to="{ name: 'admin-category-create' }"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nueva categoría</AppButton>
 
-    <div v-if="loading" role="status" class="space-y-2">
+    <div v-if="loading && !categories.length" role="status" class="space-y-2">
       <span class="sr-only">Cargando categorías…</span>
       <div v-for="row in 3" :key="row" aria-hidden="true" class="flex min-h-24 items-center gap-3 rounded-md border border-border bg-surface p-3 sm:p-4">
         <span class="h-14 w-20 shrink-0 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
