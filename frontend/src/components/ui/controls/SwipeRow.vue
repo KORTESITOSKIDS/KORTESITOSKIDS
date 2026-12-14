@@ -3,21 +3,29 @@
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion-v'
 import { computed, ref } from 'vue'
 
-const ACTION_WIDTH = 56
-
 const props = defineProps({
   actions: { type: Array, default: () => [] }, // { id, label, icon, tone? }
+  actionWidth: { type: Number, default: 56 },
+  swipeRatio: { type: Number, default: 0.7 },
+  velocityThreshold: { type: Number, default: 300 },
+  elastic: { type: Number, default: 0.1 },
+  disabled: { type: Boolean, default: false },
+  unread: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['action'])
+const emit = defineEmits(['action', 'open-change'])
 const reducedMotion = useReducedMotion()
 const x = useMotionValue(0)
 const open = ref(false)
 
-const trayWidth = computed(() => props.actions.length * ACTION_WIDTH)
+const trayWidth = computed(() => props.actions.length * props.actionWidth)
+const canDrag = computed(() => !props.disabled && props.actions.length > 0 && !reducedMotion.value)
 
 function snapTo(target) {
-  open.value = target < 0
+  const next = target < 0
+  if (open.value !== next) emit('open-change', next)
+  open.value = next
+
   if (reducedMotion.value) {
     x.jump(target)
     return
@@ -26,7 +34,7 @@ function snapTo(target) {
 }
 
 function onDragEnd(_, info) {
-  const shouldOpen = info.offset.x < -ACTION_WIDTH * 0.7 || info.velocity.x < -300
+  const shouldOpen = info.offset.x < -props.actionWidth * props.swipeRatio || info.velocity.x < -props.velocityThreshold
   snapTo(shouldOpen && trayWidth.value > 0 ? -trayWidth.value : 0)
 }
 
@@ -42,7 +50,10 @@ const toneClass = (tone) =>
 </script>
 
 <template>
-  <div class="relative overflow-hidden rounded-md border border-border bg-surface">
+  <div
+    class="relative overflow-hidden rounded-md border transition-colors"
+    :class="unread ? 'border-primary/25 bg-bg' : 'border-border bg-surface'"
+  >
     <div
       v-if="actions.length"
       class="absolute inset-y-0 right-0 flex items-center gap-1 pr-2 lg:hidden"
@@ -62,11 +73,12 @@ const toneClass = (tone) =>
     </div>
 
     <motion.div
-      :drag="actions.length && !reducedMotion ? 'x' : false"
+      :drag="canDrag ? 'x' : false"
       :drag-constraints="{ left: -trayWidth, right: 0 }"
-      :drag-elastic="0.1"
+      :drag-elastic="elastic"
       :style="{ x }"
-      class="relative flex items-center gap-3 bg-surface p-3 sm:p-4"
+      class="relative flex items-center gap-3 p-3 sm:p-3.5"
+      :class="unread ? 'bg-bg' : 'bg-surface'"
       @drag-end="onDragEnd"
     >
       <div class="min-w-0 flex-1">
@@ -74,7 +86,7 @@ const toneClass = (tone) =>
       </div>
 
       <!-- Always reachable via mouse and keyboard without requiring touch swipe. -->
-      <div v-if="actions.length" class="shrink-0 items-center gap-1.5" :class="reducedMotion ? 'flex' : 'hidden lg:flex'">
+      <div v-if="actions.length" class="shrink-0 items-center gap-1.5" :class="reducedMotion || disabled ? 'flex' : 'hidden lg:flex'">
         <button
           v-for="action in actions"
           :key="action.id"
