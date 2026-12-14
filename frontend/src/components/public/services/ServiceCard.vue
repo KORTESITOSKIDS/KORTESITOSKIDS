@@ -4,7 +4,7 @@ import { PhClock } from '@phosphor-icons/vue'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 
 defineProps({
   service: { type: Object, required: true },

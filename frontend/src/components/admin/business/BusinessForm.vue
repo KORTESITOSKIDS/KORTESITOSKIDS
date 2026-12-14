@@ -15,9 +15,9 @@ import {
   validateBusiness,
 } from '@/lib/businessForm'
 import BusinessFields from '@/components/admin/business/BusinessFields.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppTabs from '@/components/ui/AppTabs.vue'
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import AppTabs from '@/components/ui/navigation/AppTabs.vue'
+import ToggleSwitch from '@/components/ui/forms/ToggleSwitch.vue'
 
 const props = defineProps({ business: { type: Object, required: true } })
 

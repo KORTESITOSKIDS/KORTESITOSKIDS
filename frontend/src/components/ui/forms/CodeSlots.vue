@@ -3,7 +3,7 @@
 import { PhCheck } from '@phosphor-icons/vue'
 import { animate, motion, motionValue, useMotionValue, useReducedMotion, useTransform } from 'motion-v'
 import { computed, onMounted, onUnmounted, ref, useId, watch } from 'vue'
-import CodeSlot from '@/components/ui/CodeSlot.vue'
+import CodeSlot from '@/components/ui/forms/CodeSlot.vue'
 
 const EASE_OUT = [0.23, 1, 0.32, 1]
 const BOUNCE = 0.2

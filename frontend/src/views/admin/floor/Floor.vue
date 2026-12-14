@@ -5,8 +5,8 @@ import { getFloor, saveFloorLayout } from '@/services/floorService'
 import AssignPanel from '@/components/admin/floor/AssignPanel.vue'
 import FloorLegend from '@/components/admin/floor/FloorLegend.vue'
 import FloorMap from '@/components/admin/floor/FloorMap.vue'
-import AppButton from '@/components/ui/AppButton.vue'
-import PageTitle from '@/components/ui/PageTitle.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import PageTitle from '@/components/ui/display/PageTitle.vue'
 
 const floor = ref(null)
 const editing = ref(false)

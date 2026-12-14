@@ -3,9 +3,9 @@
 import { PhPlusCircle } from '@phosphor-icons/vue'
 import { onMounted, ref } from 'vue'
 import { getWorkerServices, registerWalkIn } from '@/services/agendaService'
-import AppButton from '@/components/ui/AppButton.vue'
-import AppModal from '@/components/ui/AppModal.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import AppModal from '@/components/ui/overlays/AppModal.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
 
 const props = defineProps({ workerId: { type: Number, required: true } })
 const emit = defineEmits(['registered'])

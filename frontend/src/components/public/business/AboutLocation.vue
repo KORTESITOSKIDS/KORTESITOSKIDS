@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import { directionsUrl, mapEmbedUrl } from '@/lib/maps'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 
 const { business } = storeToRefs(useBusinessStore())

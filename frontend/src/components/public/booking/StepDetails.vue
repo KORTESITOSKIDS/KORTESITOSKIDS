@@ -2,8 +2,8 @@
 // Guests book with name, WhatsApp and email (no account). Both are used to send the confirmation.
 import { ref } from 'vue'
 import { useBookingStore } from '@/stores/booking'
-import AppButton from '@/components/ui/AppButton.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
 
 const booking = useBookingStore()
 const name = ref('')

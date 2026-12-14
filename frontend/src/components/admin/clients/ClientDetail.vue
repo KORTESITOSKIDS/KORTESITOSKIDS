@@ -3,7 +3,7 @@
 import { formatCOP, formatPhone } from '@/lib/format'
 import { formatDateLong, formatTime } from '@/lib/dateTime'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
-import AppModal from '@/components/ui/AppModal.vue'
+import AppModal from '@/components/ui/overlays/AppModal.vue'
 
 defineProps({ client: { type: Object, required: true } })
 const emit = defineEmits(['close'])

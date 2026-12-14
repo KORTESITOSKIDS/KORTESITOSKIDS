@@ -2,7 +2,7 @@
 // "Nuestro equipo": photo, name, type, short description and rating of each worker.
 import { onMounted, ref } from 'vue'
 import { getWorkers } from '@/services/workerService'
-import StarRating from '@/components/ui/StarRating.vue'
+import StarRating from '@/components/ui/display/StarRating.vue'
 import WorkerAvatar from '@/components/shared/WorkerAvatar.vue'
 
 const team = ref([])

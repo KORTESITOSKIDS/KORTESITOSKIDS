@@ -1,7 +1,7 @@
 <script setup>
 import { PhArrowClockwise, PhCaretDown, PhGlobe, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { computed } from 'vue'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import { flagUrl } from '@/lib/flags'
 import { digitsHint, onlyDigits } from '@/lib/phone'
 

@@ -7,7 +7,7 @@ import { completeAppointment, getAgenda, startAppointment } from '@/services/age
 import { formatCOP } from '@/lib/format'
 import { dayLabel, formatDuration, formatTime, todayISO } from '@/lib/dateTime'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import ErrorMessage from '@/components/ui/forms/ErrorMessage.vue'
 
 const props = defineProps({
   workerId: { type: Number, required: true },

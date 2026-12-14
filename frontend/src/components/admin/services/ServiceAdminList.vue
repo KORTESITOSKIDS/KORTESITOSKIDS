@@ -7,7 +7,7 @@ import { listWorkers } from '@/services/workerService'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import ServiceForm from '@/components/admin/services/ServiceForm.vue'
 import { useCategoryStore } from '@/stores/category'
 

@@ -5,7 +5,7 @@ import { useRoute } from 'vue-router'
 import { getServices } from '@/services/serviceService'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
-import AppButton from '@/components/ui/AppButton.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
 import { useCategoryStore } from '@/stores/category'
 

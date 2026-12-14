@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { getWorkers } from '@/services/workerService'
 import { useBookingStore } from '@/stores/booking'
-import StarRating from '@/components/ui/StarRating.vue'
+import StarRating from '@/components/ui/display/StarRating.vue'
 import WorkerAvatar from '@/components/shared/WorkerAvatar.vue'
 
 const booking = useBookingStore()

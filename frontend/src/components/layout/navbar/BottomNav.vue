@@ -4,7 +4,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { isActive } from '@/router/navigation'
-import TabBar from '@/components/ui/TabBar.vue'
+import TabBar from '@/components/ui/navigation/TabBar.vue'
 
 const props = defineProps({ items: { type: Array, required: true } })
 const route = useRoute()

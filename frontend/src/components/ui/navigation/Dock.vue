@@ -2,7 +2,7 @@
 // Adapted from Dock by Vue Bits (MIT + Commons Clause, © David Haz).
 import { useMotionValue, useReducedMotion } from 'motion-v'
 import { watch } from 'vue'
-import DockItem from '@/components/ui/DockItem.vue'
+import DockItem from '@/components/ui/navigation/DockItem.vue'
 
 defineProps({
   items: { type: Array, required: true }, // { to, label, icon }

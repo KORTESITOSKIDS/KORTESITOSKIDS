@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { isActive } from '@/router/navigation'
-import Dock from '@/components/ui/Dock.vue'
+import Dock from '@/components/ui/navigation/Dock.vue'
 
 const props = defineProps({ items: { type: Array, required: true } })
 const route = useRoute()

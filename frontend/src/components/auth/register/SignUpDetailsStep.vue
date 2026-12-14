@@ -8,9 +8,9 @@ import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
 import { digitsHint, fitsCountry } from '@/lib/phone'
-import AppButton from '@/components/ui/AppButton.vue'
-import PhoneField from '@/components/ui/PhoneField.vue'
-import TextField from '@/components/ui/TextField.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
+import PhoneField from '@/components/ui/forms/PhoneField.vue'
+import TextField from '@/components/ui/forms/TextField.vue'
 
 const FIELDS = ['name', 'phone_country_id', 'phone']
 

@@ -3,7 +3,7 @@ import { PhSignOut } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { useSessionStore } from '@/stores/session'
 import { useToast } from '@/composables/useToast'
-import ConfirmSheet from '@/components/ui/ConfirmSheet.vue'
+import ConfirmSheet from '@/components/ui/overlays/ConfirmSheet.vue'
 
 const open = defineModel('open', { type: Boolean, default: false })
 const session = useSessionStore()
