@@ -5,7 +5,8 @@ import { computed, onMounted, ref } from 'vue'
 import { listClients } from '@/services/clientService'
 import { formatPhone } from '@/lib/format'
 import { formatDateLong, formatTime } from '@/lib/dateTime'
-import { initial, normalize } from '@/lib/text'
+import { normalize } from '@/lib/text'
+import UserAvatar from '@/components/shared/UserAvatar.vue'
 import ClientDetail from '@/components/admin/clients/ClientDetail.vue'
 
 const clients = ref([])
@@ -49,9 +50,7 @@ onMounted(async () => {
           class="flex w-full items-center gap-3 rounded-md border border-border bg-surface p-3 text-left transition-colors hover:border-primary sm:p-4"
           @click="selected = c"
         >
-          <span class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-soft text-lg font-bold text-primary-hover" aria-hidden="true">
-            {{ initial(c.name) }}
-          </span>
+          <UserAvatar :user="c" size="md" />
           <span class="min-w-0 flex-1">
             <span class="block text-lg font-semibold">{{ c.name }}</span>
             <span class="block text-sm text-ink-soft">{{ formatPhone(c.phone) }}</span>

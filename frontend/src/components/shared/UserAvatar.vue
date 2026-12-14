@@ -1,0 +1,27 @@
+<script setup>
+// Shared user avatar: shows photo from Google/profile or falls back to the initial from lib/text.
+import { computed } from 'vue'
+import { avatarOf, initial } from '@/lib/text'
+import { useSessionStore } from '@/stores/session'
+
+const props = defineProps({
+  user: { type: Object, default: undefined },
+  size: { type: String, default: 'md' }, // sm | md | lg
+})
+
+const session = useSessionStore()
+const person = computed(() => (props.user === undefined ? session.user : props.user))
+const photo = computed(() => avatarOf(person.value))
+const letter = computed(() => initial(person.value?.name) || 'U')
+const sizes = { sm: 'size-10 text-base', md: 'size-12 text-lg', lg: 'size-16 text-2xl' }
+</script>
+
+<template>
+  <span
+    class="grid shrink-0 place-items-center overflow-hidden rounded-full bg-primary-soft font-bold text-primary-hover"
+    :class="sizes[size]"
+  >
+    <img v-if="photo" :src="photo" :alt="`Foto de ${person?.name ?? 'usuario'}`" class="size-full object-cover" />
+    <span v-else aria-hidden="true">{{ letter }}</span>
+  </span>
+</template>
