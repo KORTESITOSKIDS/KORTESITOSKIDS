@@ -70,3 +70,29 @@
     font-weight: 500;
   }
 }
+
+/* Liquid glass shared by floating panel controls (topbar pills and desktop dock). */
+.glass-liquid {
+  background: var(--color-surface);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--color-ink) 10%, transparent),
+    0 14px 36px color-mix(in srgb, var(--color-primary) 14%, transparent),
+    inset 0 1px 1px var(--color-surface),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-liquid {
+    background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    backdrop-filter: blur(20px) saturate(200%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-liquid {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

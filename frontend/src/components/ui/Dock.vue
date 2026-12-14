@@ -29,7 +29,7 @@ watch(reducedMotion, (reduced) => {
 <template>
   <nav
     :aria-label="ariaLabel"
-    class="glass-dock pointer-events-auto relative flex items-end rounded-pill border border-surface/90 px-2.5 pb-2"
+    class="glass-liquid pointer-events-auto relative flex items-end rounded-pill border border-surface/90 px-2.5 pb-2"
     :style="{ height: `${panelHeight}px` }"
     @mousemove="onMouseMove"
     @mouseleave="mouseX.set(Infinity)"
@@ -50,31 +50,3 @@ watch(reducedMotion, (reduced) => {
     </ul>
   </nav>
 </template>
-
-<style scoped>
-/* Desktop liquid glass: lower white opacity so blur reads clearly over light panel surfaces. */
-.glass-dock {
-  background: var(--color-surface);
-  box-shadow:
-    0 4px 16px color-mix(in srgb, var(--color-ink) 10%, transparent),
-    0 14px 36px color-mix(in srgb, var(--color-primary) 14%, transparent),
-    inset 0 1px 1px var(--color-surface),
-    inset 0 -1px 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass-dock {
-    background: color-mix(in srgb, var(--color-surface) 42%, transparent);
-    -webkit-backdrop-filter: blur(20px) saturate(200%);
-    backdrop-filter: blur(20px) saturate(200%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-dock {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-</style>
