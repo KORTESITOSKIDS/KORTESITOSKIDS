@@ -5,7 +5,7 @@ import { computed } from 'vue'
 const props = defineProps({
   categories: { type: Array, required: true },
 })
-const selected = defineModel({ type: Number, default: null })
+const selected = defineModel({ type: String, default: null })
 
 const chips = computed(() => [{ id: null, name: 'Todos' }, ...props.categories])
 </script>

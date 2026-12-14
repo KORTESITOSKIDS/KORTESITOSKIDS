@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
-import { getCategories } from '@/services/categoryService'
+import { useCategoryStore } from '@/stores/category'
 import { getServices } from '@/services/serviceService'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
 import CategoryCarousel from '@/components/public/categories/CategoryCarousel.vue'
@@ -14,7 +14,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 const businessStore = useBusinessStore()
 const { business, error: businessError, testimonials } = storeToRefs(businessStore)
 const services = ref([])
-const categories = ref([])
+const { categories } = storeToRefs(useCategoryStore())
 const loading = ref(true)
 
 const featured = computed(() => services.value.slice(0, 3))
@@ -31,14 +31,12 @@ const valueOf = (result, fallback) => (result.status === 'fulfilled' ? result.va
 
 // Each part shows what did load; the business store keeps its own error.
 onMounted(async () => {
-  const [servicesResult, categoriesResult] = await Promise.allSettled([
+  const [servicesResult] = await Promise.allSettled([
     getServices(),
-    getCategories(),
     businessStore.loadTestimonials(),
     businessStore.load(),
   ])
   services.value = valueOf(servicesResult, [])
-  categories.value = valueOf(categoriesResult, [])
   loading.value = false
 })
 </script>

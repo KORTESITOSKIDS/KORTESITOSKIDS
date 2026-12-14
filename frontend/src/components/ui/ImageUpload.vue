@@ -1,31 +1,58 @@
 <script setup>
-// Pick an image, preview it and remove it. The value is an image URL (or null).
 import { PhImage, PhTrash, PhUploadSimple } from '@phosphor-icons/vue'
-import { ref } from 'vue'
-import { resizeImage } from '@/lib/images'
-import ErrorMessage from '@/components/ui/ErrorMessage.vue'
+import { computed, ref, useId, watch } from 'vue'
+import { useToast } from '@/composables/useToast'
+import { MAX_IMAGE_BYTES, resizeImage } from '@/lib/images'
 
-const model = defineModel({ type: String, default: null })
-defineProps({
+const model = defineModel({ type: [String, File], default: null })
+const props = defineProps({
   label: { type: String, default: 'Imagen' },
   hint: { type: String, default: '' },
   fallback: { type: String, default: null }, // shown when there is no image
+  uploadOriginal: { type: Boolean, default: false },
+  error: { type: String, default: '' },
+  expanded: { type: Boolean, default: false },
 })
 
+const originalTypes = ['image/jpeg', 'image/png', 'image/webp']
+const toast = useToast()
+const errorId = useId()
 const input = ref(null)
-const error = ref('')
 const loading = ref(false)
+const localPreview = ref(null)
+const preview = computed(() => (model.value instanceof File ? localPreview.value : model.value) || props.fallback)
+
+watch(model, (image, _, onCleanup) => {
+  if (!(image instanceof File)) {
+    localPreview.value = null
+    return
+  }
+
+  const url = URL.createObjectURL(image)
+  localPreview.value = url
+  onCleanup(() => URL.revokeObjectURL(url))
+}, { immediate: true })
 
 async function onChange(event) {
   const file = event.target.files?.[0]
   event.target.value = '' // allows choosing the same file again
   if (!file) return
-  error.value = ''
+
+  if (props.uploadOriginal && file.type && !originalTypes.includes(file.type)) {
+    toast.error('Sube una imagen JPG, PNG o WebP.')
+    return
+  }
+
+  if (file.size > MAX_IMAGE_BYTES) {
+    toast.error('La imagen pesa más de 10 MB. Elige una más liviana.')
+    return
+  }
+
   loading.value = true
   try {
-    model.value = await resizeImage(file)
-  } catch (e) {
-    error.value = e.message
+    model.value = props.uploadOriginal ? file : await resizeImage(file)
+  } catch (error) {
+    toast.error(error.message)
   } finally {
     loading.value = false
   }
@@ -35,28 +62,33 @@ async function onChange(event) {
 <template>
   <div>
     <p class="field-label">{{ label }}</p>
-    <div class="flex items-center gap-3">
-      <div class="aspect-[4/3] w-32 shrink-0 overflow-hidden rounded-sm border border-border bg-bg">
-        <img v-if="model || fallback" :src="model || fallback" alt="" class="size-full object-cover" />
-        <div v-else class="grid size-full place-items-center text-ink-soft"><PhImage :size="28" aria-hidden="true" /></div>
+    <div :class="expanded ? 'space-y-3' : 'flex items-center gap-3'">
+      <div :class="expanded ? 'space-y-3' : 'w-32 shrink-0'">
+        <div class="aspect-[4/3] overflow-hidden rounded-sm border bg-bg" :class="error ? 'border-error' : 'border-border'">
+          <img v-if="preview" :src="preview" alt="" class="size-full object-cover" />
+          <div v-else class="grid size-full place-items-center text-ink-soft"><PhImage :size="28" aria-hidden="true" /></div>
+        </div>
+        <slot name="status" />
       </div>
-      <div class="flex flex-col items-start gap-1">
+      <div class="flex gap-1" :class="expanded ? 'flex-wrap items-center' : 'flex-col items-start'">
         <button
           type="button"
           class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
           :disabled="loading"
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? errorId : undefined"
           @click="input.click()"
         >
           <PhUploadSimple :size="20" aria-hidden="true" />
           {{ loading ? 'Procesando…' : model ? 'Cambiar imagen' : 'Subir imagen' }}
         </button>
-        <button v-if="model" type="button" class="inline-flex min-h-12 items-center gap-2 px-4 text-sm text-ink-soft" @click="model = null">
+        <button v-if="model" type="button" class="inline-flex min-h-12 items-center gap-2 px-4 text-sm text-ink-soft" :disabled="loading" @click="model = null">
           <PhTrash :size="18" aria-hidden="true" /> Quitar
         </button>
       </div>
     </div>
     <p v-if="hint" class="mt-1 text-sm text-ink-soft">{{ hint }}</p>
-    <input ref="input" type="file" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true" @change="onChange" />
-    <ErrorMessage :message="error" class="mt-2" />
+    <span v-if="error" :id="errorId" class="sr-only">{{ error }}</span>
+    <input ref="input" type="file" :accept="uploadOriginal ? originalTypes.join(',') : 'image/*'" class="hidden" tabindex="-1" aria-hidden="true" @change="onChange" />
   </div>
 </template>

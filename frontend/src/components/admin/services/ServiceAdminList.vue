@@ -1,7 +1,7 @@
 <script setup>
 import { PhPencilSimple, PhPlus } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
 import { onMounted, ref } from 'vue'
-import { listCategories } from '@/services/categoryService'
 import { listServices } from '@/services/serviceService'
 import { listWorkers } from '@/services/workerService'
 import { formatCOP } from '@/lib/format'
@@ -9,9 +9,11 @@ import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import AppButton from '@/components/ui/AppButton.vue'
 import ServiceForm from '@/components/admin/services/ServiceForm.vue'
+import { useCategoryStore } from '@/stores/category'
 
 const services = ref([])
-const categories = ref([])
+const categoryStore = useCategoryStore()
+const { adminCategories: categories } = storeToRefs(categoryStore)
 const workers = ref([])
 const editing = ref(undefined) // undefined = closed, null = new, object = edit
 
@@ -19,7 +21,7 @@ const categoryName = (id) => categories.value.find((c) => c.id === id)?.name ?? 
 const imageOf = (s) => s.image || categories.value.find((c) => c.id === s.categoryId)?.image || DEFAULT_CATEGORY_IMAGE
 
 async function load() {
-  ;[services.value, categories.value, workers.value] = await Promise.all([listServices(), listCategories(), listWorkers()])
+  ;[services.value, workers.value] = await Promise.all([listServices(), listWorkers(), categoryStore.loadAdmin()])
 }
 
 function onSaved() {

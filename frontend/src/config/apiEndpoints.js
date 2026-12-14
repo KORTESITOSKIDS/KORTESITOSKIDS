@@ -29,4 +29,9 @@ export const API_ENDPOINTS = {
     show: '/business',
     manage: '/admin/business',
   },
+  categories: {
+    publicList: '/categories',
+    adminList: '/admin/categories',
+    manage: (id) => `/admin/categories/${encodeURIComponent(id)}`,
+  },
 }

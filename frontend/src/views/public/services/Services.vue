@@ -1,18 +1,29 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
+import AppButton from '@/components/ui/AppButton.vue'
+import { useToast } from '@/composables/useToast'
+import { useCategoryStore } from '@/stores/category'
 
 const services = ref([])
-const categories = ref([])
+const store = useCategoryStore()
+const { categories, error } = storeToRefs(store)
+const toast = useToast()
 const route = useRoute()
-// Coming from a category card: ?category=<id> preselects that chip.
-const selected = ref(Number(route.query.category) || null)
-watch(() => route.query.category, (value) => (selected.value = Number(value) || null))
+const selected = ref(null)
 const loading = ref(true)
+
+watch([() => route.query.category, categories], ([identifier]) => {
+  selected.value = categories.value.find((category) => category.slug === identifier || category.id === identifier)?.id ?? null
+}, { immediate: true })
+
+watch(error, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.load() } })
+})
 
 const visible = computed(() =>
   selected.value === null
@@ -21,7 +32,7 @@ const visible = computed(() =>
 )
 
 onMounted(async () => {
-  ;[services.value, categories.value] = await Promise.all([getServices(), getCategories()])
+  ;[services.value] = await Promise.all([getServices(), store.load()])
   loading.value = false
 })
 </script>
@@ -32,7 +43,8 @@ onMounted(async () => {
       <h1 class="text-2xl text-primary lg:text-3xl">Servicios</h1>
       <p class="text-ink-soft">Precio y duración de cada servicio.</p>
     </div>
-    <CategoryChips v-model="selected" :categories="categories" />
+    <AppButton v-if="error" variant="secondary" @click="store.load()">Reintentar categorías</AppButton>
+    <CategoryChips v-else v-model="selected" :categories="categories" />
     <ServiceGrid :services="visible" :categories="categories" :loading="loading" />
   </section>
 </template>

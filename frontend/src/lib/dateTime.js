@@ -20,6 +20,7 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 // A calendar day is read and shown in UTC, so no time zone can move it to another day.
 const longDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
+const dateTime = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
 
 function calendarDate(iso) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -64,6 +65,8 @@ export function formatTime(hhmm) {
 
 // "2026-12-10" -> "jueves, 10 de diciembre"
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
+
+export const formatDateTime = (timestamp) => dateTime.format(toMs(timestamp))
 
 // "2026-12-14" -> "lun"
 export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')

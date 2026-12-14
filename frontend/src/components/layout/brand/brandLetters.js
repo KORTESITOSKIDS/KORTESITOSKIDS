@@ -1,4 +1,4 @@
-// Letter colors of the storefront sign, shared by BrandLogo and BrandWordmark.
+// Letter colors of the storefront sign, used by BrandLogo and the startup screen (vite.config.js).
 export const brandLetters = [
   { char: 'K', color: 'text-primary' },
   { char: 'o', color: 'text-yellow' },

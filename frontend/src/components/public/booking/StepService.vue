@@ -1,19 +1,21 @@
 <script setup>
 import { PhCaretRight } from '@phosphor-icons/vue'
 import { computed, onMounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import { getCategories } from '@/services/categoryService'
 import { getServices } from '@/services/serviceService'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useBookingStore } from '@/stores/booking'
+import { useCategoryStore } from '@/stores/category'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 
 const booking = useBookingStore()
 const route = useRoute()
 const services = ref([])
-const categories = ref([])
+const categoryStore = useCategoryStore()
+const { categories } = storeToRefs(categoryStore)
 const selected = ref(null)
 
 const imageOf = (s) => s.image || categories.value.find((c) => c.id === s.categoryId)?.image || DEFAULT_CATEGORY_IMAGE
@@ -23,7 +25,7 @@ const visible = computed(() =>
 )
 
 onMounted(async () => {
-  ;[services.value, categories.value] = await Promise.all([getServices(), getCategories()])
+  ;[services.value] = await Promise.all([getServices(), categoryStore.load()])
   // Coming from a "Reservar" button on a service card: skip this step.
   const preselected = services.value.find((s) => s.id === Number(route.query.service))
   if (preselected) booking.pickService(preselected)
