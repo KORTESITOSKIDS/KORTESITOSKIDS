@@ -11,7 +11,7 @@ const current = computed(() => props.items.findIndex((item) => isActive(route.pa
 </script>
 
 <template>
-  <div class="pointer-events-none fixed inset-x-0 bottom-4 z-30 hidden justify-center lg:flex">
+  <div class="pointer-events-none fixed inset-x-0 bottom-3 z-30 hidden justify-center lg:flex">
     <Dock :items="items" :current="current" />
   </div>
 </template>

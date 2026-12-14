@@ -70,28 +70,3 @@
     font-weight: 500;
   }
 }
-
-/* Floating glass pill shared by mobile TabBar and desktop Dock. */
-.glass-pill {
-  background: var(--color-surface);
-  box-shadow:
-    0 2px 8px color-mix(in srgb, var(--color-ink) 8%, transparent),
-    0 12px 32px color-mix(in srgb, var(--color-primary) 12%, transparent),
-    inset 0 1px 1px var(--color-surface);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass-pill {
-    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    backdrop-filter: blur(24px) saturate(180%);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-pill {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
