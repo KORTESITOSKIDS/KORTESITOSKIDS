@@ -36,4 +36,30 @@ class StoreWebpImageTest extends TestCase
             $this->assertSame([], $disk->allFiles());
         }
     }
+
+    public function test_it_turns_phone_photos_upright_before_resizing(): void
+    {
+        $disk = Storage::fake('s3');
+        $photo = UploadedFile::fake()->createWithContent('photo.jpg', $this->jpegWithOrientation(6));
+
+        $path = app(StoreWebpImage::class)->handle($photo, 'categories', 100);
+        $image = imagecreatefromstring($disk->get($path));
+
+        $this->assertSame([50, 100], [imagesx($image), imagesy($image)]);
+        $this->assertGreaterThan(200, (imagecolorat($image, 45, 5) >> 16) & 0xFF);
+        $this->assertLessThan(60, (imagecolorat($image, 5, 5) >> 16) & 0xFF);
+    }
+
+    private function jpegWithOrientation(int $orientation): string
+    {
+        $image = imagecreatetruecolor(200, 100);
+        imagefilledrectangle($image, 0, 0, 39, 39, imagecolorallocate($image, 255, 0, 0));
+        ob_start();
+        imagejpeg($image, null, 100);
+        $jpeg = ob_get_clean();
+        // APP1 segment with a single big-endian EXIF Orientation tag.
+        $exif = "Exif\0\0MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01".pack('n', $orientation)."\0\0\0\0\0\0";
+
+        return substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2);
+    }
 }
