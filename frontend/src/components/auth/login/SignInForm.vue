@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useGoogleIdentity } from '@/composables/useGoogleIdentity'
+import { useLoadingScreen } from '@/composables/useLoadingScreen'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import { hasErrors } from '@/lib/formErrors'
@@ -18,6 +19,7 @@ const session = useSessionStore()
 const { restoreError } = storeToRefs(session)
 const { reportErrors } = useFormErrors()
 const toast = useToast()
+const loadingScreen = useLoadingScreen()
 const { available: googleAvailable } = useGoogleIdentity()
 const route = useRoute()
 const router = useRouter()
@@ -52,11 +54,13 @@ async function signIn() {
   try {
     const { message, needsVerification } = await session.login(email.value.trim(), password.value)
     toast.success(message)
-    await router.replace(
-      needsVerification
-        ? { name: 'verify-email', query: route.query }
-        : routeAfterAuth(session.user, route.query.returnTo, router),
-    )
+    if (needsVerification) {
+      await router.replace({ name: 'verify-email', query: route.query })
+    } else {
+      await loadingScreen.withRole(session.user, () =>
+        router.replace(routeAfterAuth(session.user, route.query.returnTo, router)),
+      )
+    }
   } catch (cause) {
     fieldErrors.value = cause.fields ?? {}
     if (hasErrors(fieldErrors.value)) reportErrors(fieldErrors.value, form.value, { message: cause.message })
@@ -74,7 +78,9 @@ async function signInWithGoogle(credential) {
   try {
     const { message } = await session.loginWithGoogle(credential)
     toast.success(message)
-    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+    await loadingScreen.withRole(session.user, () =>
+      router.replace(routeAfterAuth(session.user, route.query.returnTo, router)),
+    )
   } catch (cause) {
     const register = { label: 'Regístrate', onClick: () => router.push({ name: 'register', query: route.query }) }
     toast.error(cause.message, cause.status === 404 ? { action: register } : undefined)

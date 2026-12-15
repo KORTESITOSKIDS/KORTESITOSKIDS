@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
+import { useLoadingScreen } from '@/composables/useLoadingScreen'
 import { useToast } from '@/composables/useToast'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import CodeSlots from '@/components/ui/forms/CodeSlots.vue'
@@ -13,6 +14,7 @@ const SUCCESS_PAUSE_MS = 700
 const session = useSessionStore()
 const { verification } = storeToRefs(session)
 const toast = useToast()
+const loadingScreen = useLoadingScreen()
 const route = useRoute()
 const router = useRouter()
 const status = ref('idle')
@@ -26,7 +28,9 @@ async function verify(code) {
     status.value = 'success'
     toast.success(message)
     await new Promise((resolve) => setTimeout(resolve, SUCCESS_PAUSE_MS))
-    await router.replace(routeAfterAuth(session.user, route.query.returnTo, router))
+    await loadingScreen.withRole(session.user, () =>
+      router.replace(routeAfterAuth(session.user, route.query.returnTo, router)),
+    )
   } catch (cause) {
     status.value = 'error'
     toast.error(cause.fields?.code?.[0] ?? cause.message)

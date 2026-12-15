@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { scrollToTop } from '@/composables/useLenis'
+import { roleLoadingCopy, useLoadingScreen } from '@/composables/useLoadingScreen'
 import { homeRoute } from '@/lib/authRedirect'
 import { useSessionStore } from '@/stores/session'
 
@@ -70,26 +71,82 @@ const router = createRouter({
   scrollBehavior: () => false,
 })
 
-router.beforeEach(async (to) => {
+let initialSessionChecked = false
+let zoneTransitionActive = false
+
+const isPanelRoute = (route) => route.matched.some((record) => record.meta?.role === 'admin' || record.meta?.role === 'worker')
+const isPublicRoute = (route) =>
+  route.matched.length > 0 && !route.matched.some((record) => record.meta?.guestOnly) && !isPanelRoute(route)
+
+function startZoneTransition(loadingScreen, options) {
+  zoneTransitionActive = true
+  loadingScreen.show(options)
+}
+
+function flushZoneTransition(loadingScreen, immediate = false) {
+  if (!zoneTransitionActive) return
+  zoneTransitionActive = false
+  void loadingScreen.hide({ immediate })
+}
+
+router.beforeEach(async (to, from) => {
   const session = useSessionStore()
   const restoration = session.restore()
+  const loadingScreen = useLoadingScreen()
 
-  if (!to.meta.guestOnly && !to.meta.role) return true
+  if (!to.meta.guestOnly && !to.meta.role) {
+    initialSessionChecked = true
+    if (isPanelRoute(from) && isPublicRoute(to)) {
+      startZoneTransition(loadingScreen, {
+        title: 'Volviendo al sitio público…',
+        subtitle: 'Cargando vista principal',
+      })
+    } else {
+      flushZoneTransition(loadingScreen)
+    }
+    return true
+  }
 
-  await restoration
+  const showInitialRestore = !initialSessionChecked && Boolean(to.meta.role) && !session.user
+  if (showInitialRestore) loadingScreen.showForRole(to.meta.role)
 
-  if (to.meta.guestOnly) return session.user ? homeRoute(session.user) : true
-  if (session.user?.role === to.meta.role) return true
+  try {
+    await restoration
+  } finally {
+    initialSessionChecked = true
+    if (showInitialRestore) {
+      void loadingScreen.hide({ immediate: session.user?.role !== to.meta.role })
+    }
+  }
+
+  if (to.meta.guestOnly) {
+    flushZoneTransition(loadingScreen, true)
+    return session.user ? homeRoute(session.user) : true
+  }
+  if (session.user?.role === to.meta.role) {
+    if (isPublicRoute(from) && isPanelRoute(to)) {
+      startZoneTransition(loadingScreen, roleLoadingCopy(to.meta.role))
+    } else {
+      flushZoneTransition(loadingScreen)
+    }
+    return true
+  }
+
+  flushZoneTransition(loadingScreen, true)
   if (session.user) return homeRoute(session.user)
 
   return { name: 'login', query: { returnTo: to.fullPath } }
 })
 
 router.afterEach((to, from, failure) => {
+  flushZoneTransition(useLoadingScreen(), Boolean(failure))
+
   if (failure) return
 
   const staysInCategories = [to, from].every((route) => route.matched.some(({ name }) => name === 'admin-categories'))
   if (!staysInCategories) scrollToTop()
 })
+
+router.onError(() => flushZoneTransition(useLoadingScreen(), true))
 
 export default router
