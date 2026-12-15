@@ -4,6 +4,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session'
 import { useSignUpStore } from '@/stores/signUp'
 import { scrollToTop } from '@/composables/useLenis'
+import { useLoadingScreen } from '@/composables/useLoadingScreen'
 import { routeAfterAuth } from '@/lib/authRedirect'
 import StepProgress from '@/components/ui/display/StepProgress.vue'
 import SignUpConsentStep from '@/components/auth/register/SignUpConsentStep.vue'
@@ -15,6 +16,7 @@ const TOTAL_STEPS = Object.keys(STEPS).length
 
 const session = useSessionStore()
 const signUp = useSignUpStore()
+const loadingScreen = useLoadingScreen()
 const route = useRoute()
 const router = useRouter()
 const stage = ref(null)
@@ -59,11 +61,14 @@ async function fix(value) {
   await router.replace(stepRoute(value))
 }
 
-function finish(needsVerification) {
-  router.replace(
-    needsVerification
-      ? { name: 'verify-email', query: baseQuery.value }
-      : routeAfterAuth(session.user, route.query.returnTo, router),
+async function finish(needsVerification) {
+  if (needsVerification) {
+    await router.replace({ name: 'verify-email', query: baseQuery.value })
+    return
+  }
+
+  await loadingScreen.withRole(session.user, () =>
+    router.replace(routeAfterAuth(session.user, route.query.returnTo, router)),
   )
 }
 

@@ -120,3 +120,24 @@
     backdrop-filter: none;
   }
 }
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.loading-bar {
+  width: 42%;
+  animation: loading-slide 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar {
+    width: 65%;
+    animation: none;
+  }
+}
