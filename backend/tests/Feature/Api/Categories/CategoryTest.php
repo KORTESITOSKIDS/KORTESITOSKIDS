@@ -5,6 +5,7 @@ namespace Tests\Feature\Api\Categories;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -53,13 +54,25 @@ class CategoryTest extends TestCase
             ->assertCreated()->assertJsonPath('data.slug', 'cortes');
         $this->postJson('/api/admin/categories', ['name' => ' Cortés ', 'active' => true])
             ->assertUnprocessable()->assertJsonValidationErrors('name', 'errors');
+        $this->postJson('/api/admin/categories', ['name' => 'CORTÉS', 'active' => true])
+            ->assertUnprocessable()->assertJsonPath('message', 'Ya existe una categoría con ese nombre.');
 
         $second = $this->postJson('/api/admin/categories', ['name' => 'Cortes', 'active' => true])->assertCreated();
         $this->assertStringStartsWith('cortes-', $second->json('data.slug'));
 
         $id = $first->json('data.id');
-        $this->putJson("/api/admin/categories/{$id}", ['name' => 'Cortes', 'active' => true])
+        $this->putJson("/api/admin/categories/{$id}", ['name' => 'cortes', 'active' => true])
             ->assertUnprocessable()->assertJsonValidationErrors('name', 'errors');
+        $this->putJson("/api/admin/categories/{$id}", ['name' => 'CORTÉS', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes');
+    }
+
+    public function test_the_database_rejects_names_that_only_differ_in_case(): void
+    {
+        $this->createCategory('Cortes infantiles', 'cortes-infantiles');
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $this->createCategory('cortes infantiles', 'otro-slug');
     }
 
     public function test_admin_routes_require_an_active_admin(): void
