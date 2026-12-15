@@ -26,9 +26,7 @@ class StoreWebpImage
             throw new RuntimeException('Could not convert the image to true color.');
         }
 
-        $image = $this->orient($image, $file, $info[2]);
-        $width = imagesx($image);
-        $height = imagesy($image);
+        [$width, $height] = $info;
         $scale = $maxSide / max($width, $height);
 
         if ($scale < 1) {
@@ -39,6 +37,8 @@ class StoreWebpImage
             }
         }
 
+        // Turning after resizing keeps a single full-size copy in memory.
+        $image = $this->orient($image, $file, $info[2]);
         imagesavealpha($image, true);
         $path = $directory.'/'.Str::uuid().'.webp';
         $stream = fopen('php://temp', 'w+b');
