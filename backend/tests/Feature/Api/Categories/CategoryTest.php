@@ -18,7 +18,7 @@ class CategoryTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_create_and_update_categories_with_a_stable_slug_and_editor(): void
+    public function test_admin_can_create_and_update_categories_with_their_slug_and_editor(): void
     {
         $admin = User::factory()->admin()->create();
         $editor = User::factory()->admin()->create();
@@ -39,7 +39,7 @@ class CategoryTest extends TestCase
         $updated = $this->actingAs($editor)->putJson("/api/admin/categories/{$id}", [
             'name' => 'Primer corte', 'active' => false,
         ])->assertOk()
-            ->assertJsonPath('data.slug', 'cortes-para-ninos')
+            ->assertJsonPath('data.slug', 'primer-corte')
             ->assertJsonPath('data.updated_by', $editor->name)
             ->assertJsonPath('data.active', false);
 
@@ -73,6 +73,25 @@ class CategoryTest extends TestCase
 
         $this->expectException(UniqueConstraintViolationException::class);
         $this->createCategory('cortes infantiles', 'otro-slug');
+    }
+
+    public function test_the_slug_changes_only_when_the_name_gives_a_different_one(): void
+    {
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create());
+        $category = $this->createCategory('Primer corte', 'cortes-para-ninos');
+        $this->createCategory('Barba', 'barba');
+        $path = "/api/admin/categories/{$category->id}";
+
+        $this->putJson($path, ['name' => 'PRIMER  CORTE', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes-para-ninos');
+        $this->putJson($path, ['name' => 'Cortes para niños', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes-para-ninos');
+
+        $renamed = $this->putJson($path, ['name' => 'Barba y cejas', 'active' => true])->assertOk();
+        $this->assertSame('barba-y-cejas', $renamed->json('data.slug'));
+        $taken = $this->putJson($path, ['name' => 'Barba!', 'active' => true])->assertOk();
+        $this->assertStringStartsWith('barba-', $taken->json('data.slug'));
+        $this->assertNotSame('barba-y-cejas', $taken->json('data.slug'));
     }
 
     public function test_admin_routes_require_an_active_admin(): void
