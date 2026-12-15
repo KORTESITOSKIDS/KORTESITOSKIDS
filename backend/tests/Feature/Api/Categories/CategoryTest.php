@@ -94,6 +94,19 @@ class CategoryTest extends TestCase
         $this->assertNotSame('barba-y-cejas', $taken->json('data.slug'));
     }
 
+    public function test_a_failed_upload_gets_a_spanish_message(): void
+    {
+        $disk = Storage::fake('s3');
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create())->withHeader('Accept', 'application/json');
+        $file = UploadedFile::fake()->image('large.jpg');
+        $image = new UploadedFile($file->getRealPath(), 'large.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+
+        $this->post('/api/admin/categories', ['name' => 'Cortes', 'active' => '1', 'image' => $image])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'No pudimos subir la imagen. Debe pesar máximo 10 MB.');
+        $this->assertSame([], $disk->allFiles());
+    }
+
     public function test_admin_routes_require_an_active_admin(): void
     {
         $this->fromFrontend()->getJson('/api/admin/categories')->assertUnauthorized();

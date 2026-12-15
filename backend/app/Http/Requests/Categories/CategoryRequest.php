@@ -24,6 +24,7 @@ class CategoryRequest extends FormRequest
     {
         return [
             'name.required' => 'Escribe el nombre de la categoría.',
+            'image.uploaded' => 'No pudimos subir la imagen. Debe pesar máximo 10 MB.',
             'image.mimes' => 'Sube una imagen JPG, PNG o WebP.',
             'image.max' => 'La imagen pesa más de 10 MB. Elige una más liviana.',
         ];

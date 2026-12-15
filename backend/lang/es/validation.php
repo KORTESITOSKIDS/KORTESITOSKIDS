@@ -13,6 +13,7 @@ return [
     'required' => 'Escribe :attribute.',
     'string' => ':Attribute debe ser texto.',
     'unique' => ':Attribute ya está registrado.',
+    'uploaded' => 'No pudimos subir :attribute. Intenta con un archivo más liviano.',
 
     'custom' => [
         'phone_country_id' => [
@@ -27,6 +28,7 @@ return [
         'email' => 'el correo',
         'phone' => 'el WhatsApp',
         'password' => 'la contraseña',
+        'image' => 'la imagen',
         'terms' => 'la autorización de tratamiento de datos',
     ],
 ];
