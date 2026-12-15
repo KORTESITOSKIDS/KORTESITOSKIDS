@@ -103,7 +103,7 @@ async function submit() {
         v-model="fields.image"
         class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         label="Imagen"
-        hint="1200 × 900 px recomendados · JPG, PNG o WebP."
+        hint="Hasta 10 MB · JPG, PNG o WebP."
         :error="errors.image"
         optional
         upload-original
