@@ -71,7 +71,15 @@ onBeforeUnmount(() => window.removeEventListener('resize', update))
     </div>
 
     <!-- data-lenis-prevent-horizontal: Lenis leaves horizontal swipes/scrolls to the browser -->
-    <p v-if="loading" role="status" class="text-ink-soft">Cargando categorías…</p>
+    <div v-if="loading" role="status" class="-mx-4 flex gap-4 overflow-hidden px-4 lg:mx-0 lg:px-0">
+      <span class="sr-only">Cargando categorías…</span>
+      <div
+        v-for="n in 4"
+        :key="n"
+        class="aspect-[4/3] w-[78%] shrink-0 rounded-lg bg-primary-soft motion-safe:animate-pulse sm:w-[calc((100%_-_1rem)/2)] lg:w-[calc((100%_-_3rem)/4)]"
+        aria-hidden="true"
+      />
+    </div>
     <AppButton v-else-if="error" variant="secondary" @click="store.load()">Reintentar</AppButton>
     <ul
       v-else
