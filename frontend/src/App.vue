@@ -17,6 +17,5 @@ onMounted(startLenis)
     :open="loading.open.value"
     :title="loading.title.value"
     :subtitle="loading.subtitle.value"
-    :variant="loading.variant.value"
   />
 </template>

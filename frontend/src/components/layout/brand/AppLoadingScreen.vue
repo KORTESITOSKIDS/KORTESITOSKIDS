@@ -1,19 +1,12 @@
 <script setup>
-// Branded transition loading screen: Option 1 (primary + inverted sticker logo) by default, soft variant optional.
-import { motion, useReducedMotion } from 'motion-v'
-import { computed } from 'vue'
+// Full-screen brand transition overlay used during auth changes and zone switches.
 import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
 
-const props = defineProps({
+defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: 'Cargando Kortesitos Kids…' },
   subtitle: { type: String, default: '' },
-  variant: { type: String, default: 'primary' }, // primary | soft
-  showBar: { type: Boolean, default: true },
 })
-
-const reducedMotion = useReducedMotion()
-const isPrimary = computed(() => props.variant !== 'soft')
 </script>
 
 <template>
@@ -30,30 +23,19 @@ const isPrimary = computed(() => props.variant !== 'soft')
         role="status"
         aria-live="polite"
         aria-busy="true"
-        class="fixed inset-0 z-60 grid place-items-center px-6 text-center"
-        :class="isPrimary ? 'bg-primary text-white' : 'bg-primary-soft text-ink'"
+        class="fixed inset-0 z-60 grid place-items-center bg-primary px-6 text-center text-white"
       >
         <div class="flex max-w-sm flex-col items-center">
-          <motion.div
-            :animate="reducedMotion ? { y: 0 } : { y: [0, -4, 0] }"
-            :transition="reducedMotion ? { duration: 0 } : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }"
-          >
-            <BrandLogo :inverted="isPrimary" class="origin-center scale-125 sm:scale-150" />
-          </motion.div>
+          <div class="loading-logo">
+            <BrandLogo inverted class="origin-center scale-125 sm:scale-150" />
+          </div>
 
-          <div
-            v-if="showBar"
-            class="mt-8 h-2 w-48 overflow-hidden rounded-pill"
-            :class="isPrimary ? 'bg-white/25' : 'bg-surface'"
-            aria-hidden="true"
-          >
-            <div class="loading-bar h-full rounded-pill" :class="isPrimary ? 'bg-white' : 'bg-primary'" />
+          <div class="mt-8 h-2 w-48 overflow-hidden rounded-pill bg-white/25" aria-hidden="true">
+            <div class="loading-bar h-full rounded-pill bg-white" />
           </div>
 
           <p class="mt-5 text-xl font-bold">{{ title }}</p>
-          <p v-if="subtitle" class="mt-1 text-sm" :class="isPrimary ? 'text-white/90' : 'text-ink-soft'">
-            {{ subtitle }}
-          </p>
+          <p v-if="subtitle" class="mt-1 text-sm text-white/90">{{ subtitle }}</p>
         </div>
       </div>
     </Transition>

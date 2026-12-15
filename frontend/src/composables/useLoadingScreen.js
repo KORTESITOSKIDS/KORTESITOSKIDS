@@ -13,17 +13,28 @@ const ROLE_COPY = {
   },
   client: {
     title: 'Entrando a tu cuenta…',
-    subtitle: 'Cargando tus datos y reservas',
+    subtitle: 'Cargando tus datos',
   },
 }
 
 const open = ref(false)
 const title = ref('Cargando Kortesitos Kids…')
 const subtitle = ref('')
-const variant = ref('primary')
+
+let cycleId = 0
+let minTimer = null
+let resolveMin = null
+let minPromise = Promise.resolve()
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+function settleMinTimer() {
+  clearTimeout(minTimer)
+  minTimer = null
+  resolveMin?.()
+  resolveMin = null
 }
 
 export function roleLoadingCopy(role) {
@@ -31,31 +42,50 @@ export function roleLoadingCopy(role) {
 }
 
 export function useLoadingScreen() {
-  function show(options = {}) {
+  function show(options = {}, { minMs = DEFAULT_MIN_MS } = {}) {
+    cycleId += 1
+    settleMinTimer()
+
     title.value = options.title ?? 'Cargando Kortesitos Kids…'
     subtitle.value = options.subtitle ?? ''
-    variant.value = options.variant ?? 'primary'
     open.value = true
+
+    const waitMs = prefersReducedMotion() ? 0 : minMs
+    minPromise =
+      waitMs > 0
+        ? new Promise((resolve) => {
+            resolveMin = resolve
+            minTimer = setTimeout(() => {
+              resolveMin = null
+              minTimer = null
+              resolve()
+            }, waitMs)
+          })
+        : Promise.resolve()
   }
 
   function showForRole(role, overrides = {}) {
     show({ ...roleLoadingCopy(role), ...overrides })
   }
 
-  function hide() {
-    open.value = false
+  async function hide({ immediate = false } = {}) {
+    const targetCycle = cycleId
+    if (immediate) {
+      settleMinTimer()
+      open.value = false
+      return
+    }
+
+    await minPromise
+    if (targetCycle === cycleId) open.value = false
   }
 
-  async function withLoading(options, task, { minMs = DEFAULT_MIN_MS } = {}) {
-    show(options)
-    const waitMs = prefersReducedMotion() ? 0 : minMs
-    const pause = waitMs > 0 ? new Promise((resolve) => setTimeout(resolve, waitMs)) : Promise.resolve()
-
+  async function withLoading(options, task, opts) {
+    show(options, opts)
     try {
-      const [result] = await Promise.all([task(), pause])
-      return result
+      return await task()
     } finally {
-      hide()
+      await hide()
     }
   }
 
@@ -68,7 +98,6 @@ export function useLoadingScreen() {
     open: readonly(open),
     title: readonly(title),
     subtitle: readonly(subtitle),
-    variant: readonly(variant),
     show,
     showForRole,
     hide,

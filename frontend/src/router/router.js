@@ -4,8 +4,6 @@ import { roleLoadingCopy, useLoadingScreen } from '@/composables/useLoadingScree
 import { homeRoute } from '@/lib/authRedirect'
 import { useSessionStore } from '@/stores/session'
 
-const ZONE_TRANSITION_MS = 420
-
 const routes = [
   {
     path: '/',
@@ -74,19 +72,21 @@ const router = createRouter({
 })
 
 let initialSessionChecked = false
-let zoneTransitionStartedAt = 0
-let zoneHideTimer = null
+let zoneTransitionActive = false
 
 const isPanelRoute = (route) => route.matched.some((record) => record.meta?.role === 'admin' || record.meta?.role === 'worker')
 const isPublicRoute = (route) =>
   route.matched.length > 0 && !route.matched.some((record) => record.meta?.guestOnly) && !isPanelRoute(route)
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 function startZoneTransition(loadingScreen, options) {
-  clearTimeout(zoneHideTimer)
-  zoneTransitionStartedAt = Date.now()
+  zoneTransitionActive = true
   loadingScreen.show(options)
+}
+
+function flushZoneTransition(loadingScreen, immediate = false) {
+  if (!zoneTransitionActive) return
+  zoneTransitionActive = false
+  void loadingScreen.hide({ immediate })
 }
 
 router.beforeEach(async (to, from) => {
@@ -94,15 +94,15 @@ router.beforeEach(async (to, from) => {
   const restoration = session.restore()
   const loadingScreen = useLoadingScreen()
 
-  clearTimeout(zoneHideTimer)
-
   if (!to.meta.guestOnly && !to.meta.role) {
     initialSessionChecked = true
-    if (isPanelRoute(from) && isPublicRoute(to) && !loadingScreen.open.value) {
+    if (isPanelRoute(from) && isPublicRoute(to)) {
       startZoneTransition(loadingScreen, {
         title: 'Volviendo al sitio público…',
         subtitle: 'Cargando vista principal',
       })
+    } else {
+      flushZoneTransition(loadingScreen)
     }
     return true
   }
@@ -114,29 +114,32 @@ router.beforeEach(async (to, from) => {
     await restoration
   } finally {
     initialSessionChecked = true
-    if (showInitialRestore) loadingScreen.hide()
+    if (showInitialRestore) {
+      void loadingScreen.hide({ immediate: session.user?.role !== to.meta.role })
+    }
   }
 
-  if (to.meta.guestOnly) return session.user ? homeRoute(session.user) : true
+  if (to.meta.guestOnly) {
+    flushZoneTransition(loadingScreen, true)
+    return session.user ? homeRoute(session.user) : true
+  }
   if (session.user?.role === to.meta.role) {
-    if (isPublicRoute(from) && isPanelRoute(to) && !loadingScreen.open.value) {
+    if (isPublicRoute(from) && isPanelRoute(to)) {
       startZoneTransition(loadingScreen, roleLoadingCopy(to.meta.role))
+    } else {
+      flushZoneTransition(loadingScreen)
     }
     return true
   }
+
+  flushZoneTransition(loadingScreen, true)
   if (session.user) return homeRoute(session.user)
 
   return { name: 'login', query: { returnTo: to.fullPath } }
 })
 
 router.afterEach((to, from, failure) => {
-  if (zoneTransitionStartedAt) {
-    const elapsed = Date.now() - zoneTransitionStartedAt
-    const remaining = failure || prefersReducedMotion() ? 0 : Math.max(0, ZONE_TRANSITION_MS - elapsed)
-    zoneTransitionStartedAt = 0
-    if (remaining === 0) useLoadingScreen().hide()
-    else zoneHideTimer = setTimeout(() => useLoadingScreen().hide(), remaining)
-  }
+  flushZoneTransition(useLoadingScreen(), Boolean(failure))
 
   if (failure) return
 
@@ -144,10 +147,6 @@ router.afterEach((to, from, failure) => {
   if (!staysInCategories) scrollToTop()
 })
 
-router.onError(() => {
-  zoneTransitionStartedAt = 0
-  clearTimeout(zoneHideTimer)
-  useLoadingScreen().hide()
-})
+router.onError(() => flushZoneTransition(useLoadingScreen(), true))
 
 export default router
