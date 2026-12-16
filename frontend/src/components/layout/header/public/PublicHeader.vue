@@ -7,7 +7,7 @@ import HeaderBrandPill from '@/components/layout/header/shared/HeaderBrandPill.v
 
 <template>
   <header class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 lg:gap-3">
       <HeaderBrandPill />
       <PublicNavPill />
       <PublicActionPill />

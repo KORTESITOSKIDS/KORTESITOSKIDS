@@ -113,12 +113,12 @@
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .glass-liquid-primary {
-    background: color-mix(in srgb, var(--color-primary) 82%, transparent);
+    background: color-mix(in srgb, var(--color-primary-hover) 82%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(190%);
     backdrop-filter: blur(20px) saturate(190%);
   }
   .glass-liquid-primary:hover {
-    background: color-mix(in srgb, var(--color-primary-hover) 88%, transparent);
+    background: color-mix(in srgb, var(--color-primary-hover) 90%, transparent);
   }
 }
 

@@ -13,9 +13,9 @@ defineProps({
   <RouterLink
     :to="to"
     :aria-label="ariaLabel"
-    class="glass-liquid pointer-events-auto relative inline-flex min-h-12 items-center overflow-hidden rounded-pill border border-surface/90 px-3 transition-transform active:scale-95 sm:px-4"
+    class="glass-liquid pointer-events-auto relative inline-flex min-h-12 shrink-0 items-center overflow-hidden rounded-pill border border-surface/90 px-3 transition-transform active:scale-95 sm:px-4"
   >
     <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/35 to-transparent to-45%" aria-hidden="true" />
-    <BrandLogo class="relative origin-left scale-85 sm:scale-100" />
+    <BrandLogo compact class="relative" />
   </RouterLink>
 </template>
