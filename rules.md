@@ -269,7 +269,7 @@ Carpetas de `components/` por zona y sección:
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Un componente va en `components/<zona>/<sección>/` según quién lo usa. Si es genérico y no conoce el negocio, va en `ui/` (`ui/` no importa `services/` ni stores). Si conoce el negocio y lo usan varias zonas (o `layout/`), va en `shared/`.
