@@ -1,10 +1,9 @@
 <script setup>
 // Unified floating Liquid Glass top bar for the worker and admin panels.
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
 import PanelAccountMenu from '@/components/layout/header/panel/PanelAccountMenu.vue'
 import PanelNotificationsMenu from '@/components/layout/header/panel/PanelNotificationsMenu.vue'
+import HeaderBrandPill from '@/components/layout/header/shared/HeaderBrandPill.vue'
 
 defineProps({
   user: { type: Object, default: null },
@@ -35,14 +34,7 @@ const accountOpen = bindMenu('account')
 <template>
   <header class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2">
-      <RouterLink
-        to="/"
-        aria-label="Ir al sitio público"
-        class="glass-liquid pointer-events-auto relative inline-flex min-h-12 items-center overflow-hidden rounded-pill border border-surface/90 px-3 transition-transform active:scale-95 sm:px-4"
-      >
-        <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/35 to-transparent to-45%" aria-hidden="true" />
-        <BrandLogo class="relative origin-left scale-85 sm:scale-100" />
-      </RouterLink>
+      <HeaderBrandPill aria-label="Ir al sitio público" />
 
       <div class="pointer-events-auto flex shrink-0 items-center gap-2">
         <PanelNotificationsMenu
