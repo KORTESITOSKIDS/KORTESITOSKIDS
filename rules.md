@@ -267,7 +267,7 @@ Carpetas de `components/` por zona y sección:
 | `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
-| `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
+| `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
 | `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).

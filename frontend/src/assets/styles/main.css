@@ -97,6 +97,42 @@
   }
 }
 
+/* Primary-tinted liquid glass pill for prominent header actions (high contrast for white text). */
+.glass-liquid-primary {
+  background: var(--color-primary);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--color-ink) 12%, transparent),
+    0 14px 36px color-mix(in srgb, var(--color-primary) 24%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--color-surface) 55%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.glass-liquid-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-liquid-primary {
+    background: color-mix(in srgb, var(--color-primary-hover) 82%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    backdrop-filter: blur(20px) saturate(190%);
+  }
+  .glass-liquid-primary:hover {
+    background: color-mix(in srgb, var(--color-primary-hover) 90%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-liquid-primary {
+    background: var(--color-primary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-liquid-primary:hover {
+    background: var(--color-primary-hover);
+  }
+}
+
 /* Frosted panel surface for dropdown menus: higher opacity so text keeps full contrast. */
 .glass-panel {
   background: var(--color-surface);
