@@ -2,6 +2,7 @@
 
 namespace App\Actions\Images;
 
+use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -36,6 +37,8 @@ class StoreWebpImage
             }
         }
 
+        // Turning after resizing keeps a single full-size copy in memory.
+        $image = $this->orient($image, $file, $info[2]);
         imagesavealpha($image, true);
         $path = $directory.'/'.Str::uuid().'.webp';
         $stream = fopen('php://temp', 'w+b');
@@ -61,5 +64,30 @@ class StoreWebpImage
                 fclose($stream);
             }
         }
+    }
+
+    // Phone cameras save the pixels sideways and store the turn in EXIF.
+    private function orient(GdImage $image, UploadedFile $file, int $type): GdImage
+    {
+        $path = $file->getRealPath();
+        $exif = $type === IMAGETYPE_JPEG && $path !== false && function_exists('exif_read_data')
+            ? @exif_read_data($path)
+            : false;
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        $angle = [3 => 180, 4 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90][$orientation] ?? 0;
+
+        if ($angle !== 0) {
+            $image = imagerotate($image, $angle, 0);
+
+            if ($image === false) {
+                throw new RuntimeException('Could not rotate the image.');
+            }
+        }
+
+        if (in_array($orientation, [2, 4, 5, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
     }
 }

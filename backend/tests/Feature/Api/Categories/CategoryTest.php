@@ -5,6 +5,7 @@ namespace Tests\Feature\Api\Categories;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class CategoryTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_create_and_update_categories_with_a_stable_slug_and_editor(): void
+    public function test_admin_can_create_and_update_categories_with_their_slug_and_editor(): void
     {
         $admin = User::factory()->admin()->create();
         $editor = User::factory()->admin()->create();
@@ -38,7 +39,7 @@ class CategoryTest extends TestCase
         $updated = $this->actingAs($editor)->putJson("/api/admin/categories/{$id}", [
             'name' => 'Primer corte', 'active' => false,
         ])->assertOk()
-            ->assertJsonPath('data.slug', 'cortes-para-ninos')
+            ->assertJsonPath('data.slug', 'primer-corte')
             ->assertJsonPath('data.updated_by', $editor->name)
             ->assertJsonPath('data.active', false);
 
@@ -53,13 +54,57 @@ class CategoryTest extends TestCase
             ->assertCreated()->assertJsonPath('data.slug', 'cortes');
         $this->postJson('/api/admin/categories', ['name' => ' Cortés ', 'active' => true])
             ->assertUnprocessable()->assertJsonValidationErrors('name', 'errors');
+        $this->postJson('/api/admin/categories', ['name' => 'CORTÉS', 'active' => true])
+            ->assertUnprocessable()->assertJsonPath('message', 'Ya existe una categoría con ese nombre.');
 
         $second = $this->postJson('/api/admin/categories', ['name' => 'Cortes', 'active' => true])->assertCreated();
         $this->assertStringStartsWith('cortes-', $second->json('data.slug'));
 
         $id = $first->json('data.id');
-        $this->putJson("/api/admin/categories/{$id}", ['name' => 'Cortes', 'active' => true])
+        $this->putJson("/api/admin/categories/{$id}", ['name' => 'cortes', 'active' => true])
             ->assertUnprocessable()->assertJsonValidationErrors('name', 'errors');
+        $this->putJson("/api/admin/categories/{$id}", ['name' => 'CORTÉS', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes');
+    }
+
+    public function test_the_database_rejects_names_that_only_differ_in_case(): void
+    {
+        $this->createCategory('Cortes infantiles', 'cortes-infantiles');
+
+        $this->expectException(UniqueConstraintViolationException::class);
+        $this->createCategory('cortes infantiles', 'otro-slug');
+    }
+
+    public function test_the_slug_changes_only_when_the_name_gives_a_different_one(): void
+    {
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create());
+        $category = $this->createCategory('Primer corte', 'cortes-para-ninos');
+        $this->createCategory('Barba', 'barba');
+        $path = "/api/admin/categories/{$category->id}";
+
+        $this->putJson($path, ['name' => 'PRIMER  CORTE', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes-para-ninos');
+        $this->putJson($path, ['name' => 'Cortes para niños', 'active' => true])
+            ->assertOk()->assertJsonPath('data.slug', 'cortes-para-ninos');
+
+        $renamed = $this->putJson($path, ['name' => 'Barba y cejas', 'active' => true])->assertOk();
+        $this->assertSame('barba-y-cejas', $renamed->json('data.slug'));
+        $taken = $this->putJson($path, ['name' => 'Barba!', 'active' => true])->assertOk();
+        $this->assertStringStartsWith('barba-', $taken->json('data.slug'));
+        $this->assertNotSame('barba-y-cejas', $taken->json('data.slug'));
+    }
+
+    public function test_a_failed_upload_gets_a_spanish_message(): void
+    {
+        $disk = Storage::fake('s3');
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create())->withHeader('Accept', 'application/json');
+        $file = UploadedFile::fake()->image('large.jpg');
+        $image = new UploadedFile($file->getRealPath(), 'large.jpg', 'image/jpeg', UPLOAD_ERR_INI_SIZE, true);
+
+        $this->post('/api/admin/categories', ['name' => 'Cortes', 'active' => '1', 'image' => $image])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'No pudimos subir la imagen. Debe pesar máximo 10 MB.');
+        $this->assertSame([], $disk->allFiles());
     }
 
     public function test_admin_routes_require_an_active_admin(): void

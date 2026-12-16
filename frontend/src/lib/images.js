@@ -4,6 +4,8 @@ export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
 export const DEFAULT_CATEGORY_IMAGE = '/categories/default.svg'
 
+export const categoryImage = (category) => category?.image || DEFAULT_CATEGORY_IMAGE
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image()

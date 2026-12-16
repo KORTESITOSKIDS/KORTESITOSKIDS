@@ -22,7 +22,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 ### 1.1 Tamaño de los archivos
 - Un componente tiene **como máximo 400 líneas**. Una vista o un layout, **como máximo 300**. Cualquier otro archivo de código, como máximo 400.
 - Se cuentan todas las líneas del archivo (script, template, estilos, comentarios y líneas en blanco), las que muestra el editor.
-- Si un componente se pasa, se divide en componentes más pequeños o su lógica se mueve a un composable o helper. Si una vista se pasa, sus bloques pasan a componentes: la vista carga los datos y arma la pantalla.
+- Si un componente se pasa, se divide en componentes más pequeños o su lógica se mueve a un composable o helper. Si una vista se pasa, sus bloques pasan a componentes (quién pide los datos está en la sección 4.1).
 - Un componente, una responsabilidad.
 
 ### 1.2 Comentarios
@@ -53,6 +53,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
+| Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
@@ -74,7 +75,7 @@ Componentes de Vue Bits:
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
 - Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
-- Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error.
+- Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error. Las secciones independientes de una vista (4.1) no se agrupan así: cada una pide lo suyo y, como se montan a la vez, sus consultas también salen en paralelo.
 - Una consulta que necesita el resultado de otra lleva su propio `await` después de esa.
 
 ```js
@@ -268,15 +269,16 @@ Carpetas de `components/` por zona y sección:
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
+- Una vista arma su pantalla con componentes. Si sus partes no dependen entre sí, como el inicio (categorías, servicios destacados, sobre nosotros, testimonios), la vista solo las ordena: cada parte es una sección en la carpeta de su ticket, que pide sus datos a su store al montarse, muestra sus propios estados y reserva su espacio mientras carga. Si la pantalla trata de una sola cosa, como la página de una categoría, la vista pide esos datos y se los pasa a sus componentes.
 - Un componente va en `components/<zona>/<sección>/` según quién lo usa. Si es genérico y no conoce el negocio, va en `ui/` (`ui/` no importa `services/` ni stores). Si conoce el negocio y lo usan varias zonas (o `layout/`), va en `shared/`.
 - `public/` y `worker/` nunca importan desde `admin/`, ni `admin/` desde `worker/`.
 - Dentro de `auth/`, los componentes mantienen sus subcarpetas por funcionalidad y su propia carpeta `shared/`.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
-- Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
+- Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
 - Al cerrar sesión se vacían todos los stores.
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.

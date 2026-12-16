@@ -27,8 +27,8 @@ class SaveCategory
                 $saved->fill($data);
                 $saved->editor()->associate($editor);
 
-                if (! $saved->exists) {
-                    $saved->slug = $this->newSlug($saved->name);
+                if (! $saved->exists || $this->baseSlug($saved->name) !== $this->baseSlug($saved->getOriginal('name'))) {
+                    $saved->slug = $this->newSlug($saved);
                 }
 
                 $oldPath = null;
@@ -56,12 +56,19 @@ class SaveCategory
         return $saved;
     }
 
-    private function newSlug(string $name): string
+    private function newSlug(Category $category): string
     {
-        $base = Str::limit(Str::slug($name), 120, '') ?: 'categoria';
+        $base = $this->baseSlug($category->name);
+        $taken = Category::query()
+            ->where('slug', $base)
+            ->when($category->getKey(), fn ($query, string $id) => $query->whereKeyNot($id))
+            ->exists();
 
-        return Category::query()->where('slug', $base)->exists()
-            ? Str::limit($base, 83, '').'-'.Str::uuid()
-            : $base;
+        return $taken ? Str::limit($base, 83, '').'-'.Str::uuid() : $base;
+    }
+
+    private function baseSlug(string $name): string
+    {
+        return Str::limit(Str::slug($name), 120, '') ?: 'categoria';
     }
 }
