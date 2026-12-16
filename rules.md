@@ -53,6 +53,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
+| Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
