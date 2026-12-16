@@ -48,6 +48,8 @@ export const useCategoryStore = defineStore('category', () => {
     return response
   }
 
+  const bySlug = (slug) => publicList.categories.value.find((category) => category.slug === slug)
+
   async function remove(id) {
     const response = await categoryService.deleteCategory(id)
     await Promise.all([adminList.load(true), publicList.load(true)])
@@ -59,6 +61,7 @@ export const useCategoryStore = defineStore('category', () => {
     loading: publicList.loading,
     error: publicList.error,
     load: publicList.load,
+    bySlug,
     adminCategories: adminList.categories,
     adminLoading: adminList.loading,
     adminError: adminList.error,

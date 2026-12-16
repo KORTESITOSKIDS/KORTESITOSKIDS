@@ -133,8 +133,9 @@
   }
 }
 
-/* Frosted panel surface for dropdown menus: higher opacity so text keeps full contrast. */
-.glass-panel {
+/* Frosted surfaces: dropdown menus (92%) and labels over images (80%, text keeps 4.5:1). */
+.glass-panel,
+.glass-label {
   background: var(--color-surface);
   box-shadow:
     0 10px 30px color-mix(in srgb, var(--color-ink) 12%, transparent),
@@ -142,15 +143,21 @@
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass-panel {
+  .glass-panel,
+  .glass-label {
     background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
+
+  .glass-label {
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel {
+  .glass-panel,
+  .glass-label {
     background: var(--color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
