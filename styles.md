@@ -120,7 +120,7 @@ Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `
 - `primary` text on `primary-soft` (4.35, fails). Use `primary-hover` there.
 - Any color other than `primary` as the primary button.
 - Awning stripe colors used for text or buttons. Only exception: the multicolor letters of the logo (`BrandLogo`), which mimic the storefront sign.
-- Two primary buttons on the same screen.
+- Two primary buttons on the same screen (the floating Liquid Glass account pill in `PublicHeader` uses `.glass-liquid-primary` as navigation chrome, separate from page content CTAs).
 
 ---
 
@@ -159,7 +159,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Cards:** one column, photo on top, name, price and a small circular action button.
 - **Bottom tab bar** (`ui/navigation/TabBar`, filled by `layout/navbar/BottomNav`): a floating glass pill, 12 px from the sides and above the safe area, with up to 5 items. Public, in this order: Services, About, Home (in the middle), Book and Account ("Mi cuenta" signed in, "Ingresar" signed out, "Mi panel" for staff); on mobile the account link lives only here, not in the header. Admin: 5 items. Worker: Agenda, History, Register, Profile.
 - **Tab bar glass:** `surface` at 72% with a strong blur, a light top edge, the standard shadow and a soft `primary` glow. It turns solid `surface` when the phone asks to reduce transparency or the browser can't blur. The active item has `primary-hover` text, the `fill` icon and a `primary-soft` pill that slides to it with the `sheet` easing and stretches a little while it travels (no slide with reduced motion).
-- **Header and footer** are UI components (`layout/header/public/PublicHeader`, `layout/footer/AppFooter`) shared by every public page through `PublicLayout`.
+- **Header and footer** are UI components (`layout/header/public/PublicHeader`, `layout/footer/AppFooter`) shared by every public page through `PublicLayout`. On mobile, `PublicHeader` floats as Liquid Glass pills (`HeaderBrandPill` on the left + quick "Reservar" glass pill on the right, without repeating the account link from `BottomNav`).
 - **Login and register** use `AuthLayout`: no header, footer or tab bar. Mobile: logo and awning stripe on top, form below. Desktop: magenta brand panel on the left (white logo, short message, illustration, awning stripe) and the form on the right.
 - **Auth & zone transition screen** (`layout/brand/AppLoadingScreen`, driven by `useLoadingScreen`): full `primary` background with inverted sticker `BrandLogo`, white pill progress bar, and contextual message on sign-in, verification, sign-out, initial protected-route restore, and `PanelLayout` ↔ `PublicLayout` transitions (never shown on normal intra-zone tab navigation or lists with skeletons; fades out immediately when ready and respects `prefers-reduced-motion`).
 - **Toasts** appear at the bottom right on desktop and at the top center on mobile, where the on-screen keyboard never covers them. They are the only way the app shows a message: results, validation errors and loading errors. A field with an error only gets an `error` border, with no text box. Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
@@ -171,7 +171,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - Content centered with a maximum width of 720 px.
 
 ### Desktop (≥ 1024 px)
-- **Top navbar** (logo, links, "Book now" button) replaces the bottom tab bar.
+- **Top navbar** (`layout/header/public/`, floating Liquid Glass capsules: `HeaderBrandPill` on the left, `PublicNavPill` in the center, and `PublicActionPill` in `.glass-liquid-primary` on the right) replaces the bottom tab bar.
 - Cards in 3 columns; content centered with a maximum width of 1120 px.
 - Booking flow: form on the left, summary card on the right.
 - **Admin and worker panels:** unified floating Liquid Glass top bar (`layout/header/panel/`, brand pill on the left + notification bell and user avatar bubbles on the right, opening anchored frosted dropdowns via `ui/overlays/AppDropdown` on desktop and `ui/overlays/BottomSheet` on mobile) + full-width content area (1120 px max), bottom floating glass dock (`ui/navigation/Dock`, filled by `layout/navbar/PanelDock`, 48 px → 62 px subtle magnification with reduced motion support) on desktop when the role has more than one section, and the bottom tab bar on mobile.
