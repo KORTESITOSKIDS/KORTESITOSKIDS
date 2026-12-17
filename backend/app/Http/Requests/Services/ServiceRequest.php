@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Requests\Services;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
+
+class ServiceRequest extends FormRequest
+{
+    protected function prepareForValidation(): void
+    {
+        $workerIds = $this->input('worker_ids');
+
+        // Multipart supports a JSON array so a photo can be saved with an empty worker list.
+        if ($this->isJson() || ! is_string($workerIds)) {
+            return;
+        }
+
+        $decoded = json_decode($workerIds, depth: 4);
+        if (is_array($decoded)) {
+            $this->merge(['worker_ids' => $decoded]);
+        }
+    }
+
+    public function rules(): array
+    {
+        $integer = $this->isJson() ? 'integer:strict' : 'integer';
+
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'description' => [Rule::requiredIf(fn () => $this->boolean('active')), 'nullable', 'string'],
+            'price' => ['bail', 'required', $integer, 'between:1,2147483647'],
+            'duration_min' => ['bail', 'required', $integer, Rule::in([30, 60, 90, 120])],
+            'active' => ['required', 'boolean'],
+            'category_id' => ['bail', 'nullable', 'uuid', Rule::exists('categories', 'id')],
+            'image' => ['nullable', File::types(['jpg', 'jpeg', 'png', 'webp'])->max(10 * 1024)],
+            'remove_image' => ['sometimes', 'boolean', Rule::prohibitedIf(fn () => $this->hasFile('image') && $this->boolean('remove_image'))],
+            'worker_ids' => ['sometimes', 'array', 'list'],
+            'worker_ids.*' => ['required', 'uuid', 'distinct:ignore_case'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Escribe el nombre del servicio.',
+            'description.required' => 'Escribe una descripción para activar el servicio.',
+            'price.integer' => 'Ingresa el precio en pesos colombianos enteros.',
+            'price.between' => 'Ingresa un precio entre 1 y 2.147.483.647 pesos.',
+            'duration_min.in' => 'Elige una duración de 30, 60, 90 o 120 minutos.',
+            'category_id.exists' => 'La categoría seleccionada ya no está disponible.',
+            'image.mimes' => 'Sube una imagen JPG, PNG o WebP.',
+            'image.max' => 'La imagen pesa más de 10 MB. Elige una más liviana.',
+            'remove_image.prohibited' => 'Elige entre quitar la foto o reemplazarla.',
+            'worker_ids.*.uuid' => 'Selecciona perfiles válidos de trabajadores.',
+            'worker_ids.*.distinct' => 'Selecciona cada trabajador una sola vez.',
+        ];
+    }
+}

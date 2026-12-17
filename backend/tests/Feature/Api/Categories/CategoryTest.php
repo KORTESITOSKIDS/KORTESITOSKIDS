@@ -4,12 +4,10 @@ namespace Tests\Feature\Api\Categories;
 
 use App\Models\Category;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -119,9 +117,10 @@ class CategoryTest extends TestCase
 
     public function test_public_list_is_alphabetical_and_omits_hidden_categories_and_editor(): void
     {
-        $this->createCategory('Zonas', 'zonas');
-        $this->createCategory('Cortes', 'cortes');
-        $this->createCategory('Barba', 'barba', false);
+        $this->createService($this->createCategory('Zonas', 'zonas'));
+        $category = $this->createCategory('Cortes', 'cortes');
+        $this->createService($category);
+        $this->createService($this->createCategory('Barba', 'barba', false));
 
         $this->getJson('/api/categories')->assertOk()
             ->assertJsonCount(2, 'data')
@@ -131,31 +130,18 @@ class CategoryTest extends TestCase
             ->assertJsonMissingPath('data.0.updated_at');
     }
 
-    public function test_public_list_filters_by_active_services_when_the_table_exists(): void
+    public function test_public_list_filters_by_active_services_and_deletion_preserves_services(): void
     {
-        Schema::create('services', function (Blueprint $table) {
-            $table->foreignUuid('category_id')->nullable()->constrained()->nullOnDelete();
-            $table->boolean('active');
-        });
+        $shown = $this->createCategory('Cortes', 'cortes');
+        $serviceId = $this->createService($shown);
+        $this->createService($this->createCategory('Barba', 'barba', false));
+        $this->createService($this->createCategory('Zonas', 'zonas'), false);
+        $this->createCategory('Spa', 'spa');
 
-        try {
-            $shown = $this->createCategory('Cortes', 'cortes');
-            $hidden = $this->createCategory('Barba', 'barba', false);
-            $inactiveService = $this->createCategory('Zonas', 'zonas');
-            $this->createCategory('Spa', 'spa');
-            DB::table('services')->insert([
-                ['category_id' => $shown->id, 'active' => true],
-                ['category_id' => $hidden->id, 'active' => true],
-                ['category_id' => $inactiveService->id, 'active' => false],
-            ]);
-
-            $this->getJson('/api/categories')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $shown->id);
-            $this->fromFrontend()->actingAs(User::factory()->admin()->create())
-                ->deleteJson("/api/admin/categories/{$shown->id}")->assertOk();
-            $this->assertDatabaseHas('services', ['category_id' => null, 'active' => true]);
-        } finally {
-            Schema::dropIfExists('services');
-        }
+        $this->getJson('/api/categories')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $shown->id);
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create())
+            ->deleteJson("/api/admin/categories/{$shown->id}")->assertOk();
+        $this->assertDatabaseHas('services', ['id' => $serviceId, 'category_id' => null, 'active' => true]);
     }
 
     public function test_images_are_converted_replaced_removed_and_deleted(): void
@@ -213,5 +199,24 @@ class CategoryTest extends TestCase
     private function createCategory(string $name, string $slug, bool $active = true): Category
     {
         return Category::query()->forceCreate(compact('name', 'slug', 'active'));
+    }
+
+    private function createService(Category $category, bool $active = true): string
+    {
+        $id = (string) Str::uuid7();
+
+        DB::table('services')->insert([
+            'id' => $id,
+            'category_id' => $category->id,
+            'name' => $category->name,
+            'slug' => $category->slug,
+            'reference' => 'SRV-'.strtoupper(Str::random(12)),
+            'description' => 'Servicio de prueba.',
+            'price' => 35000,
+            'duration_min' => 30,
+            'active' => $active,
+        ]);
+
+        return $id;
     }
 }
