@@ -20,6 +20,8 @@ const props = defineProps({
   activeIndex: { type: Number, default: -1 }, // slide kept in view
 })
 
+const MAX_DOTS = 8 // more than this do not fit on a phone
+
 const [viewport, api] = emblaCarouselVue({ align: 'start', containScroll: 'trimSnaps', ...props.options }, [WheelGesturesPlugin()])
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reducedMotion = ref(motionQuery.matches)
@@ -104,7 +106,7 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
     <div v-if="!$slots.header" class="mt-4 flex items-center justify-between gap-4" :class="{ invisible: snaps.length < 2 }">
       <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
 
-      <div class="flex">
+      <div v-if="snaps.length <= MAX_DOTS" class="flex min-w-0">
         <button
           v-for="(_, index) in snaps"
           :key="index"
