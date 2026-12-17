@@ -1,0 +1,203 @@
+@import 'tailwindcss';
+@import './variables.css';
+@import '@fontsource/fredoka/700.css';
+@import './startup.css';
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  h1, h2, h3 {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Logo letters on the magenta header: white outline like the storefront sign. */
+@utility logo-sticker {
+  -webkit-text-stroke: 0.14em #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 rgb(30 16 51 / 0.3);
+}
+
+/* Logo letters on light backgrounds: soft shadow so the yellow stays visible. */
+@utility logo-soft {
+  text-shadow: 0 0.06em 0 rgb(30 16 51 / 0.2);
+}
+
+/* Horizontal scrollers (category chips) without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Form controls shared by every form (border meets 3:1 contrast). */
+@layer components {
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--color-field-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+  }
+  .field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+}
+
+/* Liquid glass shared by floating panel controls (topbar pills and desktop dock). */
+.glass-liquid {
+  background: var(--color-surface);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--color-ink) 10%, transparent),
+    0 14px 36px color-mix(in srgb, var(--color-primary) 14%, transparent),
+    inset 0 1px 1px var(--color-surface),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-ink) 5%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-liquid {
+    background: color-mix(in srgb, var(--color-surface) 42%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    backdrop-filter: blur(20px) saturate(200%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-liquid {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Primary-tinted liquid glass pill for prominent header actions (high contrast for white text). */
+.glass-liquid-primary {
+  background: var(--color-primary);
+  box-shadow:
+    0 4px 16px color-mix(in srgb, var(--color-ink) 12%, transparent),
+    0 14px 36px color-mix(in srgb, var(--color-primary) 24%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--color-surface) 55%, transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.glass-liquid-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-liquid-primary {
+    background: color-mix(in srgb, var(--color-primary-hover) 82%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(190%);
+    backdrop-filter: blur(20px) saturate(190%);
+  }
+  .glass-liquid-primary:hover {
+    background: color-mix(in srgb, var(--color-primary-hover) 90%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-liquid-primary {
+    background: var(--color-primary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-liquid-primary:hover {
+    background: var(--color-primary-hover);
+  }
+}
+
+/* Frosted surfaces: dropdown menus (92%) and labels over images (80%, text keeps 4.5:1). */
+.glass-panel,
+.glass-label {
+  background: var(--color-surface);
+  box-shadow:
+    0 10px 30px color-mix(in srgb, var(--color-ink) 12%, transparent),
+    0 4px 12px color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-panel,
+  .glass-label {
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .glass-label {
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-label {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes loading-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.loading-logo {
+  animation: loading-float 2.2s ease-in-out infinite;
+}
+
+@keyframes loading-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.loading-bar {
+  width: 42%;
+  animation: loading-slide 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-logo {
+    animation: none;
+  }
+  .loading-bar {
+    width: 65%;
+    animation: none;
+  }
+}

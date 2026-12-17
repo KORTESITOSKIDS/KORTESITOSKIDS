@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Actions\Services;
+
+use App\Actions\Images\DeleteStoredImage;
+use App\Actions\Images\StoreWebpImage;
+use App\Models\Category;
+use App\Models\Service;
+use App\Models\User;
+use App\Models\Worker;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+class SaveService
+{
+    public function __construct(private StoreWebpImage $storeImage, private DeleteStoredImage $deleteImage) {}
+
+    public function handle(User $editor, array $data, ?UploadedFile $image, ?Service $service = null): Service
+    {
+        $newPath = $image ? $this->storeImage->handle($image, 'services', 800) : null;
+
+        try {
+            [$saved, $oldPath] = retry(3, fn () => DB::transaction(
+                fn () => $this->persist($editor, $data, $newPath, $service),
+                attempts: 3,
+            ), when: fn (Throwable $error) => $error instanceof UniqueConstraintViolationException);
+        } catch (Throwable $error) {
+            $this->deleteImage->handle($newPath);
+
+            throw $error;
+        }
+
+        $this->deleteImage->handle($oldPath);
+
+        return $saved;
+    }
+
+    private function persist(User $editor, array $data, ?string $newPath, ?Service $service): array
+    {
+        $categoryId = $data['category_id'] ?? null;
+        if ($categoryId !== null && ! Category::query()->whereKey($categoryId)->sharedLock()->first(['id'])) {
+            throw ValidationException::withMessages(['category_id' => 'La categoría seleccionada ya no está disponible.']);
+        }
+
+        $saved = $service ? Service::query()->lockForUpdate()->findOrFail($service->id) : new Service;
+        $saved->fill(Arr::except($data, ['image', 'remove_image', 'worker_ids']));
+
+        if (! $saved->exists) {
+            $saved->reference = 'SRV-'.random_int(10000000, 99999999);
+        }
+
+        if (! $saved->exists || $saved->isDirty('name')) {
+            $saved->slug = $this->slug($saved->name);
+        }
+
+        $oldPath = null;
+        if ($newPath !== null || ($data['remove_image'] ?? false)) {
+            $oldPath = $saved->image_path;
+            $saved->image_path = $newPath;
+        }
+
+        [$added, $removed] = $this->workerChanges($saved, $data['worker_ids'] ?? null);
+        if (! $saved->exists || $saved->isDirty() || $added || $removed) {
+            $saved->updated_by = $editor->id;
+            $saved->updated_at = $saved->freshTimestamp();
+            $saved->save();
+        }
+
+        if ($removed) {
+            $saved->workers()->detach($removed);
+        }
+
+        if ($added) {
+            $saved->workers()->attach($added, ['updated_by' => $editor->id, 'updated_at' => $saved->updated_at]);
+        }
+
+        return [$saved->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath];
+    }
+
+    private function workerChanges(Service $service, ?array $workerIds): array
+    {
+        if ($workerIds === null) {
+            return [[], []];
+        }
+
+        $requested = array_map(strtolower(...), $workerIds);
+        $current = $service->exists ? $service->workers()->allRelatedIds()->all() : [];
+        $added = array_values(array_diff($requested, $current));
+        $removed = array_values(array_diff($current, $requested));
+
+        if ($added && Worker::query()->assignable()->whereKey($added)
+            ->orderBy('workers.id')->lockForUpdate()->get(['workers.id'])->count() !== count($added)) {
+            throw ValidationException::withMessages(['worker_ids' => 'Selecciona únicamente trabajadores con una cuenta activa.']);
+        }
+
+        return [$added, $removed];
+    }
+
+    private function slug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'servicio';
+        $slug = Str::limit($base, 120, '');
+
+        return Service::query()->where('slug', $slug)->exists()
+            ? Str::limit($base, 83, '').'-'.Str::uuid()
+            : $slug;
+    }
+}

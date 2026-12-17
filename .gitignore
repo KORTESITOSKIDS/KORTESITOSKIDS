@@ -1,0 +1,19 @@
+# macOS.
+.DS_Store
+
+# Windows.
+Thumbs.db
+desktop.ini
+
+# Environment files.
+.env
+.env.*
+!.env.example
+
+# graphify output.
+graphify-out/
+
+# Local machine context (each worker has their own).
+.envrc
+LOCAL.md
+commands.txt

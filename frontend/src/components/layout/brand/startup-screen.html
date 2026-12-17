@@ -1,0 +1,34 @@
+<div id="startup-screen" class="startup-screen" role="status" hidden>
+  <span class="sr-only">Cargando Kortesitos Kids…</span>
+
+  <div class="startup-screen__opening" aria-hidden="true"></div>
+  <div class="startup-screen__sparks" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <div class="startup-screen__wordmark" aria-hidden="true">
+    <span class="startup-screen__initial"><!-- brand-initial --></span>
+    <div class="startup-screen__tail">
+      <span class="startup-screen__letters"><!-- brand-letters --></span>
+      <span class="startup-screen__kids">Kids</span>
+    </div>
+    <span class="startup-screen__stroke"></span>
+  </div>
+</div>
+<script>
+  (() => {
+    const screen = document.getElementById('startup-screen')
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+    const phone = window.matchMedia('(pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 767px)').matches
+
+    if (!standalone || !phone) {
+      screen.remove()
+      return
+    }
+
+    screen.hidden = false
+    window.setTimeout(() => screen.remove(), 10000)
+  })()
+</script>
