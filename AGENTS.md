@@ -38,7 +38,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
   3. Si después cambia algo, volver a generarlo.
 - Verificación mínima antes de pasar un ticket a revisión:
   - Backend (en `backend/`): `php -l` en cada archivo tocado, `php artisan test`, `php vendor/bin/pint --test` y una prueba real del endpoint con curl (en Windows, `curl.exe`).
-  - Frontend (en `frontend/`): `npm run build` sin errores.
+  - Frontend (en `frontend/`): `npm run build` sin errores y una revisión en el navegador de lo que cambió.
 
 ## Roles
 

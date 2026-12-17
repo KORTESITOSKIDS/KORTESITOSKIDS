@@ -250,6 +250,7 @@ Ningún requerimiento ni arreglo se programa sin una definición escrita que el 
 - Cada paso del checklist se marca (`- [x]`) en el commit que lo completa. Un paso que no aplica se marca con «no aplica».
 - Si la definición cambia el alcance del ticket, el ticket de Jira se actualiza.
 - Un arreglo usa la versión corta: secciones 1, 2, 7 y 9, más las que necesite.
+- Aplica a lo que empieza después de esta regla: lo que ya está en curso no necesita definición.
 
 ```markdown
 # RQ-NN — <nombre>
