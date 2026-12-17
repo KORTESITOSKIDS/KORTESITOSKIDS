@@ -44,7 +44,12 @@ const routes = [
     children: [
       { path: '', name: 'admin-summary', component: () => import('@/views/admin/summary/Summary.vue') },
       { path: 'floor', name: 'admin-floor', component: () => import('@/views/admin/floor/Floor.vue') },
-      { path: 'services', name: 'admin-services', component: () => import('@/views/admin/services/Services.vue') },
+      {
+        path: 'services',
+        name: 'admin-services',
+        component: () => import('@/views/admin/services/Services.vue'),
+        meta: { fitViewport: true },
+      },
       {
         path: 'categories',
         name: 'admin-categories',

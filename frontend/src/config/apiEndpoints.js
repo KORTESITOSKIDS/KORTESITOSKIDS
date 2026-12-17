@@ -34,4 +34,7 @@ export const API_ENDPOINTS = {
     adminList: '/admin/categories',
     manage: (id) => `/admin/categories/${encodeURIComponent(id)}`,
   },
+  services: {
+    adminList: '/admin/services',
+  },
 }
