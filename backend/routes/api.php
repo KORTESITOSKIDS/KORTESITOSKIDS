@@ -6,3 +6,4 @@ Route::prefix('auth')->group(base_path('routes/api/auth.php'));
 Route::prefix('countries')->group(base_path('routes/api/countries.php'));
 Route::group([], base_path('routes/api/business.php'));
 Route::group([], base_path('routes/api/categories.php'));
+Route::group([], base_path('routes/api/services.php'));
