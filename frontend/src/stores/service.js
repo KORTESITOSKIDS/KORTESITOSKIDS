@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { listAdminServices } from '@/services/serviceService'
+import { getPublicServices, listAdminServices } from '@/services/serviceService'
 
 export const useServiceStore = defineStore('service', () => {
   const adminPageServices = ref([])
@@ -24,11 +24,42 @@ export const useServiceStore = defineStore('service', () => {
     }
   }
 
+  const publicServices = ref([])
+  const publicLoaded = ref(false)
+  const publicError = ref('')
+  let publicRequest
+
+  // Asked once and shared by every page that shows the catalog.
+  async function loadPublic() {
+    if (publicLoaded.value) return
+    publicRequest ??= fetchPublic()
+    return publicRequest
+  }
+
+  async function fetchPublic() {
+    publicError.value = ''
+    try {
+      const { data } = await getPublicServices()
+      publicServices.value = data.map(({ category_id, duration_min, image_url, ...service }) => ({
+        ...service, categoryId: category_id, durationMin: duration_min, image: image_url,
+      }))
+      publicLoaded.value = true
+    } catch (cause) {
+      publicError.value = cause.message
+    } finally {
+      publicRequest = null
+    }
+  }
+
   return {
     adminPageServices,
     adminPagination,
     adminPageLoading,
     adminPageError,
     loadAdminPage,
+    publicServices,
+    publicLoaded,
+    publicError,
+    loadPublic,
   }
 })

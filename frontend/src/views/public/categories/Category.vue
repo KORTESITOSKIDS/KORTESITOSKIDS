@@ -6,9 +6,12 @@ import { useRoute, useRouter } from 'vue-router'
 import CategoryHero from '@/components/public/categories/CategoryHero.vue'
 import CategoryHeroSkeleton from '@/components/public/categories/CategoryHeroSkeleton.vue'
 import CategoryPicker from '@/components/public/categories/CategoryPicker.vue'
+import ServiceMenu from '@/components/public/services/ServiceMenu.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
+import { categoryImage } from '@/lib/images'
 import { useCategoryStore } from '@/stores/category'
+import { useServiceStore } from '@/stores/service'
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -16,20 +19,25 @@ const props = defineProps({
 
 const store = useCategoryStore()
 const { categories, error } = storeToRefs(store)
+const serviceStore = useServiceStore()
+const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
 const category = computed(() => store.bySlug(props.slug))
+const services = computed(() => publicServices.value.filter((service) => service.categoryId === category.value?.id))
+// Both lists can fail at once: one notice is enough.
+const failure = computed(() => error.value || publicError.value)
 
 // An unknown or hidden slug shows the 404 page without changing the address.
 async function open() {
-  await store.load()
+  await Promise.all([store.load(), serviceStore.loadPublic()])
   if (error.value || category.value) return
   router.replace({ name: 'not-found', params: { pathMatch: route.path.slice(1).split('/') }, query: route.query, hash: route.hash })
 }
 
-watch(error, (message) => {
+watch(failure, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: open } })
 })
 watch(() => props.slug, open)
@@ -39,13 +47,21 @@ onMounted(open)
 <template>
   <div class="mx-auto max-w-6xl px-4 py-8 lg:px-8">
     <template v-if="category">
-      <CategoryHero :category="category" />
+      <CategoryHero :category="category" :services="services" />
       <CategoryPicker v-if="categories.length > 1" :categories="categories" :current="slug" />
+      <ServiceMenu
+        :services="services"
+        :fallback-image="categoryImage(category)"
+        :loading="!publicLoaded && !publicError"
+        :failed="Boolean(publicError)"
+        @retry="open"
+      />
     </template>
     <AppButton v-else-if="error" variant="secondary" @click="open">Reintentar</AppButton>
     <template v-else>
       <CategoryHeroSkeleton />
       <CategoryPicker loading />
+      <ServiceMenu loading />
     </template>
   </div>
 </template>
