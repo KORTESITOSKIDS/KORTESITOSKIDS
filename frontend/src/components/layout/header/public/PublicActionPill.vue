@@ -16,7 +16,7 @@ const onBookPage = computed(() => route.path.startsWith('/book'))
       :to="account.to"
       class="glass-liquid-primary relative hidden min-h-12 items-center gap-2 overflow-hidden rounded-pill border border-surface/55 px-5 font-bold text-white transition-all active:scale-95 lg:inline-flex lg:px-6"
     >
-      <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/35 to-transparent to-45%" aria-hidden="true" />
+      <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/20 to-transparent to-45%" aria-hidden="true" />
       <component :is="account.icon" :size="20" weight="bold" class="relative" aria-hidden="true" />
       <span class="relative">{{ account.label }}</span>
     </RouterLink>
@@ -24,9 +24,14 @@ const onBookPage = computed(() => route.path.startsWith('/book'))
     <RouterLink
       to="/book"
       :aria-current="onBookPage ? 'page' : undefined"
-      class="glass-liquid relative inline-flex min-h-12 items-center gap-1.5 overflow-hidden rounded-pill border border-surface/90 px-4 font-bold text-primary-hover transition-transform active:scale-95 lg:hidden"
+      class="glass-liquid relative inline-flex min-h-12 items-center gap-1.5 overflow-hidden rounded-pill border border-surface/90 px-3.5 font-bold text-primary-hover transition-all active:scale-95 lg:hidden"
+      :class="onBookPage ? 'ring-2 ring-primary/30' : ''"
     >
-      <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/35 to-transparent to-45%" aria-hidden="true" />
+      <span
+        class="pointer-events-none absolute inset-0 rounded-pill"
+        :class="onBookPage ? 'bg-primary-soft/85' : 'bg-linear-to-b from-surface/35 to-transparent to-45%'"
+        aria-hidden="true"
+      />
       <PhCalendarBlank :size="18" :weight="onBookPage ? 'fill' : 'bold'" class="relative" aria-hidden="true" />
       <span class="relative text-sm">Reservar</span>
     </RouterLink>
