@@ -95,6 +95,29 @@
       border-left: 2px dashed var(--color-border);
     }
   }
+
+  /* Service page: the big ticket and its loose stub (fixed at the bottom on mobile). */
+  .ticket-detail,
+  .ticket-stub {
+    --notch: calc(var(--spacing) * 3);
+    --notch-a: 0 100%;
+    --notch-b: 100% 100%;
+    mask:
+      radial-gradient(circle var(--notch) at var(--notch-a), transparent 97%, #000),
+      radial-gradient(circle var(--notch) at var(--notch-b), transparent 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-stub {
+    --notch-a: 0 0;
+    --notch-b: 100% 0;
+  }
+  @media (width >= 64rem) {
+    .ticket-detail {
+      --notch: calc(var(--spacing) * 3.5);
+      --notch-a: calc(100% - var(--spacing) * 75) 0;
+      --notch-b: calc(100% - var(--spacing) * 75) 100%;
+    }
+  }
 }
 
 /* Form controls shared by every form (border meets 3:1 contrast). */

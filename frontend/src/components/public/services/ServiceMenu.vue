@@ -1,10 +1,11 @@
 <script setup>
-// Every service of a category, one ticket each.
+// A list of services, one ticket each.
 import { useId } from 'vue'
 import ServiceTicket from '@/components/public/services/ServiceTicket.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 
 defineProps({
+  title: { type: String, default: 'Elige el servicio' },
   services: { type: Array, default: () => [] },
   fallbackImage: { type: String, default: '' },
   loading: { type: Boolean, default: false },
@@ -18,7 +19,7 @@ const listClass = 'space-y-3 lg:space-y-4'
 
 <template>
   <section :aria-labelledby="titleId" class="mt-8 lg:mt-10">
-    <h2 :id="titleId" class="mb-4 text-xl lg:text-2xl">Elige el servicio</h2>
+    <h2 :id="titleId" class="mb-4 text-xl lg:text-2xl">{{ title }}</h2>
 
     <div v-if="loading" role="status">
       <span class="sr-only">Cargando servicios…</span>
