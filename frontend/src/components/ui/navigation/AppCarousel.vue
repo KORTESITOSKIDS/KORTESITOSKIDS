@@ -1,9 +1,9 @@
 <script setup>
-// Draggable carousel (Embla): arrows and dots below the cards, optional image parallax.
-import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
+// Draggable carousel (Embla): arrows and dots below the cards, or arrows beside the #header slot.
 import emblaCarouselVue from 'embla-carousel-vue'
 import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import CarouselArrows from '@/components/ui/navigation/CarouselArrows.vue'
 import { useCarouselParallax } from '@/composables/useCarouselParallax'
 
 const props = defineProps({
@@ -15,9 +15,12 @@ const props = defineProps({
   parallax: { type: Boolean, default: false },
   prevLabel: { type: String, default: 'Ver anteriores' },
   nextLabel: { type: String, default: 'Ver siguientes' },
+  slideName: { type: String, default: 'tarjeta' },
+  options: { type: Object, default: () => ({}) }, // extra Embla options, read once
+  activeIndex: { type: Number, default: -1 }, // slide kept in view
 })
 
-const [viewport, api] = emblaCarouselVue({ align: 'start', containScroll: 'trimSnaps' }, [WheelGesturesPlugin()])
+const [viewport, api] = emblaCarouselVue({ align: 'start', containScroll: 'trimSnaps', ...props.options }, [WheelGesturesPlugin()])
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 const reducedMotion = ref(motionQuery.matches)
 const snaps = ref([])
@@ -39,15 +42,27 @@ watch(
       canPrev.value = carousel.canScrollPrev()
       canNext.value = carousel.canScrollNext()
     }
-    sync()
     carousel.on('select', sync).on('reInit', sync)
+    showActive(true)
+    sync()
     onCleanup(() => carousel.off('select', sync).off('reInit', sync))
   },
   { immediate: true },
 )
 
+// Scrolls to the snap that holds the active slide; the first time without animation.
+function showActive(jump) {
+  const carousel = api.value
+  if (!carousel || props.activeIndex < 0) return
+  const snap = carousel.internalEngine().slideRegistry.findIndex((slides) => slides.includes(props.activeIndex))
+  if (snap >= 0) carousel.scrollTo(snap, jump || reducedMotion.value)
+}
+
+watch(() => props.activeIndex, () => showActive(false))
+
 const prev = () => api.value?.scrollPrev(reducedMotion.value)
 const next = () => api.value?.scrollNext(reducedMotion.value)
+const arrows = computed(() => ({ canPrev: canPrev.value, canNext: canNext.value, prevLabel: props.prevLabel, nextLabel: props.nextLabel }))
 const goTo = (index) => api.value?.scrollTo(index, reducedMotion.value)
 
 const syncMotion = () => (reducedMotion.value = motionQuery.matches)
@@ -63,6 +78,11 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
     :aria-labelledby="labelledby || undefined"
     :aria-label="labelledby ? undefined : label"
   >
+    <div v-if="$slots.header" class="mb-4 flex items-center justify-between gap-4">
+      <slot name="header" />
+      <CarouselArrows v-bind="arrows" :class="{ invisible: snaps.length < 2 }" @prev="prev" @next="next" />
+    </div>
+
     <!-- data-lenis-prevent-horizontal: Lenis leaves horizontal swipes to the carousel -->
     <div ref="viewport" data-lenis-prevent-horizontal class="-my-4 overflow-hidden py-4">
       <div class="-ml-4 flex touch-pan-y touch-pinch-zoom">
@@ -70,7 +90,7 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
           v-for="(item, index) in items"
           :key="item[itemKey]"
           role="group"
-          aria-roledescription="tarjeta"
+          :aria-roledescription="slideName"
           :aria-label="`${index + 1} de ${items.length}`"
           class="min-w-0 shrink-0 grow-0 pl-4"
           :class="slideClass"
@@ -81,27 +101,8 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
     </div>
 
     <!-- The row keeps its height when every card fits, so the page below never jumps -->
-    <div class="mt-4 flex items-center justify-between gap-4" :class="{ invisible: snaps.length < 2 }">
-      <div class="flex gap-2">
-        <button
-          type="button"
-          class="grid size-12 place-items-center rounded-full border border-border bg-surface text-ink transition-opacity disabled:opacity-40"
-          :disabled="!canPrev"
-          :aria-label="prevLabel"
-          @click="prev"
-        >
-          <PhCaretLeft :size="22" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          class="grid size-12 place-items-center rounded-full border border-border bg-surface text-ink transition-opacity disabled:opacity-40"
-          :disabled="!canNext"
-          :aria-label="nextLabel"
-          @click="next"
-        >
-          <PhCaretRight :size="22" aria-hidden="true" />
-        </button>
-      </div>
+    <div v-if="!$slots.header" class="mt-4 flex items-center justify-between gap-4" :class="{ invisible: snaps.length < 2 }">
+      <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
 
       <div class="flex">
         <button

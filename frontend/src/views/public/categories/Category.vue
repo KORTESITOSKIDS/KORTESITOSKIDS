@@ -5,6 +5,7 @@ import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CategoryHero from '@/components/public/categories/CategoryHero.vue'
 import CategoryHeroSkeleton from '@/components/public/categories/CategoryHeroSkeleton.vue'
+import CategoryPicker from '@/components/public/categories/CategoryPicker.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
 import { useCategoryStore } from '@/stores/category'
@@ -14,7 +15,7 @@ const props = defineProps({
 })
 
 const store = useCategoryStore()
-const { error } = storeToRefs(store)
+const { categories, error } = storeToRefs(store)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
@@ -37,8 +38,14 @@ onMounted(open)
 
 <template>
   <div class="mx-auto max-w-6xl px-4 py-8 lg:px-8">
-    <CategoryHero v-if="category" :category="category" />
+    <template v-if="category">
+      <CategoryHero :category="category" />
+      <CategoryPicker v-if="categories.length > 1" :categories="categories" :current="slug" />
+    </template>
     <AppButton v-else-if="error" variant="secondary" @click="open">Reintentar</AppButton>
-    <CategoryHeroSkeleton v-else />
+    <template v-else>
+      <CategoryHeroSkeleton />
+      <CategoryPicker loading />
+    </template>
   </div>
 </template>
