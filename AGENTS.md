@@ -62,3 +62,13 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 - Ningún ticket se empieza sin alcance aprobado (etiqueta `alcance-aprobado`) y sin que el usuario indique que se empieza.
 - El alcance se redacta investigando el código real (archivos y líneas). Lo que no se pueda confirmar se marca como "Por confirmar".
 - El agente que implementa revisa el alcance contra el código antes de empezar, reporta cualquier diferencia y completa la sección 6 ("Archivos afectados").
+
+## Definición del requerimiento
+
+La definición y su checklist están en `rules.md` (sección 3.2). Al armarla, la IA:
+
+- Escribe lo que el usuario quiere con sus palabras y le pregunta lo que no entiende.
+- Propone ideas. Si la forma pedida no es la mejor, lo dice y ofrece otra, con una razón corta.
+- Agrega casos reales del negocio y de la industria, con sus validaciones. Por ejemplo: dos papás toman la misma hora al mismo tiempo, o la peluquera se enferma y ya tiene citas tomadas.
+- Explica corto, directo y con ejemplos: sin textos largos ni tecnicismos.
+- Le cuenta al usuario en qué paso del checklist va.
