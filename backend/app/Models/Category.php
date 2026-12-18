@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use Illuminate\Support\Facades\Schema;
 
 #[Fillable(['name', 'active'])]
 class Category extends Model
@@ -35,11 +34,11 @@ class Category extends Model
     #[Scope]
     protected function publiclyVisible(Builder $query): void
     {
-        $query->where('active', true)->when(Schema::hasTable('services'), fn (Builder $categories) => $categories->whereExists(
+        $query->where('active', true)->whereExists(
             fn (QueryBuilder $services) => $services->selectRaw('1')
                 ->from('services')
                 ->whereColumn('services.category_id', 'categories.id')
                 ->where('services.active', true),
-        ));
+        );
     }
 }

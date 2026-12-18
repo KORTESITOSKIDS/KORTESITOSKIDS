@@ -98,6 +98,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - `code` es siempre igual al código HTTP de la respuesta: nunca un `200` con `"success": false`. Sirve para desarrollar y depurar; no se muestra en pantalla.
 - `message` es lo único que ve el usuario.
 - `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
+- Ninguna respuesta incluye identificadores de la base de datos (`id` ni campos `*_id`), ni en la parte pública ni en el panel. Ante el cliente, cada cosa se identifica por un valor público: categorías y servicios por su `slug`, países por su `iso_code`. Las rutas que apuntan a una cosa usan ese valor (`/admin/categories/{slug}`).
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.

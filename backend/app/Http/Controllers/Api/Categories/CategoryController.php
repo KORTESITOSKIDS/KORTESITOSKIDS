@@ -6,6 +6,7 @@ use App\Actions\Categories\DeleteCategory;
 use App\Actions\Categories\SaveCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Categories\CategoryRequest;
+use App\Http\Resources\CategoryCatalogResource;
 use App\Http\Resources\CategoryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Category;
@@ -15,7 +16,7 @@ class CategoryController extends Controller
 {
     public function index(): JsonResponse
     {
-        return ApiResponse::success(CategoryResource::collection(Category::query()->publiclyVisible()->alphabetical()->get()));
+        return ApiResponse::success(CategoryCatalogResource::collection(Category::query()->publiclyVisible()->alphabetical()->get()));
     }
 
     public function manage(): JsonResponse

@@ -8,7 +8,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
 })
 
-const categoryOf = (id) => props.categories.find((c) => c.id === id) ?? null
+const categoryOf = (slug) => props.categories.find((c) => c.slug === slug) ?? null
 </script>
 
 <template>
@@ -23,9 +23,9 @@ const categoryOf = (id) => props.categories.find((c) => c.id === id) ?? null
   <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     <ServiceCard
       v-for="service in services"
-      :key="service.id"
+      :key="service.slug"
       :service="service"
-      :category="categoryOf(service.categoryId)"
+      :category="categoryOf(service.categorySlug)"
     />
   </div>
 </template>

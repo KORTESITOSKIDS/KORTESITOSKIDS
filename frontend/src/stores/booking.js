@@ -25,7 +25,7 @@ export const useBookingStore = defineStore('booking', {
     async confirm({ clientName, clientPhone, clientEmail }) {
       this.result = await createAppointment({
         workerId: this.worker.id,
-        serviceId: this.service.id,
+        serviceSlug: this.service.slug,
         date: this.date,
         time: this.time,
         clientName,

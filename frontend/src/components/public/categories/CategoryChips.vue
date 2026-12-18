@@ -1,5 +1,5 @@
 <script setup>
-// Category filter. "Todos" (null) also includes services without a category.
+// Category filter. "Todos" (null) shows every service.
 import { computed } from 'vue'
 
 const props = defineProps({
@@ -7,7 +7,7 @@ const props = defineProps({
 })
 const selected = defineModel({ type: String, default: null })
 
-const chips = computed(() => [{ id: null, name: 'Todos' }, ...props.categories])
+const chips = computed(() => [{ slug: null, name: 'Todos' }, ...props.categories])
 </script>
 
 <template>
@@ -18,12 +18,12 @@ const chips = computed(() => [{ id: null, name: 'Todos' }, ...props.categories])
   >
     <button
       v-for="chip in chips"
-      :key="chip.id ?? 'all'"
+      :key="chip.slug ?? 'all'"
       type="button"
       class="min-h-12 shrink-0 rounded-pill px-5 font-medium transition-colors"
-      :class="selected === chip.id ? 'bg-primary text-white' : 'bg-primary-soft text-primary-hover hover:bg-border'"
-      :aria-pressed="selected === chip.id"
-      @click="selected = chip.id"
+      :class="selected === chip.slug ? 'bg-primary text-white' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+      :aria-pressed="selected === chip.slug"
+      @click="selected = chip.slug"
     >
       {{ chip.name }}
     </button>

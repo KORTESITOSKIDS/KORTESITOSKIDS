@@ -5,6 +5,10 @@ import { API_ENDPOINTS } from '@/config/apiEndpoints'
 export const getServices = async () => []
 export const listServices = async () => []
 
+export async function getPublicServices() {
+  return apiClient.get(API_ENDPOINTS.services.publicList)
+}
+
 export async function listAdminServices(page) {
   return apiClient.get(API_ENDPOINTS.services.adminList, { params: { page } })
 }
