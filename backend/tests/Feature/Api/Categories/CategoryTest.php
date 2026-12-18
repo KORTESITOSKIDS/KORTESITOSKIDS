@@ -138,7 +138,7 @@ class CategoryTest extends TestCase
         $this->createService($this->createCategory('Zonas', 'zonas'), false);
         $this->createCategory('Spa', 'spa');
 
-        $this->getJson('/api/categories')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $shown->id);
+        $this->getJson('/api/categories')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', 'cortes');
         $this->fromFrontend()->actingAs(User::factory()->admin()->create())
             ->deleteJson("/api/admin/categories/{$shown->id}")->assertOk();
         $this->assertDatabaseHas('services', ['id' => $serviceId, 'category_id' => null, 'active' => true]);

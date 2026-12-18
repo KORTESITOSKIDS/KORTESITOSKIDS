@@ -26,7 +26,7 @@ const router = useRouter()
 const toast = useToast()
 
 const category = computed(() => store.bySlug(props.slug))
-const services = computed(() => publicServices.value.filter((service) => service.categoryId === category.value?.id))
+const services = computed(() => publicServices.value.filter((service) => service.categorySlug === category.value?.slug))
 // Both lists can fail at once: one notice is enough.
 const failure = computed(() => error.value || publicError.value)
 
