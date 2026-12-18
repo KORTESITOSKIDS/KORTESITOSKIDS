@@ -22,6 +22,10 @@ class ServiceResource extends JsonResource
             'active' => $this->active,
             'image_url' => $this->image_path ? Storage::disk('s3')->url($this->image_path) : null,
             'updated_by' => $this->updated_by,
+            'updated_by_user' => $this->whenLoaded('editor', fn ($editor) => [
+                'name' => $editor->name,
+                'avatar' => $editor->avatar,
+            ]),
             'created_at' => $this->created_at?->toJSON(),
             'updated_at' => $this->updated_at?->toJSON(),
             'worker_ids' => $this->whenLoaded('workers', fn () => $this->workers->modelKeys()),

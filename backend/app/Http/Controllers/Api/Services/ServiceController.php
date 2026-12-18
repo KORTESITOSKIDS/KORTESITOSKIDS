@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\Services;
 
+use App\Actions\Services\MoveService;
 use App\Actions\Services\SaveService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Services\MoveServiceRequest;
 use App\Http\Requests\Services\ServiceRequest;
 use App\Http\Resources\ServiceResource;
 use App\Http\Resources\ServiceWorkerResource;
@@ -18,7 +20,7 @@ class ServiceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
-        $services = Service::query()->orderByRaw('LOWER(name)')->orderBy('id')->paginate(10);
+        $services = Service::query()->alphabetical()->paginate(10);
 
         return ApiResponse::success(ServiceResource::collection($services->getCollection()), meta: [
             'page' => $services->currentPage(),
@@ -27,9 +29,16 @@ class ServiceController extends Controller
         ]);
     }
 
+    public function board(): JsonResponse
+    {
+        $services = Service::query()->with('editor:id,name,avatar')->alphabetical()->get();
+
+        return ApiResponse::success(ServiceResource::collection($services));
+    }
+
     public function show(Service $service): JsonResponse
     {
-        $service->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name');
+        $service->load('editor:id,name,avatar', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name');
 
         return ApiResponse::success(new ServiceResource($service));
     }
@@ -56,5 +65,12 @@ class ServiceController extends Controller
         $service = $save->handle($request->user(), $request->validated(), $request->file('image'), $service);
 
         return ApiResponse::success(new ServiceResource($service), 'Servicio actualizado.');
+    }
+
+    public function move(MoveServiceRequest $request, Service $service, MoveService $move): JsonResponse
+    {
+        $service = $move->handle($service, $request->user(), $request->validated());
+
+        return ApiResponse::success(new ServiceResource($service), 'Categoría del servicio actualizada.');
     }
 }
