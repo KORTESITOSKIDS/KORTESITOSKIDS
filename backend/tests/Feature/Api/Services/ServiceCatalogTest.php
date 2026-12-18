@@ -14,22 +14,31 @@ class ServiceCatalogTest extends TestCase
 
     public function test_visitors_see_only_active_services_in_alphabetical_order(): void
     {
-        $category = Category::query()->forceCreate(['name' => 'Niñas', 'slug' => 'ninas', 'active' => true]);
-        $this->service('corte de puntas', ['category_id' => $category->id]);
-        $this->service('Corte bob', ['category_id' => $category->id]);
-        $this->service('Trenza francesa');
-        $this->service('Corte oculto', ['category_id' => $category->id, 'active' => false]);
+        $girls = $this->category('Niñas', 'ninas');
+        $this->service('corte de puntas', $girls);
+        $this->service('Corte bob', $girls);
+        $this->service('Trenza francesa', $this->category('Trenzas', 'trenzas'));
+        $this->service('Corte oculto', $girls, ['active' => false]);
 
         $this->getJson('/api/services')->assertOk()
             ->assertJsonPath('data.*.name', ['Corte bob', 'corte de puntas', 'Trenza francesa'])
             ->assertJsonPath('data.0.category_slug', 'ninas')
-            ->assertJsonPath('data.2.category_slug', null);
+            ->assertJsonPath('data.2.category_slug', 'trenzas');
+    }
+
+    public function test_services_of_hidden_or_deleted_categories_stay_private(): void
+    {
+        $this->service('Corte bob', $this->category('Niñas', 'ninas'));
+        $this->service('Mechas', $this->category('Tintes', 'tintes', false));
+        $this->service('Sin categoría', null);
+
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.*.name', ['Corte bob']);
     }
 
     public function test_the_catalog_exposes_no_ids_or_panel_fields(): void
     {
         Storage::fake('s3');
-        $this->service('Corte bob', ['image_path' => 'services/bob.webp']);
+        $this->service('Corte bob', $this->category('Niñas', 'ninas'), ['image_path' => 'services/bob.webp']);
 
         $service = $this->getJson('/api/services')->assertOk()->json('data.0');
 
@@ -45,13 +54,18 @@ class ServiceCatalogTest extends TestCase
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
     }
 
-    private function service(string $name, array $data = []): void
+    private function category(string $name, string $slug, bool $active = true): Category
+    {
+        return Category::query()->forceCreate(compact('name', 'slug', 'active'));
+    }
+
+    private function service(string $name, ?Category $category, array $data = []): void
     {
         static $number = 10000000;
 
         Service::query()->forceCreate([
-            'name' => $name, 'slug' => str($name)->slug(), 'reference' => 'SRV-'.$number++, 'description' => 'Con calma.',
-            'price' => 25000, 'duration_min' => 30, 'active' => true, ...$data,
+            'category_id' => $category?->id, 'name' => $name, 'slug' => str($name)->slug(), 'reference' => 'SRV-'.$number++,
+            'description' => 'Con calma.', 'price' => 25000, 'duration_min' => 30, 'active' => true, ...$data,
         ]);
     }
 }

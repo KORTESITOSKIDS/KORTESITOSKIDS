@@ -1,5 +1,5 @@
 <script setup>
-// Category filter. "Todos" (null) also includes services without a category.
+// Category filter. "Todos" (null) shows every service.
 import { computed } from 'vue'
 
 const props = defineProps({

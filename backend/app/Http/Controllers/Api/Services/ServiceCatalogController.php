@@ -13,8 +13,9 @@ class ServiceCatalogController extends Controller
     public function index(): JsonResponse
     {
         $services = Service::query()
-            ->leftJoin('categories', 'categories.id', '=', 'services.category_id')
+            ->join('categories', 'categories.id', '=', 'services.category_id')
             ->where('services.active', true)
+            ->where('categories.active', true)
             ->select('services.*', 'categories.slug as category_slug')
             ->orderByRaw('LOWER(services.name)')->orderBy('services.id')->get();
 
