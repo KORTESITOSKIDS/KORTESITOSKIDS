@@ -22,11 +22,11 @@ class ServiceCatalogTest extends TestCase
 
         $this->getJson('/api/services')->assertOk()
             ->assertJsonPath('data.*.name', ['Corte bob', 'corte de puntas', 'Trenza francesa'])
-            ->assertJsonPath('data.0.category_id', $category->id)
-            ->assertJsonPath('data.2.category_id', null);
+            ->assertJsonPath('data.0.category_slug', 'ninas')
+            ->assertJsonPath('data.2.category_slug', null);
     }
 
-    public function test_the_catalog_does_not_expose_panel_fields(): void
+    public function test_the_catalog_exposes_no_ids_or_panel_fields(): void
     {
         Storage::fake('s3');
         $this->service('Corte bob', ['image_path' => 'services/bob.webp']);
@@ -34,7 +34,7 @@ class ServiceCatalogTest extends TestCase
         $service = $this->getJson('/api/services')->assertOk()->json('data.0');
 
         $this->assertSame(
-            ['id', 'category_id', 'name', 'slug', 'description', 'price', 'duration_min', 'image_url'],
+            ['name', 'slug', 'category_slug', 'description', 'price', 'duration_min', 'image_url'],
             array_keys($service),
         );
         $this->assertStringEndsWith('services/bob.webp', $service['image_url']);

@@ -12,7 +12,11 @@ class ServiceCatalogController extends Controller
 {
     public function index(): JsonResponse
     {
-        $services = Service::query()->where('active', true)->orderByRaw('LOWER(name)')->orderBy('id')->get();
+        $services = Service::query()
+            ->leftJoin('categories', 'categories.id', '=', 'services.category_id')
+            ->where('services.active', true)
+            ->select('services.*', 'categories.slug as category_slug')
+            ->orderByRaw('LOWER(services.name)')->orderBy('services.id')->get();
 
         return ApiResponse::success(ServiceCatalogResource::collection($services));
     }

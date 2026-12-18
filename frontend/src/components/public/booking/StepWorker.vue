@@ -10,7 +10,7 @@ const workers = ref([])
 const loading = ref(true)
 
 onMounted(async () => {
-  workers.value = await getWorkers({ serviceId: booking.service.id })
+  workers.value = await getWorkers({ serviceSlug: booking.service.slug })
   loading.value = false
 })
 </script>

@@ -40,8 +40,8 @@ export const useServiceStore = defineStore('service', () => {
     publicError.value = ''
     try {
       const { data } = await getPublicServices()
-      publicServices.value = data.map(({ category_id, duration_min, image_url, ...service }) => ({
-        ...service, categoryId: category_id, durationMin: duration_min, image: image_url,
+      publicServices.value = data.map(({ category_slug, duration_min, image_url, ...service }) => ({
+        ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url,
       }))
       publicLoaded.value = true
     } catch (cause) {
