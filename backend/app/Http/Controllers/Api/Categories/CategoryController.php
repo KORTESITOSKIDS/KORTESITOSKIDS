@@ -20,7 +20,7 @@ class CategoryController extends Controller
 
     public function manage(): JsonResponse
     {
-        return ApiResponse::success(CategoryResource::collection(Category::query()->with('editor:id,name')->alphabetical()->get()));
+        return ApiResponse::success(CategoryResource::collection(Category::query()->with('editor:id,name,email')->alphabetical()->get()));
     }
 
     public function store(CategoryRequest $request, SaveCategory $save): JsonResponse

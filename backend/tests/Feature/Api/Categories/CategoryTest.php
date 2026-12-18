@@ -25,6 +25,7 @@ class CategoryTest extends TestCase
         ])->assertCreated()
             ->assertJsonPath('data.slug', 'cortes-para-ninos')
             ->assertJsonPath('data.updated_by', $admin->name)
+            ->assertJsonPath('data.updated_by_email', $admin->email)
             ->assertJsonPath('data.image_url', null);
 
         $id = $response->json('data.id');
@@ -39,10 +40,16 @@ class CategoryTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('data.slug', 'primer-corte')
             ->assertJsonPath('data.updated_by', $editor->name)
+            ->assertJsonPath('data.updated_by_email', $editor->email)
             ->assertJsonPath('data.active', false);
 
         $this->assertNotSame($createdAt, $updated->json('data.updated_at'));
         $this->assertDatabaseHas('categories', ['id' => $id, 'updated_by' => $editor->id]);
+
+        $this->getJson('/api/admin/categories')->assertOk()
+            ->assertJsonPath('data.0.id', $id)
+            ->assertJsonPath('data.0.updated_by', $editor->name)
+            ->assertJsonPath('data.0.updated_by_email', $editor->email);
     }
 
     public function test_names_are_unique_and_similar_names_get_different_slugs(): void
@@ -120,6 +127,7 @@ class CategoryTest extends TestCase
         $this->createService($this->createCategory('Zonas', 'zonas'));
         $category = $this->createCategory('Cortes', 'cortes');
         $this->createService($category);
+        $category->editor()->associate(User::factory()->admin()->create())->save();
         $this->createService($this->createCategory('Barba', 'barba', false));
 
         $this->getJson('/api/categories')->assertOk()
@@ -127,6 +135,7 @@ class CategoryTest extends TestCase
             ->assertJsonPath('data.0.name', 'Cortes')
             ->assertJsonPath('data.1.name', 'Zonas')
             ->assertJsonMissingPath('data.0.updated_by')
+            ->assertJsonMissingPath('data.0.updated_by_email')
             ->assertJsonMissingPath('data.0.updated_at');
     }
 
