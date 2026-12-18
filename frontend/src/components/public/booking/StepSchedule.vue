@@ -17,7 +17,7 @@ const loading = ref(true)
 
 async function load() {
   loading.value = true
-  slots.value = await getSlots({ workerId: booking.worker.id, serviceId: booking.service.id, date: date.value })
+  slots.value = await getSlots({ workerId: booking.worker.id, serviceSlug: booking.service.slug, date: date.value })
   loading.value = false
 }
 

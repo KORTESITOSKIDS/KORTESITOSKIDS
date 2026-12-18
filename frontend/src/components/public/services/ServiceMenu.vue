@@ -42,7 +42,7 @@ const listClass = 'space-y-3 lg:space-y-4'
       Aún no hay servicios en esta categoría. Prueba con otra.
     </p>
     <ul v-else :class="listClass">
-      <ServiceTicket v-for="service in services" :key="service.id" :service="service" :fallback-image="fallbackImage" />
+      <ServiceTicket v-for="service in services" :key="service.slug" :service="service" :fallback-image="fallbackImage" />
     </ul>
   </section>
 </template>

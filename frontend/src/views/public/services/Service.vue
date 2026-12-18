@@ -25,9 +25,9 @@ const router = useRouter()
 const toast = useToast()
 
 const service = computed(() => publicServices.value.find((item) => item.slug === props.slug))
-const category = computed(() => categories.value.find((item) => item.id === service.value?.categoryId))
+const category = computed(() => categories.value.find((item) => item.slug === service.value?.categorySlug))
 const others = computed(() =>
-  publicServices.value.filter((item) => item.categoryId === category.value?.id && item.id !== service.value.id).slice(0, 4),
+  publicServices.value.filter((item) => item.categorySlug === category.value?.slug && item.slug !== service.value.slug).slice(0, 4),
 )
 // Both lists can fail at once: one notice is enough.
 const failure = computed(() => error.value || publicError.value)
@@ -49,7 +49,7 @@ onMounted(open)
 <template>
   <div class="mx-auto max-w-144 px-4 py-8 lg:max-w-6xl lg:px-8">
     <template v-if="category">
-      <ServiceDetail :key="service.id" :service="service" :category="category" :fallback-image="categoryImage(category)" />
+      <ServiceDetail :key="service.slug" :service="service" :category="category" :fallback-image="categoryImage(category)" />
       <ServiceMenu
         v-if="others.length"
         :title="`Más en ${category.name}`"

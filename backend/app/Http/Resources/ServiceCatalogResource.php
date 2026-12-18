@@ -12,10 +12,9 @@ class ServiceCatalogResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'category_id' => $this->category_id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'category_slug' => $this->category_slug,
             'description' => $this->description,
             'price' => $this->price,
             'duration_min' => $this->duration_min,

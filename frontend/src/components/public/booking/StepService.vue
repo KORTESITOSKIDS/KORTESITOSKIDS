@@ -18,16 +18,16 @@ const categoryStore = useCategoryStore()
 const { categories } = storeToRefs(categoryStore)
 const selected = ref(null)
 
-const imageOf = (s) => s.image || categories.value.find((c) => c.id === s.categoryId)?.image || DEFAULT_CATEGORY_IMAGE
+const imageOf = (s) => s.image || categories.value.find((c) => c.slug === s.categorySlug)?.image || DEFAULT_CATEGORY_IMAGE
 
 const visible = computed(() =>
-  selected.value === null ? services.value : services.value.filter((s) => s.categoryId === selected.value),
+  selected.value === null ? services.value : services.value.filter((s) => s.categorySlug === selected.value),
 )
 
 onMounted(async () => {
   ;[services.value] = await Promise.all([getServices(), categoryStore.load()])
   // Coming from a "Reservar" button on a service card: skip this step.
-  const preselected = services.value.find((s) => s.id === Number(route.query.service))
+  const preselected = services.value.find((s) => s.slug === route.query.service)
   if (preselected) booking.pickService(preselected)
 })
 </script>
@@ -36,7 +36,7 @@ onMounted(async () => {
   <div class="space-y-4">
     <CategoryChips v-model="selected" :categories="categories" />
     <ul class="space-y-2">
-      <li v-for="service in visible" :key="service.id">
+      <li v-for="service in visible" :key="service.slug">
         <button
           type="button"
           class="flex min-h-16 w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary"

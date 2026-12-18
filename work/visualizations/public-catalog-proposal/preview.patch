@@ -1,0 +1,150 @@
+diff --git a/frontend/src/views/public/home/Home.vue b/frontend/src/views/public/home/Home.vue
+--- a/frontend/src/views/public/home/Home.vue
++++ b/frontend/src/views/public/home/Home.vue
+@@ -4 +4 @@
+-import { computed, onMounted, ref } from 'vue'
++import { computed, onMounted } from 'vue'
+@@ -8 +8 @@
+-import { getServices } from '@/services/serviceService'
++import { useServiceStore } from '@/stores/service'
+@@ -16 +16,2 @@
+-const services = ref([])
++const serviceStore = useServiceStore()
++const { publicServices: services, publicLoaded, publicError } = storeToRefs(serviceStore)
+@@ -18 +19 @@
+-const loading = ref(true)
++const loading = computed(() => !publicLoaded.value && !publicError.value)
+@@ -30,2 +30,0 @@
+-const valueOf = (result, fallback) => (result.status === 'fulfilled' ? result.value : fallback)
+-
+@@ -34,2 +33,2 @@
+-  const [servicesResult] = await Promise.allSettled([
+-    getServices(),
++  await Promise.allSettled([
++    serviceStore.loadPublic(),
+@@ -39,2 +37,0 @@
+-  services.value = valueOf(servicesResult, [])
+-  loading.value = false
+@@ -75 +72 @@
+-      <h2 class="text-xl lg:text-2xl">Servicios</h2>
++      <h2 class="text-xl lg:text-2xl">Nuestros servicios</h2>
+diff --git a/frontend/src/views/public/services/Services.vue b/frontend/src/views/public/services/Services.vue
+--- a/frontend/src/views/public/services/Services.vue
++++ b/frontend/src/views/public/services/Services.vue
+@@ -5 +5 @@
+-import { getServices } from '@/services/serviceService'
++import { useServiceStore } from '@/stores/service'
+@@ -12 +12,2 @@
+-const services = ref([])
++const serviceStore = useServiceStore()
++const { publicServices: services, publicLoaded, publicError } = storeToRefs(serviceStore)
+@@ -18 +19 @@
+-const loading = ref(true)
++const loading = computed(() => !publicLoaded.value && !publicError.value)
+@@ -35,2 +36 @@
+-  ;[services.value] = await Promise.all([getServices(), store.load()])
+-  loading.value = false
++  await Promise.all([serviceStore.loadPublic(), store.load()])
+@@ -44 +44 @@
+-      <p class="text-ink-soft">Precio y duración de cada servicio.</p>
++      <p class="text-ink-soft">Encuentra el servicio ideal para tu peque.</p>
+diff --git a/frontend/src/components/public/services/ServiceCard.vue b/frontend/src/components/public/services/ServiceCard.vue
+--- a/frontend/src/components/public/services/ServiceCard.vue
++++ b/frontend/src/components/public/services/ServiceCard.vue
+@@ -26,0 +27 @@
++        <p v-if="service.description" class="mt-2 line-clamp-2 text-sm text-ink-soft">{{ service.description }}</p>
+@@ -35,2 +36,2 @@
+-      <AppButton :to="{ path: '/book', query: { service: service.slug } }" variant="secondary" block>
+-        Reservar
++      <AppButton :to="{ name: 'service', params: { slug: service.slug } }" variant="secondary" block>
++        Ver detalles
+diff --git a/frontend/src/components/public/booking/StepService.vue b/frontend/src/components/public/booking/StepService.vue
+--- a/frontend/src/components/public/booking/StepService.vue
++++ b/frontend/src/components/public/booking/StepService.vue
+@@ -6 +6 @@
+-import { getServices } from '@/services/serviceService'
++import { useServiceStore } from '@/stores/service'
+@@ -16 +16,2 @@
+-const services = ref([])
++const serviceStore = useServiceStore()
++const { publicServices: services, publicLoaded, publicError } = storeToRefs(serviceStore)
+@@ -28 +29 @@
+-  ;[services.value] = await Promise.all([getServices(), categoryStore.load()])
++  await Promise.all([serviceStore.loadPublic(), categoryStore.load()])
+@@ -38 +39,5 @@
+-    <ul class="space-y-2">
++    <div v-if="!publicLoaded && !publicError" role="status" class="space-y-2">
++      <span class="sr-only">Cargando servicios…</span>
++      <div v-for="row in 3" :key="row" aria-hidden="true" class="h-20 rounded-md bg-primary-soft motion-safe:animate-pulse" />
++    </div>
++    <ul v-else class="space-y-2">
+@@ -42 +47 @@
+-          class="flex min-h-16 w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary"
++          class="grid min-h-16 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-border bg-surface p-3 text-left transition-colors hover:border-primary"
+@@ -45,2 +50,2 @@
+-          <img :src="imageOf(service)" alt="" class="h-12 w-16 shrink-0 rounded-sm object-cover" />
+-          <span class="flex-1">
++          <img :src="imageOf(service)" alt="" class="size-16 shrink-0 rounded-sm object-cover" />
++          <span class="min-w-0 space-y-1">
+@@ -48 +53,6 @@
+-            <span class="text-sm text-ink-soft">{{ formatDuration(service.durationMin) }}</span>
++            <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
++              {{ formatDuration(service.durationMin) }}
++              <span aria-hidden="true">·</span>
++              <strong class="text-base font-semibold text-ink">{{ formatCOP(service.price) }}</strong>
++            </span>
++            <span class="line-clamp-2 text-sm text-ink-soft">{{ service.description }}</span>
+@@ -50 +59,0 @@
+-          <span class="font-bold">{{ formatCOP(service.price) }}</span>
+diff --git a/frontend/src/services/serviceService.js b/frontend/src/services/serviceService.js
+--- a/frontend/src/services/serviceService.js
++++ b/frontend/src/services/serviceService.js
+@@ -3,0 +4 @@
++import { previewServices } from '@/lib/catalogPreview'
+@@ -9 +10 @@
+-  return apiClient.get(API_ENDPOINTS.services.publicList)
++  return { data: previewServices }
+diff --git a/frontend/src/services/categoryService.js b/frontend/src/services/categoryService.js
+--- a/frontend/src/services/categoryService.js
++++ b/frontend/src/services/categoryService.js
+@@ -2,0 +3 @@
++import { previewCategories } from '@/lib/catalogPreview'
+@@ -5 +6 @@
+-  return apiClient.get(API_ENDPOINTS.categories.publicList)
++  return { data: previewCategories }
+diff --git a/frontend/src/lib/catalogPreview.js b/frontend/src/lib/catalogPreview.js
+new file mode 100644
+--- /dev/null
++++ b/frontend/src/lib/catalogPreview.js
+@@ -0,0 +1,17 @@
++export const previewCategories = [
++  { name: 'Cortes infantiles', slug: 'cortes-infantiles', image_url: '/categories/boys.svg', services_count: 3 },
++  { name: 'Primer corte', slug: 'primer-corte', image_url: '/categories/first-haircut.svg', services_count: 1 },
++  { name: 'Peinados', slug: 'peinados', image_url: '/categories/hairstyles.svg', services_count: 2 },
++  { name: 'SPA infantil', slug: 'spa-infantil', image_url: '/categories/spa.svg', services_count: 2 },
++]
++
++export const previewServices = [
++  { name: 'Corte clásico', slug: 'corte-clasico', category_slug: 'cortes-infantiles', description: 'Corte con tijera o máquina, adaptado al estilo de cada peque. Incluye peinado al finalizar.', price: 30000, duration_min: 30, image_url: '/categories/boys.svg' },
++  { name: 'Primer corte para bebé', slug: 'primer-corte-bebe', category_slug: 'primer-corte', description: 'Una experiencia tranquila y especial para su primer corte de cabello.', price: 35000, duration_min: 30, image_url: '/categories/first-haircut.svg' },
++  { name: 'Trenzas y peinados', slug: 'trenzas-y-peinados', category_slug: 'peinados', description: 'Peinados creativos con trenzas y accesorios, ideales para cualquier ocasión.', price: 38000, duration_min: 60, image_url: '/categories/hairstyles.svg' },
++  { name: 'Corte a tijera', slug: 'corte-a-tijera', category_slug: 'cortes-infantiles', description: 'Corte personalizado a tijera con acabado suave y natural.', price: 35000, duration_min: 30, image_url: '/categories/girls.svg' },
++  { name: 'Corte con diseño', slug: 'corte-con-diseno', category_slug: 'cortes-infantiles', description: 'Un corte con detalles creativos para expresar su personalidad.', price: 45000, duration_min: 60, image_url: '/categories/boys.svg' },
++  { name: 'Peinado para fiesta', slug: 'peinado-para-fiesta', category_slug: 'peinados', description: 'Peinado especial para cumpleaños y celebraciones.', price: 50000, duration_min: 60, image_url: '/categories/hairstyles.svg' },
++  { name: 'Hidratación infantil', slug: 'hidratacion-infantil', category_slug: 'spa-infantil', description: 'Cuidado suave para ayudar a mantener el cabello hidratado y fácil de peinar.', price: 40000, duration_min: 30, image_url: '/categories/spa.svg' },
++  { name: 'Lavado y peinado', slug: 'lavado-y-peinado', category_slug: 'spa-infantil', description: 'Lavado delicado y peinado para disfrutar de un momento de cuidado.', price: 25000, duration_min: 30, image_url: '/categories/spa.svg' },
++]
+diff --git a/frontend/src/router/router.js b/frontend/src/router/router.js
+--- a/frontend/src/router/router.js
++++ b/frontend/src/router/router.js
+@@ -1 +1 @@
+-import { createRouter, createWebHistory } from 'vue-router'
++import { createRouter, createWebHashHistory } from 'vue-router'
+@@ -85 +85 @@
+-  history: createWebHistory(),
++  history: createWebHashHistory('/catalog-preview/'),
+diff --git a/frontend/vite.config.js b/frontend/vite.config.js
+--- a/frontend/vite.config.js
++++ b/frontend/vite.config.js
+@@ -47,0 +48 @@
++      disable: true,

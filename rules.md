@@ -50,6 +50,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
+| Arrastre de servicios en el tablero de categorías en escritorio (RQ-04) | `vue-draggable-plus` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
@@ -97,6 +98,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - `code` es siempre igual al código HTTP de la respuesta: nunca un `200` con `"success": false`. Sirve para desarrollar y depurar; no se muestra en pantalla.
 - `message` es lo único que ve el usuario.
 - `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
+- Lo que tiene slug (categorías y servicios) se identifica ante el cliente solo por su slug, en la web y en el panel: sus respuestas no incluyen `id` ni campos como `category_id`, y sus rutas usan el slug (`/admin/categories/{slug}`). Lo que no tiene slug (trabajadores, clientes, citas, países) se identifica por su `id`.
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.

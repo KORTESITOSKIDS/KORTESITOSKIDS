@@ -17,6 +17,7 @@ class CategoryResource extends JsonResource
             'active' => $this->active,
             'image_url' => $this->image_path ? Storage::disk('s3')->url($this->image_path) : null,
             'updated_by' => $this->whenLoaded('editor', fn ($editor) => $editor->name),
+            'updated_by_email' => $this->whenLoaded('editor', fn ($editor) => $editor->email),
             'updated_at' => $this->when($this->relationLoaded('editor'), fn () => $this->updated_at?->toJSON()),
         ];
     }

@@ -18,7 +18,7 @@ const selected = ref(null)
 const loading = ref(true)
 
 watch([() => route.query.category, categories], ([identifier]) => {
-  selected.value = categories.value.find((category) => category.slug === identifier || category.id === identifier)?.id ?? null
+  selected.value = categories.value.find((category) => category.slug === identifier)?.slug ?? null
 }, { immediate: true })
 
 watch(error, (message) => {
@@ -28,7 +28,7 @@ watch(error, (message) => {
 const visible = computed(() =>
   selected.value === null
     ? services.value
-    : services.value.filter((s) => s.categoryId === selected.value),
+    : services.value.filter((s) => s.categorySlug === selected.value),
 )
 
 onMounted(async () => {
