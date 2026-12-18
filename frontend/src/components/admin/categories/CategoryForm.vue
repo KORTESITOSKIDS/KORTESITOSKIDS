@@ -136,7 +136,7 @@ async function submit() {
       </p>
       <RouterLink
         v-if="category.active"
-        :to="{ name: 'services', query: { category: category.slug } }"
+        :to="{ name: 'category', params: { slug: category.slug } }"
         target="_blank"
         rel="noopener noreferrer"
         :aria-disabled="busy || undefined"

@@ -11,6 +11,13 @@ const routes = [
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/home/Home.vue') },
       { path: 'services', name: 'services', component: () => import('@/views/public/services/Services.vue') },
+      {
+        path: 'services/:slug',
+        name: 'service',
+        component: () => import('@/views/public/services/Service.vue'),
+        props: true,
+        meta: { bookingBar: true },
+      },
       { path: 'categories/:slug', name: 'category', component: () => import('@/views/public/categories/Category.vue'), props: true },
       { path: 'about', name: 'about', component: () => import('@/views/public/about/About.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/booking/Booking.vue') },
