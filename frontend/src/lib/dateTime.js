@@ -79,7 +79,14 @@ export function dayLabel(iso) {
   return formatWeekdayShort(iso)
 }
 
-export const formatDuration = (minutes) => `${minutes} min`
+export const splitDuration = (minutes) => ({ hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+
+// 90 -> "1 h 30 min"
+export function formatDuration(total) {
+  const { hours, minutes } = splitDuration(total)
+  if (!hours) return `${minutes} min`
+  return minutes ? `${hours} h ${minutes} min` : `${hours} h`
+}
 export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seconds / 60))
 
 // 272 -> "4:32"
