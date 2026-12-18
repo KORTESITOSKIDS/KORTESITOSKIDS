@@ -13,6 +13,7 @@ const props = defineProps({
   error: { type: String, default: '' },
   expanded: { type: Boolean, default: false },
   optional: { type: Boolean, default: false },
+  showAction: { type: Boolean, default: false },
 })
 
 const originalTypes = ['image/jpeg', 'image/png', 'image/webp']
@@ -71,7 +72,7 @@ async function onChange(event) {
         <div class="aspect-[4/3] overflow-hidden rounded-sm border bg-bg" :class="error ? 'border-error' : 'border-border'">
           <img v-if="preview" :src="preview" alt="" class="size-full object-cover" />
           <button
-            v-else-if="expanded"
+            v-else-if="expanded && !showAction"
             type="button"
             class="flex size-full flex-col items-center justify-center gap-2 text-ink-soft hover:bg-primary-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             :disabled="loading"
@@ -82,12 +83,16 @@ async function onChange(event) {
             <PhImage :size="28" aria-hidden="true" />
             {{ loading ? 'Procesando…' : 'Subir imagen' }}
           </button>
+          <div v-else-if="expanded" class="flex size-full flex-col items-center justify-center gap-2 text-ink-soft">
+            <PhImage :size="28" aria-hidden="true" />
+            Vista previa de la imagen
+          </div>
           <div v-else class="grid size-full place-items-center text-ink-soft"><PhImage :size="28" aria-hidden="true" /></div>
         </div>
         <slot name="status" />
       </div>
       <p v-if="expanded && hint" class="text-sm text-ink-soft">{{ hint }}</p>
-      <div v-if="!expanded || preview" class="flex gap-1" :class="expanded ? 'flex-wrap items-center justify-between' : 'flex-col items-start'">
+      <div v-if="!expanded || preview || showAction" class="flex gap-1" :class="expanded ? 'flex-wrap items-center justify-between' : 'flex-col items-start'">
         <button
           type="button"
           class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
@@ -97,7 +102,7 @@ async function onChange(event) {
           @click="input.click()"
         >
           <PhUploadSimple :size="20" aria-hidden="true" />
-          {{ loading ? 'Procesando…' : model ? 'Cambiar imagen' : 'Subir imagen' }}
+          {{ loading ? 'Procesando…' : model ? 'Cambiar imagen' : showAction ? 'Seleccionar imagen' : 'Subir imagen' }}
         </button>
         <button v-if="model" type="button" class="inline-flex min-h-12 items-center gap-2 px-4 text-sm text-ink-soft" :disabled="loading" @click="model = null">
           <PhTrash :size="18" aria-hidden="true" /> Quitar

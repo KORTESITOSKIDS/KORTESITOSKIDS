@@ -7,6 +7,14 @@ export function formatCOP(value) {
   }).format(value)
 }
 
+export function parseCOP(value) {
+  const text = String(value ?? '').trim().replace(/^\$\s*/, '')
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text)) return null
+
+  const amount = Number(text.replace(/\./g, ''))
+  return Number.isSafeInteger(amount) ? amount : null
+}
+
 // "3001234567" -> "300 123 4567"
 export function formatPhone(phone) {
   const d = String(phone ?? '').replace(/\D/g, '')
