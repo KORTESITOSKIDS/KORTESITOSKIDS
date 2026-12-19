@@ -9,7 +9,7 @@ import { formatUnits } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
-const { products, productsReady, productsError, reports, reportError } = storeToRefs(store)
+const { products, productsReady, productsError, reports, reportError, movementsVersion } = storeToRefs(store)
 const toast = useToast()
 const month = currentMonth()
 const report = computed(() => reports.value[month] ?? null)
@@ -20,8 +20,8 @@ const low = computed(() => products.value.filter((product) => product.low).lengt
 const count = (value) => (productsReady.value ? value : productsError.value ? '—' : null)
 const money = (key) => (report.value ? formatCOP(report.value.totals[key]) : reportError.value ? '—' : null)
 
-// Every movement empties the reports, so the month is asked again.
-watch(report, (value) => value || void store.loadReport(month), { immediate: true })
+// A sale or an internal use removes the month, and then it is asked again.
+watch([report, movementsVersion], ([value]) => value || void store.loadReport(month), { immediate: true })
 watch(reportError, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.loadReport(month, true) } })
 })

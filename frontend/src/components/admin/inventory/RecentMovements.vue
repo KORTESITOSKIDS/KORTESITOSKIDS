@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import MovementRows from '@/components/admin/inventory/MovementRows.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
@@ -8,17 +8,17 @@ import { useToast } from '@/composables/useToast'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
-const { history, historyError: error } = storeToRefs(store)
+const { movements, movementsVersion, movementsError: error } = storeToRefs(store)
 const toast = useToast()
-// The history screen may have left another page in the store.
-const latest = computed(() => (history.value?.meta.page === 1 ? history.value.items.slice(0, 5) : null))
-const load = () => store.loadHistory(1)
+const latest = computed(() => movements.value[store.movementsKey('', 1)]?.items.slice(0, 5) ?? null)
+const load = () => store.loadMovements()
 
 watch(error, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: load } })
 })
 
-onMounted(load)
+// The store answers from its copy unless there is a new movement.
+watch(movementsVersion, load, { immediate: true })
 </script>
 
 <template>

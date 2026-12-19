@@ -27,13 +27,11 @@ export const useInventoryStore = defineStore('inventory', () => {
   const productsError = ref('')
   const productsReady = ref(false)
 
+  // Pages already asked, by `movementsKey`. The version grows with every new movement.
   const movements = ref({})
+  const movementsVersion = ref(0)
   const movementsLoading = ref(false)
   const movementsError = ref('')
-
-  const history = ref(null)
-  const historyLoading = ref(false)
-  const historyError = ref('')
 
   const reports = ref({})
   const reportLoading = ref(false)
@@ -109,44 +107,69 @@ export const useInventoryStore = defineStore('inventory', () => {
     else categories.value.splice(index, 1, category)
   }
 
+  function countProducts(slug, change) {
+    const category = categories.value.find((item) => item.slug === slug)
+    if (category) category.products_count += change
+  }
+
+  // Product rows show the name of their category.
+  function relabelProducts(slug, { slug: newSlug, name }) {
+    products.value = products.value.map((product) => (product.category?.slug === slug ? { ...product, category: { slug: newSlug, name } } : product))
+  }
+
   async function saveCategory(slug, name) {
     const { data, message } = await inventoryService.saveCategory(slug, name)
     keepCategory(data)
-    // Product rows show the category name.
-    if (slug) void loadProducts(true)
+    if (slug) relabelProducts(slug, data)
     return { category: data, message }
   }
 
   async function saveProduct(sku, payload) {
+    const before = products.value.find((product) => product.sku === sku)
     const { data, message } = await inventoryService.saveProduct(sku, payload)
     keepProduct(data)
-    // Product counts per category and report names follow the saved product.
-    void loadCategories(true)
-    reports.value = {}
-    if (!sku) void loadHistory(1)
+    if (before?.category.slug !== data.category.slug) {
+      if (before) countProducts(before.category.slug, -1)
+      countProducts(data.category.slug, 1)
+    }
+    // The report shows the current name and type; the initial stock is a movement.
+    if (before && (before.name !== data.name || before.type !== data.type)) reports.value = {}
+    if (!sku && data.stock > 0) expireMovements(data.sku)
     return { product: data, message }
   }
 
-  async function loadMovements(sku, page = 1) {
-    await once(`movements:${sku}:${page}`, () => track(movementsLoading, movementsError, async () => {
-      const { data, meta } = await inventoryService.listMovements(sku, page)
-      movements.value = { ...movements.value, [sku]: { items: data, meta } }
+  const movementsKey = (sku, page) => `${sku}:${page}`
+
+  // Without a sku: movements of every product, newest day first.
+  async function loadMovements(sku = '', page = 1) {
+    const key = movementsKey(sku, page)
+    if (movements.value[key] && !movements.value[key].stale) return
+
+    const version = movementsVersion.value
+    await once(`movements:${key}:${version}`, () => track(movementsLoading, movementsError, async () => {
+      const { data, meta } = await (sku ? inventoryService.listMovements(sku, page) : inventoryService.listHistory(page))
+      // An answer older than the last movement is dropped: the screen already asked again.
+      if (version === movementsVersion.value) movements.value = { ...movements.value, [key]: { items: data, meta, stale: false } }
     }))
   }
 
-  // Movements of every product, newest day first.
-  async function loadHistory(page = 1) {
-    await once(`history:${page}`, () => track(historyLoading, historyError, async () => {
-      const { data, meta } = await inventoryService.listHistory(page)
-      history.value = { items: data, meta }
-    }))
+  // The old rows stay on screen until the new ones arrive; other products are not touched.
+  function expireMovements(sku) {
+    movements.value = Object.fromEntries(Object.entries(movements.value).map(([key, entry]) => [
+      key, [sku, ''].includes(key.split(':')[0]) ? { ...entry, stale: true } : entry,
+    ]))
+    movementsVersion.value++
   }
 
-  // A new or reversed movement changes stock, history and reports: refresh what depends on it.
-  async function afterMovement(sku, { data, message }) {
+  function afterMovement(sku, { data, message }) {
     keepProduct(data.product)
-    reports.value = {}
-    await Promise.all([loadHistory(1), movements.value[sku] && loadMovements(sku, 1)])
+    const { type, moved_on: day } = data.movement
+    // Only sales and internal use count in the report, in the month they happened.
+    if (['sale', 'internal_use'].includes(type)) {
+      const { [day.slice(0, 7)]: _expired, ...rest } = reports.value
+      reports.value = rest
+    }
+    expireMovements(sku)
     return { ...data, message }
   }
 
@@ -160,9 +183,10 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function loadReport(month, force = false) {
     if (reports.value[month] && !force) return
-    await once(`report:${month}`, () => track(reportLoading, reportError, async () => {
+    const version = movementsVersion.value
+    await once(`report:${month}:${version}`, () => track(reportLoading, reportError, async () => {
       const { data } = await inventoryService.getReport(month)
-      reports.value = { ...reports.value, [month]: data }
+      if (version === movementsVersion.value) reports.value = { ...reports.value, [month]: data }
     }))
   }
 
@@ -177,11 +201,10 @@ export const useInventoryStore = defineStore('inventory', () => {
   return {
     categories, categoriesLoading, categoriesError,
     products, productsReady, productsLoading, productsError,
-    movements, movementsLoading, movementsError,
-    history, historyLoading, historyError,
+    movements, movementsVersion, movementsLoading, movementsError,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
     loadCategories, loadProducts, loadProduct, saveCategory, saveProduct,
-    loadMovements, loadHistory, registerMovement, reverseMovement, loadReport, loadLowStock,
+    movementsKey, loadMovements, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

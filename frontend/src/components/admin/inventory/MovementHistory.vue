@@ -2,22 +2,22 @@
 // Every movement with its pages: of one product (sku) or of the whole inventory.
 import { PhCaretLeft, PhCaretRight } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import MovementRows from '@/components/admin/inventory/MovementRows.vue'
 import ReverseSheet from '@/components/admin/inventory/ReverseSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
 import { useInventoryStore } from '@/stores/inventory'
 
-const props = defineProps({ sku: { type: String, default: null } })
+const props = defineProps({ sku: { type: String, default: '' } })
 const store = useInventoryStore()
-const refs = storeToRefs(store)
+const { movements, movementsVersion, movementsLoading: loading, movementsError: error } = storeToRefs(store)
 const toast = useToast()
 const reversing = ref(null)
+const wanted = ref(1)
+// The last page that loaded stays visible while the next one arrives.
+const current = shallowRef(null)
 
-const current = computed(() => (props.sku ? refs.movements.value[props.sku] : refs.history.value) ?? null)
-const loading = computed(() => (props.sku ? refs.movementsLoading.value : refs.historyLoading.value))
-const error = computed(() => (props.sku ? refs.movementsError.value : refs.historyError.value))
 const items = computed(() => current.value?.items ?? [])
 const page = computed(() => current.value?.meta.page ?? 1)
 const totalPages = computed(() => (current.value ? Math.max(1, Math.ceil(current.value.meta.total / current.value.meta.per_page)) : 1))
@@ -28,13 +28,22 @@ const reverseOpen = computed({
   },
 })
 
-const load = (number = page.value) => (props.sku ? store.loadMovements(props.sku, number) : store.loadHistory(number))
+const load = () => store.loadMovements(props.sku, wanted.value)
+
+function goTo(number) {
+  wanted.value = number
+  void load()
+}
 
 watch(error, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load() } })
 })
 
-onMounted(() => load(1))
+watch(() => movements.value[store.movementsKey(props.sku, wanted.value)], (entry) => {
+  if (entry) current.value = entry
+}, { immediate: true })
+// The store answers from its copy unless there is a new movement.
+watch(movementsVersion, load, { immediate: true })
 </script>
 
 <template>
@@ -54,11 +63,11 @@ onMounted(() => load(1))
     <template v-else>
       <MovementRows class="mt-2" :movements="items" :show-product="!sku" reversible :aria-busy="loading || undefined" @reverse="reversing = $event" />
       <nav v-if="totalPages > 1" class="mt-3 flex items-center justify-center gap-3" aria-label="Páginas de movimientos">
-        <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page <= 1 || loading" aria-label="Página anterior" @click="load(page - 1)">
+        <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page <= 1 || loading" aria-label="Página anterior" @click="goTo(page - 1)">
           <PhCaretLeft :size="20" aria-hidden="true" />
         </button>
         <span aria-live="polite">Página {{ page }} de {{ totalPages }}</span>
-        <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page >= totalPages || loading" aria-label="Página siguiente" @click="load(page + 1)">
+        <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page >= totalPages || loading" aria-label="Página siguiente" @click="goTo(page + 1)">
           <PhCaretRight :size="20" aria-hidden="true" />
         </button>
       </nav>
