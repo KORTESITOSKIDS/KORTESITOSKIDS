@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Api\Inventory;
+
+use App\Actions\Inventory\RegisterMovement;
+use App\Actions\Inventory\ReverseMovement;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\MovementRequest;
+use App\Http\Requests\Inventory\ReversalRequest;
+use App\Http\Resources\InventoryMovementResource;
+use App\Http\Resources\ProductResource;
+use App\Http\Responses\ApiResponse;
+use App\Models\InventoryMovement;
+use App\Models\Product;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class MovementController extends Controller
+{
+    public function index(Request $request, Product $product): JsonResponse
+    {
+        $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
+        $movements = $product->movements()->with('author:id,name')->withExists('reversal')
+            ->latest('created_at')->orderByDesc('id')->paginate(20);
+
+        return ApiResponse::success(InventoryMovementResource::collection($movements->getCollection()), meta: [
+            'page' => $movements->currentPage(),
+            'per_page' => $movements->perPage(),
+            'total' => $movements->total(),
+        ]);
+    }
+
+    public function store(MovementRequest $request, Product $product, RegisterMovement $register): JsonResponse
+    {
+        $movement = $register->handle($request->user(), $product, $request->validated());
+
+        return ApiResponse::success($this->result($movement), 'Movimiento registrado.', 201);
+    }
+
+    public function reverse(ReversalRequest $request, InventoryMovement $movement, ReverseMovement $reverse): JsonResponse
+    {
+        $reversal = $reverse->handle($request->user(), $movement, $request->validated('reason'));
+
+        return ApiResponse::success($this->result($reversal), 'Movimiento anulado.', 201);
+    }
+
+    // The product comes back too, so the screen updates its stock without asking again.
+    private function result(InventoryMovement $movement): array
+    {
+        return [
+            'movement' => new InventoryMovementResource($movement->load('author:id,name')),
+            'product' => new ProductResource($movement->product->load('category', 'editor:id,name')),
+        ];
+    }
+}
