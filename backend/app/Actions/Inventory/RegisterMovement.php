@@ -27,6 +27,10 @@ class RegisterMovement
                 throw ValidationException::withMessages(['type' => 'Los insumos no se venden. Regístralo como uso interno.']);
             }
 
+            if ($type === MovementType::InternalUse && $current->type !== ProductType::Supply) {
+                throw ValidationException::withMessages(['type' => 'Los productos de venta no tienen uso interno. Si se dañó o se regaló, regístralo como ajuste.']);
+            }
+
             $delta = $this->delta($type, (int) $data['quantity'], $current->stock);
             if ($current->stock + $delta < 0) {
                 throw ValidationException::withMessages(['quantity' => "Solo hay {$current->stock} unidades disponibles."]);

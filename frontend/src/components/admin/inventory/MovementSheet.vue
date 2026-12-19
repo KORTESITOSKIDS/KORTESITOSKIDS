@@ -30,17 +30,17 @@ const formId = useId()
 const formElement = ref(null)
 const busy = ref(false)
 const errors = ref({})
-const fields = reactive({ kind: 'out', sku: '', outType: 'sale', quantity: '1', unitCost: null, reason: '', movedOn: '' })
+const fields = reactive({ kind: 'out', sku: '', quantity: '1', unitCost: null, reason: '', movedOn: '' })
 
 const options = computed(() => products.value.filter(({ active }) => active).map((item) => ({
   value: item.sku,
   label: `${item.name} · ${productTypeLabel(item.type)} · ${item.stock} disponibles`,
 })))
 const product = computed(() => products.value.find((item) => item.sku === fields.sku) ?? null)
-const outTypes = computed(() => (product.value?.type === 'supply' ? ['internal_use'] : ['sale', 'internal_use']))
+// The product decides why it goes out: what is for sale is sold, a supply is used here.
 const type = computed(() => {
   if (fields.kind !== 'out') return fields.kind
-  return outTypes.value.includes(fields.outType) ? fields.outType : 'internal_use'
+  return product.value?.type === 'supply' ? 'internal_use' : 'sale'
 })
 const quantity = computed(() => toWholeNumber(fields.quantity))
 const quantityLabel = computed(() => ({ entry: 'Cantidad que entra', out: 'Cantidad que sale', adjustment: 'Unidades contadas' })[fields.kind])
@@ -60,7 +60,7 @@ watch(open, (isOpen) => {
   void store.loadProducts()
   errors.value = {}
   const unitCost = products.value.find((item) => item.sku === props.sku)?.purchase_price ?? null
-  Object.assign(fields, { kind: props.kind, sku: props.sku, outType: 'sale', quantity: '1', unitCost, reason: '', movedOn: todayISO() })
+  Object.assign(fields, { kind: props.kind, sku: props.sku, quantity: '1', unitCost, reason: '', movedOn: todayISO() })
 }, { immediate: true })
 
 // The last purchase price is the starting point of a new one.
@@ -126,20 +126,6 @@ async function submit() {
         <OptionCards v-model="fields.kind" name="movement-kind" legend="Tipo de movimiento" :options="MOVEMENT_KINDS" :error="errors.type" />
         <DropdownField id="movement-product" v-model="fields.sku" label="Producto" placeholder="Elige el producto" :options="options" :error="errors.product" :disabled="busy" />
 
-        <fieldset v-if="fields.kind === 'out'">
-          <legend class="field-label">¿Por qué sale?</legend>
-          <div class="flex flex-wrap gap-2">
-            <label
-              v-for="option in outTypes"
-              :key="option"
-              class="inline-flex min-h-12 cursor-pointer items-center rounded-pill bg-primary-soft px-5 font-medium text-primary-hover has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
-            >
-              <input type="radio" name="movement-out" class="sr-only" :value="option" :checked="type === option" @change="fields.outType = option" />
-              {{ movementType(option).short }}
-            </label>
-          </div>
-        </fieldset>
-
         <div class="grid gap-4 sm:grid-cols-2">
           <StepperField id="movement-quantity" v-model="fields.quantity" :label="quantityLabel" :min="fields.kind === 'adjustment' ? 0 : 1" :error="errors.quantity" />
           <TextField id="movement-date" v-model="fields.movedOn" type="date" :max="todayISO()" label="Fecha" :error="errors.moved_on" required />
@@ -154,7 +140,9 @@ async function submit() {
           <p class="text-sm font-medium">Precio de venta de hoy</p>
           <p class="text-xl font-bold">{{ formatCOP(product.sale_price) }} c/u<template v-if="quantity"> · {{ formatCOP(product.sale_price * quantity) }}</template></p>
           <p class="text-sm text-ink-soft">Este precio queda guardado con la venta, aunque después lo cambies.</p>
+          <p class="mt-2 text-sm text-ink-soft">¿Se dañó, se venció o se regaló? Regístralo como ajuste.</p>
         </div>
+        <p v-if="type === 'internal_use'" class="rounded-md bg-sky/15 p-4 text-sm">Se registra como <strong>uso interno</strong>: los insumos no se venden.</p>
 
         <div>
           <label for="movement-reason" class="field-label">Motivo</label>

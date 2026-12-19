@@ -11,7 +11,7 @@ class MovementTest extends TestCase
     use InventoryTestHelpers;
     use RefreshDatabase;
 
-    public function test_entries_sales_internal_use_and_adjustments_update_the_stock(): void
+    public function test_entries_sales_and_adjustments_update_the_stock(): void
     {
         $this->actAsAdmin();
         $sku = $this->createProduct();
@@ -27,12 +27,25 @@ class MovementTest extends TestCase
             ->assertJsonPath('data.movement.quantity', -3)
             ->assertJsonPath('data.movement.unit_price', 4000)
             ->assertJsonPath('data.movement.unit_cost', 2800);
-        $this->move($sku, ['type' => 'internal_use', 'quantity' => 1])->assertJsonPath('data.product.stock', 6);
         $this->move($sku, ['type' => 'adjustment', 'quantity' => 4])
-            ->assertJsonPath('data.movement.quantity', -2)
+            ->assertJsonPath('data.movement.quantity', -3)
             ->assertJsonPath('data.product.stock', 4);
 
         $this->assertSame(4, InventoryMovement::query()->sum('quantity'));
+    }
+
+    public function test_only_supplies_have_internal_use(): void
+    {
+        $this->actAsAdmin();
+        $gel = $this->createProduct(['name' => 'Gel', 'type' => 'supply', 'initial_stock' => 3]);
+        $soda = $this->createProduct(['initial_stock' => 3]);
+
+        $this->move($gel, ['type' => 'internal_use', 'quantity' => 1])
+            ->assertCreated()
+            ->assertJsonPath('data.movement.unit_price', null)
+            ->assertJsonPath('data.product.stock', 2);
+        $this->move($soda, ['type' => 'internal_use', 'quantity' => 1])->assertJsonValidationErrors('type');
+        $this->getJson("/api/admin/inventory/products/{$soda}")->assertJsonPath('data.stock', 3);
     }
 
     public function test_a_sale_keeps_its_price_after_the_price_changes(): void
