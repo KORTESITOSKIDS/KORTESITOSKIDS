@@ -1,15 +1,18 @@
 <script setup>
-import { PhArrowLeft, PhArrowsDownUp, PhPencilSimple } from '@phosphor-icons/vue'
+import { PhArrowsDownUp, PhPencilSimple } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
-import MovementList from '@/components/admin/inventory/MovementList.vue'
+import InventoryBack from '@/components/admin/inventory/InventoryBack.vue'
+import MovementHistory from '@/components/admin/inventory/MovementHistory.vue'
 import MovementSheet from '@/components/admin/inventory/MovementSheet.vue'
 import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
-import ProductSummary from '@/components/admin/inventory/ProductSummary.vue'
+import StatTile from '@/components/admin/inventory/StatTile.vue'
+import StockTag from '@/components/admin/inventory/StockTag.vue'
+import TypeTag from '@/components/admin/inventory/TypeTag.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 import { useToast } from '@/composables/useToast'
+import { formatCOP } from '@/lib/format'
 import { useInventoryStore } from '@/stores/inventory'
 
 const props = defineProps({ sku: { type: String, required: true } })
@@ -37,25 +40,29 @@ watch(error, (message) => {
 
 <template>
   <div class="space-y-6">
-    <RouterLink :to="{ name: 'admin-inventory' }" class="inline-flex min-h-12 items-center gap-2 font-medium text-primary-hover">
-      <PhArrowLeft :size="20" aria-hidden="true" /> Inventario
-    </RouterLink>
+    <InventoryBack />
 
     <template v-if="product">
-      <PageTitle :title="product.name">
+      <PageTitle :title="product.name" :subtitle="`${product.sku} · ${product.category?.name}`">
         <div class="flex flex-wrap gap-2">
-          <AppButton variant="secondary" @click="editing = true"><PhPencilSimple :size="20" aria-hidden="true" /> Editar</AppButton>
+          <AppButton variant="outline" @click="editing = true"><PhPencilSimple :size="20" aria-hidden="true" /> Editar</AppButton>
           <AppButton :disabled="!product.active" class="disabled:opacity-60" @click="moving = true">
             <PhArrowsDownUp :size="20" aria-hidden="true" /> Registrar movimiento
           </AppButton>
         </div>
       </PageTitle>
       <p v-if="!product.active" class="text-ink-soft">Este producto está retirado. Actívalo desde «Editar» para registrar movimientos.</p>
-      <ProductSummary :product="product" />
-      <MovementList :key="product.sku" :sku="product.sku" />
+      <div class="flex flex-wrap gap-2"><TypeTag :type="product.type" /><StockTag :product="product" /></div>
+      <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile :tone="product.low ? 'error' : 'soft'" label="Disponible" :value="product.stock" :note="product.low ? 'Toca comprar más' : 'Unidades en el local'" />
+        <StatTile label="Cantidad mínima" :value="product.min_stock" note="Por debajo sale el aviso" />
+        <StatTile label="Precio de compra" :value="formatCOP(product.purchase_price)" note="El de la última compra" />
+        <StatTile label="Precio de venta" :value="product.sale_price ? formatCOP(product.sale_price) : '—'" :note="product.sale_price ? `Ganancia por unidad: ${formatCOP(product.sale_price - product.purchase_price)}` : 'Insumo: no se vende'" />
+      </dl>
+      <MovementHistory :key="product.sku" :sku="product.sku" />
 
       <ProductSheet v-model:open="editing" :product="product" />
-      <MovementSheet v-model:open="moving" :product="product" />
+      <MovementSheet v-model:open="moving" :sku="product.sku" />
     </template>
 
     <div v-else-if="loading || !checked" role="status" class="space-y-3">

@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
     products: '/admin/inventory/products',
     lowStock: '/admin/inventory/products/low-stock',
     product: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}`,
+    history: '/admin/inventory/movements',
     movements: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}/movements`,
     reversal: (id) => `/admin/inventory/movements/${encodeURIComponent(id)}/reversal`,
     report: '/admin/inventory/report',

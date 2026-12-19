@@ -93,10 +93,18 @@ export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seco
 export const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`
 
 const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+const dayMonth = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short' })
+const monthName = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
 const monthYear = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' })
 
 // "2026-12-10" -> "10 de dic de 2026"
 export const formatDateShort = (iso) => shortDate.format(calendarDate(iso)).replaceAll('.', '')
+
+// "2026-12-10" -> "10 dic", with the year when it is not the current one
+export function formatDayMonth(iso) {
+  const day = dayMonth.format(calendarDate(iso)).replace(' de ', ' ').replaceAll('.', '')
+  return Number(iso.slice(0, 4)) === currentYear() ? day : `${day} ${iso.slice(0, 4)}`
+}
 
 // "2026-12"
 export const currentMonth = () => todayISO().slice(0, 7)
@@ -109,3 +117,6 @@ export function shiftMonth(month, offset) {
 
 // "2026-12" -> "diciembre de 2026"
 export const formatMonth = (month) => monthYear.format(calendarDate(`${month}-01`))
+
+// "2026-12" -> "diciembre"
+export const formatMonthName = (month) => monthName.format(calendarDate(`${month}-01`))

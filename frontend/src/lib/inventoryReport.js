@@ -1,0 +1,61 @@
+// Rows of the monthly report (RQ-18), for the screen and for the spreadsheet.
+import { formatDayMonth, formatMonth } from '@/lib/dateTime'
+import { formatCOP } from '@/lib/format'
+
+export const SALES_COLUMNS = [
+  { key: 'units', label: 'Unidades' },
+  { key: 'price', label: 'Precio de venta' },
+  { key: 'total', label: 'Total vendido' },
+  { key: 'cost', label: 'Costo' },
+  { key: 'profit', label: 'Ganancia', strong: true, success: true },
+]
+
+export const CONSUMPTION_COLUMNS = [
+  { key: 'units', label: 'Unidades usadas' },
+  { key: 'unitCost', label: 'Costo por unidad' },
+  { key: 'cost', label: 'Costo total', strong: true },
+]
+
+const money = (value) => ({ text: formatCOP(value), negative: value < 0 })
+
+function priceCell(price) {
+  if (!price) return { text: '—' }
+  if (!price.since) return { text: formatCOP(price.last) }
+  const change = price.first === price.last ? formatCOP(price.last) : `${formatCOP(price.first)} → ${formatCOP(price.last)}`
+  return { text: change, note: `desde el ${formatDayMonth(price.since)}` }
+}
+
+// The cost of a supply may change during the month: then the average is shown.
+function unitCostCell({ units, cost }) {
+  const exact = cost % units === 0
+  return { text: formatCOP(Math.round(cost / units)), note: exact ? '' : 'promedio' }
+}
+
+export const salesRows = (report) => report.sales.map((row) => ({
+  sku: row.sku,
+  name: row.name,
+  cells: { units: { text: row.units }, price: priceCell(row.price), total: money(row.total), cost: money(row.cost), profit: money(row.profit) },
+}))
+
+export const consumptionRows = (report) => report.consumption.map((row) => ({
+  sku: row.sku,
+  name: row.name,
+  hint: row.type === 'sale' ? 'Producto de venta usado en el local' : '',
+  cells: { units: { text: row.units }, unitCost: unitCostCell(row), cost: money(row.cost) },
+}))
+
+export function reportSheet({ month, sales, consumption, totals }) {
+  return [
+    ['Reporte de inventario', formatMonth(month)],
+    [],
+    ['Ventas y ganancia por producto'],
+    ['SKU', 'Producto', 'Unidades', 'Precio de venta', 'Total vendido', 'Costo', 'Ganancia'],
+    ...sales.map((row) => [row.sku, row.name, row.units, row.price?.last, row.total, row.cost, row.profit]),
+    ['Total del mes', '', totals.units_sold, '', totals.total_sold, totals.cost_sold, totals.profit],
+    [],
+    ['Insumos consumidos'],
+    ['SKU', 'Producto', 'Unidades usadas', 'Costo total'],
+    ...consumption.map((row) => [row.sku, row.name, row.units, row.cost]),
+    ['Total del mes', '', totals.units_consumed, totals.consumption_cost],
+  ]
+}

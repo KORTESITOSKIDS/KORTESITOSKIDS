@@ -1,14 +1,21 @@
 // Labels and small helpers of the inventory (RQ-18).
 export const PRODUCT_TYPES = [
-  { value: 'sale', label: 'De venta', hint: 'Papitas, gaseosas…' },
-  { value: 'supply', label: 'Insumo del local', hint: 'Champú, gel…' },
+  { value: 'sale', label: 'De venta', short: 'Venta', hint: 'Papitas, gaseosas, accesorios' },
+  { value: 'supply', label: 'Insumo del local', short: 'Insumo', hint: 'Champú, gel, talco' },
+]
+
+// What the admin picks first; "out" is then a sale or an internal use.
+export const MOVEMENT_KINDS = [
+  { value: 'entry', label: 'Entrada', hint: 'Compra' },
+  { value: 'out', label: 'Salida', hint: 'Venta o uso interno' },
+  { value: 'adjustment', label: 'Ajuste', hint: 'Corregir el conteo' },
 ]
 
 export const MOVEMENT_TYPES = [
-  { value: 'entry', label: 'Entrada', hint: 'Compra a un proveedor', reason: 'Compra a proveedor' },
-  { value: 'sale', label: 'Venta', hint: 'Se vendió a un cliente', reason: 'Venta en recepción', saleOnly: true },
-  { value: 'internal_use', label: 'Uso interno', hint: 'Se usó en el local', reason: 'Uso en el local' },
-  { value: 'adjustment', label: 'Ajuste', hint: 'El conteo no coincide', reason: 'Conteo de inventario' },
+  { value: 'entry', label: 'Entrada · Compra', short: 'Compra', example: 'Ej.: compra al distribuidor' },
+  { value: 'sale', label: 'Salida · Venta', short: 'Venta', example: 'Ej.: venta en caja' },
+  { value: 'internal_use', label: 'Salida · Uso interno', short: 'Uso interno', example: 'Ej.: se terminó el frasco del lavacabezas' },
+  { value: 'adjustment', label: 'Ajuste', short: 'Ajuste', example: 'Ej.: conteo físico, faltaban 3' },
 ]
 
 export const INVENTORY_FIELD_NAMES = {
@@ -23,11 +30,12 @@ export const INVENTORY_FIELD_NAMES = {
   unit_cost: 'el costo por unidad',
   reason: 'el motivo',
   moved_on: 'la fecha',
+  product: 'el producto',
 }
 
-export const productTypeLabel = (type) => PRODUCT_TYPES.find((item) => item.value === type)?.label ?? type
+export const productTypeLabel = (type) => PRODUCT_TYPES.find((item) => item.value === type)?.short ?? type
 
-export const movementLabel = (type) => MOVEMENT_TYPES.find((item) => item.value === type)?.label ?? type
+export const movementType = (type) => MOVEMENT_TYPES.find((item) => item.value === type) ?? {}
 
 // 1 -> "1 unidad", 3 -> "3 unidades"
 export const formatUnits = (units) => `${units} ${Math.abs(units) === 1 ? 'unidad' : 'unidades'}`

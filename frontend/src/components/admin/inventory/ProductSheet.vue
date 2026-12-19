@@ -54,9 +54,9 @@ function discard() {
         </div>
       </div>
       <div v-else class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <AppButton variant="secondary" :disabled="busy" class="disabled:opacity-60" @click="dirty ? (confirmingDiscard = true) : (open = false)">Cancelar</AppButton>
+        <AppButton variant="outline" :disabled="busy" class="disabled:opacity-60" @click="dirty ? (confirmingDiscard = true) : (open = false)">Cancelar</AppButton>
         <AppButton type="submit" :form="formId" :disabled="busy" class="disabled:opacity-60">
-          {{ busy ? 'Guardando…' : product ? 'Guardar cambios' : 'Crear producto' }}
+          {{ busy ? 'Guardando…' : product ? 'Guardar cambios' : 'Guardar producto' }}
         </AppButton>
       </div>
     </template>

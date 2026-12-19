@@ -16,9 +16,9 @@ onMounted(load)
 <template>
   <div class="space-y-6">
     <PageTitle title="Resumen" subtitle="Servicios realizados por el equipo." />
+    <SummaryTiles v-if="summary" :summary="summary" />
     <LowStockAlert />
     <template v-if="summary">
-      <SummaryTiles :summary="summary" />
       <TodayServices :services="summary.servicesToday" :workers="summary.workers" />
       <WorkerCounts :workers="summary.workers" />
     </template>

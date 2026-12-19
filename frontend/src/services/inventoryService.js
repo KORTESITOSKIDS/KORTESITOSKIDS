@@ -32,6 +32,10 @@ export async function listMovements(sku, page) {
   return apiClient.get(inventory.movements(sku), { params: { page } })
 }
 
+export async function listHistory(page) {
+  return apiClient.get(inventory.history, { params: { page } })
+}
+
 export async function registerMovement(sku, payload) {
   return apiClient.post(inventory.movements(sku), payload)
 }

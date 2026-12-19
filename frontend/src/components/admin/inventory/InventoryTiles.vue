@@ -1,0 +1,37 @@
+<script setup>
+import { storeToRefs } from 'pinia'
+import { computed, watch } from 'vue'
+import StatTile from '@/components/admin/inventory/StatTile.vue'
+import { useToast } from '@/composables/useToast'
+import { currentMonth, formatMonthName } from '@/lib/dateTime'
+import { formatCOP } from '@/lib/format'
+import { formatUnits } from '@/lib/inventory'
+import { useInventoryStore } from '@/stores/inventory'
+
+const store = useInventoryStore()
+const { products, productsReady, productsError, reports, reportError } = storeToRefs(store)
+const toast = useToast()
+const month = currentMonth()
+const report = computed(() => reports.value[month] ?? null)
+const sale = computed(() => products.value.filter(({ type }) => type === 'sale').length)
+const low = computed(() => products.value.filter((product) => product.low).length)
+
+// null keeps the tile loading; a dash means its data did not load.
+const count = (value) => (productsReady.value ? value : productsError.value ? '—' : null)
+const money = (key) => (report.value ? formatCOP(report.value.totals[key]) : reportError.value ? '—' : null)
+
+// Every movement empties the reports, so the month is asked again.
+watch(report, (value) => value || void store.loadReport(month), { immediate: true })
+watch(reportError, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.loadReport(month, true) } })
+})
+</script>
+
+<template>
+  <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <StatTile tone="soft" label="Productos registrados" :value="count(products.length)" :note="productsReady ? `${sale} de venta · ${products.length - sale} insumos` : ''" />
+    <StatTile tone="error" label="Por reponer" :value="count(low)" note="Debajo de la cantidad mínima" />
+    <StatTile tone="yellow" :label="`Vendido en ${formatMonthName(month)}`" :value="money('total_sold')" :note="report ? formatUnits(report.totals.units_sold) : ''" />
+    <StatTile tone="aqua" label="Ganancia del mes" :value="money('profit')" note="Venta menos precio de compra" />
+  </dl>
+</template>

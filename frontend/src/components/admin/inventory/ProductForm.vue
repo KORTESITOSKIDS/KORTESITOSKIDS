@@ -1,10 +1,14 @@
 <script setup>
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import OptionCards from '@/components/admin/inventory/OptionCards.vue'
+import DropdownField from '@/components/ui/forms/DropdownField.vue'
+import PriceField from '@/components/ui/forms/PriceField.vue'
 import TextField from '@/components/ui/forms/TextField.vue'
 import ToggleSwitch from '@/components/ui/forms/ToggleSwitch.vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
+import { formatCOP } from '@/lib/format'
 import { errorSummary } from '@/lib/formErrors'
 import { INVENTORY_FIELD_NAMES, PRODUCT_TYPES, WHOLE_NUMBER_INPUT, firstErrors, isWholeNumber, toWholeNumber } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
@@ -26,19 +30,20 @@ const newCategory = ref(null)
 const addingCategory = ref(false)
 const newCategoryError = ref('')
 
-const text = (value) => (value === null || value === undefined ? '' : String(value))
 const initial = {
   name: props.product?.name ?? '',
   type: props.product?.type ?? 'sale',
   category: props.product?.category?.slug ?? '',
-  purchasePrice: text(props.product?.purchase_price),
-  salePrice: text(props.product?.sale_price),
-  minStock: text(props.product?.min_stock ?? 0),
+  purchasePrice: props.product?.purchase_price ?? null,
+  salePrice: props.product?.sale_price ?? null,
+  minStock: String(props.product?.min_stock ?? 0),
   initialStock: '0',
   active: props.product?.active ?? true,
 }
 const fields = reactive({ ...initial })
 const isSale = computed(() => fields.type === 'sale')
+const categoryOptions = computed(() => categories.value.map(({ slug, name }) => ({ value: slug, label: name })))
+const margin = computed(() => (isSale.value && fields.salePrice && fields.purchasePrice !== null ? fields.salePrice - fields.purchasePrice : null))
 
 watch(fields, () => {
   dirty.value = Object.keys(initial).some((key) => fields[key] !== initial[key])
@@ -48,8 +53,8 @@ function localErrors() {
   const found = {}
   if (!fields.name.trim()) found.name = 'Escribe el nombre del producto.'
   if (!fields.category) found.category = 'Elige la categoría del producto.'
-  if (!isWholeNumber(fields.purchasePrice)) found.purchase_price = 'Escribe el precio de compra en pesos, sin puntos ni comas.'
-  if (isSale.value && !(toWholeNumber(fields.salePrice) > 0)) found.sale_price = 'Escribe el precio de venta en pesos, mayor que cero.'
+  if (fields.purchasePrice === null) found.purchase_price = 'Escribe el precio de compra en pesos enteros.'
+  if (isSale.value && !fields.salePrice) found.sale_price = 'Escribe el precio de venta en pesos, mayor que cero.'
   if (!isWholeNumber(fields.minStock)) found.min_stock = 'Escribe la cantidad mínima en unidades enteras.'
   if (!props.product && fields.initialStock.trim() && !isWholeNumber(fields.initialStock)) found.initial_stock = 'La cantidad inicial va en unidades enteras.'
   return found
@@ -68,13 +73,14 @@ async function submit() {
   if (Object.keys(found).length) return report(found)
 
   busy.value = true
+  let failed = null
   try {
     const { product, message } = await store.saveProduct(props.product?.sku ?? null, {
       name: fields.name.trim(),
       type: fields.type,
       category: fields.category,
-      purchase_price: toWholeNumber(fields.purchasePrice),
-      sale_price: isSale.value ? toWholeNumber(fields.salePrice) : null,
+      purchase_price: fields.purchasePrice,
+      sale_price: isSale.value ? fields.salePrice : null,
       min_stock: toWholeNumber(fields.minStock),
       active: fields.active,
       ...(props.product ? {} : { initial_stock: toWholeNumber(fields.initialStock) ?? 0 }),
@@ -83,14 +89,15 @@ async function submit() {
     dirty.value = false
     emit('saved', product)
   } catch (error) {
-    if (error.fields) await report(firstErrors(error.fields), error.message)
-    else toast.error(error.message)
+    failed = error
   } finally {
     busy.value = false
   }
+
+  if (failed?.fields) await report(firstErrors(failed.fields), failed.message)
+  else if (failed) toast.error(failed.message)
 }
 
-// A category created here is selected right away, without leaving the form.
 async function failCategory(message) {
   newCategoryError.value = message
   toast.error(message)
@@ -98,6 +105,7 @@ async function failCategory(message) {
   document.getElementById('product-new-category')?.focus()
 }
 
+// A category created here is selected right away, without leaving the form.
 async function addCategory() {
   if (addingCategory.value) return
   const name = newCategory.value?.trim()
@@ -117,58 +125,39 @@ async function addCategory() {
   }
 }
 
-const numberAttrs = WHOLE_NUMBER_INPUT
-
 onMounted(() => store.loadCategories())
 </script>
 
 <template>
-  <form :id="formId" ref="formElement" class="space-y-4 pt-2" novalidate @submit.prevent="submit">
-    <fieldset :disabled="busy" class="grid min-w-0 gap-4 md:grid-cols-2">
-      <TextField id="product-name" v-model="fields.name" class="md:col-span-2" label="Nombre" placeholder="Ej. Gaseosa 400 ml" :error="errors.name" maxlength="100" required />
+  <form :id="formId" ref="formElement" novalidate @submit.prevent="submit">
+    <p class="text-sm text-ink-soft">Primero elige si se vende al cliente o si se usa en el local.</p>
+    <fieldset :disabled="busy" class="mt-4 min-w-0 space-y-4">
+      <OptionCards v-model="fields.type" name="product-type" legend="Tipo de producto" :options="PRODUCT_TYPES" :error="errors.type" />
 
-      <fieldset class="md:col-span-2">
-        <legend class="field-label">Tipo</legend>
-        <div class="grid gap-2 sm:grid-cols-2">
-          <label
-            v-for="option in PRODUCT_TYPES"
-            :key="option.value"
-            class="flex min-h-14 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2 has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-3 has-focus-visible:outline-ink"
-            :class="errors.type ? 'border-error' : 'border-field-border'"
-          >
-            <input v-model="fields.type" type="radio" name="product-type" :value="option.value" class="size-5 accent-primary" />
-            <span>
-              <span class="block font-medium">{{ option.label }}</span>
-              <span class="block text-sm text-ink-soft">{{ option.hint }}</span>
-            </span>
-          </label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <TextField id="product-name" v-model="fields.name" label="Nombre" placeholder="Ej.: Gaseosa 400 ml" :error="errors.name" maxlength="100" required />
+        <div>
+          <DropdownField
+            id="product-category"
+            v-model="fields.category"
+            label="Categoría"
+            :placeholder="categoriesLoading && !categories.length ? 'Cargando categorías…' : 'Elige una categoría'"
+            :options="categoryOptions"
+            :error="errors.category"
+            :disabled="busy"
+          />
+          <button v-if="newCategory === null" type="button" class="inline-flex min-h-12 items-center font-medium text-primary-hover" @click="newCategory = ''">+ Nueva categoría</button>
         </div>
-      </fieldset>
-
-      <div class="md:col-span-2">
-        <label for="product-category" class="field-label">Categoría</label>
-        <select
-          id="product-category"
-          v-model="fields.category"
-          class="field min-h-13"
-          :class="errors.category ? 'border-error' : 'focus:border-primary'"
-          :aria-invalid="errors.category ? 'true' : undefined"
-          :aria-describedby="errors.category ? 'product-category-error' : undefined"
-        >
-          <option value="" disabled>{{ categoriesLoading && !categories.length ? 'Cargando categorías…' : 'Elige una categoría' }}</option>
-          <option v-for="category in categories" :key="category.slug" :value="category.slug">{{ category.name }}</option>
-        </select>
-        <span v-if="errors.category" id="product-category-error" class="sr-only">{{ errors.category }}</span>
-        <div v-if="newCategory !== null" class="mt-2 flex gap-2">
+        <div v-if="newCategory !== null" class="flex gap-2 sm:col-span-2">
           <input
             id="product-new-category"
             v-model="newCategory"
             aria-label="Nombre de la nueva categoría"
-            class="field min-h-12 flex-1"
+            class="field min-h-12 min-w-0 flex-1"
             :class="newCategoryError ? 'border-error' : 'focus:border-primary'"
             :aria-invalid="newCategoryError ? 'true' : undefined"
             :aria-describedby="newCategoryError ? 'product-new-category-error' : undefined"
-            placeholder="Ej. Bebidas"
+            placeholder="Nueva categoría, ej.: Bebidas"
             maxlength="50"
             @keydown.enter.prevent="addCategory"
           />
@@ -177,22 +166,31 @@ onMounted(() => store.loadCategories())
             {{ addingCategory ? 'Creando…' : 'Agregar' }}
           </button>
         </div>
-        <button v-else type="button" class="mt-1 inline-flex min-h-12 items-center font-medium text-primary-hover" @click="newCategory = ''">
-          + Nueva categoría
-        </button>
+        <PriceField id="product-purchase-price" v-model="fields.purchasePrice" label="Precio de compra" placeholder="Ej.: $ 1.800" :error="errors.purchase_price" required />
+        <PriceField v-if="isSale" id="product-sale-price" v-model="fields.salePrice" label="Precio de venta" placeholder="Ej.: $ 3.500" :error="errors.sale_price" required />
       </div>
 
-      <TextField id="product-purchase-price" v-model="fields.purchasePrice" v-bind="numberAttrs" label="Precio de compra (por unidad)" placeholder="Ej. 2500" :error="errors.purchase_price" required />
-      <TextField v-if="isSale" id="product-sale-price" v-model="fields.salePrice" v-bind="numberAttrs" label="Precio de venta (por unidad)" placeholder="Ej. 4000" :error="errors.sale_price" required />
-      <TextField id="product-min-stock" v-model="fields.minStock" v-bind="numberAttrs" label="Cantidad mínima" :error="errors.min_stock" required />
-      <TextField v-if="!product" id="product-initial-stock" v-model="fields.initialStock" v-bind="numberAttrs" label="Cantidad disponible hoy" :error="errors.initial_stock" />
-      <p v-else class="self-end rounded-sm bg-primary-soft px-3 py-2 text-sm">
-        La cantidad disponible ({{ product.stock }}) solo cambia registrando movimientos.
+      <p v-if="margin !== null" class="text-sm font-medium" :class="margin > 0 ? 'text-success' : 'text-ink'">
+        {{ margin > 0 ? `Ganas ${formatCOP(margin)} por unidad.` : 'Con estos precios no hay ganancia.' }} Si cambias el precio, las ventas anteriores conservan el suyo.
+      </p>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <TextField v-if="!product" id="product-initial-stock" v-model="fields.initialStock" v-bind="WHOLE_NUMBER_INPUT" label="Cantidad disponible" :error="errors.initial_stock" />
+        <div v-else>
+          <p class="field-label">Cantidad disponible</p>
+          <p class="flex min-h-13 items-center font-semibold">{{ product.stock }}</p>
+        </div>
+        <TextField id="product-min-stock" v-model="fields.minStock" v-bind="WHOLE_NUMBER_INPUT" label="Cantidad mínima" :error="errors.min_stock" required />
+      </div>
+      <p class="text-sm text-ink-soft">
+        {{ product ? 'La cantidad disponible solo cambia con movimientos.' : 'La cantidad inicial queda como primera entrada. Después solo cambia con movimientos.' }}
+        Si baja de la mínima, sale un aviso en el resumen.
       </p>
 
       <ToggleSwitch
+        v-if="product"
         v-model="fields.active"
-        class="rounded-sm border border-border bg-bg px-3 py-2 md:col-span-2"
+        class="rounded-sm border border-border bg-bg px-3 py-2"
         label="Producto activo"
         :description="fields.active ? 'Recibe movimientos y aparece en los avisos.' : 'Retirado: conserva su historial, pero no recibe movimientos.'"
         tone="primary"

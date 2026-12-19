@@ -1,33 +1,44 @@
 <script setup>
-import { PhChartBar, PhPlus, PhTag } from '@phosphor-icons/vue'
+import { PhArrowsDownUp, PhChartBar, PhPlus } from '@phosphor-icons/vue'
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import InventoryTiles from '@/components/admin/inventory/InventoryTiles.vue'
+import LowStockBanner from '@/components/admin/inventory/LowStockBanner.vue'
+import MovementSheet from '@/components/admin/inventory/MovementSheet.vue'
 import ProductCategoriesSheet from '@/components/admin/inventory/ProductCategoriesSheet.vue'
-import ProductList from '@/components/admin/inventory/ProductList.vue'
 import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
+import ProductTable from '@/components/admin/inventory/ProductTable.vue'
+import RecentMovements from '@/components/admin/inventory/RecentMovements.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 
-const router = useRouter()
 const creating = ref(false)
 const managingCategories = ref(false)
+const moving = ref(false)
+const movement = ref({ kind: 'out', sku: '' })
 
-const openProduct = (product) => router.push({ name: 'admin-inventory-product', params: { sku: product.sku } })
+function openMovement(kind, sku = '') {
+  movement.value = { kind, sku }
+  moving.value = true
+}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <PageTitle title="Inventario" subtitle="Cuántos productos hay, cuánto se vende y cuándo comprar más.">
+  <div class="space-y-5">
+    <PageTitle title="Inventario" subtitle="Cuántos productos hay, cuánto se vende y cuándo hay que comprar más.">
       <div class="flex flex-wrap gap-2">
-        <AppButton variant="secondary" @click="managingCategories = true"><PhTag :size="20" aria-hidden="true" /> Categorías</AppButton>
-        <AppButton variant="secondary" :to="{ name: 'admin-inventory-report' }"><PhChartBar :size="20" aria-hidden="true" /> Reporte</AppButton>
-        <AppButton @click="creating = true"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nuevo producto</AppButton>
+        <AppButton variant="outline" :to="{ name: 'admin-inventory-report' }"><PhChartBar :size="20" aria-hidden="true" /> Reporte mensual</AppButton>
+        <AppButton variant="outline" @click="creating = true"><PhPlus :size="20" aria-hidden="true" /> Nuevo producto</AppButton>
+        <AppButton @click="openMovement('out')"><PhArrowsDownUp :size="20" aria-hidden="true" /> Registrar movimiento</AppButton>
       </div>
     </PageTitle>
 
-    <ProductList />
+    <InventoryTiles />
+    <LowStockBanner @purchase="openMovement('entry', $event)" />
+    <ProductTable @manage-categories="managingCategories = true" />
+    <RecentMovements />
 
-    <ProductSheet v-model:open="creating" @saved="openProduct" />
+    <ProductSheet v-model:open="creating" />
+    <MovementSheet v-model:open="moving" :kind="movement.kind" :sku="movement.sku" />
     <ProductCategoriesSheet v-model:open="managingCategories" />
   </div>
 </template>

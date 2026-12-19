@@ -25,11 +25,15 @@ export const useInventoryStore = defineStore('inventory', () => {
   const products = ref([])
   const productsLoading = ref(false)
   const productsError = ref('')
-  let productsLoaded = false
+  const productsReady = ref(false)
 
   const movements = ref({})
   const movementsLoading = ref(false)
   const movementsError = ref('')
+
+  const history = ref(null)
+  const historyLoading = ref(false)
+  const historyError = ref('')
 
   const reports = ref({})
   const reportLoading = ref(false)
@@ -63,11 +67,11 @@ export const useInventoryStore = defineStore('inventory', () => {
   }
 
   async function loadProducts(force = false) {
-    if (productsLoaded && !force) return
+    if (productsReady.value && !force) return
     await once('products', () => track(productsLoading, productsError, async () => {
       const { data } = await inventoryService.listProducts()
       products.value = data
-      productsLoaded = true
+      productsReady.value = true
     }))
   }
 
@@ -108,8 +112,8 @@ export const useInventoryStore = defineStore('inventory', () => {
   async function saveCategory(slug, name) {
     const { data, message } = await inventoryService.saveCategory(slug, name)
     keepCategory(data)
-    // Product rows show the category name, so a rename refreshes them on the next visit.
-    if (slug) productsLoaded = false
+    // Product rows show the category name.
+    if (slug) void loadProducts(true)
     return { category: data, message }
   }
 
@@ -119,6 +123,7 @@ export const useInventoryStore = defineStore('inventory', () => {
     // Product counts per category and report names follow the saved product.
     void loadCategories(true)
     reports.value = {}
+    if (!sku) void loadHistory(1)
     return { product: data, message }
   }
 
@@ -129,11 +134,19 @@ export const useInventoryStore = defineStore('inventory', () => {
     }))
   }
 
+  // Movements of every product, newest day first.
+  async function loadHistory(page = 1) {
+    await once(`history:${page}`, () => track(historyLoading, historyError, async () => {
+      const { data, meta } = await inventoryService.listHistory(page)
+      history.value = { items: data, meta }
+    }))
+  }
+
   // A new or reversed movement changes stock, history and reports: refresh what depends on it.
   async function afterMovement(sku, { data, message }) {
     keepProduct(data.product)
     reports.value = {}
-    await loadMovements(sku, 1)
+    await Promise.all([loadHistory(1), movements.value[sku] && loadMovements(sku, 1)])
     return { ...data, message }
   }
 
@@ -163,11 +176,12 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   return {
     categories, categoriesLoading, categoriesError,
-    products, productsLoading, productsError,
+    products, productsReady, productsLoading, productsError,
     movements, movementsLoading, movementsError,
+    history, historyLoading, historyError,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
     loadCategories, loadProducts, loadProduct, saveCategory, saveProduct,
-    loadMovements, registerMovement, reverseMovement, loadReport, loadLowStock,
+    loadMovements, loadHistory, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

@@ -6,13 +6,10 @@ import TextField from '@/components/ui/forms/TextField.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { useToast } from '@/composables/useToast'
 import { formatDateShort } from '@/lib/dateTime'
-import { formatUnits, movementLabel } from '@/lib/inventory'
+import { formatUnits, movementType } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
-const props = defineProps({
-  sku: { type: String, required: true },
-  movement: { type: Object, default: null },
-})
+const props = defineProps({ movement: { type: Object, default: null } })
 const open = defineModel('open', { type: Boolean, default: false })
 const store = useInventoryStore()
 const toast = useToast()
@@ -38,16 +35,19 @@ async function confirm() {
   if (!reason.value.trim()) return fail('Escribe por qué anulas el movimiento.')
 
   busy.value = true
+  let failed = null
   try {
-    const { message } = await store.reverseMovement(props.sku, props.movement.id, reason.value.trim())
+    const { message } = await store.reverseMovement(props.movement.product.sku, props.movement.id, reason.value.trim())
     toast.success(message)
     open.value = false
   } catch (cause) {
-    if (cause.fields?.reason) await fail(cause.message)
-    else toast.error(cause.message)
+    failed = cause
   } finally {
     busy.value = false
   }
+
+  if (failed?.fields?.reason) await fail(failed.message)
+  else if (failed) toast.error(failed.message)
 }
 </script>
 
@@ -55,7 +55,7 @@ async function confirm() {
   <BottomSheet v-model:open="open" title="Anular movimiento" :icon="PhArrowCounterClockwise" :dismissible="!busy">
     <form v-if="movement" id="reverse-form" class="space-y-4" novalidate @submit.prevent="confirm">
       <p class="text-center text-ink-soft">
-        {{ movementLabel(movement.type) }} de {{ formatUnits(Math.abs(movement.quantity)) }} del {{ formatDateShort(movement.moved_on) }}.
+        {{ movementType(movement.type).label }} · {{ movement.product.name }} · {{ formatUnits(Math.abs(movement.quantity)) }} · {{ formatDateShort(movement.moved_on) }}.
         Se registrará el movimiento contrario y el reporte dejará de contarlo. El historial lo conserva.
       </p>
       <TextField id="reverse-reason" v-model="reason" label="Motivo de la anulación" placeholder="Ej. Se registró por error" maxlength="200" :disabled="busy" :error="error" required />
