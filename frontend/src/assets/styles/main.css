@@ -49,6 +49,77 @@
   }
 }
 
+/* Service ticket: a dashed line and two notches mark the stub (below on mobile, on the right on desktop). */
+@layer components {
+  .ticket {
+    filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-ink) 8%, transparent));
+  }
+  .ticket-paper {
+    --stub: calc(var(--spacing) * 18);
+    --notch: calc(var(--spacing) * 2.75);
+    --notch-a: 0 calc(100% - var(--stub));
+    --notch-b: 100% calc(100% - var(--stub));
+    position: relative;
+    display: grid;
+    grid-template: auto 1fr var(--stub) / auto minmax(0, 1fr) auto;
+    column-gap: calc(var(--spacing) * 3.5);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) 0;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    mask:
+      radial-gradient(circle var(--notch) at var(--notch-a), transparent 97%, #000),
+      radial-gradient(circle var(--notch) at var(--notch-b), transparent 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-paper::before {
+    content: '';
+    position: absolute;
+    inset: auto calc(var(--spacing) * 4) var(--stub);
+    border-top: 2px dashed var(--color-border);
+  }
+  @media (width >= 64rem) {
+    .ticket-paper {
+      --stub: calc(var(--spacing) * 68);
+      --notch-a: calc(100% - var(--stub)) 0;
+      --notch-b: calc(100% - var(--stub)) 100%;
+      grid-template: auto auto / minmax(0, 1fr) calc(var(--stub) - var(--spacing) * 14);
+      align-content: center;
+      gap: calc(var(--spacing) * 3) calc(var(--spacing) * 14);
+      min-height: calc(var(--spacing) * 38);
+      padding: calc(var(--spacing) * 4) calc(var(--spacing) * 7) calc(var(--spacing) * 4) calc(var(--spacing) * 62);
+    }
+    .ticket-paper::before {
+      inset: calc(var(--spacing) * 4) var(--stub) calc(var(--spacing) * 4) auto;
+      border-top: 0;
+      border-left: 2px dashed var(--color-border);
+    }
+  }
+
+  /* Service page: the big ticket and its loose stub (fixed at the bottom on mobile). */
+  .ticket-detail,
+  .ticket-stub {
+    --notch: calc(var(--spacing) * 3);
+    --notch-a: 0 100%;
+    --notch-b: 100% 100%;
+    mask:
+      radial-gradient(circle var(--notch) at var(--notch-a), transparent 97%, #000),
+      radial-gradient(circle var(--notch) at var(--notch-b), transparent 97%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-stub {
+    --notch-a: 0 0;
+    --notch-b: 100% 0;
+  }
+  @media (width >= 64rem) {
+    .ticket-detail {
+      --notch: calc(var(--spacing) * 3.5);
+      --notch-a: calc(100% - var(--spacing) * 75) 0;
+      --notch-b: calc(100% - var(--spacing) * 75) 100%;
+    }
+  }
+}
+
 /* Form controls shared by every form (border meets 3:1 contrast). */
 @layer components {
   .field {

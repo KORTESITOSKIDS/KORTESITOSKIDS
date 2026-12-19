@@ -2,7 +2,6 @@
 import { PhCaretLeft, PhCaretRight, PhPencilSimple, PhScissors } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watchPostEffect } from 'vue'
-import ServiceForm from '@/components/admin/services/ServiceForm.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AnimatedList from '@/components/ui/display/AnimatedList.vue'
 import { useToast } from '@/composables/useToast'
@@ -13,7 +12,7 @@ import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
 
 const listOptions = {
-  width: '100%',
+  width: '80%',
   maxHeight: 'none',
   radius: 'var(--radius-sm)',
   accentColor: 'var(--color-primary)',
@@ -45,7 +44,6 @@ const listViewport = useTemplateRef('listViewport')
 const listContent = useTemplateRef('listContent')
 const fadeStart = ref(false)
 const fadeEnd = ref(false)
-const editing = ref(undefined)
 let requestedPage = 1
 
 const categoryById = computed(() => new Map(categories.value.map((category) => [category.id, category])))
@@ -92,20 +90,6 @@ async function loadCategories() {
   }
 }
 
-function edit(service) {
-  const { category_id, duration_min, image_url, ...details } = service
-  editing.value = { ...details, categoryId: category_id, durationMin: duration_min, image: image_url }
-}
-
-function createService() {
-  editing.value = null
-}
-
-function onSaved() {
-  editing.value = undefined
-  void loadPage()
-}
-
 watchPostEffect((onCleanup) => {
   const viewport = listViewport.value
   const content = listContent.value
@@ -135,7 +119,7 @@ onMounted(async () => {
 <template>
   <section class="flex min-h-0 flex-1 flex-col gap-3 lg:gap-4" aria-labelledby="admin-services-list">
     <div class="shrink-0">
-      <slot name="heading" :create-service="createService" />
+      <slot name="heading" />
     </div>
 
     <h2 id="admin-services-list" class="sr-only">Listado de servicios</h2>
@@ -205,14 +189,13 @@ onMounted(async () => {
                   <strong class="text-base font-semibold text-ink">{{ formatCOP(item.price) }}</strong>
                   <span aria-hidden="true"> · </span>{{ formatDuration(item.duration_min) }}
                 </p>
-                <button
-                  type="button"
+                <RouterLink
+                  :to="{ name: 'admin-service-edit', params: { id: item.id } }"
                   class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-3 text-sm font-medium text-primary-hover hover:bg-border"
                   :aria-label="`Editar ${item.name}`"
-                  @click="edit(item)"
                 >
                   <PhPencilSimple :size="20" aria-hidden="true" /> Editar
-                </button>
+                </RouterLink>
               </div>
             </article>
           </template>
@@ -246,14 +229,6 @@ onMounted(async () => {
       </button>
     </nav>
 
-    <ServiceForm
-      v-if="editing !== undefined"
-      :service="editing"
-      :categories="categories"
-      :workers="[]"
-      @close="editing = undefined"
-      @saved="onSaved"
-    />
   </section>
 </template>
 

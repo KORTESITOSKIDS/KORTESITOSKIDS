@@ -11,6 +11,13 @@ const routes = [
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/home/Home.vue') },
       { path: 'services', name: 'services', component: () => import('@/views/public/services/Services.vue') },
+      {
+        path: 'services/:slug',
+        name: 'service',
+        component: () => import('@/views/public/services/Service.vue'),
+        props: true,
+        meta: { bookingBar: true },
+      },
       { path: 'categories/:slug', name: 'category', component: () => import('@/views/public/categories/Category.vue'), props: true },
       { path: 'about', name: 'about', component: () => import('@/views/public/about/About.vue') },
       { path: 'book', name: 'book', component: () => import('@/views/public/booking/Booking.vue') },
@@ -50,10 +57,13 @@ const routes = [
         component: () => import('@/views/admin/services/Services.vue'),
         meta: { fitViewport: true },
       },
+      { path: 'services/new', name: 'admin-service-create', component: () => import('@/views/admin/services/ManageService.vue') },
+      { path: 'services/edit/:id', name: 'admin-service-edit', component: () => import('@/views/admin/services/ManageService.vue'), props: true },
       {
         path: 'categories',
         name: 'admin-categories',
         component: () => import('@/views/admin/categories/Categories.vue'),
+        meta: { fitViewport: true },
         children: [
           { path: 'new', name: 'admin-category-create', component: () => import('@/components/admin/categories/CategorySheet.vue') },
           { path: 'edit/:id', name: 'admin-category-edit', component: () => import('@/components/admin/categories/CategorySheet.vue'), props: true },

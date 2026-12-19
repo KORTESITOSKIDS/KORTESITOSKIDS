@@ -22,6 +22,7 @@ const onBookPage = computed(() => route.path.startsWith('/book'))
     </RouterLink>
 
     <RouterLink
+      v-if="!route.meta.bookingBar"
       to="/book"
       :aria-current="onBookPage ? 'page' : undefined"
       class="glass-liquid relative inline-flex min-h-12 items-center gap-1.5 overflow-hidden rounded-pill border border-surface/90 px-3.5 font-bold text-primary-hover transition-all active:scale-95 lg:hidden"

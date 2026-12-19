@@ -32,7 +32,7 @@ defineProps({
         </span>
         <span class="text-lg font-bold text-ink">{{ formatCOP(service.price) }}</span>
       </div>
-      <AppButton :to="{ path: '/book', query: { service: service.id } }" variant="secondary" block>
+      <AppButton :to="{ path: '/book', query: { service: service.slug } }" variant="secondary" block>
         Reservar
       </AppButton>
     </div>

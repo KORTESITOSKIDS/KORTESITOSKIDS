@@ -1,12 +1,62 @@
 // Services and prices (RQ-04).
-import { notConnected } from '@/services/notConnected'
 import apiClient from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
 export const getServices = async () => []
 export const listServices = async () => []
-export const saveService = () => notConnected()
+
+export async function getPublicServices() {
+  return apiClient.get(API_ENDPOINTS.services.publicList)
+}
 
 export async function listAdminServices(page) {
   return apiClient.get(API_ENDPOINTS.services.adminList, { params: { page } })
+}
+
+export async function listBoardServices() {
+  return apiClient.get(API_ENDPOINTS.services.board)
+}
+
+export async function getAdminService(id) {
+  return apiClient.get(API_ENDPOINTS.services.manage(id))
+}
+
+export async function listServiceWorkers() {
+  return apiClient.get(API_ENDPOINTS.services.workers)
+}
+
+export async function createService(fields, onUploadProgress) {
+  return saveService(null, fields, onUploadProgress)
+}
+
+export async function updateService(id, fields, onUploadProgress) {
+  return saveService(id, fields, onUploadProgress)
+}
+
+async function saveService(id, { image, ...fields }, onUploadProgress) {
+  const path = id ? API_ENDPOINTS.services.manage(id) : API_ENDPOINTS.services.adminList
+  if (!(image instanceof File)) {
+    return id ? apiClient.put(path, fields) : apiClient.post(path, fields)
+  }
+
+  const payload = new FormData()
+  payload.set('name', fields.name)
+  payload.set('description', fields.description ?? '')
+  payload.set('price', String(fields.price))
+  payload.set('duration_min', String(fields.duration_min))
+  payload.set('active', fields.active ? '1' : '0')
+  if (fields.category_id) payload.set('category_id', fields.category_id)
+  if (fields.worker_ids !== undefined) payload.set('worker_ids', JSON.stringify(fields.worker_ids))
+  payload.set('image', image)
+  if (id) payload.set('_method', 'PUT')
+
+  return apiClient.post(path, payload, { onUploadProgress })
+}
+
+export async function updateServiceCategory(id, categoryId, previousCategory, updatedAt) {
+  return apiClient.patch(API_ENDPOINTS.services.category(id), {
+    category_id: categoryId,
+    expected_category_id: previousCategory,
+    expected_updated_at: updatedAt,
+  })
 }
