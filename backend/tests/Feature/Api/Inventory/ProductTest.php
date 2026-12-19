@@ -35,7 +35,7 @@ class ProductTest extends TestCase
         $this->getJson(self::ENDPOINT.'/'.$sku.'/movements')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.type', 'adjustment')
+            ->assertJsonPath('data.0.type', 'entry')
             ->assertJsonPath('data.0.quantity', 12)
             ->assertJsonPath('data.0.reason', 'Cantidad inicial');
     }

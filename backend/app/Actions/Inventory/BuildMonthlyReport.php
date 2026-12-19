@@ -14,6 +14,7 @@ class BuildMonthlyReport
     {
         $start = CarbonImmutable::createFromFormat('!Y-m', $month);
         $range = [$start->toDateString(), $start->endOfMonth()->toDateString()];
+        $prices = $this->prices($range);
 
         $sales = $this->rows(MovementType::Sale, $range)->map(fn ($row) => [
             'sku' => $row->sku,
@@ -22,7 +23,8 @@ class BuildMonthlyReport
             'total' => (int) $row->total,
             'cost' => (int) $row->cost,
             'profit' => (int) $row->total - (int) $row->cost,
-        ]);
+            'price' => $prices->get($row->sku),
+        ])->sortByDesc('profit')->values();
 
         $consumption = $this->rows(MovementType::InternalUse, $range)->map(fn ($row) => [
             'sku' => $row->sku,
@@ -30,17 +32,18 @@ class BuildMonthlyReport
             'type' => $row->type,
             'units' => (int) $row->units,
             'cost' => (int) $row->cost,
-        ]);
+        ])->sortByDesc('cost')->values();
 
         return [
             'month' => $month,
-            'sales' => $sales->values(),
-            'consumption' => $consumption->values(),
+            'sales' => $sales,
+            'consumption' => $consumption,
             'totals' => [
                 'units_sold' => $sales->sum('units'),
                 'total_sold' => $sales->sum('total'),
                 'cost_sold' => $sales->sum('cost'),
                 'profit' => $sales->sum('profit'),
+                'units_consumed' => $consumption->sum('units'),
                 'consumption_cost' => $consumption->sum('cost'),
             ],
         ];
@@ -61,5 +64,34 @@ class BuildMonthlyReport
             ->orderByRaw('LOWER(products.name)')
             ->toBase()
             ->get();
+    }
+
+    // First and last price of the month, and the day of the first sale with the last one.
+    private function prices(array $range): Collection
+    {
+        return InventoryMovement::query()
+            ->join('products', 'products.id', '=', 'inventory_movements.product_id')
+            ->where('inventory_movements.type', MovementType::Sale->value)
+            ->whereBetween('inventory_movements.moved_on', $range)
+            ->whereNull('inventory_movements.reverses_id')
+            ->whereDoesntHave('reversal')
+            ->orderBy('inventory_movements.moved_on')
+            ->orderBy('inventory_movements.created_at')
+            ->orderBy('inventory_movements.id')
+            ->select('products.sku', 'inventory_movements.unit_price', 'inventory_movements.moved_on')
+            ->toBase()
+            ->get()
+            ->groupBy('sku')
+            ->map(function (Collection $sales) {
+                $last = (int) $sales->last()->unit_price;
+                $change = $sales->reverse()->takeWhile(fn ($sale) => (int) $sale->unit_price === $last)->last();
+                $changed = $sales->pluck('unit_price')->unique()->count() > 1;
+
+                return [
+                    'first' => (int) $sales->first()->unit_price,
+                    'last' => $last,
+                    'since' => $changed ? substr($change->moved_on, 0, 10) : null,
+                ];
+            });
     }
 }

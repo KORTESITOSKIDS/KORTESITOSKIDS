@@ -102,6 +102,22 @@ class MovementTest extends TestCase
             ->assertJsonPath('message', 'No se puede anular: solo quedan 1 unidades.');
     }
 
+    public function test_the_full_history_mixes_products_by_day(): void
+    {
+        $this->actAsAdmin();
+        $soda = $this->createProduct();
+        $chips = $this->createProduct(['name' => 'Papitas']);
+        $this->move($soda, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 2500]);
+        $this->move($chips, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 1500, 'moved_on' => '2026-01-15']);
+
+        $this->getJson('/api/admin/inventory/movements')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.product.sku', $soda)
+            ->assertJsonPath('data.1.product.sku', $chips)
+            ->assertJsonPath('meta.total', 2);
+    }
+
     public function test_inactive_products_do_not_receive_movements(): void
     {
         $this->actAsAdmin();

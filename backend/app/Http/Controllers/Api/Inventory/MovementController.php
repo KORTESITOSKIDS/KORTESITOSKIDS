@@ -12,15 +12,28 @@ use App\Http\Resources\ProductResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\InventoryMovement;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MovementController extends Controller
 {
-    public function index(Request $request, Product $product): JsonResponse
+    // The whole inventory, by the day each movement happened.
+    public function index(Request $request): JsonResponse
+    {
+        return $this->page($request, InventoryMovement::query()->latest('moved_on'));
+    }
+
+    // One product, in the order it was registered, so the remaining stock reads in sequence.
+    public function product(Request $request, Product $product): JsonResponse
+    {
+        return $this->page($request, InventoryMovement::query()->whereBelongsTo($product));
+    }
+
+    private function page(Request $request, Builder $query): JsonResponse
     {
         $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
-        $movements = $product->movements()->with('author:id,name')->withExists('reversal')
+        $movements = $query->with('author:id,name')->withExists('reversal')
             ->latest('created_at')->orderByDesc('id')->paginate(20);
 
         return ApiResponse::success(InventoryMovementResource::collection($movements->getCollection()), meta: [

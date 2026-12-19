@@ -63,7 +63,7 @@ class SaveProduct
         return $saved;
     }
 
-    // The starting quantity is an adjustment, so every unit in stock has a row in the history.
+    // The starting quantity is the first entry, so every unit in stock has a row in the history.
     private function registerInitialStock(User $editor, Product $product, int $quantity): void
     {
         $product->stock = $quantity;
@@ -72,7 +72,7 @@ class SaveProduct
         InventoryMovement::query()->create([
             'product_id' => $product->id,
             'created_by' => $editor->id,
-            'type' => MovementType::Adjustment,
+            'type' => MovementType::Entry,
             'quantity' => $quantity,
             'unit_cost' => $product->purchase_price,
             'unit_price' => null,
