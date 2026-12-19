@@ -124,6 +124,18 @@ export const useInventoryStore = defineStore('inventory', () => {
     return { category: data, message }
   }
 
+  async function deleteCategory(slug, moveTo) {
+    const { message } = await inventoryService.deleteCategory(slug, moveTo)
+    const moved = categories.value.find((item) => item.slug === slug)?.products_count ?? 0
+    const target = categories.value.find((item) => item.slug === moveTo)
+    if (target) {
+      countProducts(moveTo, moved)
+      relabelProducts(slug, target)
+    }
+    categories.value = categories.value.filter((item) => item.slug !== slug)
+    return message
+  }
+
   async function saveProduct(sku, payload) {
     const before = products.value.find((product) => product.sku === sku)
     const { data, message } = await inventoryService.saveProduct(sku, payload)
@@ -204,7 +216,7 @@ export const useInventoryStore = defineStore('inventory', () => {
     movements, movementsVersion, movementsLoading, movementsError,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
-    loadCategories, loadProducts, loadProduct, saveCategory, saveProduct,
+    loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct,
     movementsKey, loadMovements, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

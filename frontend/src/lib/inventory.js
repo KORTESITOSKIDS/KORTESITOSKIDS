@@ -31,6 +31,7 @@ export const INVENTORY_FIELD_NAMES = {
   reason: 'el motivo',
   moved_on: 'la fecha',
   product: 'el producto',
+  move_to: 'la categoría',
 }
 
 export const productTypeLabel = (type) => PRODUCT_TYPES.find((item) => item.value === type)?.short ?? type

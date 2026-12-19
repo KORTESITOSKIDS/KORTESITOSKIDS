@@ -12,6 +12,11 @@ export async function saveCategory(slug, name) {
   return slug ? apiClient.put(inventory.category(slug), { name }) : apiClient.post(inventory.categories, { name })
 }
 
+// moveTo: slug of the category that receives its products.
+export async function deleteCategory(slug, moveTo) {
+  return apiClient.delete(inventory.category(slug), { data: { move_to: moveTo } })
+}
+
 export async function listProducts() {
   return apiClient.get(inventory.products)
 }

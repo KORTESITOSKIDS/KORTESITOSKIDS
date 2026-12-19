@@ -1,7 +1,8 @@
 <script setup>
-import { PhCheck, PhPencilSimple, PhPlus, PhX } from '@phosphor-icons/vue'
+import { PhCheck, PhPencilSimple, PhPlus, PhTrash, PhX } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { nextTick, ref, watch } from 'vue'
+import CategoryDeletePanel from '@/components/admin/inventory/CategoryDeletePanel.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { useToast } from '@/composables/useToast'
@@ -14,6 +15,8 @@ const toast = useToast()
 const newName = ref('')
 const newError = ref('')
 const editing = ref(null)
+const deleting = ref(null)
+const deleteError = ref('')
 const editName = ref('')
 const editError = ref('')
 const busy = ref(false)
@@ -23,6 +26,7 @@ watch(open, (isOpen) => {
   void store.loadCategories()
   newName.value = ''
   editing.value = null
+  deleting.value = null
 })
 
 watch(categoriesError, (message) => {
@@ -46,17 +50,20 @@ async function save(slug, name, markError, inputId) {
   }
 
   busy.value = true
+  let failed = null
   try {
     const { message } = await store.saveCategory(slug, name.trim())
     toast.success(message)
     return true
   } catch (error) {
-    if (error.fields) await fail(markError, inputId, error.message)
-    else toast.error(error.message)
-    return false
+    failed = error
   } finally {
     busy.value = false
   }
+
+  if (failed.fields) await fail(markError, inputId, failed.message)
+  else toast.error(failed.message)
+  return false
 }
 
 async function create() {
@@ -65,10 +72,46 @@ async function create() {
 
 async function startEdit(category) {
   editing.value = category.slug
+  deleting.value = null
   editName.value = category.name
   editError.value = ''
   await nextTick()
   document.getElementById(`category-edit-${category.slug}`)?.focus()
+}
+
+function startDelete(category) {
+  deleting.value = category.slug
+  deleteError.value = ''
+  editing.value = null
+}
+
+async function closeDelete(focusId) {
+  deleting.value = null
+  await nextTick()
+  document.getElementById(focusId)?.focus()
+}
+
+async function remove(category, moveTo) {
+  if (busy.value) return
+  const markError = (value) => (deleteError.value = value)
+  markError('')
+  if (category.products_count && !moveTo) return fail(markError, 'category-move-to', 'Elige a qué categoría pasar sus productos.')
+
+  busy.value = true
+  let failed = null
+  try {
+    toast.success(await store.deleteCategory(category.slug, moveTo))
+  } catch (error) {
+    failed = error
+    // It may have received products meanwhile: the new count shows where to move them.
+    if (error.fields) await store.loadCategories(true)
+  } finally {
+    busy.value = false
+  }
+
+  if (!failed) await closeDelete('category-new')
+  else if (failed.fields) await fail(markError, 'category-move-to', failed.message)
+  else toast.error(failed.message)
 }
 
 async function rename(category) {
@@ -130,6 +173,15 @@ async function rename(category) {
             <PhX :size="20" aria-hidden="true" />
           </button>
         </form>
+        <CategoryDeletePanel
+          v-else-if="deleting === category.slug"
+          :busy="busy"
+          :error="deleteError"
+          :category="category"
+          :others="categories.filter(({ slug }) => slug !== category.slug)"
+          @cancel="closeDelete(`category-delete-${category.slug}`)"
+          @confirm="remove(category, $event)"
+        />
         <template v-else>
           <div class="min-w-0 flex-1">
             <p class="font-medium">{{ category.name }}</p>
@@ -137,6 +189,9 @@ async function rename(category) {
           </div>
           <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover" :aria-label="`Renombrar ${category.name}`" @click="startEdit(category)">
             <PhPencilSimple :size="20" aria-hidden="true" />
+          </button>
+          <button :id="`category-delete-${category.slug}`" type="button" class="grid size-12 place-items-center rounded-full bg-error-bg text-error" :aria-label="`Borrar ${category.name}`" @click="startDelete(category)">
+            <PhTrash :size="20" aria-hidden="true" />
           </button>
         </template>
       </li>

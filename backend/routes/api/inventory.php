@@ -10,6 +10,7 @@ Route::prefix('admin/inventory')->middleware(['auth:sanctum', 'role:admin'])->gr
     Route::get('/categories', [ProductCategoryController::class, 'index']);
     Route::post('/categories', [ProductCategoryController::class, 'store']);
     Route::put('/categories/{productCategory}', [ProductCategoryController::class, 'update']);
+    Route::delete('/categories/{productCategory}', [ProductCategoryController::class, 'destroy']);
 
     Route::get('/products', [ProductController::class, 'index']);
     Route::get('/products/low-stock', [ProductController::class, 'lowStock']);

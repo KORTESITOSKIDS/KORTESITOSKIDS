@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Inventory;
 
+use App\Actions\Inventory\DeleteProductCategory;
 use App\Actions\Inventory\SaveProductCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\ProductCategoryRequest;
@@ -9,6 +10,7 @@ use App\Http\Resources\ProductCategoryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\ProductCategory;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProductCategoryController extends Controller
 {
@@ -32,6 +34,14 @@ class ProductCategoryController extends Controller
         $category = $save->handle($request->user(), $request->validated('name'), $productCategory);
 
         return ApiResponse::success($this->resource($category), 'Categoría actualizada.');
+    }
+
+    public function destroy(Request $request, ProductCategory $productCategory, DeleteProductCategory $delete): JsonResponse
+    {
+        $data = $request->validate(['move_to' => ['nullable', 'string', 'max:60']]);
+        $delete->handle($request->user(), $productCategory, $data['move_to'] ?? null);
+
+        return ApiResponse::success(message: 'Categoría eliminada.');
     }
 
     private function resource(ProductCategory $category): ProductCategoryResource

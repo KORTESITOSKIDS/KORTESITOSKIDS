@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowsDownUp, PhChartBar, PhPlus } from '@phosphor-icons/vue'
+import { PhArrowsDownUp, PhChartBar, PhPlus, PhTag } from '@phosphor-icons/vue'
 import { ref } from 'vue'
 import InventoryTiles from '@/components/admin/inventory/InventoryTiles.vue'
 import LowStockBanner from '@/components/admin/inventory/LowStockBanner.vue'
@@ -27,6 +27,7 @@ function openMovement(kind, sku = '') {
     <PageTitle title="Inventario" subtitle="Cuántos productos hay, cuánto se vende y cuándo hay que comprar más.">
       <div class="flex flex-wrap gap-2">
         <AppButton variant="outline" :to="{ name: 'admin-inventory-report' }"><PhChartBar :size="20" aria-hidden="true" /> Reporte mensual</AppButton>
+        <AppButton variant="outline" @click="managingCategories = true"><PhTag :size="20" aria-hidden="true" /> Categorías</AppButton>
         <AppButton variant="outline" @click="creating = true"><PhPlus :size="20" aria-hidden="true" /> Nuevo producto</AppButton>
         <AppButton @click="openMovement('out')"><PhArrowsDownUp :size="20" aria-hidden="true" /> Registrar movimiento</AppButton>
       </div>
@@ -34,7 +35,7 @@ function openMovement(kind, sku = '') {
 
     <InventoryTiles />
     <LowStockBanner @purchase="openMovement('entry', $event)" />
-    <ProductTable @manage-categories="managingCategories = true" />
+    <ProductTable />
     <RecentMovements />
 
     <ProductSheet v-model:open="creating" />

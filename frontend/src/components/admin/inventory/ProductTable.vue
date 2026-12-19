@@ -10,7 +10,6 @@ import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
 import { useInventoryStore } from '@/stores/inventory'
 
-defineEmits(['manage-categories'])
 const store = useInventoryStore()
 const { products, productsReady, productsError: error } = storeToRefs(store)
 const toast = useToast()
@@ -128,9 +127,5 @@ onMounted(() => store.loadProducts())
         </li>
       </ul>
     </template>
-
-    <div class="border-t border-border px-4 py-1">
-      <button type="button" class="min-h-12 font-medium text-primary-hover underline" @click="$emit('manage-categories')">Gestionar categorías</button>
-    </div>
   </section>
 </template>
