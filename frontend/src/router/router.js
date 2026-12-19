@@ -62,6 +62,14 @@ const routes = [
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
+      { path: 'inventory', name: 'admin-inventory', component: () => import('@/views/admin/inventory/Inventory.vue') },
+      { path: 'inventory/report', name: 'admin-inventory-report', component: () => import('@/views/admin/inventory/InventoryReport.vue') },
+      {
+        path: 'inventory/:sku(PRD-\\d{8})',
+        name: 'admin-inventory-product',
+        component: () => import('@/views/admin/inventory/InventoryProduct.vue'),
+        props: true,
+      },
     ],
   },
   {

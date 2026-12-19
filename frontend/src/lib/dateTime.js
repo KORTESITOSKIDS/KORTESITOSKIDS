@@ -84,3 +84,21 @@ export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seco
 
 // 272 -> "4:32"
 export const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`
+
+const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+const monthYear = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' })
+
+// "2026-12-10" -> "10 de dic de 2026"
+export const formatDateShort = (iso) => shortDate.format(calendarDate(iso)).replaceAll('.', '')
+
+// "2026-12"
+export const currentMonth = () => todayISO().slice(0, 7)
+
+// "2026-12", 1 -> "2027-01"
+export function shiftMonth(month, offset) {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1 + offset, 1)).toISOString().slice(0, 7)
+}
+
+// "2026-12" -> "diciembre de 2026"
+export const formatMonth = (month) => monthYear.format(calendarDate(`${month}-01`))

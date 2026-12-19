@@ -37,4 +37,14 @@ export const API_ENDPOINTS = {
   services: {
     adminList: '/admin/services',
   },
+  inventory: {
+    categories: '/admin/inventory/categories',
+    category: (slug) => `/admin/inventory/categories/${encodeURIComponent(slug)}`,
+    products: '/admin/inventory/products',
+    lowStock: '/admin/inventory/products/low-stock',
+    product: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}`,
+    movements: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}/movements`,
+    reversal: (id) => `/admin/inventory/movements/${encodeURIComponent(id)}/reversal`,
+    report: '/admin/inventory/report',
+  },
 }
