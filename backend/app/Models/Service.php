@@ -10,14 +10,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['category_id', 'name', 'description', 'price', 'duration_min', 'active'])]
+#[Fillable(['category_id', 'name', 'description', 'price', 'duration_min', 'active', 'featured'])]
 class Service extends Model
 {
     use HasUuids;
 
+    protected $attributes = ['featured' => false];
+
     protected function casts(): array
     {
-        return ['price' => 'integer', 'duration_min' => 'integer', 'active' => 'boolean'];
+        return ['price' => 'integer', 'duration_min' => 'integer', 'active' => 'boolean', 'featured' => 'boolean'];
     }
 
     public function workers(): BelongsToMany

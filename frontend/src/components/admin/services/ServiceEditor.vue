@@ -27,6 +27,7 @@ const fields = ref({
   price: props.service ? formatCOP(props.service.price) : '',
   duration_min: props.service?.duration_min ?? 30,
   active: props.service?.active ?? true,
+  featured: props.service?.featured ?? false,
   image: originalImage,
   worker_ids: [...originalWorkers],
 })
@@ -40,6 +41,7 @@ const fieldNames = {
   description: 'la descripción',
   price: 'el precio',
   duration_min: 'la duración',
+  featured: 'el servicio destacado',
   image: 'la foto',
   worker_ids: 'los trabajadores',
 }
@@ -64,7 +66,7 @@ async function showErrors(fieldErrors, message) {
 async function submit() {
   if (busy.value) return
   errors.value = {}
-  const { name, description, duration_min, active, image, worker_ids } = fields.value
+  const { name, description, duration_min, active, featured, image, worker_ids } = fields.value
   const price = parseCOP(fields.value.price)
   const invalid = {}
 
@@ -87,6 +89,7 @@ async function submit() {
       price,
       duration_min,
       active,
+      featured,
       image,
     }
     const workersChanged = worker_ids.length !== originalWorkers.length || worker_ids.some((id) => !originalWorkers.includes(id))

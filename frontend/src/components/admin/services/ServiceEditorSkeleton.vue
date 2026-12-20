@@ -24,7 +24,7 @@ import WorkerSelectionSkeleton from '@/components/admin/services/WorkerSelection
             <div class="h-13 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
           </div>
         </div>
-        <div class="flex min-h-16 items-center justify-between gap-4 rounded-sm border border-border bg-bg px-3 py-2">
+        <div v-for="toggle in 2" :key="toggle" class="flex min-h-16 items-center justify-between gap-4 rounded-sm border border-border bg-bg px-3 py-2">
           <div class="min-w-0 flex-1 space-y-2">
             <div class="h-5 w-36 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
             <div class="h-4 w-64 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />

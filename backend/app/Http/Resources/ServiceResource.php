@@ -20,6 +20,7 @@ class ServiceResource extends JsonResource
             'price' => $this->price,
             'duration_min' => $this->duration_min,
             'active' => $this->active,
+            'featured' => $this->featured,
             'image_url' => $this->image_path ? Storage::disk('s3')->url($this->image_path) : null,
             'updated_by' => $this->updated_by,
             'updated_by_user' => $this->whenLoaded('editor', fn ($editor) => [

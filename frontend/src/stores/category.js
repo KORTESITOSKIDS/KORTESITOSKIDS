@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import * as categoryService from '@/services/categoryService'
+import { useServiceStore } from '@/stores/service'
 
 function createCategoryList(fetchList) {
   const categories = ref([])
@@ -43,6 +44,7 @@ export const useCategoryStore = defineStore('category', () => {
 
   async function save(id, data, onUploadProgress) {
     const response = await categoryService.saveCategory(id, data, onUploadProgress)
+    useServiceStore().invalidatePublic()
     void adminList.load(true)
     void publicList.load(true)
     return response
@@ -52,6 +54,7 @@ export const useCategoryStore = defineStore('category', () => {
 
   async function remove(id) {
     const response = await categoryService.deleteCategory(id)
+    useServiceStore().invalidatePublic()
     await Promise.all([adminList.load(true), publicList.load(true)])
     return response
   }

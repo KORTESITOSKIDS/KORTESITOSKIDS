@@ -45,6 +45,7 @@ async function saveService(id, { image, ...fields }, onUploadProgress) {
   payload.set('price', String(fields.price))
   payload.set('duration_min', String(fields.duration_min))
   payload.set('active', fields.active ? '1' : '0')
+  if (fields.featured !== undefined) payload.set('featured', fields.featured ? '1' : '0')
   if (fields.category_id) payload.set('category_id', fields.category_id)
   if (fields.worker_ids !== undefined) payload.set('worker_ids', JSON.stringify(fields.worker_ids))
   payload.set('image', image)

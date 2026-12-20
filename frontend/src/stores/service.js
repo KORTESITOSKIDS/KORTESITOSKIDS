@@ -91,6 +91,7 @@ export const useServiceStore = defineStore('service', () => {
 
   async function create(fields, onUploadProgress) {
     const response = await createService(fields, onUploadProgress)
+    invalidatePublic()
     await Promise.all([request, adminPageRequest])
     loaded.value = false
     return response
@@ -113,6 +114,7 @@ export const useServiceStore = defineStore('service', () => {
 
   async function update(id, fields, onUploadProgress) {
     const response = await updateService(id, fields, onUploadProgress)
+    invalidatePublic()
     await Promise.all([request, adminPageRequest])
     loaded.value = false
     const listed = adminPageServices.value.find((entry) => entry.id === id)
@@ -133,6 +135,7 @@ export const useServiceStore = defineStore('service', () => {
     try {
       const { data, message } = await updateServiceCategory(id, categoryId, previousCategory, updatedAt)
       applyService(service, data)
+      invalidatePublic()
       return { message, previousCategory, categoryId: data.category_id, updatedAt: data.updated_at }
     } catch (cause) {
       service.category_id = previousCategory
@@ -168,26 +171,36 @@ export const useServiceStore = defineStore('service', () => {
   const publicLoaded = ref(false)
   const publicError = ref('')
   let publicRequest
+  let publicVersion = 0
 
-  // Asked once and shared by every page that shows the catalog.
+  function invalidatePublic() {
+    publicVersion += 1
+    publicRequest = null
+    publicLoaded.value = false
+    publicServices.value = []
+    publicError.value = ''
+  }
+
+  // Shared across public pages until a catalog mutation invalidates it.
   async function loadPublic() {
     if (publicLoaded.value) return
-    publicRequest ??= fetchPublic()
+    publicRequest ??= fetchPublic(publicVersion)
     return publicRequest
   }
 
-  async function fetchPublic() {
+  async function fetchPublic(version) {
     publicError.value = ''
     try {
       const { data } = await getPublicServices()
+      if (version !== publicVersion) return
       publicServices.value = data.map(({ category_slug, duration_min, image_url, ...service }) => ({
         ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url,
       }))
       publicLoaded.value = true
     } catch (cause) {
-      publicError.value = cause.message
+      if (version === publicVersion) publicError.value = cause.message
     } finally {
-      publicRequest = null
+      if (version === publicVersion) publicRequest = null
     }
   }
 
@@ -219,5 +232,6 @@ export const useServiceStore = defineStore('service', () => {
     publicLoaded,
     publicError,
     loadPublic,
+    invalidatePublic,
   }
 })

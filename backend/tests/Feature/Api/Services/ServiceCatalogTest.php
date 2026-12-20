@@ -29,8 +29,8 @@ class ServiceCatalogTest extends TestCase
     public function test_services_of_hidden_or_deleted_categories_stay_private(): void
     {
         $this->service('Corte bob', $this->category('Niñas', 'ninas'));
-        $this->service('Mechas', $this->category('Tintes', 'tintes', false));
-        $this->service('Sin categoría', null);
+        $this->service('Mechas', $this->category('Tintes', 'tintes', false), ['featured' => true]);
+        $this->service('Sin categoría', null, ['featured' => true]);
 
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.*.name', ['Corte bob']);
     }
@@ -43,7 +43,7 @@ class ServiceCatalogTest extends TestCase
         $service = $this->getJson('/api/services')->assertOk()->json('data.0');
 
         $this->assertSame(
-            ['name', 'slug', 'category_slug', 'description', 'price', 'duration_min', 'image_url'],
+            ['name', 'slug', 'category_slug', 'description', 'price', 'duration_min', 'featured', 'image_url'],
             array_keys($service),
         );
         $this->assertStringEndsWith('services/bob.webp', $service['image_url']);

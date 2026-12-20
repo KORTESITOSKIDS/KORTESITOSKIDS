@@ -85,5 +85,14 @@ function editPrice() {
       tone="primary"
       class="rounded-sm border border-border bg-bg px-3 py-2"
     />
+    <ToggleSwitch
+      v-model="model.featured"
+      label="Destacar en el inicio"
+      description="Aparecerá en el inicio cuando esté disponible en el catálogo."
+      :error="errors.featured"
+      tone="primary"
+      class="rounded-sm border bg-bg px-3 py-2"
+      :class="errors.featured ? 'border-error' : 'border-border'"
+    />
   </section>
 </template>

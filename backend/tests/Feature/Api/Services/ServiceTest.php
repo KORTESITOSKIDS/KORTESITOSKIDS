@@ -31,6 +31,7 @@ class ServiceTest extends TestCase
             ->assertJsonPath('data.category_id', $category->id)
             ->assertJsonPath('data.price', 35000)
             ->assertJsonPath('data.duration_min', 30)
+            ->assertJsonPath('data.featured', false)
             ->assertJsonPath('data.updated_by', $admin->id)
             ->assertJsonPath('data.worker_ids', []);
 
@@ -52,6 +53,30 @@ class ServiceTest extends TestCase
         $this->assertDatabaseHas('services', ['id' => $id, 'active' => false, 'slug' => 'primer-corte']);
         $this->deleteJson(self::ENDPOINT.'/'.$id)->assertNotFound();
         $this->getJson(self::ENDPOINT.'/'.Str::uuid7())->assertNotFound();
+    }
+
+    public function test_admin_can_feature_a_service_and_hide_it_without_losing_the_selection(): void
+    {
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create());
+        $category = Category::query()->forceCreate(['name' => 'Cortes', 'slug' => 'cortes', 'active' => true]);
+        $payload = $this->payload(['category_id' => $category->id, 'featured' => true]);
+        $created = $this->postJson(self::ENDPOINT, $payload)->assertCreated()
+            ->assertJsonPath('data.featured', true);
+        $url = self::ENDPOINT.'/'.$created->json('data.id');
+
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', true);
+        $this->putJson($url, $this->payload(['price' => 40000]))->assertOk()
+            ->assertJsonPath('data.featured', true);
+        $this->putJson($url, $this->payload(['active' => false]))->assertOk()
+            ->assertJsonPath('data.featured', true);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->putJson($url, $this->payload())->assertOk()->assertJsonPath('data.featured', true);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', true);
+        $this->putJson($url, $this->payload(['featured' => 'invalid']))->assertUnprocessable()
+            ->assertJsonValidationErrors('featured');
+        $this->putJson($url, $this->payload(['featured' => false]))->assertOk()
+            ->assertJsonPath('data.featured', false);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', false);
     }
 
     public function test_duplicate_slugs_receive_a_suffix_and_an_equivalent_rename_changes_the_slug(): void
@@ -166,9 +191,9 @@ class ServiceTest extends TestCase
         $this->fromFrontend()->actingAs(User::factory()->admin()->create())->withHeader('Accept', 'application/json');
         $worker = $this->worker(User::factory()->worker()->create());
         $created = $this->post(self::ENDPOINT, $this->payload([
-            'active' => '1', 'image' => UploadedFile::fake()->image('corte.jpg', 1200, 900),
+            'active' => '1', 'featured' => '1', 'image' => UploadedFile::fake()->image('corte.jpg', 1200, 900),
             'worker_ids' => [$worker->id],
-        ]))->assertCreated()->assertJsonPath('data.worker_ids', [$worker->id]);
+        ]))->assertCreated()->assertJsonPath('data.worker_ids', [$worker->id])->assertJsonPath('data.featured', true);
         $id = $created->json('data.id');
         $firstPath = Service::query()->findOrFail($id)->image_path;
         $disk->assertExists($firstPath);
@@ -186,8 +211,8 @@ class ServiceTest extends TestCase
         $this->assertDatabaseHas('services', ['id' => $id, 'image_path' => $firstPath]);
 
         $this->post($url, $this->payload([
-            '_method' => 'PUT', 'active' => '1', 'image' => UploadedFile::fake()->image('nuevo.png'), 'worker_ids' => '[]',
-        ]))->assertOk()->assertJsonPath('data.worker_ids', []);
+            '_method' => 'PUT', 'active' => '1', 'featured' => '0', 'image' => UploadedFile::fake()->image('nuevo.png'), 'worker_ids' => '[]',
+        ]))->assertOk()->assertJsonPath('data.worker_ids', [])->assertJsonPath('data.featured', false);
         $secondPath = Service::query()->findOrFail($id)->image_path;
         $disk->assertExists($secondPath);
         $disk->assertMissing($firstPath);

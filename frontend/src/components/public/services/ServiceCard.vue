@@ -24,6 +24,7 @@ defineProps({
       <div>
         <h3 class="text-lg font-semibold text-ink">{{ service.name }}</h3>
         <p v-if="category" class="text-sm text-ink-soft">{{ category.name }}</p>
+        <p v-if="service.description" class="mt-2 line-clamp-2 text-sm text-ink-soft">{{ service.description }}</p>
       </div>
       <div class="mt-auto flex items-center justify-between gap-2">
         <span class="inline-flex items-center gap-1 rounded-pill bg-aqua px-3 py-1 text-sm font-medium text-ink">
@@ -32,8 +33,8 @@ defineProps({
         </span>
         <span class="text-lg font-bold text-ink">{{ formatCOP(service.price) }}</span>
       </div>
-      <AppButton :to="{ path: '/book', query: { service: service.slug } }" variant="secondary" block>
-        Reservar
+      <AppButton :to="{ name: 'service', params: { slug: service.slug } }" variant="secondary" block>
+        Ver detalles
       </AppButton>
     </div>
   </article>
