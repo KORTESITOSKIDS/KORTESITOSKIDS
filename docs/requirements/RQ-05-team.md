@@ -273,7 +273,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 **Definición**
 - [x] Diagrama DBML revisado (aprobado el 2026-12-21)
 - [x] Alcance actualizado en Jira (comentario 10257)
-- [x] Definición aprobada por el humano y la IA (2026-12-21): reglas de Jira 1 a 5 confirmadas; la de las franjas se decide en la parte 2. Se usa el diseño actual hasta que el ticket de diseño apruebe uno nuevo
+- [x] Definición aprobada por el humano y la IA (2026-12-21): reglas de Jira 1 a 5 confirmadas; la de las franjas se decide en la parte 2. Las pantallas usan los colores del estilo Pasarela (aprobado por el cliente) sobre la estructura actual del panel; los colores llegan por las variables, que cambia el agente de estilos
 - [x] Ticket en «En curso» (2026-12-21, rama `RQ-05-team`)
 
 **Parte 1: cuentas**
