@@ -25,6 +25,12 @@ export const API_ENDPOINTS = {
   countries: {
     list: '/countries',
   },
+  workers: {
+    types: '/admin/workers/types',
+    invitations: '/admin/workers/invitations',
+    invitationCheck: '/invitation-check',
+    invitationAcceptance: '/invitation',
+  },
   business: {
     show: '/business',
     manage: '/admin/business',

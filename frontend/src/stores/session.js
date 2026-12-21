@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
+import * as workerService from '@/services/workerService'
 import { timestampIn } from '@/lib/dateTime'
 
 export const useSessionStore = defineStore('session', () => {
@@ -72,6 +73,15 @@ export const useSessionStore = defineStore('session', () => {
     restoreError.value = ''
     const { data, message } = await authService.registerWithGoogle(details)
     return { message, needsVerification: applyAuthResult(data) }
+  }
+
+  async function acceptInvitation(details) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await workerService.acceptInvitation(details)
+    user.value = data
+    restored = true
+    return message
   }
 
   function setVerification(data) {
@@ -156,6 +166,7 @@ export const useSessionStore = defineStore('session', () => {
     register,
     loginWithGoogle,
     registerWithGoogle,
+    acceptInvitation,
     updateAccount,
     changePassword,
     logout,

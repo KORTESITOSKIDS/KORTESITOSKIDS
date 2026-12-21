@@ -38,6 +38,12 @@ const routes = [
       { path: 'reset-password', name: 'reset-password', component: () => import('@/views/auth/password/ResetPassword.vue') },
     ],
   },
+  // Not guest-only: a client with an open session can accept its invitation too.
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [{ path: 'invitation', name: 'invitation', component: () => import('@/views/auth/invitation/Invitation.vue') }],
+  },
   {
     path: '/worker',
     component: () => import('@/layouts/PanelLayout.vue'),

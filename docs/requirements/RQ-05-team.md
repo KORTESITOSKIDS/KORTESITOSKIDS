@@ -286,10 +286,11 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres)
 - [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
 - [ ] Backend: una prueba por endpoint
-- [ ] Frontend: servicio, store y rutas del equipo
+- [ ] Frontend: servicio, store y rutas del equipo (2026-12-21: listos los de invitar y aceptar; falta la lista del equipo)
 - [ ] Frontend: lista del equipo y página de cada persona, con sus tres estados
-- [ ] Frontend: «Invitar», reenviar, cancelar y tipos, en `BottomSheet` y con avisos
-- [ ] Frontend: página de registro del equipo
+- [x] Frontend: «Invitar» en `BottomSheet` y con avisos (2026-12-21; la lista de tipos para elegir se agregó al servidor)
+- [ ] Frontend: reenviar, cancelar y crear o renombrar tipos
+- [x] Frontend: página de registro del equipo (2026-12-21; los términos usan la política de datos de los clientes hasta que el local apruebe la del equipo)
 - [ ] Frontend: «Mi cuenta» del equipo
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [ ] `rules.md` 4.4 actualizado
