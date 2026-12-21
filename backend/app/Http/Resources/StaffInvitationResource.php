@@ -17,7 +17,7 @@ class StaffInvitationResource extends JsonResource
             'role' => $this->role->value,
             'name' => $this->user->name,
             'email' => $this->user->email,
-            'client_account' => $this->user->role === Role::Client,
+            'client_account' => $this->isClientAccount(),
             'worker_type' => $type ? ['id' => $type->id, 'code' => $type->code, 'name' => $type->name] : null,
             'expires_at' => $this->expires_at->toJSON(),
             'last_sent_at' => $this->last_sent_at->toJSON(),

@@ -46,7 +46,7 @@ No incluye:
 
 ### 3.2 Aceptar
 1. La persona abre el enlace. La app quita el código de la dirección, como en «Restablecer contraseña».
-2. Ve su nombre, su correo y su rol. Escribe su WhatsApp, crea una contraseña de 12 caracteres o más y acepta los términos del equipo.
+2. Ve su nombre, su correo y su rol. Escribe su WhatsApp, crea una contraseña de 8 a 64 caracteres (la misma regla de los clientes, acordada el 2026-12-21) y acepta los términos del equipo. Un cliente que pasa al equipo conserva su WhatsApp y su contraseña; si no tiene contraseña porque usaba Google, crea una.
 3. La cuenta se enciende con su rol y entra a su panel.
 4. Desde ahí entra siempre con «Iniciar sesión», con correo y contraseña. El equipo no usa Google.
 
@@ -76,7 +76,7 @@ No incluye:
 
 ## 4. Casos de uso
 - **Laura, peluquera nueva:** el administrador la invita como trabajadora, tipo Peluquero. Laura acepta el miércoles. Después el administrador la marca en los servicios que hace y arma sus franjas: lunes a viernes de 9:00 am a 1:00 pm y de 2:00 pm a 6:00 pm.
-- **Camila, que ya era clienta:** el administrador crea el tipo «Manicurista» y la invita. La app avisa que ese correo es de una clienta. Camila sigue siendo clienta hasta que acepta; entonces su rol cambia y conserva su contraseña.
+- **Camila, que ya era clienta:** el administrador crea el tipo «Manicurista» y la invita. La app avisa que ese correo es de una clienta. Camila sigue siendo clienta hasta que acepta; entonces su rol cambia y conserva su contraseña y su WhatsApp.
 - **Carlos, con el correo mal escrito:** el administrador cancela la invitación y lo invita otra vez con el correo bueno.
 - **Un nuevo administrador:** se invita con nombre, correo y rol, sin tipo ni franjas. Los demás administradores reciben un aviso.
 - **Laura deja el local:** el administrador la desactiva. Deja de aparecer en reservas y su historial se conserva.
@@ -280,10 +280,10 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Revisar que no choca con otro agente (RQ-04 y RQ-18), 2026-12-21: RQ-04 no comparte archivos con la parte 1. RQ-18 también cambia `routes/api.php`, `apiEndpoints.js`, `router.js` y `navigation.js`; se decide cómo antes de tocarlos
 - [x] Backend: migración `staff_invitations`, modelo y ajustes en `User`, `Worker` y `WorkerType` (2026-12-21; `Worker` no necesitó cambios)
 - [x] Backend: invitar, reenviar y cancelar, con sus validaciones (2026-12-21; un cliente sin verificar se reutiliza, como en el registro de RQ-02)
-- [ ] Backend: aceptar la invitación, con sus validaciones
+- [x] Backend: aceptar la invitación, con sus validaciones (2026-12-21; el enlace solo sirve una vez y máximo 10 intentos por minuto)
 - [x] Backend: correos `WorkerInvitation`, `WorkerAccessGranted` y `AdminInvited` (aviso a los demás administradores), con límite diario: 3 por persona y 10 en total, con la hora de Bogotá (2026-12-21). Cancelar no reinicia el límite
 - [ ] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador
-- [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 12 caracteres)
+- [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres)
 - [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
 - [ ] Backend: una prueba por endpoint
 - [ ] Frontend: servicio, store y rutas del equipo

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Workers;
 use App\Actions\Workers\CancelInvitation;
 use App\Actions\Workers\InviteStaff;
 use App\Actions\Workers\ResendInvitation;
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Workers\InviteStaffRequest;
 use App\Http\Resources\StaffInvitationResource;
@@ -19,7 +18,7 @@ class StaffInvitationController extends Controller
     {
         $invitation = $invite->handle($request->validated(), $request->user());
         $name = $invitation->user->name;
-        $message = $invitation->user->role === Role::Client
+        $message = $invitation->isClientAccount()
             ? "Invitamos a {$name}. Su correo ya era de un cliente: seguirá como cliente hasta que acepte."
             : "Invitamos a {$name}. El enlace vence en 48 horas.";
 

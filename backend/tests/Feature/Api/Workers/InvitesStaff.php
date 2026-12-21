@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Api\Workers;
 
+use App\Actions\Workers\InviteStaff;
+use App\Mail\Workers\WorkerInvitation\WorkerInvitationMail;
+use App\Models\Country;
 use App\Models\User;
 use App\Models\WorkerType;
 use Illuminate\Support\Carbon;
@@ -37,6 +40,25 @@ trait InvitesStaff
     private function hairdresser(): WorkerType
     {
         return WorkerType::query()->where('code', 'hairdresser')->firstOrFail();
+    }
+
+    // Invites without going through the panel, so the test keeps no admin session.
+    private function invitationCode(array $overrides = [], string $mail = WorkerInvitationMail::class): string
+    {
+        app(InviteStaff::class)->handle([
+            'name' => 'Laura Gómez',
+            'email' => 'laura@correo.com',
+            'role' => 'worker',
+            'worker_type_id' => $this->hairdresser()->id,
+            ...$overrides,
+        ], $this->admin);
+
+        return $this->codeFrom(Mail::sent($mail)->last()->url);
+    }
+
+    private function colombia(): int
+    {
+        return Country::query()->where('iso_code', 'CO')->value('id');
     }
 
     private function codeFrom(string $url): string

@@ -44,4 +44,20 @@ class StaffInvitation extends Model
     {
         return $this->isPending() && $this->expires_at->isPast();
     }
+
+    // A client keeps its account until it accepts; any other account was made by the invitation.
+    public function isClientAccount(): bool
+    {
+        return $this->user->role === Role::Client;
+    }
+
+    public function needsPassword(): bool
+    {
+        return ! $this->isClientAccount() || $this->user->password === null;
+    }
+
+    public function needsPhone(): bool
+    {
+        return ! $this->isClientAccount() || $this->user->phone === null;
+    }
 }
