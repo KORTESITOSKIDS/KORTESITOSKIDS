@@ -1,0 +1,48 @@
+<?php
+
+namespace Tests\Feature\Api\Workers;
+
+use App\Models\User;
+use App\Models\WorkerType;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Testing\TestResponse;
+
+trait InvitesStaff
+{
+    private const ENDPOINT = '/api/admin/workers/invitations';
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Mail::fake();
+        $this->travelTo(Carbon::parse('2026-12-10 15:00', 'America/Bogota'));
+        $this->admin = User::factory()->admin()->create(['name' => 'Ana Admin']);
+    }
+
+    private function invite(array $overrides = []): TestResponse
+    {
+        return $this->fromFrontend()->actingAs($this->admin)->postJson(self::ENDPOINT, [
+            'name' => 'Laura Gómez',
+            'email' => 'laura@correo.com',
+            'role' => 'worker',
+            'worker_type_id' => $this->hairdresser()->id,
+            ...$overrides,
+        ]);
+    }
+
+    private function hairdresser(): WorkerType
+    {
+        return WorkerType::query()->where('code', 'hairdresser')->firstOrFail();
+    }
+
+    private function codeFrom(string $url): string
+    {
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+
+        return $query['code'];
+    }
+}

@@ -279,8 +279,9 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 **Parte 1: cuentas**
 - [x] Revisar que no choca con otro agente (RQ-04 y RQ-18), 2026-12-21: RQ-04 no comparte archivos con la parte 1. RQ-18 también cambia `routes/api.php`, `apiEndpoints.js`, `router.js` y `navigation.js`; se decide cómo antes de tocarlos
 - [x] Backend: migración `staff_invitations`, modelo y ajustes en `User`, `Worker` y `WorkerType` (2026-12-21; `Worker` no necesitó cambios)
-- [ ] Backend: invitar, reenviar, cancelar y aceptar, con sus validaciones
-- [ ] Backend: correos `WorkerInvitation` y `WorkerAccessGranted`, con límite diario (se decide antes; propuesta: 10)
+- [x] Backend: invitar, reenviar y cancelar, con sus validaciones (2026-12-21; un cliente sin verificar se reutiliza, como en el registro de RQ-02)
+- [ ] Backend: aceptar la invitación, con sus validaciones
+- [x] Backend: correos `WorkerInvitation`, `WorkerAccessGranted` y `AdminInvited` (aviso a los demás administradores), con límite diario: 3 por persona y 10 en total, con la hora de Bogotá (2026-12-21). Cancelar no reinicia el límite
 - [ ] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador
 - [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 12 caracteres)
 - [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
