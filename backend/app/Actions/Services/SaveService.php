@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Worker;
+use App\Support\Cache\QueryCache;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -18,7 +19,11 @@ use Throwable;
 
 class SaveService
 {
-    public function __construct(private StoreWebpImage $storeImage, private DeleteStoredImage $deleteImage) {}
+    public function __construct(
+        private StoreWebpImage $storeImage,
+        private DeleteStoredImage $deleteImage,
+        private QueryCache $cache,
+    ) {}
 
     public function handle(User $editor, array $data, ?UploadedFile $image, ?Service $service = null): Service
     {
@@ -65,7 +70,11 @@ class SaveService
         }
 
         [$added, $removed] = $this->workerChanges($saved, $data['worker_ids'] ?? null);
-        if (! $saved->exists || $saved->isDirty() || $added || $removed) {
+        $changed = ! $saved->exists || $saved->isDirty() || $added || $removed;
+        if ($changed) {
+            if ($saved->exists) {
+                $saved->version++;
+            }
             $saved->updated_by = $editor->id;
             $saved->updated_at = $saved->freshTimestamp();
             $saved->save();
@@ -77,6 +86,10 @@ class SaveService
 
         if ($added) {
             $saved->workers()->attach($added, ['updated_by' => $editor->id, 'updated_at' => $saved->updated_at]);
+        }
+
+        if ($changed) {
+            $this->cache->invalidate(QueryCache::SERVICES);
         }
 
         return [$saved->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath];

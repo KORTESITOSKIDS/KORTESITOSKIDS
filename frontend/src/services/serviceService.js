@@ -1,12 +1,12 @@
 // Services and prices (RQ-04).
-import apiClient from '@/config/apiClient'
+import apiClient, { getConditional } from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
 export const getServices = async () => []
 export const listServices = async () => []
 
-export async function getPublicServices() {
-  return apiClient.get(API_ENDPOINTS.services.publicList)
+export async function getPublicServices(etag) {
+  return getConditional(API_ENDPOINTS.services.publicList, etag)
 }
 
 export async function listAdminServices(page) {
@@ -54,10 +54,10 @@ async function saveService(id, { image, ...fields }, onUploadProgress) {
   return apiClient.post(path, payload, { onUploadProgress })
 }
 
-export async function updateServiceCategory(id, categoryId, previousCategory, updatedAt) {
+export async function updateServiceCategory(id, categoryId, previousCategory, version) {
   return apiClient.patch(API_ENDPOINTS.services.category(id), {
     category_id: categoryId,
     expected_category_id: previousCategory,
-    expected_updated_at: updatedAt,
+    expected_version: version,
   })
 }

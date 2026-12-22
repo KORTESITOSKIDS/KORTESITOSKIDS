@@ -1,74 +1,52 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { useCachedQuery } from '@/composables/useCachedQuery'
 import * as categoryService from '@/services/categoryService'
 import { useServiceStore } from '@/stores/service'
 
 function createCategoryList(fetchList) {
-  const categories = ref([])
-  const loading = ref(false)
-  const error = ref('')
-  let loaded = false
-  let pending
-
-  async function load(force = false) {
-    if (force && pending) await pending
-    if (pending) return pending
-    if (!force && loaded) return
-
-    loading.value = true
-    error.value = ''
-    pending = fetchCategories()
-    return pending
-  }
-
-  async function fetchCategories() {
-    try {
-      const { data } = await fetchList()
-      categories.value = data.map(({ image_url, ...category }) => ({ ...category, image: image_url }))
-      loaded = true
-    } catch (cause) {
-      loaded = false
-      error.value = cause.message
-    } finally {
-      loading.value = false
-      pending = null
-    }
-  }
-
-  return { categories, loading, error, load }
+  return useCachedQuery(fetchList, {
+    select: ({ data }) => data.map(({ image_url, ...category }) => ({ ...category, image: image_url })),
+  })
 }
 
 export const useCategoryStore = defineStore('category', () => {
   const publicList = createCategoryList(categoryService.getCategories)
   const adminList = createCategoryList(categoryService.listCategories)
 
+  function reloadLists() {
+    adminList.invalidate()
+    publicList.invalidate({ clear: true, refreshPending: true })
+    return adminList.load()
+  }
+
   async function save(id, data, onUploadProgress) {
     const response = await categoryService.saveCategory(id, data, onUploadProgress)
     useServiceStore().invalidatePublic()
-    void adminList.load(true)
-    void publicList.load(true)
+    void reloadLists()
     return response
   }
 
-  const bySlug = (slug) => publicList.categories.value.find((category) => category.slug === slug)
+  const bySlug = (slug) => publicList.data.value.find((category) => category.slug === slug)
 
   async function remove(id) {
     const response = await categoryService.deleteCategory(id)
-    useServiceStore().invalidatePublic()
-    await Promise.all([adminList.load(true), publicList.load(true)])
+    const serviceStore = useServiceStore()
+    serviceStore.invalidatePublic()
+    await Promise.all([serviceStore.unassignCategory(id), reloadLists()])
     return response
   }
 
   return {
-    categories: publicList.categories,
+    categories: publicList.data,
     loading: publicList.loading,
+    loaded: publicList.loaded,
     error: publicList.error,
-    load: publicList.load,
+    load: () => publicList.load(),
     bySlug,
-    adminCategories: adminList.categories,
+    adminCategories: adminList.data,
     adminLoading: adminList.loading,
     adminError: adminList.error,
-    loadAdmin: adminList.load,
+    loadAdmin: () => adminList.load(),
     save,
     remove,
   }

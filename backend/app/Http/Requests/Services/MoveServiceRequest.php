@@ -11,7 +11,16 @@ class MoveServiceRequest extends FormRequest
         return [
             'category_id' => ['present', 'nullable', 'uuid'],
             'expected_category_id' => ['present', 'nullable', 'uuid'],
-            'expected_updated_at' => ['present', 'nullable', 'date_format:Y-m-d\TH:i:s.u\Z'],
+            'expected_version' => ['required', 'integer:strict', 'between:1,2147483647'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'expected_version.required' => 'Actualiza el tablero para consultar la versión del servicio.',
+            'expected_version.integer' => 'La versión del servicio no es válida.',
+            'expected_version.between' => 'La versión del servicio no es válida.',
         ];
     }
 }

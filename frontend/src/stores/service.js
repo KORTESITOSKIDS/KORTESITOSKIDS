@@ -1,99 +1,61 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import { useCachedQuery } from '@/composables/useCachedQuery'
 import { createService, getAdminService, getPublicServices, listAdminServices, listBoardServices, listServiceWorkers, updateService, updateServiceCategory } from '@/services/serviceService'
 
 export const useServiceStore = defineStore('service', () => {
-  const services = ref([])
-  const loading = ref(false)
-  const loaded = ref(false)
-  const error = ref('')
   const moving = ref(new Set())
-  const adminPageServices = ref([])
   const adminPagination = ref(null)
-  const adminPageLoading = ref(false)
-  const adminPageError = ref('')
-  const workerOptions = ref([])
-  const workersLoading = ref(false)
-  const workersError = ref('')
+  const board = useCachedQuery(listBoardServices, {
+    select: ({ data }) => {
+      const existing = new Map(board.data.value.map((service) => [service.id, service]))
+      return data.map((incoming) => {
+        const service = existing.get(incoming.id)
+        if (!service) return incoming
+        if (!moving.value.has(service.id)) Object.assign(service, incoming)
+        return service
+      })
+    },
+    errorMessage: (cause) => cause.status === 404 ? 'El catálogo de servicios aún no está disponible.' : cause.message,
+  })
+  const page = useCachedQuery(listAdminServices, {
+    select: ({ data, meta }) => {
+      adminPagination.value = meta
+      return data
+    },
+  })
+  const workers = useCachedQuery(listServiceWorkers)
+  const publicCatalog = useCachedQuery((_, etag) => getPublicServices(etag), {
+    select: ({ data }) => data.map(({ category_slug, duration_min, image_url, ...service }) => ({
+      ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url,
+    })),
+  })
+
+  const services = board.data
+  const adminPageServices = page.data
   const adminDetail = ref(null)
   const detailLoading = ref(false)
   const detailError = ref('')
-  let request
-  let adminPageRequest
-  let workersRequest
   let detailRequest = 0
 
-  async function loadAdmin() {
-    if (request) return request
-    if (loaded.value) return
+  const loadAdmin = () => board.load()
+  const loadAdminPage = (number = adminPagination.value?.page ?? 1) => page.load(number)
+  const loadWorkerOptions = () => workers.load()
+  const loadPublic = () => publicCatalog.load()
 
-    request = fetchServices()
-    return request
+  function invalidatePublic() {
+    publicCatalog.invalidate({ clear: true, refreshPending: true })
   }
 
-  async function fetchServices() {
-    loading.value = true
-    error.value = ''
-    try {
-      const { data } = await listBoardServices()
-      services.value = data
-      loaded.value = true
-    } catch (cause) {
-      error.value = cause.status === 404 ? 'El catálogo de servicios aún no está disponible.' : cause.message
-    } finally {
-      loading.value = false
-      request = null
-    }
-  }
-
-  async function loadAdminPage(page = adminPagination.value?.page ?? 1) {
-    if (adminPageRequest) return adminPageRequest
-
-    adminPageRequest = fetchAdminPage(page)
-    return adminPageRequest
-  }
-
-  async function fetchAdminPage(page) {
-    adminPageLoading.value = true
-    adminPageError.value = ''
-    try {
-      const { data, meta } = await listAdminServices(page)
-      adminPageServices.value = data
-      adminPagination.value = meta
-    } catch (cause) {
-      adminPageError.value = cause.message
-    } finally {
-      adminPageLoading.value = false
-      adminPageRequest = null
-    }
-  }
-
-  async function loadWorkerOptions() {
-    if (workersRequest) return workersRequest
-
-    workersRequest = fetchWorkerOptions()
-    return workersRequest
-  }
-
-  async function fetchWorkerOptions() {
-    workersLoading.value = true
-    workersError.value = ''
-    try {
-      const { data } = await listServiceWorkers()
-      workerOptions.value = data
-    } catch (cause) {
-      workersError.value = cause.message
-    } finally {
-      workersLoading.value = false
-      workersRequest = null
-    }
+  function invalidateLists() {
+    board.invalidate({ refreshPending: true })
+    page.invalidate({ refreshPending: true })
   }
 
   async function create(fields, onUploadProgress) {
     const response = await createService(fields, onUploadProgress)
     invalidatePublic()
-    await Promise.all([request, adminPageRequest])
-    loaded.value = false
+    invalidateLists()
     return response
   }
 
@@ -115,33 +77,38 @@ export const useServiceStore = defineStore('service', () => {
   async function update(id, fields, onUploadProgress) {
     const response = await updateService(id, fields, onUploadProgress)
     invalidatePublic()
-    await Promise.all([request, adminPageRequest])
-    loaded.value = false
+    invalidateLists()
     const listed = adminPageServices.value.find((entry) => entry.id === id)
     if (listed) Object.assign(listed, response.data)
     if (adminDetail.value?.id === id) adminDetail.value = response.data
     return response
   }
 
-  async function move(id, categoryId) {
+  async function move(id, categoryId, expectedVersion = null) {
     const service = services.value.find((entry) => entry.id === id)
     if (!service || moving.value.has(id) || service.category_id === categoryId) return
 
     const previousCategory = service.category_id
-    const updatedAt = service.updated_at
+    const version = expectedVersion ?? service.version
+    if (!Number.isInteger(version) || version < 1 || service.version !== version) {
+      await refreshService(service)
+      throw new Error('El servicio cambió. Revisa su categoría actual e inténtalo de nuevo.')
+    }
     moving.value.add(id)
     service.category_id = categoryId
 
     try {
-      const { data, message } = await updateServiceCategory(id, categoryId, previousCategory, updatedAt)
+      const { data, message } = await updateServiceCategory(id, categoryId, previousCategory, version)
       applyService(service, data)
       invalidatePublic()
-      return { message, previousCategory, categoryId: data.category_id, updatedAt: data.updated_at }
+      return { message, previousCategory, categoryId: data.category_id, version: data.version }
     } catch (cause) {
       service.category_id = previousCategory
       if (cause.status === 409) await refreshService(service)
       throw cause
     } finally {
+      // A read started during a move cannot replace its confirmed result.
+      invalidateLists()
       moving.value.delete(id)
     }
   }
@@ -162,61 +129,30 @@ export const useServiceStore = defineStore('service', () => {
   }
 
   function unassignCategory(id) {
+    invalidateLists()
     for (const service of [...services.value, ...adminPageServices.value]) {
-      if (service.category_id === id) service.category_id = null
+      if (service.category_id === id) {
+        service.category_id = null
+        service.version = null
+      }
     }
-  }
-
-  const publicServices = ref([])
-  const publicLoaded = ref(false)
-  const publicError = ref('')
-  let publicRequest
-  let publicVersion = 0
-
-  function invalidatePublic() {
-    publicVersion += 1
-    publicRequest = null
-    publicLoaded.value = false
-    publicServices.value = []
-    publicError.value = ''
-  }
-
-  // Shared across public pages until a catalog mutation invalidates it.
-  async function loadPublic() {
-    if (publicLoaded.value) return
-    publicRequest ??= fetchPublic(publicVersion)
-    return publicRequest
-  }
-
-  async function fetchPublic(version) {
-    publicError.value = ''
-    try {
-      const { data } = await getPublicServices()
-      if (version !== publicVersion) return
-      publicServices.value = data.map(({ category_slug, duration_min, image_url, ...service }) => ({
-        ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url,
-      }))
-      publicLoaded.value = true
-    } catch (cause) {
-      if (version === publicVersion) publicError.value = cause.message
-    } finally {
-      if (version === publicVersion) publicRequest = null
-    }
+    return loadAdmin()
   }
 
   return {
     services,
-    loading,
-    loaded,
-    error,
+    loading: board.loading,
+    loaded: board.loaded,
+    error: board.error,
     moving,
     adminPageServices,
     adminPagination,
-    adminPageLoading,
-    adminPageError,
-    workerOptions,
-    workersLoading,
-    workersError,
+    adminPageLoading: page.loading,
+    adminPageError: page.error,
+    workerOptions: workers.data,
+    workersLoaded: workers.loaded,
+    workersLoading: workers.loading,
+    workersError: workers.error,
     adminDetail,
     detailLoading,
     detailError,
@@ -228,9 +164,9 @@ export const useServiceStore = defineStore('service', () => {
     update,
     move,
     unassignCategory,
-    publicServices,
-    publicLoaded,
-    publicError,
+    publicServices: publicCatalog.data,
+    publicLoaded: publicCatalog.loaded,
+    publicError: publicCatalog.error,
     loadPublic,
     invalidatePublic,
   }

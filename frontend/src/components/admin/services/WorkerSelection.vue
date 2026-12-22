@@ -14,7 +14,8 @@ const props = defineProps({
 })
 
 const store = useServiceStore()
-const { workerOptions: workers, workersLoading: loading, workersError: loadError } = storeToRefs(store)
+const { workerOptions: workers, workersLoaded: loaded, workersLoading: requesting, workersError: loadError } = storeToRefs(store)
+const loading = computed(() => requesting.value && !loaded.value)
 const toast = useToast()
 const options = computed(() => {
   const available = new Set(workers.value.map((worker) => worker.id))
@@ -43,10 +44,10 @@ onMounted(loadWorkers)
   >
     <legend class="sr-only">Trabajadores que realizan este servicio</legend>
     <h2 class="mb-3 text-xl font-medium">Trabajadores que realizan este servicio</h2>
+    <AppButton v-if="loadError" class="mb-3" type="button" variant="secondary" @click="loadWorkers">Reintentar trabajadores</AppButton>
     <WorkerSelectionSkeleton v-if="loading" />
-    <AppButton v-else-if="loadError" type="button" variant="secondary" @click="loadWorkers">Reintentar trabajadores</AppButton>
-    <p v-else-if="!options.length" class="text-ink-soft">Todavía no hay trabajadores disponibles.</p>
-    <div v-else class="grid gap-2 sm:grid-cols-2">
+    <p v-else-if="!loadError && !options.length" class="text-ink-soft">Todavía no hay trabajadores disponibles.</p>
+    <div v-else-if="options.length" class="grid gap-2 sm:grid-cols-2">
       <label
         v-for="worker in options"
         :key="worker.id"

@@ -9,6 +9,8 @@ import CategoryPicker from '@/components/public/categories/CategoryPicker.vue'
 import ServiceMenu from '@/components/public/services/ServiceMenu.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
+import { useRouteRequest } from '@/composables/useRouteRequest'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { categoryImage } from '@/lib/images'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
@@ -24,6 +26,7 @@ const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const runRouteRequest = useRouteRequest()
 
 const category = computed(() => store.bySlug(props.slug))
 const services = computed(() => publicServices.value.filter((service) => service.categorySlug === category.value?.slug))
@@ -32,8 +35,8 @@ const failure = computed(() => error.value || publicError.value)
 
 // An unknown or hidden slug shows the 404 page without changing the address.
 async function open() {
-  await Promise.all([store.load(), serviceStore.loadPublic()])
-  if (error.value || category.value) return
+  const current = await runRouteRequest(() => Promise.all([store.load(), serviceStore.loadPublic()]))
+  if (!current || error.value || category.value) return
   router.replace({ name: 'not-found', params: { pathMatch: route.path.slice(1).split('/') }, query: route.query, hash: route.hash })
 }
 
@@ -42,6 +45,7 @@ watch(failure, (message) => {
 })
 watch(() => props.slug, open)
 onMounted(open)
+useFocusRevalidation(open)
 </script>
 
 <template>

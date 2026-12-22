@@ -2,6 +2,7 @@ import { toast } from 'vue-sonner'
 
 const UNEXPECTED_ERROR = 'Ocurrió un error inesperado.'
 export const SERVICE_UNDO_UNAVAILABLE = 'Ya no se puede deshacer este movimiento.'
+export const SERVICE_UNDO_CONFLICT = 'El servicio cambió después del movimiento. Ya no se puede deshacer.'
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 

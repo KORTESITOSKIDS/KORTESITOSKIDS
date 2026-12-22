@@ -60,13 +60,16 @@ class ServiceTest extends TestCase
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
         $category = Category::query()->forceCreate(['name' => 'Cortes', 'slug' => 'cortes', 'active' => true]);
         $payload = $this->payload(['category_id' => $category->id, 'featured' => true]);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
         $created = $this->postJson(self::ENDPOINT, $payload)->assertCreated()
             ->assertJsonPath('data.featured', true);
         $url = self::ENDPOINT.'/'.$created->json('data.id');
 
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', true);
-        $this->putJson($url, $this->payload(['price' => 40000]))->assertOk()
+        $etag = $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', true)->headers->get('ETag');
+        $this->putJson($url, $this->payload(['price' => 40000, 'category_id' => $category->id]))->assertOk()
             ->assertJsonPath('data.featured', true);
+        $updated = $this->getJson('/api/services', ['If-None-Match' => $etag])->assertOk()->assertJsonPath('data.0.price', 40000);
+        $this->assertNotSame($etag, $updated->headers->get('ETag'));
         $this->putJson($url, $this->payload(['active' => false]))->assertOk()
             ->assertJsonPath('data.featured', true);
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);

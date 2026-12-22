@@ -2,12 +2,13 @@
 import { PhCaretDown, PhPencilSimple, PhTag, PhTrash } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import BoardServiceList from '@/components/admin/categories/BoardServiceList.vue'
 import MoveServiceSheet from '@/components/admin/categories/MoveServiceSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import ConfirmSheet from '@/components/ui/overlays/ConfirmSheet.vue'
-import { SERVICE_UNDO_UNAVAILABLE, useToast } from '@/composables/useToast'
+import { SERVICE_UNDO_CONFLICT, SERVICE_UNDO_UNAVAILABLE, useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
@@ -17,6 +18,7 @@ const serviceStore = useServiceStore()
 const { adminCategories: categories, adminLoading: categoryLoading, adminError: categoryError } = storeToRefs(categoryStore)
 const { services, loading: serviceLoading, loaded: serviceLoaded, error: serviceError, moving } = storeToRefs(serviceStore)
 const toast = useToast()
+const route = useRoute()
 const deleting = ref(null)
 const deletingBusy = ref(false)
 const selectedService = ref(null)
@@ -55,7 +57,7 @@ function updateMedia() {
 }
 
 function retryCategories() {
-  return categoryStore.loadAdmin(true)
+  return categoryStore.loadAdmin()
 }
 
 watch(categoryError, (message) => {
@@ -73,7 +75,6 @@ async function remove() {
   deletingBusy.value = true
   try {
     const { message } = await categoryStore.remove(id)
-    serviceStore.unassignCategory(id)
     expanded.value.add(null)
     toast.success(message)
     deleting.value = null
@@ -111,21 +112,25 @@ async function closeMover(moved = false) {
   board.value?.querySelector(`${section} [data-service-id="${CSS.escape(service.id)}"] button`)?.focus()
 }
 
-async function undoMove(id, { previousCategory, categoryId, updatedAt }) {
+async function undoMove(id, { previousCategory, categoryId, version }) {
   if (!board.value) return
   const service = services.value.find((item) => item.id === id)
   const originExists = previousCategory === null || categories.value.some((category) => category.id === previousCategory)
-  if (!originExists || service?.category_id !== categoryId || service?.updated_at !== updatedAt || moving.value.has(id) || deletingBusy.value) {
+  if (!originExists || !service || moving.value.has(id) || deletingBusy.value) {
     toast.warning(SERVICE_UNDO_UNAVAILABLE)
+    return
+  }
+  if (service.category_id !== categoryId || service.version !== version) {
+    toast.warning(SERVICE_UNDO_CONFLICT)
     return
   }
 
   try {
-    const result = await serviceStore.move(id, previousCategory)
+    const result = await serviceStore.move(id, previousCategory, version)
     expanded.value.add(previousCategory)
     if (result?.message) toast.success(result.message)
   } catch (cause) {
-    toast.error(cause.message)
+    toast.error(cause.status === 409 ? SERVICE_UNDO_CONFLICT : cause.message)
   }
 }
 
@@ -146,11 +151,20 @@ async function move(id, categoryId) {
   }
 }
 
+function loadBoard() {
+  return Promise.all([categoryStore.loadAdmin(), serviceStore.loadAdmin()])
+}
+
+useFocusRevalidation(() => {
+  if (route.name !== 'admin-categories' || moving.value.size || deleting.value || selectedService.value) return
+  return loadBoard()
+})
+
 onMounted(() => {
   updateMedia()
   desktopMedia.addEventListener('change', updateMedia)
   motionMedia.addEventListener('change', updateMedia)
-  void Promise.all([categoryStore.loadAdmin(), serviceStore.loadAdmin()])
+  void loadBoard()
 })
 
 onBeforeUnmount(() => {

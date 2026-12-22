@@ -17,6 +17,14 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    'query_store' => env('QUERY_CACHE_STORE', 'redis'),
+
+    'query_ttl' => 60,
+
+    'query_lock_seconds' => 30,
+
+    'query_lock_wait' => 3,
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores
@@ -45,6 +53,12 @@ return [
             'table' => env('DB_CACHE_TABLE', 'cache'),
             'lock_connection' => env('DB_CACHE_LOCK_CONNECTION'),
             'lock_table' => env('DB_CACHE_LOCK_TABLE'),
+        ],
+
+        'query_versions' => [
+            'driver' => 'database',
+            'connection' => null,
+            'table' => 'cache',
         ],
 
         'file' => [
@@ -81,7 +95,7 @@ return [
         'redis' => [
             'driver' => 'redis',
             'connection' => env('REDIS_CACHE_CONNECTION', 'cache'),
-            'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'default'),
+            'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'cache'),
         ],
 
         'dynamodb' => [

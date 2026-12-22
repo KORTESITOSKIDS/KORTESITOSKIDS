@@ -5,6 +5,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef, watchPostEffect } f
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AnimatedList from '@/components/ui/display/AnimatedList.vue'
 import { useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { formatDuration } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
@@ -71,7 +72,6 @@ function recoverImage(event, categoryId) {
 }
 
 async function loadPage(number = page.value, focus = false) {
-  if (loading.value) return
   requestedPage = number
   await serviceStore.loadAdminPage(number)
   if (error.value) {
@@ -114,6 +114,8 @@ watchPostEffect((onCleanup) => {
 onMounted(async () => {
   await Promise.allSettled([loadPage(), loadCategories()])
 })
+
+useFocusRevalidation(() => Promise.allSettled([loadPage(requestedPage), loadCategories()]))
 </script>
 
 <template>

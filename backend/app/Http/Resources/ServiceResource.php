@@ -29,6 +29,7 @@ class ServiceResource extends JsonResource
             ]),
             'created_at' => $this->created_at?->toJSON(),
             'updated_at' => $this->updated_at?->toJSON(),
+            'version' => $this->version,
             'worker_ids' => $this->whenLoaded('workers', fn () => $this->workers->modelKeys()),
             'workers' => ServiceWorkerResource::collection($this->whenLoaded('workers')),
         ];

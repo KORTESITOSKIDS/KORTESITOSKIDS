@@ -23,7 +23,7 @@ const categoryList = { name: 'admin-categories' }
 let focusBeforeDiscard = null
 
 function loadCategory() {
-  return store.loadAdmin(true)
+  return store.loadAdmin()
 }
 
 if (props.id && !category.value) void loadCategory()

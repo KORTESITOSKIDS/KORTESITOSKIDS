@@ -8,16 +8,17 @@ import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AppCarousel from '@/components/ui/navigation/AppCarousel.vue'
 import { useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
 
 const store = useServiceStore()
 const categoryStore = useCategoryStore()
 const { publicServices, publicLoaded, publicError } = storeToRefs(store)
-const { categories, loading: categoriesLoading } = storeToRefs(categoryStore)
+const { categories, loaded: categoriesLoaded, loading: categoriesLoading } = storeToRefs(categoryStore)
 const toast = useToast()
 const featured = computed(() => publicServices.value.filter((service) => service.featured))
-const loading = computed(() => (!publicLoaded.value && !publicError.value) || categoriesLoading.value)
+const loading = computed(() => (!publicLoaded.value && !publicError.value) || (categoriesLoading.value && !categoriesLoaded.value))
 
 function categoryOf(slug) {
   return categories.value.find((category) => category.slug === slug) ?? null
@@ -32,6 +33,7 @@ watch(publicError, (message) => {
 })
 
 onMounted(load)
+useFocusRevalidation(load)
 </script>
 
 <template>
@@ -47,11 +49,11 @@ onMounted(load)
       </RouterLink>
     </div>
 
+    <AppButton v-if="publicError" variant="secondary" @click="load">Reintentar servicios</AppButton>
     <ServiceGrid v-if="loading" :services="[]" loading />
-    <AppButton v-else-if="publicError" variant="secondary" @click="load">Reintentar servicios</AppButton>
-    <ServiceGrid v-else-if="featured.length <= 3" :services="featured" :categories="categories" />
+    <ServiceGrid v-else-if="featured.length > 0 && featured.length <= 3" :services="featured" :categories="categories" />
     <AppCarousel
-      v-else
+      v-else-if="featured.length > 3"
       :items="featured"
       item-key="slug"
       labelledby="featured-services-title"

@@ -15,11 +15,11 @@ class Service extends Model
 {
     use HasUuids;
 
-    protected $attributes = ['featured' => false];
+    protected $attributes = ['featured' => false, 'version' => 1];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'duration_min' => 'integer', 'active' => 'boolean', 'featured' => 'boolean'];
+        return ['price' => 'integer', 'duration_min' => 'integer', 'active' => 'boolean', 'featured' => 'boolean', 'version' => 'integer'];
     }
 
     public function workers(): BelongsToMany
