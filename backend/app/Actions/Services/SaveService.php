@@ -4,6 +4,8 @@ namespace App\Actions\Services;
 
 use App\Actions\Images\DeleteStoredImage;
 use App\Actions\Images\StoreWebpImage;
+use App\Actions\Videos\DeleteStoredVideo;
+use App\Actions\Videos\StoreVideo;
 use App\Models\Category;
 use App\Models\Service;
 use App\Models\User;
@@ -23,29 +25,36 @@ class SaveService
         private StoreWebpImage $storeImage,
         private DeleteStoredImage $deleteImage,
         private QueryCache $cache,
+        private StoreVideo $storeVideo,
+        private DeleteStoredVideo $deleteVideo,
     ) {}
 
-    public function handle(User $editor, array $data, ?UploadedFile $image, ?Service $service = null): Service
+    public function handle(User $editor, array $data, ?UploadedFile $image, ?Service $service = null, ?UploadedFile $video = null): Service
     {
-        $newPath = $image ? $this->storeImage->handle($image, 'services', 800) : null;
+        $newPath = null;
+        $newVideoPath = null;
 
         try {
-            [$saved, $oldPath] = retry(3, fn () => DB::transaction(
-                fn () => $this->persist($editor, $data, $newPath, $service),
+            $newPath = $image ? $this->storeImage->handle($image, 'services', 800) : null;
+            $newVideoPath = $video ? $this->storeVideo->handle($video, 'services/videos') : null;
+            [$saved, $oldPath, $oldVideoPath] = retry(3, fn () => DB::transaction(
+                fn () => $this->persist($editor, $data, $newPath, $service, $newVideoPath),
                 attempts: 3,
             ), when: fn (Throwable $error) => $error instanceof UniqueConstraintViolationException);
         } catch (Throwable $error) {
             $this->deleteImage->handle($newPath);
+            $this->deleteVideo->handle($newVideoPath);
 
             throw $error;
         }
 
         $this->deleteImage->handle($oldPath);
+        $this->deleteVideo->handle($oldVideoPath);
 
         return $saved;
     }
 
-    private function persist(User $editor, array $data, ?string $newPath, ?Service $service): array
+    private function persist(User $editor, array $data, ?string $newPath, ?Service $service, ?string $newVideoPath): array
     {
         $categoryId = $data['category_id'] ?? null;
         if ($categoryId !== null && ! Category::query()->whereKey($categoryId)->sharedLock()->first(['id'])) {
@@ -53,7 +62,7 @@ class SaveService
         }
 
         $saved = $service ? Service::query()->lockForUpdate()->findOrFail($service->id) : new Service;
-        $saved->fill(Arr::except($data, ['image', 'remove_image', 'worker_ids']));
+        $saved->fill(Arr::except($data, ['image', 'remove_image', 'video', 'remove_video', 'worker_ids']));
 
         if (! $saved->exists) {
             $saved->reference = 'SRV-'.random_int(10000000, 99999999);
@@ -67,6 +76,12 @@ class SaveService
         if ($newPath !== null || ($data['remove_image'] ?? false)) {
             $oldPath = $saved->image_path;
             $saved->image_path = $newPath;
+        }
+
+        $oldVideoPath = null;
+        if ($newVideoPath !== null || ($data['remove_video'] ?? false)) {
+            $oldVideoPath = $saved->video_path;
+            $saved->video_path = $newVideoPath;
         }
 
         [$added, $removed] = $this->workerChanges($saved, $data['worker_ids'] ?? null);
@@ -92,7 +107,7 @@ class SaveService
             $this->cache->invalidate(QueryCache::SERVICES);
         }
 
-        return [$saved->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath];
+        return [$saved->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath, $oldVideoPath];
     }
 
     private function workerChanges(Service $service, ?array $workerIds): array

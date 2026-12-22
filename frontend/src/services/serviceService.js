@@ -32,9 +32,9 @@ export async function updateService(id, fields, onUploadProgress) {
   return saveService(id, fields, onUploadProgress)
 }
 
-async function saveService(id, { image, ...fields }, onUploadProgress) {
+async function saveService(id, { image, video, ...fields }, onUploadProgress) {
   const path = id ? API_ENDPOINTS.services.manage(id) : API_ENDPOINTS.services.adminList
-  if (!(image instanceof File)) {
+  if (!(image instanceof File) && !(video instanceof File)) {
     return id ? apiClient.put(path, fields) : apiClient.post(path, fields)
   }
 
@@ -47,7 +47,10 @@ async function saveService(id, { image, ...fields }, onUploadProgress) {
   if (fields.featured !== undefined) payload.set('featured', fields.featured ? '1' : '0')
   if (fields.category_id) payload.set('category_id', fields.category_id)
   if (fields.worker_ids !== undefined) payload.set('worker_ids', JSON.stringify(fields.worker_ids))
-  payload.set('image', image)
+  if (image instanceof File) payload.set('image', image)
+  if (video instanceof File) payload.set('video', video)
+  if (fields.remove_image) payload.set('remove_image', '1')
+  if (fields.remove_video) payload.set('remove_video', '1')
   if (id) payload.set('_method', 'PUT')
 
   return apiClient.post(path, payload, { onUploadProgress })

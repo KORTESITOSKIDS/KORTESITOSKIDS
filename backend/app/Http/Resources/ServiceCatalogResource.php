@@ -20,6 +20,7 @@ class ServiceCatalogResource extends JsonResource
             'duration_min' => $this->duration_min,
             'featured' => $this->featured,
             'image_url' => $this->image_path ? Storage::disk('s3')->url($this->image_path) : null,
+            'video_url' => $this->video_path ? Storage::disk('s3')->url($this->video_path) : null,
         ];
     }
 }

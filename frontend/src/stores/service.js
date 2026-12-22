@@ -26,8 +26,8 @@ export const useServiceStore = defineStore('service', () => {
   })
   const workers = useCachedQuery(listServiceWorkers)
   const publicCatalog = useCachedQuery((_, etag) => getPublicServices(etag), {
-    select: ({ data }) => data.map(({ category_slug, duration_min, image_url, ...service }) => ({
-      ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url,
+    select: ({ data }) => data.map(({ category_slug, duration_min, image_url, video_url, ...service }) => ({
+      ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url, video: video_url,
     })),
   })
 

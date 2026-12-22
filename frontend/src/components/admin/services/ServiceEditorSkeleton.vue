@@ -46,6 +46,15 @@ import WorkerSelectionSkeleton from '@/components/admin/services/WorkerSelection
             <div class="h-12 w-20 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
           </div>
         </div>
+        <div class="mt-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="h-5 w-28 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+            <div class="h-4 w-16 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+          </div>
+          <div class="aspect-video rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+          <div class="h-5 w-48 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+          <div class="h-12 w-44 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+        </div>
       </div>
     </div>
 

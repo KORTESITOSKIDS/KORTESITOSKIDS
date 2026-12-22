@@ -46,7 +46,7 @@ class ServiceCatalogTest extends TestCase
         $service = $this->getJson('/api/services')->assertOk()->json('data.0');
 
         $this->assertSame(
-            ['name', 'slug', 'category_slug', 'description', 'price', 'duration_min', 'featured', 'image_url'],
+            ['name', 'slug', 'category_slug', 'description', 'price', 'duration_min', 'featured', 'image_url', 'video_url'],
             array_keys($service),
         );
         $this->assertStringEndsWith('services/bob.webp', $service['image_url']);

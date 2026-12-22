@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Services;
 
+use App\Actions\Videos\StoreVideo;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
@@ -35,8 +36,10 @@ class ServiceRequest extends FormRequest
             'active' => ['required', 'boolean'],
             'featured' => ['sometimes', 'boolean'],
             'category_id' => ['bail', 'nullable', 'uuid', Rule::exists('categories', 'id')],
-            'image' => ['nullable', File::types(['jpg', 'jpeg', 'png', 'webp'])->max(10 * 1024)],
+            'image' => ['bail', 'nullable', 'extensions:jpg,jpeg,png,webp', File::types(['jpg', 'jpeg', 'png', 'webp'])->max(10 * 1024)],
             'remove_image' => ['sometimes', 'boolean', Rule::prohibitedIf(fn () => $this->hasFile('image') && $this->boolean('remove_image'))],
+            'video' => ['bail', 'nullable', 'file', 'extensions:mp4', 'mimetypes:video/mp4', 'max:'.StoreVideo::MAX_UPLOAD_KB],
+            'remove_video' => ['sometimes', 'boolean', Rule::prohibitedIf(fn () => $this->hasFile('video') && $this->boolean('remove_video'))],
             'worker_ids' => ['sometimes', 'array', 'list'],
             'worker_ids.*' => ['required', 'uuid', 'distinct:ignore_case'],
         ];
@@ -53,8 +56,15 @@ class ServiceRequest extends FormRequest
             'featured.boolean' => 'Indica si deseas destacar el servicio en el inicio.',
             'category_id.exists' => 'La categoría seleccionada ya no está disponible.',
             'image.mimes' => 'Sube una imagen JPG, PNG o WebP.',
+            'image.extensions' => 'Sube una imagen JPG, PNG o WebP.',
             'image.max' => 'La imagen pesa más de 10 MB. Elige una más liviana.',
             'remove_image.prohibited' => 'Elige entre quitar la foto o reemplazarla.',
+            'video.file' => 'Sube un archivo de video MP4 válido.',
+            'video.extensions' => 'El video debe tener formato MP4.',
+            'video.mimetypes' => 'El archivo debe contener un video MP4 válido.',
+            'video.max' => 'El video pesa más de 10 MB. Elige uno más liviano.',
+            'video.uploaded' => 'No pudimos subir el video. Debe pesar máximo 10 MB.',
+            'remove_video.prohibited' => 'Elige entre quitar el video o reemplazarlo.',
             'worker_ids.*.uuid' => 'Selecciona perfiles válidos de trabajadores.',
             'worker_ids.*.distinct' => 'Selecciona cada trabajador una sola vez.',
         ];

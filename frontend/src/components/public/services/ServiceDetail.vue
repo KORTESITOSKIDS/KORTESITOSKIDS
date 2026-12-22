@@ -41,7 +41,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <div class="ticket lg:mt-2">
       <article class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-        <ServiceDetailMedia :image="service.image || fallbackImage" :category="category" />
+        <ServiceDetailMedia :image="service.image || fallbackImage" :video="service.video" :category="category" />
 
         <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
           <h1 class="text-2xl leading-tight font-bold text-balance wrap-break-word lg:text-3xl">{{ service.name }}</h1>

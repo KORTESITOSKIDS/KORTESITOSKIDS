@@ -55,14 +55,14 @@ class ServiceController extends Controller
 
     public function store(ServiceRequest $request, SaveService $save): JsonResponse
     {
-        $service = $save->handle($request->user(), $request->validated(), $request->file('image'));
+        $service = $save->handle($request->user(), $request->validated(), $request->file('image'), video: $request->file('video'));
 
         return ApiResponse::success(new ServiceResource($service), 'Servicio creado.', 201);
     }
 
     public function update(ServiceRequest $request, Service $service, SaveService $save): JsonResponse
     {
-        $service = $save->handle($request->user(), $request->validated(), $request->file('image'), $service);
+        $service = $save->handle($request->user(), $request->validated(), $request->file('image'), $service, $request->file('video'));
 
         return ApiResponse::success(new ServiceResource($service), 'Servicio actualizado.');
     }
