@@ -7,6 +7,7 @@ import StockTag from '@/components/admin/inventory/StockTag.vue'
 import TypeTag from '@/components/admin/inventory/TypeTag.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import Pagination from '@/components/ui/navigation/Pagination.vue'
+import { useIsDesktop } from '@/composables/useIsDesktop'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
 import { useInventoryStore } from '@/stores/inventory'
@@ -17,6 +18,8 @@ const toast = useToast()
 const search = ref('')
 const filter = ref('all')
 const page = ref(1)
+// Phones get a shorter hint, so the example fits in the bar.
+const isDesktop = useIsDesktop()
 const PER_PAGE = 10
 
 const FILTERS = [
@@ -71,9 +74,9 @@ onMounted(() => store.loadProducts())
           {{ item.label }}<template v-if="productsReady"> · {{ item.count }}</template>
         </button>
       </div>
-      <div class="relative lg:w-64">
+      <div class="relative lg:w-112 lg:shrink-0">
         <PhMagnifyingGlass :size="20" aria-hidden="true" class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-soft" />
-        <input v-model="search" type="search" aria-label="Buscar producto, SKU o categoría" placeholder="Buscar producto" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
+        <input v-model="search" type="search" aria-label="Buscar por nombre, SKU o categoría" :placeholder="isDesktop ? 'Buscar por nombre o SKU (ej.: PRD-12345678)' : 'Nombre o SKU (PRD-12345678)'" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
       </div>
     </div>
 
