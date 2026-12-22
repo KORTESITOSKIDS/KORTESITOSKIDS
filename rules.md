@@ -350,14 +350,16 @@ app/Mail/
 - La plantilla usa el marco `<x-mail::message>` y sus piezas: `button` (la acción principal), `code` (un código o una contraseña temporal), `panel` (un dato destacado), `table` y `subcopy` (la nota final). No lleva HTML propio ni colores: el aspecto vive en `app/Mail/Layout/`.
 - El asunto y los textos van en español. Cada correo dice una sola cosa y tiene una sola acción principal.
 - Los correos de seguridad (códigos y contraseñas) dicen cuánto dura lo que envían y terminan con «Si no pediste esto, puedes ignorar este correo».
+- Las invitaciones al equipo también dicen cuánto dura su enlace, pero terminan con «Si no esperabas este correo, puedes ignorarlo», porque la persona no las pidió.
 - El plan gratuito de Brevo envía 300 correos al día. Antes de agregar un correo, se calcula cuántos enviará al día.
 
 | Correo | Carpeta | Ticket |
 |---|---|---|
 | Código de verificación | `app/Mail/Auth/VerificationCode/` | RQ-02 |
 | Recuperar la contraseña | `app/Mail/Auth/PasswordReset/` | RQ-02 |
-| Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
-| Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Invitación al equipo, con un enlace para crear la contraseña | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
+| Invitación al equipo para alguien que ya tenía cuenta | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Aviso a los demás administradores cuando se invita a un administrador | `app/Mail/Workers/AdminInvited/` | RQ-05 |
 
 ### 4.5 Imágenes
 

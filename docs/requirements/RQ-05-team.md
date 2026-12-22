@@ -98,8 +98,10 @@ No incluye:
 | Se usa un enlace viejo después de reenviar | No sirve |
 | Alguien adivina o comparte un enlace usado | No sirve: es de un solo uso y solo se guarda su huella |
 | La persona tiene otra sesión abierta al abrir el enlace | Al aceptar, entra con su cuenta nueva y la otra sesión se cierra |
-| Una cuenta pendiente intenta entrar con Google, con «Olvidé mi contraseña» o con el comando para activar cuentas | No puede: está apagada hasta aceptar (probado el 2026-12-19) |
-| Alguien del equipo intenta entrar con Google | «Las cuentas del equipo entran con correo y contraseña» |
+| Una cuenta pendiente intenta entrar con Google, con «Olvidé mi contraseña» o con el comando para activar cuentas | No puede: está apagada hasta aceptar, y el comando no la activa (probado el 2026-12-21) |
+| Alguien del equipo intenta entrar con Google | «Las cuentas del equipo entran con correo y contraseña»; Google no une la cuenta ni cambia su foto |
+| Se intenta crear un trabajador con el comando | El comando solo crea administradores; los trabajadores se invitan desde «Equipo» |
+| Se intenta desactivar con el comando a alguien con la invitación pendiente | No deja: la invitación se cancela desde «Equipo» |
 | Se invita a un correo que ya está en el equipo | No deja: ya es parte del equipo |
 | Dos administradores invitan el mismo correo a la vez | Solo una invitación se crea |
 | Se intenta desactivar al último administrador | No deja |
@@ -299,7 +301,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: correos `WorkerInvitation`, `WorkerAccessGranted` y `AdminInvited` (aviso a los demás administradores), con límite diario: 3 por persona y 10 en total, con la hora de Bogotá (2026-12-21). Cancelar no reinicia el límite
 - [x] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador (2026-12-21; nadie puede desactivarse a sí mismo; un tipo en uso no se borra)
 - [x] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres) (2026-12-21; el nombre lo cambia el administrador; el máximo de 64 también aplica a la «Mi cuenta» de los clientes)
-- [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
+- [x] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados (lote 6, 2026-12-21: `app:create-user` solo crea administradores, con contraseña de 8 a 64; para el equipo, los comandos usan `DeactivateStaff` y `ReactivateStaff`, las mismas reglas del panel)
 - [x] Backend: una prueba por endpoint (2026-12-21: invitar, aceptar, equipo, tipos y «Mi cuenta»)
 - [x] Frontend: servicio, store y rutas del equipo (2026-12-21)
 - [x] Frontend: lista del equipo y página de cada persona, con sus tres estados (2026-12-21; reemplaza el prototipo `WorkerAdminList.vue`)
@@ -310,7 +312,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: foto y descripción (lote 7, 2026-12-21: `bio` en `workers`; la foto en `users.avatar`, en WebP de máximo 600 px; rutas `/admin/workers/photo/{member}` y `/auth/account/photo`, y la del estado pasa a `/admin/workers/status/{member}` para dejar el id al final)
 - [x] Frontend: foto y descripción en la página de cada persona, y la foto del administrador en «Mi cuenta» (lote 7, 2026-12-21; una sola ventana compartida, `components/shared/PhotoSheet.vue`)
 - [ ] Texto de uso de datos del equipo aprobado por el local
-- [ ] `rules.md` 4.4 actualizado
+- [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 

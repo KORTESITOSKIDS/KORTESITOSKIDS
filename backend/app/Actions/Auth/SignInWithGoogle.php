@@ -2,6 +2,7 @@
 
 namespace App\Actions\Auth;
 
+use App\Enums\Role;
 use App\Exceptions\ApiException;
 use App\Integrations\Google\GoogleIdentity;
 use App\Models\User;
@@ -14,6 +15,11 @@ class SignInWithGoogle
     public function handle(Request $request, GoogleIdentity $identity): User
     {
         $user = User::query()->where('google_id', $identity->id)->first() ?? $this->accountForEmail($identity);
+
+        // Team accounts are run by the salon: Google neither signs them in nor changes their photo.
+        if ($user->role !== Role::Client) {
+            throw new ApiException(403, 'Las cuentas del equipo entran con correo y contraseña.');
+        }
 
         if (! $user->active) {
             throw new ApiException(403, 'Tu cuenta está desactivada.');
@@ -48,6 +54,10 @@ class SignInWithGoogle
 
         if (! $user?->isRegistered()) {
             throw new ApiException(404, 'Aún no estás registrado.');
+        }
+        // Team accounts all get the same answer from handle().
+        if ($user->role !== Role::Client) {
+            return $user;
         }
         if ($user->google_id !== null) {
             throw new ApiException(409, 'Esta cuenta ya está vinculada a otra cuenta de Google.');

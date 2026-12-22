@@ -32,14 +32,14 @@ class CreateUserTest extends TestCase
         $this->getJson('/api/auth/session')->assertOk();
     }
 
-    public function test_creates_a_worker_with_a_whatsapp_from_another_country(): void
+    public function test_creates_an_admin_with_a_whatsapp_from_another_country(): void
     {
-        $this->createUser(role: 'worker', country: $this->countryId('EC'), phone: '99-123-4567')
-            ->expectsOutputToContain('con el rol trabajador.')
+        $this->createUser(country: $this->countryId('EC'), phone: '99-123-4567')
+            ->expectsOutputToContain('con el rol administrador.')
             ->assertSuccessful();
 
         $user = User::query()->where('email', 'laura@example.com')->firstOrFail();
-        $this->assertSame('worker', $user->role->value);
+        $this->assertSame('admin', $user->role->value);
         $this->assertSame('991234567', $user->phone);
         $this->assertSame($this->countryId('EC'), $user->phone_country_id);
     }
@@ -71,7 +71,6 @@ class CreateUserTest extends TestCase
         $this->artisan('app:create-user')
             ->expectsQuestion('Nombre', 'Laura Gómez')
             ->expectsQuestion('Correo', 'laura@example.com')
-            ->expectsQuestion('Rol', 'admin')
             ->expectsQuestion('País del WhatsApp', '999')
             ->expectsOutputToContain('Elige un país de la lista.')
             ->assertFailed();
@@ -82,7 +81,6 @@ class CreateUserTest extends TestCase
         $this->artisan('app:create-user')
             ->expectsQuestion('Nombre', 'Laura Gómez')
             ->expectsQuestion('Correo', 'laura@example.com')
-            ->expectsQuestion('Rol', 'admin')
             ->expectsQuestion('País del WhatsApp', (string) $this->countryId('CO'))
             ->expectsQuestion('Número de WhatsApp', '300123')
             ->expectsOutputToContain('El número de Colombia tiene 10 dígitos.')
@@ -93,6 +91,15 @@ class CreateUserTest extends TestCase
     {
         $this->createUser(password: 'corta', confirmation: null)
             ->expectsOutputToContain('La contraseña debe tener al menos 8 caracteres.')
+            ->assertFailed();
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_a_password_longer_than_64_characters_is_rejected(): void
+    {
+        $this->createUser(password: str_repeat('a', 65), confirmation: null)
+            ->expectsOutputToContain('La contraseña no puede tener más de 64 caracteres.')
             ->assertFailed();
 
         $this->assertDatabaseCount('users', 0);
@@ -109,7 +116,6 @@ class CreateUserTest extends TestCase
 
     private function createUser(
         string $email = 'laura@example.com',
-        string $role = 'admin',
         ?int $country = null,
         string $phone = '300 123 4567',
         string $password = 'secreto123',
@@ -118,7 +124,6 @@ class CreateUserTest extends TestCase
         $command = $this->artisan('app:create-user')
             ->expectsQuestion('Nombre', 'Laura Gómez')
             ->expectsQuestion('Correo', $email)
-            ->expectsQuestion('Rol', $role)
             ->expectsQuestion('País del WhatsApp', (string) ($country ?? $this->countryId('CO')))
             ->expectsQuestion('Número de WhatsApp', $phone)
             ->expectsQuestion('Contraseña', $password);
