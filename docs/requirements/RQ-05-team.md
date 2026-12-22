@@ -88,7 +88,7 @@ No incluye:
 | El enlace venció | Muestra «Esta invitación venció» y el administrador la reenvía |
 | Se usa un enlace viejo después de reenviar | No sirve |
 | Alguien adivina o comparte un enlace usado | No sirve: es de un solo uso y solo se guarda su huella |
-| La persona tiene otra sesión abierta al abrir el enlace | Le pide cerrarla primero |
+| La persona tiene otra sesión abierta al abrir el enlace | Al aceptar, entra con su cuenta nueva y la otra sesión se cierra |
 | Una cuenta pendiente intenta entrar con Google, con «Olvidé mi contraseña» o con el comando para activar cuentas | No puede: está apagada hasta aceptar (probado el 2026-12-19) |
 | Alguien del equipo intenta entrar con Google | «Las cuentas del equipo entran con correo y contraseña» |
 | Se invita a un correo que ya está en el equipo | No deja: ya es parte del equipo |
@@ -278,18 +278,18 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 
 **Parte 1: cuentas**
 - [x] Revisar que no choca con otro agente (RQ-04 y RQ-18), 2026-12-21: RQ-04 no comparte archivos con la parte 1. RQ-18 también cambia `routes/api.php`, `apiEndpoints.js`, `router.js` y `navigation.js`; se decide cómo antes de tocarlos
-- [x] Backend: migración `staff_invitations`, modelo y ajustes en `User`, `Worker` y `WorkerType` (2026-12-21; `Worker` no necesitó cambios)
+- [x] Backend: migración `staff_invitations`, modelo y ajustes en `User`, `Worker` y `WorkerType` (2026-12-21; `Worker` ganó sus servicios en el lote 4)
 - [x] Backend: invitar, reenviar y cancelar, con sus validaciones (2026-12-21; un cliente sin verificar se reutiliza, como en el registro de RQ-02)
 - [x] Backend: aceptar la invitación, con sus validaciones (2026-12-21; el enlace solo sirve una vez y máximo 10 intentos por minuto)
 - [x] Backend: correos `WorkerInvitation`, `WorkerAccessGranted` y `AdminInvited` (aviso a los demás administradores), con límite diario: 3 por persona y 10 en total, con la hora de Bogotá (2026-12-21). Cancelar no reinicia el límite
-- [ ] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador
+- [x] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador (2026-12-21; nadie puede desactivarse a sí mismo; un tipo en uso no se borra)
 - [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres)
 - [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
-- [ ] Backend: una prueba por endpoint
-- [ ] Frontend: servicio, store y rutas del equipo (2026-12-21: listos los de invitar y aceptar; falta la lista del equipo)
-- [ ] Frontend: lista del equipo y página de cada persona, con sus tres estados
+- [ ] Backend: una prueba por endpoint (2026-12-21: listas las de invitar, aceptar, equipo y tipos; faltan las de «Mi cuenta»)
+- [x] Frontend: servicio, store y rutas del equipo (2026-12-21)
+- [x] Frontend: lista del equipo y página de cada persona, con sus tres estados (2026-12-21; reemplaza el prototipo `WorkerAdminList.vue`)
 - [x] Frontend: «Invitar» en `BottomSheet` y con avisos (2026-12-21; la lista de tipos para elegir se agregó al servidor)
-- [ ] Frontend: reenviar, cancelar y crear o renombrar tipos
+- [x] Frontend: reenviar, cancelar y crear o renombrar tipos (2026-12-21; también apagar y borrar un tipo que nadie tiene)
 - [x] Frontend: página de registro del equipo (2026-12-21; los términos usan la política de datos de los clientes hasta que el local apruebe la del equipo)
 - [ ] Frontend: «Mi cuenta» del equipo
 - [ ] Texto de uso de datos del equipo aprobado por el local

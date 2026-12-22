@@ -76,6 +76,7 @@ const routes = [
         ],
       },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
+      { path: 'workers/:id', name: 'admin-worker', component: () => import('@/views/admin/workers/TeamMember.vue'), props: true },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
     ],

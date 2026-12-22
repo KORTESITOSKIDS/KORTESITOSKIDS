@@ -26,8 +26,13 @@ export const API_ENDPOINTS = {
     list: '/countries',
   },
   workers: {
+    team: '/admin/workers',
+    member: (id) => `/admin/workers/${encodeURIComponent(id)}`,
+    memberStatus: (id) => `/admin/workers/${encodeURIComponent(id)}/status`,
     types: '/admin/workers/types',
+    type: (id) => `/admin/workers/types/${encodeURIComponent(id)}`,
     invitations: '/admin/workers/invitations',
+    invitation: (id) => `/admin/workers/invitations/${encodeURIComponent(id)}`,
     invitationCheck: '/invitation-check',
     invitationAcceptance: '/invitation',
   },

@@ -27,7 +27,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const open = defineModel('open', { type: Boolean, default: false })
 const workerStore = useWorkerStore()
-const { types, typesLoading, typesError } = storeToRefs(workerStore)
+const { activeTypes, typesLoading, typesError } = storeToRefs(workerStore)
 const { reportErrors } = useFormErrors()
 const toast = useToast()
 const form = ref(null)
@@ -36,7 +36,7 @@ const errors = ref({})
 const draft = ref(emptyDraft())
 
 const isAdmin = computed(() => draft.value.role === 'admin')
-const typeOptions = computed(() => types.value.map((type) => ({ value: type.id, label: type.name })))
+const typeOptions = computed(() => activeTypes.value.map((type) => ({ value: type.id, label: type.name })))
 
 function emptyDraft() {
   return { name: '', email: '', role: 'worker', worker_type_id: null, current_password: '' }
