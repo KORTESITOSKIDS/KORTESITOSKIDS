@@ -6,7 +6,7 @@ import { useSessionStore } from '@/stores/session'
 
 const props = defineProps({
   user: { type: Object, default: undefined },
-  size: { type: String, default: 'md' }, // xs | sm | md | lg
+  size: { type: String, default: 'md' }, // xs | sm | md | lg | xl
 })
 
 const session = useSessionStore()
@@ -14,7 +14,13 @@ const imageFailed = ref(false)
 const person = computed(() => (props.user === undefined ? session.user : props.user))
 const photo = computed(() => avatarOf(person.value))
 const letter = computed(() => initial(person.value?.name) || 'U')
-const sizes = { xs: 'size-6 text-xs', sm: 'size-10 text-base', md: 'size-12 text-lg', lg: 'size-16 text-2xl' }
+const sizes = {
+  xs: 'size-6 text-xs',
+  sm: 'size-10 text-base',
+  md: 'size-12 text-lg',
+  lg: 'size-16 text-2xl',
+  xl: 'size-20 text-2xl sm:size-24 sm:text-3xl',
+}
 
 watch(photo, () => {
   imageFailed.value = false

@@ -10,7 +10,7 @@ defineProps({
 
 <template>
   <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-    <UserAvatar :user="{ name, avatar }" size="lg" />
+    <UserAvatar :user="{ name, avatar }" size="xl" />
     <div class="min-w-0">
       <p class="text-lg font-semibold wrap-break-word text-ink">{{ name }}</p>
       <p class="text-sm wrap-anywhere text-ink-soft">{{ email }}</p>

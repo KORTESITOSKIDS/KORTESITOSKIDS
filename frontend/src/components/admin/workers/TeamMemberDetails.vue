@@ -24,7 +24,7 @@ const phone = computed(() => {
 <template>
   <section aria-labelledby="member-details-title" class="space-y-5 rounded-md border border-border bg-surface p-4 sm:p-6">
     <div class="flex items-center gap-4">
-      <UserAvatar :user="person" size="lg" />
+      <UserAvatar :user="person" size="xl" />
       <div class="min-w-0">
         <h2 id="member-details-title" class="truncate text-xl font-semibold">{{ person.name }}</h2>
         <p class="text-ink-soft">{{ roleLabel(person) }}</p>

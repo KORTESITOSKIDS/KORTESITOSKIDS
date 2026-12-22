@@ -311,6 +311,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Frontend: «Mi cuenta» del equipo (2026-12-21; dentro del panel, desde el menú de la foto)
 - [x] Backend: foto y descripción (lote 7, 2026-12-21: `bio` en `workers`; la foto en `users.avatar`, en WebP de máximo 600 px; rutas `/admin/workers/photo/{member}` y `/auth/account/photo`, y la del estado pasa a `/admin/workers/status/{member}` para dejar el id al final)
 - [x] Frontend: foto y descripción en la página de cada persona, y la foto del administrador en «Mi cuenta» (lote 7, 2026-12-21; una sola ventana compartida, `components/shared/PhotoSheet.vue`)
+- [x] Frontend: foto más grande en «Mi cuenta» y en la página de cada persona: 80 px en celular y 96 px desde tablet (2026-12-21)
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`
