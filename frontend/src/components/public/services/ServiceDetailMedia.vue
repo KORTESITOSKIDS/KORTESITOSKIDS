@@ -1,5 +1,5 @@
 <script setup>
-// Photo of the service page, with the way back to its category on mobile.
+// Photo of the service page, with the way back on mobile.
 import { PhCaretLeft, PhPlay, PhImage } from '@phosphor-icons/vue'
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -7,7 +7,7 @@ import { RouterLink } from 'vue-router'
 const props = defineProps({
   image: { type: String, required: true },
   video: { type: String, default: null },
-  category: { type: Object, required: true },
+  back: { type: Object, required: true },
 })
 const playing = ref(false)
 watch(() => props.video, () => { playing.value = false })
@@ -28,12 +28,12 @@ watch(() => props.video, () => { playing.value = false })
       {{ playing ? 'Ver foto' : 'Ver video' }}
     </button>
     <RouterLink
-      :to="`/categories/${category.slug}`"
-      :aria-label="`Volver a ${category.name}`"
+      :to="back.to"
+      :aria-label="`Volver a ${back.label}`"
       class="glass-liquid absolute top-3 left-3 inline-flex min-h-12 items-center gap-1.5 rounded-pill pr-4.5 pl-3 font-semibold text-ink lg:hidden"
     >
       <PhCaretLeft :size="20" weight="bold" aria-hidden="true" />
-      {{ category.name }}
+      {{ back.label }}
     </RouterLink>
   </div>
 </template>

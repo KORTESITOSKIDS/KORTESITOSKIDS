@@ -46,7 +46,7 @@ class ServiceBoardTest extends TestCase
         $category = $this->category();
         $url = self::ENDPOINT.'/'.$service->id.'/category';
         $this->travel(1)->minutes();
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
 
         $moved = $this->fromFrontend()->actingAs($admin)->patchJson($url, [
             'category_id' => $category->id,
@@ -69,7 +69,7 @@ class ServiceBoardTest extends TestCase
             'expected_category_id' => $category->id,
             'expected_version' => $moved->json('data.version'),
         ])->assertOk()->assertJsonPath('data.category_id', null)->assertJsonPath('data.version', 3);
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
 
         $this->assertDatabaseHas('services', ['id' => $service->id, 'category_id' => null, 'updated_by' => $admin->id]);
     }

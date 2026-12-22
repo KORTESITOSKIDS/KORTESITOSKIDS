@@ -11,7 +11,7 @@ import { formatCOP } from '@/lib/format'
 
 defineProps({
   service: { type: Object, required: true },
-  category: { type: Object, required: true },
+  back: { type: Object, required: true },
   fallbackImage: { type: String, required: true },
 })
 
@@ -32,16 +32,16 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <div>
     <RouterLink
-      :to="`/categories/${category.slug}`"
+      :to="back.to"
       class="hidden min-h-12 items-center gap-1.5 pr-3 text-lg font-semibold text-primary-hover lg:inline-flex"
     >
       <PhCaretLeft :size="20" weight="bold" aria-hidden="true" />
-      {{ category.name }}
+      {{ back.label }}
     </RouterLink>
 
     <div class="ticket lg:mt-2">
       <article class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-        <ServiceDetailMedia :image="service.image || fallbackImage" :video="service.video" :category="category" />
+        <ServiceDetailMedia :image="service.image || fallbackImage" :video="service.video" :back="back" />
 
         <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
           <h1 class="text-2xl leading-tight font-bold text-balance wrap-break-word lg:text-3xl">{{ service.name }}</h1>

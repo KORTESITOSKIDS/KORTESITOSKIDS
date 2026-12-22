@@ -28,7 +28,7 @@ const fields = ref({
   description: props.service?.description ?? '',
   price: props.service ? formatCOP(props.service.price) : '',
   duration_min: props.service?.duration_min ?? 30,
-  active: props.service?.active ?? true,
+  active: props.service?.active ?? false,
   featured: props.service?.featured ?? false,
   image: originalImage,
   video: originalVideo,

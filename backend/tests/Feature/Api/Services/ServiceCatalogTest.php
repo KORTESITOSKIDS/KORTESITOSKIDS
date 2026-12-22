@@ -29,13 +29,16 @@ class ServiceCatalogTest extends TestCase
             ->assertJsonPath('data.2.category_slug', 'trenzas');
     }
 
-    public function test_services_of_hidden_or_deleted_categories_stay_private(): void
+    public function test_services_without_a_visible_category_are_listed_without_one(): void
     {
         $this->service('Corte bob', $this->category('Niñas', 'ninas'));
         $this->service('Mechas', $this->category('Tintes', 'tintes', false), ['featured' => true]);
         $this->service('Sin categoría', null, ['featured' => true]);
 
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.*.name', ['Corte bob']);
+        $this->getJson('/api/services')->assertOk()
+            ->assertJsonPath('data.*.name', ['Corte bob', 'Mechas', 'Sin categoría'])
+            ->assertJsonPath('data.*.category_slug', ['ninas', null, null])
+            ->assertJsonPath('data.1.featured', true);
     }
 
     public function test_the_catalog_exposes_no_ids_or_panel_fields(): void
@@ -83,7 +86,7 @@ class ServiceCatalogTest extends TestCase
         $this->putJson('/api/admin/categories/'.$category->id, ['name' => 'Cortes', 'active' => false])->assertOk();
 
         $updated = $this->getJson('/api/services', ['If-None-Match' => $etag])
-            ->assertOk()->assertJsonPath('data', []);
+            ->assertOk()->assertJsonPath('data.0.category_slug', null);
         $newEtag = $updated->headers->get('ETag');
         $this->assertNotEmpty($newEtag);
         $this->assertNotSame($etag, $newEtag);
@@ -131,7 +134,8 @@ class ServiceCatalogTest extends TestCase
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', 'primer-corte');
 
         $this->deleteJson('/api/admin/categories/'.$category->id)->assertOk();
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->getJson('/api/services')->assertOk()
+            ->assertJsonPath('data.0.name', 'Corte bob')->assertJsonPath('data.0.category_slug', null);
     }
 
     public function test_invalidating_a_query_prevents_an_in_flight_result_from_restoring_the_old_value(): void
@@ -159,10 +163,10 @@ class ServiceCatalogTest extends TestCase
         config(['cache.query_store' => 'unavailable']);
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
         $this->putJson('/api/admin/categories/'.$category->id, ['name' => 'Cortes', 'active' => false])->assertOk();
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
 
         config(['cache.query_store' => 'array']);
-        $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
+        $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
     }
 
     private function category(string $name, string $slug, bool $active = true): Category

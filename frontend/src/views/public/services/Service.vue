@@ -19,7 +19,7 @@ const props = defineProps({
 })
 
 const categoryStore = useCategoryStore()
-const { categories, error } = storeToRefs(categoryStore)
+const { categories, loaded: categoriesLoaded, error } = storeToRefs(categoryStore)
 const serviceStore = useServiceStore()
 const { publicServices, publicError } = storeToRefs(serviceStore)
 const route = useRoute()
@@ -30,15 +30,22 @@ const runRouteRequest = useRouteRequest()
 const service = computed(() => publicServices.value.find((item) => item.slug === props.slug))
 const category = computed(() => categories.value.find((item) => item.slug === service.value?.categorySlug))
 const others = computed(() =>
-  publicServices.value.filter((item) => item.categorySlug === category.value?.slug && item.slug !== service.value.slug).slice(0, 4),
+  category.value
+    ? publicServices.value.filter((item) => item.categorySlug === category.value.slug && item.slug !== service.value.slug).slice(0, 4)
+    : [],
+)
+const back = computed(() =>
+  category.value
+    ? { to: `/categories/${category.value.slug}`, label: category.value.name }
+    : { to: { name: 'services' }, label: 'Servicios' },
 )
 // Both lists can fail at once: one notice is enough.
 const failure = computed(() => error.value || publicError.value)
 
-// An unknown slug, or a service of a hidden category, shows the 404 page without changing the address.
+// An unknown or inactive slug shows the 404 page without changing the address.
 async function open() {
   const current = await runRouteRequest(() => Promise.all([categoryStore.load(), serviceStore.loadPublic()]))
-  if (!current || failure.value || category.value) return
+  if (!current || failure.value || service.value) return
   router.replace({ name: 'not-found', params: { pathMatch: route.path.slice(1).split('/') }, query: route.query, hash: route.hash })
 }
 
@@ -52,8 +59,8 @@ useFocusRevalidation(open)
 
 <template>
   <div class="mx-auto max-w-144 px-4 py-8 lg:max-w-6xl lg:px-8">
-    <template v-if="category">
-      <ServiceDetail :key="service.slug" :service="service" :category="category" :fallback-image="categoryImage(category)" />
+    <template v-if="service && categoriesLoaded">
+      <ServiceDetail :key="service.slug" :service="service" :back="back" :fallback-image="categoryImage(category)" />
       <ServiceMenu
         v-if="others.length"
         :title="`Más en ${category.name}`"

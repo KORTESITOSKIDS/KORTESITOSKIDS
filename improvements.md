@@ -40,7 +40,7 @@ Hallazgos identificados durante la auditoría del tablero de categorías.
 
 - [x] **Integración del catálogo público.** La lista general y el selector de reservas consumen los stores existentes, con filtros, revalidación, reintentos y selección desde el detalle. Las pruebas de navegación y recuperación de una lectura fallida pasaron en Chromium.
 
-- [ ] **Criterio de publicación de servicios sin categoría.** La descripción inicial de Jira indica que aparecen en «Todos». `ServiceCatalogController.php` y `ServiceCatalogTest.php` establecen que los servicios sin categoría y los de categorías ocultas permanecen privados. Acordar el criterio antes del cierre del ticket y ajustar el comportamiento o el criterio de aceptación según corresponda.
+- [x] **Criterio de publicación de servicios sin categoría.** Decidido el 21 de diciembre: los servicios activos sin categoría y los de categorías ocultas aparecen en «Todos», sin exponer la categoría oculta. Los servicios nuevos inician desactivados. Implementado en `ServiceCatalogController.php`, la página del servicio y el editor.
 
 - [x] **Video opcional.** Implementado en el editor y detalle público con FFmpeg y FFprobe, duración máxima de 10 segundos, validación de formato real y peso, salida MP4 de hasta 3 MB e invalidación del catálogo. Verificado con conversión real, almacenamiento simulado y navegador. La carga en R2 desde el despliegue está pendiente.
 
