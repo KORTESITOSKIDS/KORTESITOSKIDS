@@ -128,7 +128,8 @@ class MovementTest extends TestCase
             ->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.product.sku', $soda)
             ->assertJsonPath('data.1.product.sku', $chips)
-            ->assertJsonPath('meta.total', 2);
+            ->assertJsonPath('meta.total', 2)
+            ->assertJsonPath('meta.per_page', 10);
     }
 
     public function test_inactive_products_do_not_receive_movements(): void

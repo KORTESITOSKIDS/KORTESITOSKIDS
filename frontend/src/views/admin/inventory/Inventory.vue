@@ -3,11 +3,11 @@ import { PhArrowsDownUp, PhChartBar, PhPlus, PhTag } from '@phosphor-icons/vue'
 import { ref } from 'vue'
 import InventoryTiles from '@/components/admin/inventory/InventoryTiles.vue'
 import LowStockBanner from '@/components/admin/inventory/LowStockBanner.vue'
+import MovementHistory from '@/components/admin/inventory/MovementHistory.vue'
 import MovementSheet from '@/components/admin/inventory/MovementSheet.vue'
 import ProductCategoriesSheet from '@/components/admin/inventory/ProductCategoriesSheet.vue'
 import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import ProductTable from '@/components/admin/inventory/ProductTable.vue'
-import RecentMovements from '@/components/admin/inventory/RecentMovements.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 
@@ -36,7 +36,7 @@ function openMovement(kind, sku = '') {
     <InventoryTiles />
     <LowStockBanner @purchase="openMovement('entry', $event)" />
     <ProductTable />
-    <RecentMovements />
+    <MovementHistory recent />
 
     <ProductSheet v-model:open="creating" />
     <MovementSheet v-model:open="moving" :kind="movement.kind" :sku="movement.sku" />

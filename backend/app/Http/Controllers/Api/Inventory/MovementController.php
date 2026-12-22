@@ -34,7 +34,7 @@ class MovementController extends Controller
     {
         $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
         $movements = $query->with('author:id,name')->withExists('reversal')
-            ->latest('created_at')->orderByDesc('id')->paginate(20);
+            ->latest('created_at')->orderByDesc('id')->paginate(10);
 
         return ApiResponse::success(InventoryMovementResource::collection($movements->getCollection()), meta: [
             'page' => $movements->currentPage(),

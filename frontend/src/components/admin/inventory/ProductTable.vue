@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import StockTag from '@/components/admin/inventory/StockTag.vue'
 import TypeTag from '@/components/admin/inventory/TypeTag.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import Pagination from '@/components/ui/navigation/Pagination.vue'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
 import { useInventoryStore } from '@/stores/inventory'
@@ -15,6 +16,8 @@ const { products, productsReady, productsError: error } = storeToRefs(store)
 const toast = useToast()
 const search = ref('')
 const filter = ref('all')
+const page = ref(1)
+const PER_PAGE = 10
 
 const FILTERS = [
   { value: 'all', label: 'Todos', matches: () => true },
@@ -34,6 +37,12 @@ const visible = computed(() => {
     .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.category?.name ?? ''}`).includes(term))
     .sort((a, b) => Number(b.low) - Number(a.low))
 })
+
+// Every product is already in the store: changing page asks the server nothing.
+const pages = computed(() => Math.max(1, Math.ceil(visible.value.length / PER_PAGE)))
+const shown = computed(() => visible.value.slice((Math.min(page.value, pages.value) - 1) * PER_PAGE, Math.min(page.value, pages.value) * PER_PAGE))
+
+watch([filter, search], () => (page.value = 1))
 
 const load = () => store.loadProducts(true)
 const productLink = (product) => ({ name: 'admin-inventory-product', params: { sku: product.sku } })
@@ -92,7 +101,7 @@ onMounted(() => store.loadProducts())
           </tr>
         </thead>
         <tbody>
-          <tr v-for="product in visible" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
+          <tr v-for="product in shown" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
             <th scope="row" class="px-4 py-2.5 font-semibold">
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
               <span class="block text-xs font-normal text-ink-soft">{{ product.sku }}</span>
@@ -109,7 +118,7 @@ onMounted(() => store.loadProducts())
       </table>
 
       <ul class="lg:hidden">
-        <li v-for="product in visible" :key="product.sku" class="border-t border-border" :class="{ 'bg-error-bg/40': product.low }">
+        <li v-for="product in shown" :key="product.sku" class="border-t border-border" :class="{ 'bg-error-bg/40': product.low }">
           <RouterLink :to="productLink(product)" class="block space-y-2 p-4">
             <span class="flex items-start justify-between gap-3">
               <span class="min-w-0">
@@ -126,6 +135,7 @@ onMounted(() => store.loadProducts())
           </RouterLink>
         </li>
       </ul>
+      <Pagination class="border-t border-border py-3" :page="Math.min(page, pages)" :pages="pages" label="Páginas de productos" @change="page = $event" />
     </template>
   </section>
 </template>
