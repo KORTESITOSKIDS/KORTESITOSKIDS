@@ -7,6 +7,8 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,5 +75,28 @@ class User extends Authenticatable
     public function isRegistered(): bool
     {
         return $this->hasVerifiedEmail() || $this->role !== Role::Client;
+    }
+
+    // Staff accounts, plus clients waiting to accept an invitation.
+    #[Scope]
+    protected function team(Builder $query): void
+    {
+        $query->where(fn (Builder $team) => $team
+            ->whereIn('role', [Role::Admin->value, Role::Worker->value])
+            ->orWhereHas('staffInvitation', fn (Builder $invitation) => $invitation->whereNull('accepted_at')));
+    }
+
+    public function pendingInvitation(): ?StaffInvitation
+    {
+        return $this->staffInvitation?->isPending() ? $this->staffInvitation : null;
+    }
+
+    public function teamStatus(): string
+    {
+        if ($invitation = $this->pendingInvitation()) {
+            return $invitation->isExpired() ? 'expired' : 'pending';
+        }
+
+        return $this->active ? 'active' : 'inactive';
     }
 }

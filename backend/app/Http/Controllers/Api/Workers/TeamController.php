@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers\Api\Workers;
+
+use App\Actions\Workers\DeactivateStaff;
+use App\Actions\Workers\ReactivateStaff;
+use App\Actions\Workers\UpdateTeamMember;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Workers\TeamMemberStatusRequest;
+use App\Http\Requests\Workers\UpdateTeamMemberRequest;
+use App\Http\Resources\TeamMemberDetailResource;
+use App\Http\Resources\TeamMemberResource;
+use App\Http\Responses\ApiResponse;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+
+class TeamController extends Controller
+{
+    // Invitations that need an answer first, then active people, then turned-off accounts.
+    private const ORDER = ['expired' => 0, 'pending' => 1, 'active' => 2, 'inactive' => 3];
+
+    public function index(): JsonResponse
+    {
+        $members = User::query()->team()->with(['staffInvitation', 'worker.workerType'])->get()
+            ->sortBy([
+                fn (User $a, User $b) => self::ORDER[$a->teamStatus()] <=> self::ORDER[$b->teamStatus()],
+                fn (User $a, User $b) => strcasecmp($a->name, $b->name),
+            ])->values();
+
+        return ApiResponse::success(TeamMemberResource::collection($members));
+    }
+
+    public function show(string $member): JsonResponse
+    {
+        return ApiResponse::success(new TeamMemberDetailResource($this->find($member)));
+    }
+
+    public function update(UpdateTeamMemberRequest $request, string $member, UpdateTeamMember $updateMember): JsonResponse
+    {
+        $updated = $updateMember->handle($this->find($member), $request->validated(), $request->user());
+
+        return ApiResponse::success(new TeamMemberDetailResource($this->find($updated->id)), "Guardamos los datos de {$updated->name}.");
+    }
+
+    public function status(
+        TeamMemberStatusRequest $request,
+        string $member,
+        DeactivateStaff $deactivate,
+        ReactivateStaff $reactivate,
+    ): JsonResponse {
+        $found = $this->find($member);
+        $active = $request->boolean('active');
+        $active ? $reactivate->handle($found, $request->user()) : $deactivate->handle($found, $request->user());
+        $message = $active
+            ? "Reactivamos la cuenta de {$found->name}."
+            : "Desactivamos la cuenta de {$found->name}. Ya no puede entrar ni aparece en las reservas.";
+
+        return ApiResponse::success(new TeamMemberDetailResource($this->find($found->id)), $message);
+    }
+
+    private function find(string $id): User
+    {
+        return User::query()->team()
+            ->with(['staffInvitation', 'phoneCountry', 'worker.workerType', 'worker.services'])
+            ->findOrFail($id);
+    }
+}

@@ -56,6 +56,15 @@ trait InvitesStaff
         return $this->codeFrom(Mail::sent($mail)->last()->url);
     }
 
+    // Someone who already accepted, as the panel leaves them.
+    private function hiredWorker(array $attributes = []): User
+    {
+        $user = User::factory()->worker()->create(['name' => 'Laura Gómez', ...$attributes]);
+        $user->worker()->forceCreate(['worker_type_id' => $this->hairdresser()->id]);
+
+        return $user;
+    }
+
     private function colombia(): int
     {
         return Country::query()->where('iso_code', 'CO')->value('id');

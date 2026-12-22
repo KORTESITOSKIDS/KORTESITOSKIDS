@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature\Api\Workers;
+
+use App\Models\StaffInvitation;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Tests\TestCase;
+
+class TeamMemberStatusTest extends TestCase
+{
+    use InvitesStaff;
+    use RefreshDatabase;
+
+    private const TEAM = '/api/admin/workers';
+
+    public function test_a_turned_off_person_is_kept_and_is_turned_away_on_their_next_request(): void
+    {
+        $laura = $this->hiredWorker();
+
+        $this->changeStatus($laura, false)
+            ->assertOk()
+            ->assertJsonPath('message', 'Desactivamos la cuenta de Laura Gómez. Ya no puede entrar ni aparece en las reservas.')
+            ->assertJsonPath('data.status', 'inactive');
+
+        $this->assertDatabaseHas('users', ['id' => $laura->id, 'active' => false, 'updated_by' => $this->admin->id]);
+        $this->assertModelExists($laura->worker);
+    }
+
+    public function test_a_turned_off_admin_loses_the_panel(): void
+    {
+        $other = User::factory()->admin()->create();
+        $this->changeStatus($other, false)->assertOk();
+
+        $this->actingAs($other->fresh())->getJson(self::TEAM)
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Tu cuenta está desactivada.');
+    }
+
+    public function test_a_person_comes_back_with_the_same_type(): void
+    {
+        $laura = $this->hiredWorker(['active' => false]);
+
+        $this->changeStatus($laura, true)
+            ->assertOk()
+            ->assertJsonPath('message', 'Reactivamos la cuenta de Laura Gómez.')
+            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.worker_type.code', 'hairdresser');
+    }
+
+    public function test_nobody_turns_off_their_own_account(): void
+    {
+        $this->changeStatus($this->admin, false)
+            ->assertConflict()
+            ->assertJsonPath('message', 'No puedes desactivar tu propia cuenta.');
+
+        $this->assertTrue($this->admin->fresh()->active);
+    }
+
+    public function test_the_last_active_admin_stays_on(): void
+    {
+        $other = User::factory()->admin()->create();
+        // Two admins turning each other off at once: the other request already turned this one off.
+        User::query()->whereKey($this->admin->id)->update(['active' => false]);
+
+        $this->changeStatus($other, false)
+            ->assertConflict()
+            ->assertJsonPath('message', 'Debe quedar al menos un administrador activo.');
+
+        $this->assertTrue($other->fresh()->active);
+    }
+
+    public function test_turning_off_an_admin_cancels_the_invitations_they_sent(): void
+    {
+        $other = User::factory()->admin()->create();
+        $this->fromFrontend()->actingAs($other)->postJson(self::ENDPOINT, [
+            'name' => 'Carlos Pérez',
+            'email' => 'carlos@correo.com',
+            'role' => 'worker',
+            'worker_type_id' => $this->hairdresser()->id,
+        ])->assertCreated();
+        $this->invite()->assertCreated();
+
+        $this->changeStatus($other, false)->assertOk();
+
+        $this->assertDatabaseMissing('users', ['email' => 'carlos@correo.com']);
+        $this->assertSame(1, StaffInvitation::query()->count());
+        $this->assertDatabaseHas('users', ['email' => 'laura@correo.com']);
+    }
+
+    public function test_a_pending_invitation_is_canceled_or_resent_instead(): void
+    {
+        $this->invite()->assertCreated();
+        $laura = User::query()->where('email', 'laura@correo.com')->firstOrFail();
+
+        $this->changeStatus($laura, false)
+            ->assertConflict()
+            ->assertJsonPath('message', 'Esta persona todavía no acepta su invitación. Puedes cancelarla.');
+        $this->changeStatus($laura, true)
+            ->assertConflict()
+            ->assertJsonPath('message', 'Esta persona todavía no acepta su invitación. Puedes reenviarla.');
+    }
+
+    public function test_the_status_is_required_and_only_admins_change_it(): void
+    {
+        $laura = $this->hiredWorker();
+
+        $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/'.$laura->id.'/status', [])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Elige si la cuenta queda activa o desactivada.');
+
+        foreach ([$laura, User::factory()->create()] as $user) {
+            $this->actingAs($user)->putJson(self::TEAM.'/'.$laura->id.'/status', ['active' => false])->assertForbidden();
+        }
+    }
+
+    private function changeStatus(User $member, bool $active): TestResponse
+    {
+        return $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/'.$member->id.'/status', ['active' => $active]);
+    }
+}

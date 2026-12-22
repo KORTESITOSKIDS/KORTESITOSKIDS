@@ -13,6 +13,8 @@ class WorkerTypeResource extends JsonResource
             'id' => $this->id,
             'code' => $this->code,
             'name' => $this->name,
+            'active' => (bool) $this->active,
+            'workers_count' => $this->whenCounted('workers'),
         ];
     }
 }
