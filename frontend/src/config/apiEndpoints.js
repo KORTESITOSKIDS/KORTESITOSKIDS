@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
     register: accountUrl,
     account: accountUrl,
     accountPassword: '/auth/account/password',
+    accountPhoto: '/auth/account/photo',
     emailCheck: '/auth/email-check',
     verification: '/auth/verification',
     verificationCode: '/auth/verification/code',
@@ -28,7 +29,8 @@ export const API_ENDPOINTS = {
   workers: {
     team: '/admin/workers',
     member: (id) => `/admin/workers/${encodeURIComponent(id)}`,
-    memberStatus: (id) => `/admin/workers/${encodeURIComponent(id)}/status`,
+    memberStatus: (id) => `/admin/workers/status/${encodeURIComponent(id)}`,
+    memberPhoto: (id) => `/admin/workers/photo/${encodeURIComponent(id)}`,
     types: '/admin/workers/types',
     type: (id) => `/admin/workers/types/${encodeURIComponent(id)}`,
     invitations: '/admin/workers/invitations',

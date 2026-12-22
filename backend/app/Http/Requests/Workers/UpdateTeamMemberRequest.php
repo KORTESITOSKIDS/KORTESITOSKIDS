@@ -12,6 +12,7 @@ class UpdateTeamMemberRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'worker_type_id' => ['sometimes', 'nullable', 'bail', 'uuid', Rule::exists('worker_types', 'id')],
+            'bio' => ['sometimes', 'nullable', 'string', 'max:160'],
         ];
     }
 
@@ -20,6 +21,7 @@ class UpdateTeamMemberRequest extends FormRequest
         return [
             'worker_type_id.uuid' => 'Elige el tipo de trabajador.',
             'worker_type_id.exists' => 'Ese tipo de trabajador no está disponible.',
+            'bio.max' => 'La descripción puede tener hasta 160 caracteres.',
         ];
     }
 }

@@ -9,6 +9,7 @@ import TeamMemberAccess from '@/components/admin/workers/TeamMemberAccess.vue'
 import TeamMemberDetails from '@/components/admin/workers/TeamMemberDetails.vue'
 import TeamMemberEditSheet from '@/components/admin/workers/TeamMemberEditSheet.vue'
 import TeamMemberInvitation from '@/components/admin/workers/TeamMemberInvitation.vue'
+import PhotoSheet from '@/components/shared/PhotoSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 import Breadcrumbs from '@/components/ui/navigation/Breadcrumbs.vue'
@@ -22,6 +23,7 @@ const toast = useToast()
 const workerStore = useWorkerStore()
 const { member, memberLoading, memberError } = storeToRefs(workerStore)
 const editing = ref(false)
+const choosingPhoto = ref(false)
 
 const person = computed(() => (member.value?.id === props.id ? member.value : null))
 const breadcrumbs = computed(() => [
@@ -32,6 +34,10 @@ const breadcrumbs = computed(() => [
 
 function load() {
   workerStore.loadMember(props.id)
+}
+
+function savePhoto(image, onUploadProgress) {
+  return workerStore.saveMemberPhoto(props.id, image, onUploadProgress)
 }
 
 function goToTeam() {
@@ -63,11 +69,12 @@ watch(() => props.id, load, { immediate: true })
     </div>
 
     <div v-else class="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
-      <TeamMemberDetails :person="person" @edit="editing = true" />
+      <TeamMemberDetails :person="person" @edit="editing = true" @photo="choosingPhoto = true" />
       <TeamMemberInvitation v-if="isInvited(person)" :person="person" @canceled="goToTeam" />
       <TeamMemberAccess v-else :person="person" />
     </div>
 
     <TeamMemberEditSheet v-if="person" v-model:open="editing" :person="person" />
+    <PhotoSheet v-if="person" v-model:open="choosingPhoto" :title="`Foto de ${person.name}`" :photo="person.avatar" :save="savePhoto" />
   </div>
 </template>

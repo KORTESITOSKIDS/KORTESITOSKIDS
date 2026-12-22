@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as workerService from '@/services/workerService'
+import { useSessionStore } from '@/stores/session'
 
 export const useWorkerStore = defineStore('worker', () => {
   const team = ref([])
@@ -52,8 +53,10 @@ export const useWorkerStore = defineStore('worker', () => {
     memberRequest++
     memberLoading.value = false
     member.value = updated
-    const { phone, services, ...summary } = updated
+    const { phone, services, bio, ...summary } = updated
     team.value = team.value.map((person) => (person.id === updated.id ? summary : person))
+    const session = useSessionStore()
+    if (session.user?.id === updated.id) session.syncUser({ name: updated.name, avatar: updated.avatar })
   }
 
   async function invite(details) {
@@ -70,6 +73,15 @@ export const useWorkerStore = defineStore('worker', () => {
 
   async function setMemberStatus(id, active) {
     const { data, message } = await workerService.setTeamMemberStatus(id, active)
+    keep(data)
+    return message
+  }
+
+  // Without an image, the photo is removed.
+  async function saveMemberPhoto(id, image, onUploadProgress) {
+    const { data, message } = image
+      ? await workerService.saveTeamMemberPhoto(id, image, onUploadProgress)
+      : await workerService.removeTeamMemberPhoto(id)
     keep(data)
     return message
   }
@@ -133,6 +145,7 @@ export const useWorkerStore = defineStore('worker', () => {
     invite,
     updateMember,
     setMemberStatus,
+    saveMemberPhoto,
     resendInvitation,
     cancelInvitation,
     loadTypes,

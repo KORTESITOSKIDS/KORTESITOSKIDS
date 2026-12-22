@@ -51,6 +51,16 @@ export async function changePassword(details) {
   return apiClient.put(API_ENDPOINTS.auth.accountPassword, details)
 }
 
+export async function saveAccountPhoto(image, onUploadProgress) {
+  const payload = new FormData()
+  payload.set('image', image)
+  return apiClient.post(API_ENDPOINTS.auth.accountPhoto, payload, { onUploadProgress })
+}
+
+export async function removeAccountPhoto() {
+  return apiClient.delete(API_ENDPOINTS.auth.accountPhoto)
+}
+
 export async function logout() {
   return apiClient.delete(API_ENDPOINTS.auth.logout)
 }

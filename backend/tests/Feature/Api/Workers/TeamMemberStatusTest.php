@@ -106,17 +106,17 @@ class TeamMemberStatusTest extends TestCase
     {
         $laura = $this->hiredWorker();
 
-        $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/'.$laura->id.'/status', [])
+        $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/status/'.$laura->id, [])
             ->assertUnprocessable()
             ->assertJsonPath('message', 'Elige si la cuenta queda activa o desactivada.');
 
         foreach ([$laura, User::factory()->create()] as $user) {
-            $this->actingAs($user)->putJson(self::TEAM.'/'.$laura->id.'/status', ['active' => false])->assertForbidden();
+            $this->actingAs($user)->putJson(self::TEAM.'/status/'.$laura->id, ['active' => false])->assertForbidden();
         }
     }
 
     private function changeStatus(User $member, bool $active): TestResponse
     {
-        return $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/'.$member->id.'/status', ['active' => $active]);
+        return $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/status/'.$member->id, ['active' => $active]);
     }
 }

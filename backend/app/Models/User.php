@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'phone_country_id', 'phone', 'gender', 'avatar'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
@@ -39,6 +41,21 @@ class User extends Authenticatable
             'active' => 'boolean',
             'terms_accepted_at' => 'datetime',
         ];
+    }
+
+    // Google photos are saved as full links; the photos we keep in R2, as paths.
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn (?string $value) => $value === null || str_contains($value, '://')
+            ? $value
+            : Storage::disk('s3')->url($value));
+    }
+
+    public function storedAvatarPath(): ?string
+    {
+        $value = $this->attributes['avatar'] ?? null;
+
+        return $value === null || str_contains($value, '://') ? null : $value;
     }
 
     public function phoneCountry(): BelongsTo

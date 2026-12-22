@@ -73,6 +73,25 @@ class TeamMemberTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $laura->id, 'name' => 'Laura Gómez Ruiz', 'updated_by' => $this->admin->id]);
     }
 
+    public function test_admin_writes_a_description_of_up_to_160_characters(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->fromFrontend()->actingAs($this->admin);
+        $path = self::TEAM.'/'.$laura->id;
+
+        $this->putJson($path, ['name' => 'Laura Gómez', 'bio' => '  Especialista en cortes para bebés.  '])
+            ->assertOk()
+            ->assertJsonPath('data.bio', 'Especialista en cortes para bebés.');
+        $this->assertDatabaseHas('workers', ['user_id' => $laura->id, 'bio' => 'Especialista en cortes para bebés.', 'updated_by' => $this->admin->id]);
+
+        $this->putJson($path, ['name' => 'Laura Gómez'])->assertOk()->assertJsonPath('data.bio', 'Especialista en cortes para bebés.');
+        $this->putJson($path, ['name' => 'Laura Gómez', 'bio' => str_repeat('ñ', 160)])->assertOk();
+        $this->putJson($path, ['name' => 'Laura Gómez', 'bio' => str_repeat('ñ', 161)])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'La descripción puede tener hasta 160 caracteres.');
+        $this->putJson($path, ['name' => 'Laura Gómez', 'bio' => ''])->assertOk()->assertJsonPath('data.bio', null);
+    }
+
     public function test_a_turned_off_type_cannot_be_given_but_whoever_has_it_keeps_it(): void
     {
         $laura = $this->hiredWorker();

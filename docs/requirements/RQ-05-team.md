@@ -25,13 +25,14 @@ Incluye:
 - Desactivar y reactivar personas del equipo.
 - Franjas de trabajo semanales, dentro del horario del local, en un lienzo.
 - Página de cada persona en «Equipo», con sus datos, sus franjas y, solo para consultar, los servicios que hace.
+- Foto de cada persona del equipo y descripción breve de cada trabajador, que carga el administrador (pasaron de RQ-16 el 2026-12-21).
 
 No incluye:
 - Asignar servicios: se hace solo en el editor de servicios (RQ-04).
 - El horario del local y las fechas especiales: van en «Calendario del local».
 - Inasistencias y cambios de franja para un solo día: ticket aparte, después de RQ-09 y RQ-10 (comentario 10256).
 - Reservas en la página del trabajador: RQ-09.
-- Foto, descripción y calificaciones: RQ-16.
+- Mostrar a los clientes las tarjetas del equipo («Sobre nosotros» y la reserva) y las calificaciones: RQ-16.
 - Cambiar el rol de una persona, o su correo.
 - Recuperar la cuenta de alguien que perdió el acceso a su correo y olvidó su contraseña.
 - Comisiones.
@@ -74,6 +75,14 @@ No incluye:
 - Para invitar a otro administrador se pide la contraseña otra vez, y se avisa por correo a los demás administradores.
 - Siempre queda al menos un administrador activo: el último no se puede desactivar, ni desde el panel ni con el comando.
 
+### 3.8 Foto y descripción (lote 7)
+- Foto: la tiene cualquier persona del equipo y se guarda en `users.avatar`, el mismo campo de la foto de Google.
+- Solo un administrador sube fotos: la de cualquier persona en su página de «Equipo», y la suya en «Mi cuenta». El trabajador ve su foto en «Mi cuenta», pero no la cambia.
+- La foto se sube cuando la persona ya aceptó la invitación, para que no queden fotos sueltas si se cancela.
+- Formato: JPG, PNG o WebP de hasta 10 MB. El servidor la reduce a máximo 600 px y la guarda en WebP con calidad 80 % (`rules.md` 4.5). Al cambiarla o quitarla se borra la anterior de R2, solo si la subimos nosotros. Sin foto se ve la inicial.
+- Descripción: solo los trabajadores, porque los administradores no atienden clientes. Máximo 160 caracteres, en «Editar datos». Por ejemplo, «Especialista en cortes para bebés. Paciente y divertida».
+- En RQ-05 solo se ven en el panel. A los clientes las muestra RQ-16, en «Sobre nosotros» y en la reserva. Antes de publicar una foto, el dueño debe tener la autorización escrita del trabajador (decisión anotada en RQ-16).
+
 ## 4. Casos de uso
 - **Laura, peluquera nueva:** el administrador la invita como trabajadora, tipo Peluquero. Laura acepta el miércoles. Después el administrador la marca en los servicios que hace y arma sus franjas: lunes a viernes de 9:00 am a 1:00 pm y de 2:00 pm a 6:00 pm.
 - **Camila, que ya era clienta:** el administrador crea el tipo «Manicurista» y la invita. La app avisa que ese correo es de una clienta. Camila sigue siendo clienta hasta que acepta; entonces su rol cambia y conserva su contraseña y su WhatsApp.
@@ -99,6 +108,10 @@ No incluye:
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
 | Un tipo está en uso | No se puede borrar, solo apagar |
 | Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo |
+| La foto pesa más de 10 MB o no es JPG, PNG o WebP | No deja subirla |
+| La descripción pasa de 160 caracteres | No deja guardarla |
+| Se sube la foto de alguien que no ha aceptado la invitación | No deja: se sube cuando acepte |
+| Un trabajador quiere cambiar su foto | No ve el botón; se la cambia un administrador |
 
 ## 6. Opciones: cuál elegimos y por qué
 
@@ -197,7 +210,8 @@ Table users {
   password varchar [null, note: 'Contraseña cifrada. Vacía hasta que acepta la invitación']
   creation_source varchar(24) [not null, note: 'Cómo se creó la cuenta. Para el equipo: invitation']
   created_by uuid [null, note: 'Administrador que creó la cuenta']
-  Note: 'IGUAL. Cuentas de clientes, trabajadores y administradores'
+  avatar varchar(255) [null, note: 'CAMBIA (lote 7). Foto de la persona: el enlace de Google, o la ruta en R2 de la foto WebP que subió un administrador. Vacía: se ve la inicial']
+  Note: 'CAMBIA (lote 7). Cuentas de clientes, trabajadores y administradores. avatar también guarda la foto que sube un administrador'
 }
 
 Table staff_invitations {
@@ -227,8 +241,9 @@ Table workers {
   id uuid [pk, note: 'Identificador del trabajador']
   user_id uuid [unique, not null, note: 'Cuenta de la persona']
   worker_type_id uuid [not null, note: 'Tipo de trabajador']
+  bio varchar(160) [null, note: 'NUEVO (lote 7). Descripción breve que verán los clientes']
   updated_by uuid [null, note: 'Administrador que hizo el último cambio']
-  Note: 'IGUAL. Personas que atienden clientes. Los administradores no están aquí'
+  Note: 'CAMBIA (lote 7). Personas que atienden clientes, con su descripción. Los administradores no están aquí'
 }
 
 Table worker_shifts {
@@ -292,6 +307,8 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Frontend: reenviar, cancelar y crear o renombrar tipos (2026-12-21; también apagar y borrar un tipo que nadie tiene)
 - [x] Frontend: página de registro del equipo (2026-12-21; los términos usan la política de datos de los clientes hasta que el local apruebe la del equipo)
 - [x] Frontend: «Mi cuenta» del equipo (2026-12-21; dentro del panel, desde el menú de la foto)
+- [x] Backend: foto y descripción (lote 7, 2026-12-21: `bio` en `workers`; la foto en `users.avatar`, en WebP de máximo 600 px; rutas `/admin/workers/photo/{member}` y `/auth/account/photo`, y la del estado pasa a `/admin/workers/status/{member}` para dejar el id al final)
+- [x] Frontend: foto y descripción en la página de cada persona, y la foto del administrador en «Mi cuenta» (lote 7, 2026-12-21; una sola ventana compartida, `components/shared/PhotoSheet.vue`)
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [ ] `rules.md` 4.4 actualizado
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`

@@ -15,6 +15,7 @@ class TeamMemberDetailResource extends TeamMemberResource
                 'dial_code' => $this->phoneCountry?->dial_code,
                 'number' => $this->phone,
             ],
+            'bio' => $this->worker?->bio,
             'services' => $this->worker?->services->sortBy('name')
                 ->map(fn ($service) => ['slug' => $service->slug, 'name' => $service->name])->values() ?? [],
         ];

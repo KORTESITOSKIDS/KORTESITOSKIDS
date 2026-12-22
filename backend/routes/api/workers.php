@@ -24,5 +24,7 @@ Route::prefix('admin/workers')->middleware(['auth:sanctum', 'role:admin'])->grou
     Route::get('/', [TeamController::class, 'index']);
     Route::get('/{member}', [TeamController::class, 'show'])->whereUuid('member');
     Route::put('/{member}', [TeamController::class, 'update'])->whereUuid('member');
-    Route::put('/{member}/status', [TeamController::class, 'status'])->whereUuid('member');
+    Route::put('/status/{member}', [TeamController::class, 'status'])->whereUuid('member');
+    Route::post('/photo/{member}', [TeamController::class, 'savePhoto'])->whereUuid('member');
+    Route::delete('/photo/{member}', [TeamController::class, 'removePhoto'])->whereUuid('member');
 });

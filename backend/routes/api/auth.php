@@ -38,4 +38,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/account', [AccountController::class, 'update']);
         Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:account-password');
     });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/account/photo', [AccountController::class, 'savePhoto']);
+        Route::delete('/account/photo', [AccountController::class, 'removePhoto']);
+    });
 });

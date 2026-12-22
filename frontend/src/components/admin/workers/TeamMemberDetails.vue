@@ -1,5 +1,5 @@
 <script setup>
-import { PhPencilSimple } from '@phosphor-icons/vue'
+import { PhCamera, PhPencilSimple } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import { formatPhone } from '@/lib/format'
 import { isInvited, roleLabel } from '@/lib/team'
@@ -11,7 +11,7 @@ const props = defineProps({
   person: { type: Object, required: true },
 })
 
-defineEmits(['edit'])
+defineEmits(['edit', 'photo'])
 
 const isWorker = computed(() => props.person.role === 'worker')
 const phone = computed(() => {
@@ -52,6 +52,12 @@ const phone = computed(() => {
     </dl>
 
     <div v-if="isWorker">
+      <h3 class="text-sm text-ink-soft">Descripción</h3>
+      <p v-if="person.bio" class="mt-1 whitespace-pre-line wrap-break-word">{{ person.bio }}</p>
+      <p v-else class="mt-1">Todavía no tiene descripción. La escribes en «Editar datos».</p>
+    </div>
+
+    <div v-if="isWorker">
       <h3 class="text-sm text-ink-soft">Servicios que hace</h3>
       <ul v-if="person.services.length" class="mt-2 flex flex-wrap gap-2">
         <li v-for="service in person.services" :key="service.slug" class="rounded-pill bg-primary-soft px-3 py-1 text-sm font-medium">
@@ -61,9 +67,18 @@ const phone = computed(() => {
       <p v-else class="mt-1">Todavía no tiene servicios. Se marcan en cada servicio, desde «Servicios».</p>
     </div>
 
-    <AppButton variant="secondary" @click="$emit('edit')">
-      <PhPencilSimple :size="20" aria-hidden="true" />
-      Editar datos
-    </AppButton>
+    <div class="space-y-2">
+      <div class="flex flex-wrap gap-2">
+        <AppButton variant="secondary" @click="$emit('edit')">
+          <PhPencilSimple :size="20" aria-hidden="true" />
+          Editar datos
+        </AppButton>
+        <AppButton v-if="!isInvited(person)" variant="secondary" @click="$emit('photo')">
+          <PhCamera :size="20" aria-hidden="true" />
+          {{ person.avatar ? 'Cambiar foto' : 'Agregar foto' }}
+        </AppButton>
+      </div>
+      <p v-if="isInvited(person)" class="text-sm text-ink-soft">La foto se agrega cuando acepte la invitación.</p>
+    </div>
   </section>
 </template>

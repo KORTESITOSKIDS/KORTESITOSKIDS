@@ -136,6 +136,15 @@ export const useSessionStore = defineStore('session', () => {
 
   const updateAccount = (details) => updateSignedInUser(() => authService.updateAccount(details))
   const changePassword = (details) => updateSignedInUser(() => authService.changePassword(details))
+  // Without an image, the photo is removed.
+  const savePhoto = (image, onUploadProgress) => updateSignedInUser(() => (image
+    ? authService.saveAccountPhoto(image, onUploadProgress)
+    : authService.removeAccountPhoto()))
+
+  // Another screen changed the signed-in person, such as their own page in «Equipo».
+  function syncUser(changes) {
+    if (user.value) user.value = { ...user.value, ...changes }
+  }
 
   // Full reload: empties every store.
   async function logout() {
@@ -169,6 +178,8 @@ export const useSessionStore = defineStore('session', () => {
     acceptInvitation,
     updateAccount,
     changePassword,
+    savePhoto,
+    syncUser,
     logout,
     loadVerification,
     verifyEmail,

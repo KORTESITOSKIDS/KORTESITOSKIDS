@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\Workers;
 
 use App\Actions\Workers\DeactivateStaff;
 use App\Actions\Workers\ReactivateStaff;
+use App\Actions\Workers\SaveStaffPhoto;
 use App\Actions\Workers\UpdateTeamMember;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Workers\StaffPhotoRequest;
 use App\Http\Requests\Workers\TeamMemberStatusRequest;
 use App\Http\Requests\Workers\UpdateTeamMemberRequest;
 use App\Http\Resources\TeamMemberDetailResource;
@@ -13,6 +15,7 @@ use App\Http\Resources\TeamMemberResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class TeamController extends Controller
 {
@@ -56,6 +59,22 @@ class TeamController extends Controller
             : "Desactivamos la cuenta de {$found->name}. Ya no puede entrar ni aparece en las reservas.";
 
         return ApiResponse::success(new TeamMemberDetailResource($this->find($found->id)), $message);
+    }
+
+    public function savePhoto(StaffPhotoRequest $request, string $member, SaveStaffPhoto $savePhoto): JsonResponse
+    {
+        $found = $this->find($member);
+        $savePhoto->handle($found, $request->file('image'), $request->user());
+
+        return ApiResponse::success(new TeamMemberDetailResource($this->find($found->id)), "Guardamos la foto de {$found->name}.");
+    }
+
+    public function removePhoto(Request $request, string $member, SaveStaffPhoto $savePhoto): JsonResponse
+    {
+        $found = $this->find($member);
+        $savePhoto->handle($found, null, $request->user());
+
+        return ApiResponse::success(new TeamMemberDetailResource($this->find($found->id)), "Quitamos la foto de {$found->name}.");
     }
 
     private function find(string $id): User
