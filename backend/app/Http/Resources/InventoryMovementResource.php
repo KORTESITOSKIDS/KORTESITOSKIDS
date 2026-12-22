@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 class InventoryMovementResource extends JsonResource
 {
@@ -20,7 +21,19 @@ class InventoryMovementResource extends JsonResource
             'moved_on' => $this->moved_on->toDateString(),
             'product' => $this->product_snapshot,
             'is_reversal' => $this->reverses_id !== null,
-            'reversed' => (bool) ($this->reversal_exists ?? false),
+            'reversed' => (bool) ($this->reversal_exists ?? $this->reversal),
+            // On a reversed row: why, when and who undid it.
+            'reversal' => $this->whenLoaded('reversal', fn ($reversal) => $reversal ? [
+                'reason' => Str::chopStart($reversal->reason, 'Anulación: '),
+                'created_at' => $reversal->created_at?->toJSON(),
+                'created_by' => $reversal->author?->name,
+            ] : null),
+            // On a reversal: the movement it undoes.
+            'reverses' => $this->whenLoaded('reversedMovement', fn ($original) => $original ? [
+                'type' => $original->type->value,
+                'quantity' => $original->quantity,
+                'moved_on' => $original->moved_on->toDateString(),
+            ] : null),
             'created_by' => $this->whenLoaded('author', fn ($author) => $author?->name),
             'created_at' => $this->created_at?->toJSON(),
         ];

@@ -18,6 +18,8 @@ use Illuminate\Http\Request;
 
 class MovementController extends Controller
 {
+    private const RELATIONS = ['author:id,name', 'reversal.author:id,name', 'reversedMovement'];
+
     // The whole inventory, by the day each movement happened.
     public function index(Request $request): JsonResponse
     {
@@ -33,7 +35,7 @@ class MovementController extends Controller
     private function page(Request $request, Builder $query): JsonResponse
     {
         $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
-        $movements = $query->with('author:id,name')->withExists('reversal')
+        $movements = $query->with(self::RELATIONS)
             ->latest('created_at')->orderByDesc('id')->paginate(10);
 
         return ApiResponse::success(InventoryMovementResource::collection($movements->getCollection()), meta: [
@@ -61,7 +63,7 @@ class MovementController extends Controller
     private function result(InventoryMovement $movement): array
     {
         return [
-            'movement' => new InventoryMovementResource($movement->load('author:id,name')),
+            'movement' => new InventoryMovementResource($movement->load(self::RELATIONS)),
             'product' => new ProductResource($movement->product->load('category', 'editor:id,name')),
         ];
     }

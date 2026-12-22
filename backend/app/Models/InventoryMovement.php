@@ -44,4 +44,10 @@ class InventoryMovement extends Model
     {
         return $this->hasOne(self::class, 'reverses_id');
     }
+
+    // The movement this row undoes.
+    public function reversedMovement(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reverses_id');
+    }
 }

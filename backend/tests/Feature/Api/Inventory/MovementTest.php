@@ -100,7 +100,14 @@ class MovementTest extends TestCase
         $this->postJson("/api/admin/inventory/movements/{$reversal}/reversal", ['reason' => 'Otra vez'])->assertUnprocessable();
         $this->getJson("/api/admin/inventory/products/{$sku}/movements")
             ->assertJsonPath('data.0.is_reversal', true)
-            ->assertJsonPath('data.1.reversed', true);
+            ->assertJsonPath('data.0.reverses', ['type' => 'sale', 'quantity' => -2, 'moved_on' => now(config('app.business_timezone'))->toDateString()])
+            ->assertJsonPath('data.0.reversal', null)
+            ->assertJsonPath('data.1.reversed', true)
+            ->assertJsonPath('data.1.reversal.reason', 'Se registró por error')
+            ->assertJsonPath('data.1.reversal.created_by', $this->admin->name)
+            ->assertJsonPath('data.1.reverses', null);
+
+        $this->getJson('/api/admin/inventory/movements')->assertJsonPath('data.1.reversal.reason', 'Se registró por error');
     }
 
     public function test_an_entry_cannot_be_reversed_when_its_units_were_already_used(): void

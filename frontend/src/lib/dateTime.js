@@ -106,6 +106,9 @@ export function formatDayMonth(iso) {
   return Number(iso.slice(0, 4)) === currentYear() ? day : `${day} ${iso.slice(0, 4)}`
 }
 
+// A moment ("2026-12-22T03:10:00Z") -> its day in Bogotá ("2026-12-21")
+export const dayOf = (timestamp) => calendarDay.format(toMs(timestamp))
+
 // "2026-12"
 export const currentMonth = () => todayISO().slice(0, 7)
 

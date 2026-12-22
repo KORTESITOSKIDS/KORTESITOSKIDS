@@ -1,9 +1,9 @@
 <script setup>
 import { PhArrowCounterClockwise, PhArrowDownLeft, PhArrowsLeftRight, PhArrowUpRight } from '@phosphor-icons/vue'
 import { RouterLink } from 'vue-router'
-import { formatDayMonth } from '@/lib/dateTime'
+import { dayOf, formatDayMonth } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
-import { movementType, signedUnits } from '@/lib/inventory'
+import { formatUnits, movementType, signedUnits } from '@/lib/inventory'
 
 const STYLES = {
   entry: { icon: PhArrowDownLeft, tone: 'bg-success-bg text-success' },
@@ -18,6 +18,10 @@ defineProps({
   reversible: { type: Boolean, default: false },
 })
 defineEmits(['reverse'])
+
+function undone({ type, quantity, moved_on: day }) {
+  return `${movementType(type).label} de ${formatUnits(Math.abs(quantity))} del ${formatDayMonth(day)}`
+}
 
 function price(movement) {
   if (movement.type === 'sale') return `${formatCOP(movement.unit_price)} c/u guardado`
@@ -51,6 +55,13 @@ function price(movement) {
         </p>
         <p class="text-sm text-ink-soft wrap-anywhere">
           {{ showProduct ? movement.reason : `Quedaron ${movement.stock_after}` }}<template v-if="reversible && movement.created_by"> · {{ movement.created_by }}</template>
+        </p>
+        <p v-if="movement.reversal" class="mt-1 text-sm wrap-anywhere">
+          <span class="font-medium">Anulado el {{ formatDayMonth(dayOf(movement.reversal.created_at)) }}<template v-if="movement.reversal.created_by"> por {{ movement.reversal.created_by }}</template>:</span>
+          {{ movement.reversal.reason }}
+        </p>
+        <p v-if="movement.reverses" class="mt-1 text-sm wrap-anywhere">
+          <span class="font-medium">Anula:</span> {{ undone(movement.reverses) }}
         </p>
       </div>
       <p class="text-right font-bold max-lg:order-4" :class="{ 'line-through': movement.reversed }">{{ signedUnits(movement.quantity) }}</p>
