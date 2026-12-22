@@ -48,7 +48,10 @@ const routes = [
     path: '/worker',
     component: () => import('@/layouts/PanelLayout.vue'),
     meta: { role: 'worker' },
-    children: [{ path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') }],
+    children: [
+      { path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') },
+      { path: 'account', name: 'worker-account', component: () => import('@/views/auth/account/Account.vue') },
+    ],
   },
   {
     path: '/admin',
@@ -79,6 +82,7 @@ const routes = [
       { path: 'workers/:id', name: 'admin-worker', component: () => import('@/views/admin/workers/TeamMember.vue'), props: true },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
+      { path: 'account', name: 'admin-account', component: () => import('@/views/auth/account/Account.vue') },
     ],
   },
   {

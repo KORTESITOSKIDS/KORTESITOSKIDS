@@ -34,7 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/session', [LoginController::class, 'me'])->middleware('role:admin,worker,client');
     Route::delete('/session', [LoginController::class, 'logout']);
 
-    Route::middleware('role:client')->group(function () {
+    Route::middleware('role:admin,worker,client')->group(function () {
         Route::put('/account', [AccountController::class, 'update']);
         Route::put('/account/password', [AccountController::class, 'updatePassword'])->middleware('throttle:account-password');
     });

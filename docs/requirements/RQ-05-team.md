@@ -283,15 +283,15 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: aceptar la invitación, con sus validaciones (2026-12-21; el enlace solo sirve una vez y máximo 10 intentos por minuto)
 - [x] Backend: correos `WorkerInvitation`, `WorkerAccessGranted` y `AdminInvited` (aviso a los demás administradores), con límite diario: 3 por persona y 10 en total, con la hora de Bogotá (2026-12-21). Cancelar no reinicia el límite
 - [x] Backend: lista y datos del equipo, tipos, desactivar y reactivar, último administrador (2026-12-21; nadie puede desactivarse a sí mismo; un tipo en uso no se borra)
-- [ ] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres)
+- [x] Backend: «Mi cuenta» del equipo (WhatsApp y contraseña de 8 a 64 caracteres) (2026-12-21; el nombre lo cambia el administrador; el máximo de 64 también aplica a la «Mi cuenta» de los clientes)
 - [ ] Backend: Google bloqueado para el equipo; comandos `CreateUser`, `ActivateUser` y `DeactivateUser` ajustados
-- [ ] Backend: una prueba por endpoint (2026-12-21: listas las de invitar, aceptar, equipo y tipos; faltan las de «Mi cuenta»)
+- [x] Backend: una prueba por endpoint (2026-12-21: invitar, aceptar, equipo, tipos y «Mi cuenta»)
 - [x] Frontend: servicio, store y rutas del equipo (2026-12-21)
 - [x] Frontend: lista del equipo y página de cada persona, con sus tres estados (2026-12-21; reemplaza el prototipo `WorkerAdminList.vue`)
 - [x] Frontend: «Invitar» en `BottomSheet` y con avisos (2026-12-21; la lista de tipos para elegir se agregó al servidor)
 - [x] Frontend: reenviar, cancelar y crear o renombrar tipos (2026-12-21; también apagar y borrar un tipo que nadie tiene)
 - [x] Frontend: página de registro del equipo (2026-12-21; los términos usan la política de datos de los clientes hasta que el local apruebe la del equipo)
-- [ ] Frontend: «Mi cuenta» del equipo
+- [x] Frontend: «Mi cuenta» del equipo (2026-12-21; dentro del panel, desde el menú de la foto)
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [ ] `rules.md` 4.4 actualizado
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`
