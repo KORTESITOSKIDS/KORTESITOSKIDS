@@ -12,11 +12,13 @@ class CancelInvitation
     // A client keeps its account; an account created by the invitation is removed.
     public function handle(StaffInvitation $invitation): void
     {
-        if (! $invitation->isPending()) {
-            throw new ApiException(409, 'Esta invitación ya fue aceptada.');
-        }
-
         DB::transaction(function () use ($invitation) {
+            $invitation = StaffInvitation::query()->whereKey($invitation->id)->lockForUpdate()->firstOrFail();
+
+            if (! $invitation->isPending()) {
+                throw new ApiException(409, 'Esta invitación ya fue aceptada.');
+            }
+
             $user = $invitation->user;
             $user->worker()->delete();
 

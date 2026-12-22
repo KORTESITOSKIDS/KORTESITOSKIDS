@@ -2,7 +2,10 @@
 
 namespace Tests\Feature\Api\Workers;
 
+use App\Actions\Workers\AcceptInvitation;
+use App\Actions\Workers\CancelInvitation;
 use App\Enums\Role;
+use App\Exceptions\ApiException;
 use App\Models\StaffInvitation;
 use App\Models\User;
 use App\Models\Worker;
@@ -64,6 +67,26 @@ class CancelInvitationTest extends TestCase
 
         $this->deleteJson(self::ENDPOINT.'/'.$id)->assertStatus(409);
         $this->assertDatabaseHas('users', ['email' => 'laura@correo.com']);
+    }
+
+    public function test_a_cancel_that_arrives_after_the_acceptance_keeps_the_account(): void
+    {
+        $code = $this->invitationCode();
+        $loaded = StaffInvitation::query()->sole();
+        app(AcceptInvitation::class)->handle(['code' => $code, 'phone_country_id' => $this->colombia(), 'phone' => '3001234567', 'password' => 'tijeras-azules']);
+
+        try {
+            app(CancelInvitation::class)->handle($loaded);
+            $this->fail('The cancel should have been refused.');
+        } catch (ApiException $e) {
+            $this->assertSame(409, $e->getStatusCode());
+            $this->assertSame('Esta invitación ya fue aceptada.', $e->getMessage());
+        }
+
+        $laura = User::query()->where('email', 'laura@correo.com')->firstOrFail();
+        $this->assertTrue($laura->active);
+        $this->assertNotNull($laura->worker);
+        $this->assertNotNull($laura->staffInvitation->accepted_at);
     }
 
     public function test_only_admins_can_cancel(): void
