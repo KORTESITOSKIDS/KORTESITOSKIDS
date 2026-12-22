@@ -75,6 +75,7 @@ Componentes de Vue Bits:
 - La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
+- El parámetro de una ruta va siempre al final: `/admin/workers/photo/{member}`, nunca `/admin/workers/{member}/photo`.
 - Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
 - Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error. Las secciones independientes de una vista (4.1) no se agrupan así: cada una pide lo suyo y, como se montan a la vez, sus consultas también salen en paralelo.
 - Una consulta que necesita el resultado de otra lleva su propio `await` después de esa.
