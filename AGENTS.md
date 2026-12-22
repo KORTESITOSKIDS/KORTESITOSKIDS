@@ -1,6 +1,7 @@
 # AGENTS.md — Reglas de los agentes
 
 Antes de cualquier tarea, lee:
+
 1. `rules.md`: las reglas del proyecto.
 2. El archivo de tu agente: `CLAUDE.md`, `CODEX.md` o `GEMINI.md`.
 3. `LOCAL.md`: el contexto del equipo donde estás trabajando (sistema operativo, terminal, carpeta, cómo se activa PHP y qué herramientas hay). Es solo información: no cambia ninguna regla. Si no existe, pide al usuario que lo cree desde `LOCAL.example.md`.
@@ -42,7 +43,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 
 ## Roles
 
-- **Gemini** gestiona Jira: crea, prioriza y organiza tickets, sprints y versiones. No programa.
+- **Gemini** gestiona Jira: crea, prioriza y organiza tickets, sprints y versiones. No programa, salvo que el usuario se lo pida de forma explícita y por una razón válida (por ejemplo, otro agente se quedó sin tokens). En ese caso sigue las mismas reglas y pasos que Claude y Codex.
 - **Claude y Codex** programan. En Jira solo comentan su ticket y cambian su estado:
   1. Al crear la rama del ticket (con el "sí" del usuario), lo pasan a "En curso".
   2. Al terminarlo (auditado y verificado), lo pasan a "En revisión", con un comentario de qué se hizo, en qué rama y cómo probarlo.
