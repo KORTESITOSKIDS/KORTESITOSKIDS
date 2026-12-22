@@ -26,6 +26,8 @@ Incluye:
 - Franjas de trabajo semanales, dentro del horario del local, en un lienzo.
 - Página de cada persona en «Equipo», con sus datos, sus franjas y, solo para consultar, los servicios que hace.
 - Foto de cada persona del equipo y descripción breve de cada trabajador, que carga el administrador (pasaron de RQ-16 el 2026-12-21).
+- Filtros en la lista de «Equipo»: buscar por nombre o correo, por rol y, dentro de «Trabajadores», por tipo (pedido el 2026-12-21).
+- Rediseño de la lista de «Equipo» (aprobado el 2026-12-22): secciones «Por aceptar», «Activos» y «Desactivados» (plegada); el estado solo cuando no es el normal; una sola fila de filtros (Todos, Administradores y cada tipo); en el celular, filas compactas y los botones junto al título; tarjetas en 2 y 3 columnas en tablet y computador; iniciales con colores de la marca; «Reenviar» en la fila de una invitación vencida.
 
 No incluye:
 - Asignar servicios: se hace solo en el editor de servicios (RQ-04).
@@ -312,6 +314,8 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: foto y descripción (lote 7, 2026-12-21: `bio` en `workers`; la foto en `users.avatar`, en WebP de máximo 600 px; rutas `/admin/workers/photo/{member}` y `/auth/account/photo`, y la del estado pasa a `/admin/workers/status/{member}` para dejar el id al final)
 - [x] Frontend: foto y descripción en la página de cada persona, y la foto del administrador en «Mi cuenta» (lote 7, 2026-12-21; una sola ventana compartida, `components/shared/PhotoSheet.vue`)
 - [x] Frontend: foto más grande en «Mi cuenta» y en la página de cada persona: 80 px en celular y 96 px desde tablet (2026-12-21)
+- [x] Frontend: filtros en «Equipo» (2026-12-21; se filtra en la pantalla, sin cambios en el servidor; los filtros quedan en la dirección: `?search=&role=&type=`, con el tipo por su `code`)
+- [x] Frontend: rediseño de la lista de «Equipo» (2026-12-22): secciones por estado, una sola fila de filtros (en la dirección: `?search=` más `?role=admin` o `?type=<code>`), tarjetas en 2 y 3 columnas, iniciales con color según el nombre (`shared/UserAvatar`) y «Reenviar» en la lista; sin cambios en el servidor
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`

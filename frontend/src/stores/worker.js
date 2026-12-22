@@ -86,9 +86,16 @@ export const useWorkerStore = defineStore('worker', () => {
     return message
   }
 
+  // The list shows the new link at once; the person page reloads only if it is open.
   async function resendInvitation(person) {
-    const { message } = await workerService.resendInvitation(person.invitation.id)
-    await loadMember(person.id)
+    const { data, message } = await workerService.resendInvitation(person.invitation.id)
+    const { id, client_account, expires_at, last_sent_at } = data
+    team.value = team.value.map((other) =>
+      other.id === person.id
+        ? { ...other, status: 'pending', invitation: { id, client_account, expires_at, last_sent_at } }
+        : other,
+    )
+    if (member.value?.id === person.id) await loadMember(person.id)
     return message
   }
 
