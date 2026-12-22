@@ -56,7 +56,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
         <div class="my-6 hidden flex-col items-center justify-center gap-4.5 border-l-2 border-dashed border-border px-8 text-center lg:flex">
           <p class="text-3xl leading-tight font-bold whitespace-nowrap tabular-nums">{{ formatCOP(service.price) }}</p>
-          <AppButton :to="{ name: 'book' }" block>
+          <AppButton :to="{ name: 'book', query: { service: service.slug } }" block>
             <PhCalendarBlank :size="20" weight="bold" aria-hidden="true" />
             Reservar
           </AppButton>

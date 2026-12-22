@@ -1,41 +1,84 @@
 <script setup>
 import { PhCaretRight } from '@phosphor-icons/vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import { getServices } from '@/services/serviceService'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useBookingStore } from '@/stores/booking'
 import { useCategoryStore } from '@/stores/category'
+import { useServiceStore } from '@/stores/service'
+import { useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 
 const booking = useBookingStore()
 const route = useRoute()
-const services = ref([])
+const serviceStore = useServiceStore()
 const categoryStore = useCategoryStore()
-const { categories } = storeToRefs(categoryStore)
+const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
+const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
 const selected = ref(null)
+const toast = useToast()
+const loading = computed(() =>
+  (!publicLoaded.value && !publicError.value)
+  || (!categoriesLoaded.value && !categoryError.value),
+)
+const failure = computed(() => publicError.value || categoryError.value)
+let active = true
+let preselect = !booking.service && typeof route.query.service === 'string'
 
 const imageOf = (s) => s.image || categories.value.find((c) => c.slug === s.categorySlug)?.image || DEFAULT_CATEGORY_IMAGE
 
 const visible = computed(() =>
-  selected.value === null ? services.value : services.value.filter((s) => s.categorySlug === selected.value),
+  selected.value === null
+    ? publicServices.value
+    : publicServices.value.filter((service) => service.categorySlug === selected.value),
 )
 
-onMounted(async () => {
-  ;[services.value] = await Promise.all([getServices(), categoryStore.load()])
-  // Coming from a "Reservar" button on a service card: skip this step.
-  const preselected = services.value.find((s) => s.slug === route.query.service)
-  if (preselected) booking.pickService(preselected)
+watch([categories, categoriesLoaded], () => {
+  if (categoriesLoaded.value && !categories.value.some((category) => category.slug === selected.value)) {
+    selected.value = null
+  }
 })
+watch(failure, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: load } })
+})
+
+async function load() {
+  await Promise.all([serviceStore.loadPublic(), categoryStore.load()])
+  if (!active || booking.step !== 1 || publicError.value || !publicLoaded.value) return
+
+  if (booking.service) {
+    const current = publicServices.value.find((service) => service.slug === booking.service.slug)
+    if (current) booking.service = current
+    else booking.reset()
+  }
+
+  if (!preselect) return
+  preselect = false
+  const service = publicServices.value.find((service) => service.slug === route.query.service)
+  if (service) booking.pickService(service)
+}
+
+onMounted(load)
+onBeforeUnmount(() => { active = false })
+useFocusRevalidation(load)
 </script>
 
 <template>
   <div class="space-y-4">
-    <CategoryChips v-model="selected" :categories="categories" />
-    <ul class="space-y-2">
+    <AppButton v-if="failure" variant="secondary" @click="load">Reintentar</AppButton>
+    <CategoryChips v-if="categoriesLoaded" v-model="selected" :categories="categories" />
+    <div v-if="loading" class="space-y-2" aria-label="Cargando servicios" aria-busy="true">
+      <div v-for="n in 3" :key="n" class="h-20 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+    </div>
+    <p v-else-if="publicLoaded && !visible.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
+      No hay servicios en esta categoría.
+    </p>
+    <ul v-else-if="publicLoaded" class="space-y-2">
       <li v-for="service in visible" :key="service.slug">
         <button
           type="button"

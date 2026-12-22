@@ -2,7 +2,6 @@
 import apiClient, { getConditional } from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
-export const getServices = async () => []
 export const listServices = async () => []
 
 export async function getPublicServices(etag) {
