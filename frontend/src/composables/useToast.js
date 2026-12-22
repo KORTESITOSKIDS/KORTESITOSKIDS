@@ -2,6 +2,8 @@ import { toast } from 'vue-sonner'
 
 const UNEXPECTED_ERROR = 'Ocurrió un error inesperado.'
 export const SERVICE_UNDO_UNAVAILABLE = 'Ya no se puede deshacer este movimiento.'
+export const COPY_FAILED = 'No pudimos copiar. Selecciónalo y cópialo a mano.'
+export const COPIED = { email: 'Copiamos el correo.', whatsapp: 'Copiamos el WhatsApp.', id: 'Copiamos el ID.' }
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 

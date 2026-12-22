@@ -8,8 +8,13 @@ class TeamMemberDetailResource extends TeamMemberResource
 {
     public function toArray(Request $request): array
     {
+        $invitation = $this->staffInvitation;
+        $joined = ! $invitation?->isPending();
+
         return [
             ...parent::toArray($request),
+            'member_since' => $joined ? ($invitation?->accepted_at ?? $this->created_at)->toJSON() : null,
+            'invited_by' => $joined ? $invitation?->invitedBy?->name : null,
             'phone' => $this->phone === null ? null : [
                 'iso_code' => $this->phoneCountry?->iso_code,
                 'dial_code' => $this->phoneCountry?->dial_code,

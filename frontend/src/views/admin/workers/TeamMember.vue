@@ -68,7 +68,7 @@ watch(() => props.id, load, { immediate: true })
       <AppButton @click="load">Reintentar</AppButton>
     </div>
 
-    <div v-else class="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
+    <div v-else class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <TeamMemberDetails :person="person" @edit="editing = true" @photo="choosingPhoto = true" />
       <TeamMemberInvitation v-if="isInvited(person)" :person="person" @canceled="goToTeam" />
       <TeamMemberAccess v-else :person="person" />

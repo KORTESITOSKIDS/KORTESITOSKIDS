@@ -7,7 +7,6 @@ import { useSessionStore } from '@/stores/session'
 import { useIsDesktop } from '@/composables/useIsDesktop'
 import AccountDetailsForm from '@/components/auth/account/AccountDetailsForm.vue'
 import AccountMenu from '@/components/auth/account/AccountMenu.vue'
-import AccountPhoto from '@/components/auth/account/AccountPhoto.vue'
 import AccountSectionNav from '@/components/auth/account/AccountSectionNav.vue'
 import AccountSheet from '@/components/auth/account/AccountSheet.vue'
 import AccountSummary from '@/components/auth/account/AccountSummary.vue'
@@ -40,8 +39,8 @@ function closeSheet() {
 
     <div class="grid gap-4 lg:grid-cols-[280px_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
       <aside class="space-y-4 rounded-md bg-surface p-4 lg:p-5">
-        <AccountSummary :name="user.name" :email="user.email" :avatar="user.avatar" />
-        <AccountPhoto v-if="session.isAdmin || session.isWorker" />
+        <AccountSummary :name="user.name" :email="user.email" :avatar="user.avatar" :team="session.isAdmin || session.isWorker" />
+        <p v-if="session.isWorker" class="text-sm text-ink-soft">Tu foto la cambia el administrador.</p>
         <div v-if="isDesktop" class="border-t border-border pt-4">
           <AccountSectionNav :current="section" :has-password="user.has_password" />
         </div>

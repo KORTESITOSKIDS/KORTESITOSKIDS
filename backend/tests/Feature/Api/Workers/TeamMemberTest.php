@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\Workers;
 
+use App\Actions\Workers\AcceptInvitation;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\WorkerType;
@@ -45,7 +46,32 @@ class TeamMemberTest extends TestCase
             ->assertJsonPath('data.invitation.id', $id)
             ->assertJsonPath('data.invitation.expires_at', now()->addHours(48)->toJSON())
             ->assertJsonPath('data.phone', null)
-            ->assertJsonPath('data.services', []);
+            ->assertJsonPath('data.services', [])
+            ->assertJsonPath('data.member_since', null)
+            ->assertJsonPath('data.invited_by', null);
+    }
+
+    public function test_someone_who_accepted_is_a_member_since_that_day_and_shows_who_invited_them(): void
+    {
+        $code = $this->invitationCode();
+        $this->travel(2)->days();
+        $laura = app(AcceptInvitation::class)->handle(['code' => $code, 'password' => 'tijeras-azules']);
+
+        $this->fromFrontend()->actingAs($this->admin)->getJson(self::TEAM.'/'.$laura->id)
+            ->assertOk()
+            ->assertJsonPath('data.member_since', now()->toJSON())
+            ->assertJsonPath('data.invited_by', 'Ana Admin');
+    }
+
+    public function test_someone_added_without_an_invitation_is_a_member_since_their_account_was_made(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->travel(5)->days();
+
+        $this->fromFrontend()->actingAs($this->admin)->getJson(self::TEAM.'/'.$laura->id)
+            ->assertOk()
+            ->assertJsonPath('data.member_since', $laura->created_at->toJSON())
+            ->assertJsonPath('data.invited_by', null);
     }
 
     public function test_someone_outside_the_team_is_not_found(): void

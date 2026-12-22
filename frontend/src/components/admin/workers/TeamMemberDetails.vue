@@ -1,10 +1,14 @@
 <script setup>
-import { PhCamera, PhPencilSimple } from '@phosphor-icons/vue'
+import { PhPencilSimple, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { computed } from 'vue'
+import { COPIED } from '@/composables/useToast'
+import { formatDate } from '@/lib/dateTime'
 import { formatPhone } from '@/lib/format'
 import { isInvited, roleLabel } from '@/lib/team'
+import ProfilePhoto from '@/components/shared/ProfilePhoto.vue'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import CopyButton from '@/components/ui/controls/CopyButton.vue'
 import TeamStatusBadge from '@/components/admin/workers/TeamStatusBadge.vue'
 
 const props = defineProps({
@@ -14,32 +18,52 @@ const props = defineProps({
 defineEmits(['edit', 'photo'])
 
 const isWorker = computed(() => props.person.role === 'worker')
-const phone = computed(() => {
-  const { phone: number } = props.person
-  if (number) return `${number.dial_code} ${formatPhone(number.number)}`
-  return isInvited(props.person) ? 'Lo agrega al aceptar la invitación' : 'Sin WhatsApp'
+const invited = computed(() => isInvited(props.person))
+const phone = computed(() => props.person.phone)
+const phoneText = computed(() => {
+  if (phone.value) return `${phone.value.dial_code} ${formatPhone(phone.value.number)}`
+  return invited.value ? 'Lo agrega al aceptar la invitación' : 'Sin WhatsApp'
 })
 </script>
 
 <template>
   <section aria-labelledby="member-details-title" class="space-y-5 rounded-md border border-border bg-surface p-4 sm:p-6">
-    <div class="flex items-center gap-4">
-      <UserAvatar :user="person" size="xl" />
+    <div class="flex items-center gap-4 sm:gap-6">
+      <UserAvatar v-if="invited" :user="person" size="2xl" />
+      <ProfilePhoto v-else :person="person" editable @change="$emit('photo')" />
       <div class="min-w-0">
-        <h2 id="member-details-title" class="truncate text-xl font-semibold">{{ person.name }}</h2>
-        <p class="text-ink-soft">{{ roleLabel(person) }}</p>
+        <h2 id="member-details-title" class="text-xl font-semibold wrap-break-word sm:text-2xl">{{ person.name }}</h2>
+        <p class="text-ink-soft sm:text-lg">{{ roleLabel(person) }}</p>
         <TeamStatusBadge class="mt-1" :status="person.status" />
       </div>
     </div>
 
-    <dl class="grid gap-4 sm:grid-cols-2">
-      <div class="min-w-0">
+    <!-- On wider screens the ID takes the whole row under email and WhatsApp. -->
+    <dl class="grid gap-4 sm:grid-cols-2 sm:gap-x-6">
+      <div class="min-w-0 sm:col-start-1 sm:row-start-1">
         <dt class="text-sm text-ink-soft">Correo</dt>
-        <dd class="break-words font-medium">{{ person.email }}</dd>
+        <dd class="flex items-center justify-between gap-2 sm:justify-start sm:gap-1">
+          <span class="min-w-0 font-medium wrap-anywhere">{{ person.email }}</span>
+          <CopyButton :value="person.email" label="Copiar correo" :message="COPIED.email" />
+        </dd>
       </div>
-      <div>
+      <div class="min-w-0 sm:col-span-2 sm:row-start-2">
+        <dt class="text-sm text-ink-soft">ID de la cuenta</dt>
+        <dd class="flex items-center justify-between gap-2 sm:justify-start sm:gap-1">
+          <span class="min-w-0 text-sm font-medium wrap-anywhere">{{ person.id }}</span>
+          <CopyButton :value="person.id" label="Copiar ID de la cuenta" :message="COPIED.id" />
+        </dd>
+      </div>
+      <div class="min-w-0 sm:col-start-2 sm:row-start-1">
         <dt class="text-sm text-ink-soft">WhatsApp</dt>
-        <dd class="font-medium">{{ phone }}</dd>
+        <dd v-if="phone" class="flex items-center justify-between gap-2 sm:justify-start sm:gap-1">
+          <span class="flex items-center gap-2 font-medium">
+            <PhWhatsappLogo :size="22" weight="fill" class="shrink-0 text-whatsapp" aria-hidden="true" />
+            {{ phoneText }}
+          </span>
+          <CopyButton :value="`${phone.dial_code}${phone.number}`" label="Copiar WhatsApp" :message="COPIED.whatsapp" />
+        </dd>
+        <dd v-else class="font-medium">{{ phoneText }}</dd>
       </div>
       <div>
         <dt class="text-sm text-ink-soft">Rol</dt>
@@ -48,6 +72,14 @@ const phone = computed(() => {
       <div v-if="isWorker">
         <dt class="text-sm text-ink-soft">Tipo</dt>
         <dd class="font-medium">{{ person.worker_type?.name ?? 'Sin tipo' }}</dd>
+      </div>
+      <div v-if="person.member_since">
+        <dt class="text-sm text-ink-soft">Miembro desde</dt>
+        <dd class="font-medium">{{ formatDate(person.member_since) }}</dd>
+      </div>
+      <div v-if="person.invited_by">
+        <dt class="text-sm text-ink-soft">Invitado por</dt>
+        <dd class="font-medium">{{ person.invited_by }}</dd>
       </div>
     </dl>
 
@@ -68,17 +100,11 @@ const phone = computed(() => {
     </div>
 
     <div class="space-y-2">
-      <div class="flex flex-wrap gap-2">
-        <AppButton variant="secondary" @click="$emit('edit')">
-          <PhPencilSimple :size="20" aria-hidden="true" />
-          Editar datos
-        </AppButton>
-        <AppButton v-if="!isInvited(person)" variant="secondary" @click="$emit('photo')">
-          <PhCamera :size="20" aria-hidden="true" />
-          {{ person.avatar ? 'Cambiar foto' : 'Agregar foto' }}
-        </AppButton>
-      </div>
-      <p v-if="isInvited(person)" class="text-sm text-ink-soft">La foto se agrega cuando acepte la invitación.</p>
+      <AppButton variant="secondary" class="max-sm:w-full" @click="$emit('edit')">
+        <PhPencilSimple :size="20" aria-hidden="true" />
+        Editar datos
+      </AppButton>
+      <p v-if="invited" class="text-sm text-ink-soft">La foto se agrega cuando acepte la invitación.</p>
     </div>
   </section>
 </template>

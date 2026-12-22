@@ -28,6 +28,7 @@ Incluye:
 - Foto de cada persona del equipo y descripción breve de cada trabajador, que carga el administrador (pasaron de RQ-16 el 2026-12-21).
 - Filtros en la lista de «Equipo»: buscar por nombre o correo, por rol y, dentro de «Trabajadores», por tipo (pedido el 2026-12-21).
 - Rediseño de la lista de «Equipo» (aprobado el 2026-12-22): secciones «Por aceptar», «Activos» y «Desactivados» (plegada); el estado solo cuando no es el normal; una sola fila de filtros (Todos, Administradores y cada tipo); en el celular, filas compactas y los botones junto al título; tarjetas en 2 y 3 columnas en tablet y computador; iniciales con colores de la marca; «Reenviar» en la fila de una invitación vencida.
+- Mejoras de la página de cada persona (aprobado el 2026-12-22): la foto se toca para verla en grande y cambiarla desde ahí; logo de WhatsApp; botones para copiar el correo, el WhatsApp y el ID de la cuenta; «Miembro desde» e «Invitado por».
 
 No incluye:
 - Asignar servicios: se hace solo en el editor de servicios (RQ-04).
@@ -80,10 +81,18 @@ No incluye:
 ### 3.8 Foto y descripción (lote 7)
 - Foto: la tiene cualquier persona del equipo y se guarda en `users.avatar`, el mismo campo de la foto de Google.
 - Solo un administrador sube fotos: la de cualquier persona en su página de «Equipo», y la suya en «Mi cuenta». El trabajador ve su foto en «Mi cuenta», pero no la cambia.
+- La foto es el botón (2026-12-22): al tocarla se ve en grande, y quien puede cambiarla tiene «Cambiar foto» ahí mismo. Sin foto, el administrador va directo a la ventana para agregarla. Un ícono de cámara avisa que se puede cambiar. En la página de la persona mide 112 px en el celular y 128 px desde tablet.
 - La foto se sube cuando la persona ya aceptó la invitación, para que no queden fotos sueltas si se cancela.
 - Formato: JPG, PNG o WebP de hasta 10 MB. El servidor la reduce a máximo 600 px y la guarda en WebP con calidad 80 % (`rules.md` 4.5). Al cambiarla o quitarla se borra la anterior de R2, solo si la subimos nosotros. Sin foto se ve la inicial.
 - Descripción: solo los trabajadores, porque los administradores no atienden clientes. Máximo 160 caracteres, en «Editar datos». Por ejemplo, «Especialista en cortes para bebés. Paciente y divertida».
 - En RQ-05 solo se ven en el panel. A los clientes las muestra RQ-16, en «Sobre nosotros» y en la reserva. Antes de publicar una foto, el dueño debe tener la autorización escrita del trabajador (decisión anotada en RQ-16).
+
+### 3.9 Datos de la persona (2026-12-22)
+- «ID de la cuenta»: el `id` (UUID) de la persona, el mismo de la dirección de su página, para buscarla rápido si algo falla en la app.
+- Se copian con un botón el correo, el WhatsApp (sin espacios, por ejemplo `+573001234567`) y el ID. Un aviso confirma la copia; si el navegador no deja copiar, el aviso pide hacerlo a mano.
+- «Miembro desde»: el día en que aceptó la invitación; si la cuenta se hizo sin invitación (por comando), el día en que se creó.
+- «Invitado por»: el nombre del administrador que la invitó, si existe.
+- Mientras la invitación está pendiente no salen «Miembro desde» ni «Invitado por», y la foto no se toca.
 
 ## 4. Casos de uso
 - **Laura, peluquera nueva:** el administrador la invita como trabajadora, tipo Peluquero. Laura acepta el miércoles. Después el administrador la marca en los servicios que hace y arma sus franjas: lunes a viernes de 9:00 am a 1:00 pm y de 2:00 pm a 6:00 pm.
@@ -154,6 +163,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `components/admin/workers/`: lista, «Invitar» en `BottomSheet`, datos, tipos y estados de carga. Reemplaza el prototipo `WorkerForm.vue` (usa `AppModal` y cajas de error propias) y quita las estrellas de `WorkerAdminList.vue` hasta RQ-16
 - `views/auth/invitation/` y `components/auth/invitation/`: registro del equipo, en `AuthLayout`
 - «Mi cuenta» del equipo, reutilizando `components/auth/account/`
+- Página de la persona (2026-12-22): `components/shared/ProfilePhoto.vue` (la foto que se toca), `components/ui/overlays/ImageViewer.vue` (el visor), `components/ui/controls/CopyButton.vue` (copiar con aviso)
 - `router/router.js` y, si hace falta, `router/navigation.js`
 
 **Frontend, parte 2**
@@ -316,6 +326,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Frontend: foto más grande en «Mi cuenta» y en la página de cada persona: 80 px en celular y 96 px desde tablet (2026-12-21)
 - [x] Frontend: filtros en «Equipo» (2026-12-21; se filtra en la pantalla, sin cambios en el servidor; los filtros quedan en la dirección: `?search=&role=&type=`, con el tipo por su `code`)
 - [x] Frontend: rediseño de la lista de «Equipo» (2026-12-22): secciones por estado, una sola fila de filtros (en la dirección: `?search=` más `?role=admin` o `?type=<code>`), tarjetas en 2 y 3 columnas, iniciales con color según el nombre (`shared/UserAvatar`) y «Reenviar» en la lista; sin cambios en el servidor
+- [x] Página de cada persona (2026-12-22): foto que se toca para verla y cambiarla (también en «Mi cuenta»), logo de WhatsApp, copiar correo, WhatsApp e ID, «Miembro desde» e «Invitado por» (`member_since` e `invited_by` en el detalle; 2 pruebas nuevas en `TeamMemberTest`); probado en el navegador a 360, 768 y 1366 px
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`

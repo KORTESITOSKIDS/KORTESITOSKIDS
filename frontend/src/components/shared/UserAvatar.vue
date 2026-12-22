@@ -6,7 +6,7 @@ import { useSessionStore } from '@/stores/session'
 
 const props = defineProps({
   user: { type: Object, default: undefined },
-  size: { type: String, default: 'md' }, // xs | sm | md | lg | xl
+  size: { type: String, default: 'md' }, // xs | sm | md | lg | xl | 2xl
   muted: { type: Boolean, default: false }, // deactivated accounts
 })
 
@@ -21,6 +21,7 @@ const sizes = {
   md: 'size-12 text-lg',
   lg: 'size-16 text-2xl',
   xl: 'size-20 text-2xl sm:size-24 sm:text-3xl',
+  '2xl': 'size-28 text-3xl sm:size-32',
 }
 
 // Without a photo the initial gets a brand color picked from the name, so a person keeps it on every screen.
