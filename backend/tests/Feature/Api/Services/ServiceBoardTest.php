@@ -45,7 +45,7 @@ class ServiceBoardTest extends TestCase
         $admin = User::factory()->admin()->create(['name' => 'Admin tablero']);
         $service = $this->service();
         $category = $this->category();
-        $url = self::ENDPOINT.'/'.$service->reference.'/category';
+        $url = self::ENDPOINT.'/category/'.$service->reference;
         $this->travel(1)->minutes();
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
 
@@ -82,7 +82,7 @@ class ServiceBoardTest extends TestCase
         $other = Category::query()->forceCreate(['name' => 'Otra categoría', 'slug' => 'otra-categoria', 'active' => true]);
         $firstAdmin = User::factory()->admin()->create();
         $secondAdmin = User::factory()->admin()->create();
-        $url = self::ENDPOINT.'/'.$service->reference.'/category';
+        $url = self::ENDPOINT.'/category/'.$service->reference;
         $this->travelTo(now()->startOfSecond());
 
         $first = $this->fromFrontend()->actingAs($firstAdmin)->patchJson($url, [
@@ -127,7 +127,8 @@ class ServiceBoardTest extends TestCase
         $service = $this->service(['category_id' => $category->id]);
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
         $url = self::ENDPOINT.'/'.$service->reference;
-        $this->patchJson($url.'/category', [
+        $moveUrl = self::ENDPOINT.'/category/'.$service->reference;
+        $this->patchJson($moveUrl, [
             'category_slug' => $category->slug, 'expected_category_slug' => $category->slug, 'expected_version' => 1,
         ])->assertOk()->assertJsonPath('data.version', 1);
         $payload = [
@@ -137,7 +138,7 @@ class ServiceBoardTest extends TestCase
         $this->putJson($url, $payload)->assertOk()->assertJsonPath('data.version', 1);
         $this->putJson($url, array_replace($payload, ['price' => 40000]))
             ->assertOk()->assertJsonPath('data.version', 2);
-        $this->patchJson($url.'/category', [
+        $this->patchJson($moveUrl, [
             'category_slug' => null, 'expected_category_slug' => $category->slug, 'expected_version' => 1,
         ])->assertConflict();
 
@@ -153,7 +154,7 @@ class ServiceBoardTest extends TestCase
         $this->putJson('/api/admin/categories/'.$category->slug, ['name' => 'Cortes nuevos', 'active' => true])
             ->assertOk()->assertJsonPath('data.slug', 'cortes-nuevos');
 
-        $url = self::ENDPOINT.'/'.$service->reference.'/category';
+        $url = self::ENDPOINT.'/category/'.$service->reference;
         $this->patchJson($url, [
             'category_slug' => $other->slug, 'expected_category_slug' => $category->slug, 'expected_version' => 1,
         ])->assertConflict();
@@ -180,7 +181,7 @@ class ServiceBoardTest extends TestCase
     public function test_the_board_and_moves_require_admin_and_moves_validate_the_destination(): void
     {
         $service = $this->service();
-        $url = self::ENDPOINT.'/'.$service->reference.'/category';
+        $url = self::ENDPOINT.'/category/'.$service->reference;
         $payload = ['expected_category_slug' => null, 'expected_version' => $service->version];
 
         $this->fromFrontend()->getJson(self::ENDPOINT.'/board')->assertUnauthorized();
@@ -191,7 +192,7 @@ class ServiceBoardTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('category_slug');
         $this->patchJson($url, $payload + ['category_slug' => 'no-existe'])
             ->assertUnprocessable()->assertJsonValidationErrors('category_slug');
-        $this->patchJson(self::ENDPOINT.'/'.$service->id.'/category', $payload + ['category_slug' => null])->assertNotFound();
+        $this->patchJson(self::ENDPOINT.'/category/'.$service->id, $payload + ['category_slug' => null])->assertNotFound();
         $this->patchJson($url, ['category_slug' => null, 'expected_category_slug' => null])
             ->assertUnprocessable()->assertJsonValidationErrors('expected_version');
     }

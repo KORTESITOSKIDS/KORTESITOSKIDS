@@ -41,6 +41,6 @@ export const API_ENDPOINTS = {
     workers: '/admin/services/workers',
     board: '/admin/services/board',
     manage: (reference) => `/admin/services/${encodeURIComponent(reference)}`,
-    category: (reference) => `/admin/services/${encodeURIComponent(reference)}/category`,
+    category: (reference) => `/admin/services/category/${encodeURIComponent(reference)}`,
   },
 }

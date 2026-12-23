@@ -14,5 +14,5 @@ Route::prefix('admin/services')->middleware(['auth:sanctum', 'role:admin'])->gro
     Route::post('/', [ServiceController::class, 'store']);
     Route::get('/{service:reference}', [ServiceController::class, 'show']);
     Route::put('/{service:reference}', [ServiceController::class, 'update']);
-    Route::patch('/{service:reference}/category', [ServiceController::class, 'move']);
+    Route::patch('/category/{service:reference}', [ServiceController::class, 'move']);
 });
