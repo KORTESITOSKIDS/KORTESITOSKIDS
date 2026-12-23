@@ -33,12 +33,12 @@ export async function saveProduct(sku, payload) {
   return sku ? apiClient.put(inventory.product(sku), payload) : apiClient.post(inventory.products, payload)
 }
 
-export async function listMovements(sku, page) {
-  return apiClient.get(inventory.movements(sku), { params: { page } })
+export async function listMovements(sku, page, movementId = '') {
+  return apiClient.get(inventory.movements(sku), { params: { page, ...(movementId && { movement_id: movementId }) } })
 }
 
-export async function listHistory(page) {
-  return apiClient.get(inventory.history, { params: { page } })
+export async function listHistory(page, movementId = '') {
+  return apiClient.get(inventory.history, { params: { page, ...(movementId && { movement_id: movementId }) } })
 }
 
 export async function registerMovement(sku, payload) {

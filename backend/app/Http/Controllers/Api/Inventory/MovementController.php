@@ -34,7 +34,14 @@ class MovementController extends Controller
 
     private function page(Request $request, Builder $query): JsonResponse
     {
-        $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
+        $filters = $request->validate([
+            'page' => ['sometimes', 'required', 'integer', 'between:1,2147483647'],
+            'movement_id' => ['sometimes', 'required', 'uuid'],
+        ]);
+
+        if (isset($filters['movement_id'])) {
+            $query->whereKey(strtolower($filters['movement_id']));
+        }
         $movements = $query->with(self::RELATIONS)
             ->latest('created_at')->orderByDesc('id')->paginate(10);
 

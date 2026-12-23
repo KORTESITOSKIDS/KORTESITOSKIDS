@@ -1,7 +1,8 @@
 <script setup>
 import { PhArrowCounterClockwise, PhArrowDownLeft, PhArrowsLeftRight, PhArrowUpRight } from '@phosphor-icons/vue'
 import { RouterLink } from 'vue-router'
-import { dayOf, formatDayMonth } from '@/lib/dateTime'
+import MovementIdentifier from '@/components/admin/inventory/MovementIdentifier.vue'
+import { formatDateTime, formatDayMonth } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
 import { formatUnits, movementType, signedUnits } from '@/lib/inventory'
 
@@ -16,6 +17,7 @@ defineProps({
   movements: { type: Array, required: true },
   showProduct: { type: Boolean, default: false }, // rows of several products; otherwise they show the stock left
   reversible: { type: Boolean, default: false },
+  fullIdentifier: { type: Boolean, default: false },
 })
 defineEmits(['reverse'])
 
@@ -53,16 +55,23 @@ function price(movement) {
           <span v-else>{{ movement.reason }}</span>
           <span v-if="movement.reversed" class="rounded-pill bg-border px-2 text-sm font-medium">Anulado</span>
         </p>
+        <MovementIdentifier :id="movement.id" :full="fullIdentifier" />
+        <p v-if="showProduct" class="text-sm text-ink-soft wrap-anywhere">{{ movement.reason }}</p>
+        <p class="text-sm text-ink-soft">Stock: <span class="font-medium tabular-nums">{{ movement.stock_before }} → {{ movement.stock_after }}</span></p>
         <p class="text-sm text-ink-soft wrap-anywhere">
-          {{ showProduct ? movement.reason : `Quedaron ${movement.stock_after}` }}<template v-if="reversible && movement.created_by"> · {{ movement.created_by }}</template>
+          Registrado por <span class="font-medium">{{ movement.created_by ?? 'Usuario no disponible' }}</span><template v-if="movement.created_at"> · <time :datetime="movement.created_at">{{ formatDateTime(movement.created_at) }}</time></template>
         </p>
-        <p v-if="movement.reversal" class="mt-1 text-sm wrap-anywhere">
-          <span class="font-medium">Anulado el {{ formatDayMonth(dayOf(movement.reversal.created_at)) }}<template v-if="movement.reversal.created_by"> por {{ movement.reversal.created_by }}</template>:</span>
-          {{ movement.reversal.reason }}
-        </p>
-        <p v-if="movement.reverses" class="mt-1 text-sm wrap-anywhere">
-          <span class="font-medium">Anula:</span> {{ undone(movement.reverses) }}
-        </p>
+        <div v-if="movement.reversal" class="mt-1 text-sm wrap-anywhere">
+          <p>
+            <span class="font-medium">Anulado<template v-if="movement.reversal.created_at"> el {{ formatDateTime(movement.reversal.created_at) }}</template><template v-if="movement.reversal.created_by"> por {{ movement.reversal.created_by }}</template>:</span>
+            {{ movement.reversal.reason }}
+          </p>
+          <RouterLink :to="{ name: 'admin-inventory-history', query: { movement_id: movement.reversal.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver anulación</RouterLink>
+        </div>
+        <div v-if="movement.reverses" class="mt-1 text-sm wrap-anywhere">
+          <p><span class="font-medium">Anula:</span> {{ undone(movement.reverses) }}</p>
+          <RouterLink :to="{ name: 'admin-inventory-history', query: { movement_id: movement.reverses.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver movimiento original</RouterLink>
+        </div>
       </div>
       <p class="text-right font-bold max-lg:order-4" :class="{ 'line-through': movement.reversed }">{{ signedUnits(movement.quantity) }}</p>
       <p class="text-sm text-ink-soft max-lg:order-5 lg:text-right">{{ price(movement) }}</p>

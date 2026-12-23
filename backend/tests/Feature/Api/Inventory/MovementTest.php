@@ -4,6 +4,7 @@ namespace Tests\Feature\Api\Inventory;
 
 use App\Models\InventoryMovement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class MovementTest extends TestCase
@@ -100,9 +101,14 @@ class MovementTest extends TestCase
         $this->postJson("/api/admin/inventory/movements/{$reversal}/reversal", ['reason' => 'Otra vez'])->assertUnprocessable();
         $this->getJson("/api/admin/inventory/products/{$sku}/movements")
             ->assertJsonPath('data.0.is_reversal', true)
-            ->assertJsonPath('data.0.reverses', ['type' => 'sale', 'quantity' => -2, 'moved_on' => now(config('app.business_timezone'))->toDateString()])
+            ->assertJsonPath('data.0.reverses', ['id' => $sale, 'type' => 'sale', 'quantity' => -2, 'moved_on' => now(config('app.business_timezone'))->toDateString()])
+            ->assertJsonPath('data.0.stock_before', 8)
+            ->assertJsonPath('data.0.stock_after', 10)
             ->assertJsonPath('data.0.reversal', null)
+            ->assertJsonPath('data.1.stock_before', 10)
+            ->assertJsonPath('data.1.stock_after', 8)
             ->assertJsonPath('data.1.reversed', true)
+            ->assertJsonPath('data.1.reversal.id', $reversal)
             ->assertJsonPath('data.1.reversal.reason', 'Se registró por error')
             ->assertJsonPath('data.1.reversal.created_by', $this->admin->name)
             ->assertJsonPath('data.1.reverses', null);
@@ -137,6 +143,32 @@ class MovementTest extends TestCase
             ->assertJsonPath('data.1.product.sku', $chips)
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('meta.per_page', 10);
+    }
+
+    public function test_history_finds_an_exact_uuid_across_pages_and_respects_the_product(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 20]);
+        $other = $this->createProduct(['name' => 'Papitas']);
+        $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-01-01'])
+            ->assertCreated()->json('data.movement.id');
+
+        for ($index = 0; $index < 10; $index++) {
+            $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated();
+        }
+
+        $history = '/api/admin/inventory/movements';
+        $this->getJson($history)->assertOk()->assertJsonMissing(['id' => $sale]);
+        $this->getJson($history.'?movement_id='.strtoupper($sale))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $sale)
+            ->assertJsonPath('data.0.stock_before', 20)->assertJsonPath('data.0.stock_after', 18)
+            ->assertJsonPath('meta.total', 1);
+        $this->getJson("/api/admin/inventory/products/{$sku}/movements?movement_id={$sale}")
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $sale);
+        $this->getJson("/api/admin/inventory/products/{$other}/movements?movement_id={$sale}")
+            ->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($history.'?movement_id='.Str::uuid())->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($history.'?movement_id=invalid')->assertJsonValidationErrors('movement_id');
     }
 
     public function test_inactive_products_do_not_receive_movements(): void

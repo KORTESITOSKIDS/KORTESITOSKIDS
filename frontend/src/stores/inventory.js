@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { reactive, ref, toRefs } from 'vue'
 import * as inventoryService from '@/services/inventoryService'
 
 // Runs one request at a time per key: a second caller waits for the same answer.
@@ -30,8 +30,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   // Pages already asked, by `movementsKey`. The version grows with every new movement.
   const movements = ref({})
   const movementsVersion = ref(0)
-  const movementsLoading = ref(false)
-  const movementsError = ref('')
+  const movementsRequests = ref({})
 
   const reports = ref({})
   const reportLoading = ref(false)
@@ -150,19 +149,24 @@ export const useInventoryStore = defineStore('inventory', () => {
     return { product: data, message }
   }
 
-  const movementsKey = (sku, page) => `${sku}:${page}`
+  const movementsKey = (sku, page, movementId = '') => `${sku}:${page}:${movementId}`
 
   // Without a sku: movements of every product, newest day first.
-  async function loadMovements(sku = '', page = 1) {
-    const key = movementsKey(sku, page)
-    if (movements.value[key] && !movements.value[key].stale) return
+  async function loadMovements(sku = '', page = 1, movementId = '', force = false) {
+    const key = movementsKey(sku, page, movementId)
+    if (!force && movements.value[key] && !movements.value[key].stale) return
 
     const version = movementsVersion.value
-    await once(`movements:${key}:${version}`, () => track(movementsLoading, movementsError, async () => {
-      const { data, meta } = await (sku ? inventoryService.listMovements(sku, page) : inventoryService.listHistory(page))
-      // An answer older than the last movement is dropped: the screen already asked again.
-      if (version === movementsVersion.value) movements.value = { ...movements.value, [key]: { items: data, meta, stale: false } }
-    }))
+    await once(`movements:${key}:${version}`, async () => {
+      const state = reactive({ loading: true, error: '' })
+      movementsRequests.value[key] = state
+      const { loading, error } = toRefs(state)
+      await track(loading, error, async () => {
+        const { data, meta } = await (sku ? inventoryService.listMovements(sku, page, movementId) : inventoryService.listHistory(page, movementId))
+        // An answer older than the last movement is dropped: the screen already asked again.
+        if (version === movementsVersion.value) movements.value = { ...movements.value, [key]: { items: data, meta, stale: false } }
+      })
+    })
   }
 
   // The old rows stay on screen until the new ones arrive; other products are not touched.
@@ -213,7 +217,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   return {
     categories, categoriesLoading, categoriesError,
     products, productsReady, productsLoading, productsError,
-    movements, movementsVersion, movementsLoading, movementsError,
+    movements, movementsVersion, movementsRequests,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
     loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct,

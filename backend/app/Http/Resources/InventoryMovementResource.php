@@ -16,6 +16,7 @@ class InventoryMovementResource extends JsonResource
             'quantity' => $this->quantity,
             'unit_cost' => $this->unit_cost,
             'unit_price' => $this->unit_price,
+            'stock_before' => $this->stock_after - $this->quantity,
             'stock_after' => $this->stock_after,
             'reason' => $this->reason,
             'moved_on' => $this->moved_on->toDateString(),
@@ -24,12 +25,14 @@ class InventoryMovementResource extends JsonResource
             'reversed' => (bool) ($this->reversal_exists ?? $this->reversal),
             // On a reversed row: why, when and who undid it.
             'reversal' => $this->whenLoaded('reversal', fn ($reversal) => $reversal ? [
+                'id' => $reversal->id,
                 'reason' => Str::chopStart($reversal->reason, 'Anulación: '),
                 'created_at' => $reversal->created_at?->toJSON(),
                 'created_by' => $reversal->author?->name,
             ] : null),
             // On a reversal: the movement it undoes.
             'reverses' => $this->whenLoaded('reversedMovement', fn ($original) => $original ? [
+                'id' => $original->id,
                 'type' => $original->type->value,
                 'quantity' => $original->quantity,
                 'moved_on' => $original->moved_on->toDateString(),
