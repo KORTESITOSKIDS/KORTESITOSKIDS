@@ -53,6 +53,7 @@ No incluye:
 2. Ve su nombre, su correo y su rol. Escribe su WhatsApp, crea una contraseña de 8 a 64 caracteres (la misma regla de los clientes, acordada el 2026-12-21) y acepta los términos del equipo. Un cliente que pasa al equipo conserva su WhatsApp y su contraseña; si no tiene contraseña porque usaba Google, crea una.
 3. La cuenta se enciende con su rol y entra a su panel.
 4. Desde ahí entra siempre con «Iniciar sesión», con correo y contraseña. El equipo no usa Google.
+5. Si en ese navegador otra pestaña tenía abierta la sesión de otra persona, esa pestaña se recarga sola y deja de mostrar sus datos. Lo mismo pasa al iniciar o cerrar sesión (decidido el 2026-12-22).
 
 ### 3.3 Tipos
 - Peluquero y Barbero ya existen. El administrador crea otros y les cambia el nombre.
@@ -138,6 +139,7 @@ No incluye:
 | Franjas | Del trabajador, dentro del horario del local | Todos con el horario del local | Laura trabaja 8 horas y Camila 4 |
 | Lienzo | EventCalendar (MIT), tras una prueba | Hecho por nosotros o FullCalendar | Trae gratis la vista de todo el equipo y el arrastre; FullCalendar cobra esa vista |
 | Horario del local | Tabla semanal y otra de fechas especiales | Una sola tabla mezclada | Reglas claras y difícil confundir un festivo con el horario normal |
+| Otras pestañas al cambiar la sesión | Aviso entre las pestañas del navegador (`BroadcastChannel`) y recarga | Esperar a que se vuelva a la pestaña, o un WebSocket | Limpia la pestaña en el momento, sin servidor ni librerías; las pestañas del mismo navegador son las únicas que comparten la sesión |
 
 ## 7. Organización en `frontend/src/` y `backend/`
 
@@ -165,6 +167,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - «Mi cuenta» del equipo, reutilizando `components/auth/account/`
 - Página de la persona (2026-12-22): `components/shared/ProfilePhoto.vue` (la foto que se toca), `components/ui/overlays/ImageViewer.vue` (el visor), `components/ui/controls/CopyButton.vue` (copiar con aviso)
 - `router/router.js` y, si hace falta, `router/navigation.js`
+- Otras pestañas (2026-12-22): `composables/useSessionSync.js`, que usa `stores/session.js`
 
 **Frontend, parte 2**
 - Un solo componente con el lienzo, el único que importa EventCalendar, en `components/admin/workers/`
@@ -327,6 +330,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Frontend: filtros en «Equipo» (2026-12-21; se filtra en la pantalla, sin cambios en el servidor; los filtros quedan en la dirección: `?search=&role=&type=`, con el tipo por su `code`)
 - [x] Frontend: rediseño de la lista de «Equipo» (2026-12-22): secciones por estado, una sola fila de filtros (en la dirección: `?search=` más `?role=admin` o `?type=<code>`), tarjetas en 2 y 3 columnas, iniciales con color según el nombre (`shared/UserAvatar`) y «Reenviar» en la lista; sin cambios en el servidor
 - [x] Página de cada persona (2026-12-22): foto que se toca para verla y cambiarla (también en «Mi cuenta»), logo de WhatsApp, copiar correo, WhatsApp e ID, «Miembro desde» e «Invitado por» (`member_since` e `invited_by` en el detalle; 2 pruebas nuevas en `TeamMemberTest`); probado en el navegador a 360, 768 y 1366 px
+- [x] Frontend: otras pestañas del mismo navegador se recargan cuando cambia la persona con sesión (2026-12-22, decisión del usuario; cubre aceptar la invitación, iniciar y cerrar sesión; `composables/useSessionSync.js`; probado en el navegador con dos pestañas, 11 de 11, y con el código anterior fallaba)
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
 import * as workerService from '@/services/workerService'
+import { useSessionSync } from '@/composables/useSessionSync'
 import { timestampIn } from '@/lib/dateTime'
 
 export const useSessionStore = defineStore('session', () => {
@@ -15,6 +16,7 @@ export const useSessionStore = defineStore('session', () => {
   const isWorker = computed(() => user.value?.role === 'worker')
   let restored = false
   let restoreRequest
+  const { announce } = useSessionSync(() => user.value?.id)
 
   async function loadUser() {
     restoreError.value = ''
@@ -37,13 +39,19 @@ export const useSessionStore = defineStore('session', () => {
     await restoreRequest
   }
 
+  // A person signed in from this tab; the other tabs are told.
+  function signIn(data) {
+    user.value = data
+    restored = true
+    announce(data?.id)
+  }
+
   function applyAuthResult(data) {
     if (data?.verification) {
       setVerification(data.verification)
       return true
     }
-    user.value = data
-    restored = true
+    signIn(data)
     return false
   }
 
@@ -79,8 +87,7 @@ export const useSessionStore = defineStore('session', () => {
     await restoreRequest
     restoreError.value = ''
     const { data, message } = await workerService.acceptInvitation(details)
-    user.value = data
-    restored = true
+    signIn(data)
     return message
   }
 
@@ -108,8 +115,7 @@ export const useSessionStore = defineStore('session', () => {
 
   async function verifyEmail(code) {
     const { data, message } = await authService.verifyEmail(code)
-    user.value = data
-    restored = true
+    signIn(data)
     return message
   }
 
@@ -158,6 +164,7 @@ export const useSessionStore = defineStore('session', () => {
       }
     }
 
+    announce(null)
     window.location.replace('/')
   }
 
