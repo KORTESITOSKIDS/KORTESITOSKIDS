@@ -227,6 +227,42 @@ test('a stale category slug reloads the admin categories and keeps the server me
   assert.equal(categories.adminCategories[0].slug, 'cortes-ninos')
 })
 
+test('saving the category order replaces the admin list, ignores an older read and reloads after a conflict', async () => {
+  setActivePinia(createPinia())
+  const categories = useCategoryStore()
+  const adults = { slug: 'adultos', name: 'Adultos', image_url: null }
+  const girls = { slug: 'ninas', name: 'Niñas', image_url: null }
+  let list = [adults, girls]
+  let heldRead = null
+  let reads = 0
+  apiClient.defaults.adapter = async (config) => {
+    if (config.method === 'put') {
+      assert.equal(config.url, '/admin/category-order')
+      const { slugs } = JSON.parse(config.data)
+      if (slugs.length !== list.length) throw { response: { status: 409, data: { message: 'Las categorías cambiaron.' } }, config }
+      list = slugs.map((slug) => list.find((category) => category.slug === slug))
+      return response(config, list)
+    }
+    assert.equal(config.url, '/admin/categories')
+    reads += 1
+    if (reads !== 2) return response(config, list)
+    heldRead = deferredResponse(config)
+    return heldRead.promise
+  }
+
+  await categories.loadAdmin()
+  const olderRead = categories.loadAdmin()
+  await setImmediate()
+  await categories.saveOrder(['ninas', 'adultos'])
+  heldRead.resolve([adults, girls])
+  await olderRead
+  assert.deepEqual(categories.adminCategories.map(({ slug }) => slug), ['ninas', 'adultos'])
+
+  list = [...list, { slug: 'peinados', name: 'Peinados', image_url: null }]
+  await assert.rejects(categories.saveOrder(['adultos', 'ninas']), /Las categorías cambiaron/)
+  assert.deepEqual(categories.adminCategories.map(({ slug }) => slug), ['ninas', 'adultos', 'peinados'])
+})
+
 test('the admin list retains the latest page and its pagination metadata', async () => {
   setActivePinia(createPinia())
   const store = useServiceStore()

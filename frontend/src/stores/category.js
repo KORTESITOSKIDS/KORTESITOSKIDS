@@ -3,10 +3,10 @@ import { useCachedQuery } from '@/composables/useCachedQuery'
 import * as categoryService from '@/services/categoryService'
 import { useServiceStore } from '@/stores/service'
 
+const toCategories = (list) => list.map(({ image_url, ...category }) => ({ ...category, image: image_url }))
+
 function createCategoryList(fetchList) {
-  return useCachedQuery(fetchList, {
-    select: ({ data }) => data.map(({ image_url, ...category }) => ({ ...category, image: image_url })),
-  })
+  return useCachedQuery(fetchList, { select: ({ data }) => toCategories(data) })
 }
 
 export const useCategoryStore = defineStore('category', () => {
@@ -38,6 +38,20 @@ export const useCategoryStore = defineStore('category', () => {
     return response
   }
 
+  async function saveOrder(slugs) {
+    try {
+      const response = await categoryService.saveCategoryOrder(slugs)
+      adminList.invalidate()
+      adminList.data.value = toCategories(response.data)
+      publicList.invalidate({ clear: true, refreshPending: true })
+      return response
+    } catch (cause) {
+      // Someone created or deleted a category meanwhile: show the current list.
+      if (cause.status === 409) await reloadLists()
+      throw cause
+    }
+  }
+
   const bySlug = (slug) => publicList.data.value.find((category) => category.slug === slug)
 
   async function remove(slug) {
@@ -61,6 +75,7 @@ export const useCategoryStore = defineStore('category', () => {
     adminError: adminList.error,
     loadAdmin: () => adminList.load(),
     save,
+    saveOrder,
     remove,
   }
 })

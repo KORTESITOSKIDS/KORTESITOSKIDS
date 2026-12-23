@@ -18,6 +18,7 @@ const categoryStore = useCategoryStore()
 const serviceStore = useServiceStore()
 const { adminCategories: categories, adminLoading: categoryLoading, adminError: categoryError } = storeToRefs(categoryStore)
 const { services, loading: serviceLoading, loaded: serviceLoaded, error: serviceError, moving } = storeToRefs(serviceStore)
+const emit = defineEmits(['order'])
 const toast = useToast()
 const route = useRoute()
 const wideMedia = window.matchMedia('(min-width: 1024px)')
@@ -72,9 +73,9 @@ const animation = computed(() => reduceMotion.value ? 0 : 150)
 const allOpen = computed(() => shownColumns.value.every((column) => expanded.value.has(column.slug)))
 const summary = computed(() => {
   const total = categories.value.length
-  const text = `${total} ${total === 1 ? 'categoría' : 'categorías'}`
-  if (!serviceLoaded.value) return text
-  return `${text} · ${services.value.length} ${services.value.length === 1 ? 'servicio' : 'servicios'}`
+  const parts = [`${total} ${total === 1 ? 'categoría' : 'categorías'}`]
+  if (serviceLoaded.value) parts.push(`${services.value.length} ${services.value.length === 1 ? 'servicio' : 'servicios'}`)
+  return parts
 })
 const columnKey = (slug) => slug === null ? 'none' : `c-${slug}`
 
@@ -279,10 +280,22 @@ onBeforeUnmount(() => {
       </template>
       <template v-else>
         <div class="flex shrink-0 items-center justify-between gap-2">
-          <p class="text-sm text-ink-soft">{{ summary }}</p>
-          <button type="button" class="min-h-12 rounded-pill px-3 font-semibold text-primary-hover hover:bg-primary-soft" @click="toggleAll">
-            {{ allOpen ? 'Cerrar todas' : 'Abrir todas' }}
-          </button>
+          <p class="min-w-0 text-sm text-ink-soft">
+            <template v-for="(part, index) in summary" :key="part"><template v-if="index"> · </template><span class="whitespace-nowrap">{{ part }}</span></template>
+          </p>
+          <div class="flex shrink-0">
+            <button
+              type="button"
+              class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
+              :disabled="categories.length < 2"
+              @click="emit('order')"
+            >
+              Ordenar
+            </button>
+            <button type="button" class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-primary-soft" @click="toggleAll">
+              {{ allOpen ? 'Cerrar todas' : 'Abrir todas' }}
+            </button>
+          </div>
         </div>
         <div class="-mx-1 grid min-h-0 flex-1 content-start gap-2 overflow-y-auto overscroll-y-contain px-1 pb-3" data-lenis-prevent>
           <CategoryColumn

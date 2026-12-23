@@ -17,7 +17,15 @@ class Category extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'position' => 'integer'];
+    }
+
+    protected static function booted(): void
+    {
+        // A new category goes after the others.
+        static::creating(function (Category $category) {
+            $category->position ??= (int) static::query()->max('position') + 1;
+        });
     }
 
     public function editor(): BelongsTo
@@ -26,9 +34,9 @@ class Category extends Model
     }
 
     #[Scope]
-    protected function alphabetical(Builder $query): void
+    protected function ordered(Builder $query): void
     {
-        $query->orderByRaw('LOWER(name)')->orderBy('id');
+        $query->orderBy('position')->orderByRaw('LOWER(name)')->orderBy('id');
     }
 
     #[Scope]

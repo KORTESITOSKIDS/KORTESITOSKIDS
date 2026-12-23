@@ -126,7 +126,7 @@ class CategoryTest extends TestCase
         $this->actingAs(User::factory()->admin()->create(['active' => false]))->getJson('/api/admin/categories')->assertForbidden();
     }
 
-    public function test_public_list_is_alphabetical_and_omits_hidden_categories_and_editor(): void
+    public function test_public_list_follows_the_category_order_and_omits_hidden_categories_and_editor(): void
     {
         $this->createService($this->createCategory('Zonas', 'zonas'));
         $category = $this->createCategory('Cortes', 'cortes');
@@ -136,8 +136,8 @@ class CategoryTest extends TestCase
 
         $this->getJson('/api/categories')->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.name', 'Cortes')
-            ->assertJsonPath('data.1.name', 'Zonas')
+            ->assertJsonPath('data.0.name', 'Zonas')
+            ->assertJsonPath('data.1.name', 'Cortes')
             ->assertJsonMissingPath('data.0.updated_by')
             ->assertJsonMissingPath('data.0.updated_by_email')
             ->assertJsonMissingPath('data.0.updated_at');

@@ -29,3 +29,7 @@ export async function saveCategory(slug, { name, active, image, removeImage }, o
 export async function deleteCategory(slug) {
   return apiClient.delete(API_ENDPOINTS.categories.manage(slug))
 }
+
+export async function saveCategoryOrder(slugs) {
+  return apiClient.put(API_ENDPOINTS.categories.order, { slugs })
+}
