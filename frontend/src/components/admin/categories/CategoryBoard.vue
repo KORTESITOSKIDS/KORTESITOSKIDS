@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import CategoryColumn from '@/components/admin/categories/CategoryColumn.vue'
 import CategoryJumpBar from '@/components/admin/categories/CategoryJumpBar.vue'
+import UncategorizedDropZone from '@/components/admin/categories/UncategorizedDropZone.vue'
 import MoveServiceSheet from '@/components/admin/categories/MoveServiceSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import ConfirmSheet from '@/components/ui/overlays/ConfirmSheet.vue'
@@ -25,6 +26,7 @@ const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
 const deleting = ref(null)
 const deletingBusy = ref(false)
 const selectedService = ref(null)
+const dragging = ref(null)
 const board = ref(null)
 const scroller = ref(null)
 const expanded = ref(new Set())
@@ -63,6 +65,8 @@ const orphaned = computed(() => {
 })
 const categoryImages = computed(() => new Map(categories.value.map(({ slug, image }) => [slug, image])))
 const selectedBusy = computed(() => moving.value.has(selectedService.value?.reference))
+// Dragging a service that has a category offers a place to drop it without one.
+const dropZoneOpen = computed(() => Boolean(services.value.find((service) => service.reference === dragging.value)?.category_slug))
 const canDrag = computed(() => desktop.value && serviceLoaded.value && !deletingBusy.value)
 const animation = computed(() => reduceMotion.value ? 0 : 150)
 const allOpen = computed(() => shownColumns.value.every((column) => expanded.value.has(column.slug)))
@@ -242,7 +246,8 @@ onBeforeUnmount(() => {
 
     <template v-if="shownColumns.length && (!categoryLoading || categories.length)">
       <template v-if="wide">
-        <CategoryJumpBar :columns="jumpColumns" :scroller="scroller" :reduce-motion="reduceMotion" />
+        <UncategorizedDropZone v-if="dropZoneOpen" :animation="animation" @drop="move($event, null)" />
+        <CategoryJumpBar v-else :columns="jumpColumns" :scroller="scroller" :reduce-motion="reduceMotion" />
         <div
           ref="scroller"
           role="region"
@@ -267,6 +272,8 @@ onBeforeUnmount(() => {
             @delete="deleting = column"
             @move="openMover"
             @drop="move"
+            @drag-start="dragging = $event"
+            @drag-end="dragging = null"
           />
         </div>
       </template>

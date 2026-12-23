@@ -18,7 +18,7 @@ const props = defineProps({
   emptyMessage: String,
 })
 
-const emit = defineEmits(['move', 'drop'])
+const emit = defineEmits(['move', 'drop', 'drag-start', 'drag-end'])
 const action = 'inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover transition-colors hover:bg-primary-soft focus-visible:outline-3 focus-visible:outline-ink disabled:opacity-60'
 
 function onDrop({ data }) {
@@ -42,6 +42,8 @@ function onDrop({ data }) {
       role="list"
       class="relative z-10 grid min-h-20 content-start gap-2"
       @add="onDrop"
+      @start="emit('drag-start', $event.item.dataset.serviceReference)"
+      @end="emit('drag-end')"
     >
       <article
         v-for="service in services"
@@ -80,7 +82,7 @@ function onDrop({ data }) {
             {{ service.active ? 'Visible' : 'Oculto' }}
           </span>
           <span class="flex-1" />
-          <RouterLink :to="{ name: 'admin-service-edit', params: { reference: service.reference } }" :class="action" :aria-label="`Editar ${service.name}`">
+          <RouterLink :to="{ name: 'admin-service-edit', params: { reference: service.reference }, query: { from: 'categories' } }" :class="action" :aria-label="`Editar ${service.name}`">
             <PhPencilSimple :size="16" aria-hidden="true" /> Editar
           </RouterLink>
           <button

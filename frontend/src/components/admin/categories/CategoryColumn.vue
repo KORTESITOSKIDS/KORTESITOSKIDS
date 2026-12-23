@@ -18,7 +18,7 @@ const props = defineProps({
   deleteDisabled: Boolean,
 })
 
-const emit = defineEmits(['toggle', 'delete', 'move', 'drop'])
+const emit = defineEmits(['toggle', 'delete', 'move', 'drop', 'drag-start', 'drag-end'])
 const imageFailed = ref(false)
 const count = computed(() => props.column.services.length)
 const open = computed(() => props.wide || props.expanded)
@@ -114,6 +114,8 @@ watch(() => props.column.image, () => {
         empty-message="Sin servicios"
         @move="(service, trigger) => emit('move', service, trigger)"
         @drop="(reference, slug) => emit('drop', reference, slug)"
+        @drag-start="(reference) => emit('drag-start', reference)"
+        @drag-end="emit('drag-end')"
       />
       <div v-else-if="serviceLoading" aria-hidden="true" class="grid gap-2">
         <span v-for="card in 2" :key="card" class="block h-36 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
