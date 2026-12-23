@@ -19,7 +19,7 @@ const tabs = useServiceTabs()
               <PhPlus :size="20" weight="bold" aria-hidden="true" /> Nuevo<span class="max-sm:sr-only"> servicio</span>
             </AppButton>
           </PageTitle>
-          <p class="service-subtitle text-sm text-ink-soft sm:text-base">Los precios que cambies aquí se ven en la web y en el bot.</p>
+          <p class="service-subtitle text-sm text-ink-soft sm:text-base">Los precios de aquí se ven en la web y en el bot.</p>
         </div>
         <RouteTabs :tabs="tabs" label="Secciones de servicios" />
       </div>

@@ -1,15 +1,15 @@
 <script setup>
-import { PhCaretDown, PhPencilSimple, PhTag, PhTrash } from '@phosphor-icons/vue'
+import { PhTrash } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import BoardServiceList from '@/components/admin/categories/BoardServiceList.vue'
+import { useRoute } from 'vue-router'
+import CategoryColumn from '@/components/admin/categories/CategoryColumn.vue'
+import CategoryJumpBar from '@/components/admin/categories/CategoryJumpBar.vue'
 import MoveServiceSheet from '@/components/admin/categories/MoveServiceSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import ConfirmSheet from '@/components/ui/overlays/ConfirmSheet.vue'
 import { SERVICE_UNDO_CONFLICT, SERVICE_UNDO_UNAVAILABLE, useToast } from '@/composables/useToast'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
-import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
 
@@ -19,17 +19,21 @@ const { adminCategories: categories, adminLoading: categoryLoading, adminError: 
 const { services, loading: serviceLoading, loaded: serviceLoaded, error: serviceError, moving } = storeToRefs(serviceStore)
 const toast = useToast()
 const route = useRoute()
+const wideMedia = window.matchMedia('(min-width: 1024px)')
+const desktopMedia = window.matchMedia('(min-width: 1024px) and (pointer: fine)')
+const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
 const deleting = ref(null)
 const deletingBusy = ref(false)
 const selectedService = ref(null)
 const board = ref(null)
-const expanded = ref(new Set([null]))
-const desktop = ref(false)
-const reduceMotion = ref(false)
-const desktopMedia = window.matchMedia('(min-width: 1024px) and (pointer: fine)')
-const motionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
-const categoryColumnWidth = 'w-[90%] min-w-0 shrink-0 sm:w-[calc((100%_-_var(--spacing)*3)/2)] lg:w-[calc((100%_-_var(--spacing)*6)/3)]'
+const scroller = ref(null)
+const expanded = ref(new Set())
+const wide = ref(wideMedia.matches)
+const desktop = ref(desktopMedia.matches)
+const reduceMotion = ref(motionMedia.matches)
+const skeleton = 'bg-primary-soft motion-safe:animate-pulse'
 let moveTrigger
+let firstOpened = false
 
 const confirmOpen = computed({
   get: () => deleting.value !== null,
@@ -45,6 +49,13 @@ const columns = computed(() => {
     ...categories.value.map((category) => ({ ...category, services: bySlug.get(category.slug) })),
   ]
 })
+const shownColumns = computed(() => columns.value.filter((column) => column.slug !== null || column.services.length))
+const jumpColumns = computed(() => shownColumns.value.map((column) => ({
+  key: columnKey(column.slug),
+  name: column.name,
+  count: serviceLoaded.value ? column.services.length : null,
+})))
+const counts = computed(() => new Map(columns.value.map((column) => [column.slug, column.services.length])))
 // A category renamed by someone else leaves its services with the old slug.
 const orphaned = computed(() => {
   const slugs = new Set(categories.value.map((category) => category.slug))
@@ -54,9 +65,17 @@ const categoryImages = computed(() => new Map(categories.value.map(({ slug, imag
 const selectedBusy = computed(() => moving.value.has(selectedService.value?.reference))
 const canDrag = computed(() => desktop.value && serviceLoaded.value && !deletingBusy.value)
 const animation = computed(() => reduceMotion.value ? 0 : 150)
+const allOpen = computed(() => shownColumns.value.every((column) => expanded.value.has(column.slug)))
+const summary = computed(() => {
+  const total = categories.value.length
+  const text = `${total} ${total === 1 ? 'categoría' : 'categorías'}`
+  if (!serviceLoaded.value) return text
+  return `${text} · ${services.value.length} ${services.value.length === 1 ? 'servicio' : 'servicios'}`
+})
 const columnKey = (slug) => slug === null ? 'none' : `c-${slug}`
 
 function updateMedia() {
+  wide.value = wideMedia.matches
   desktop.value = desktopMedia.matches
   reduceMotion.value = motionMedia.matches
 }
@@ -73,6 +92,13 @@ watch(categoryError, (message) => {
 watch(serviceError, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: serviceStore.loadAdmin } })
 })
+
+// On phones the first block starts open.
+watch(() => (serviceLoaded.value ? shownColumns.value[0] : undefined), (first) => {
+  if (!first || firstOpened) return
+  firstOpened = true
+  expanded.value.add(first.slug)
+}, { immediate: true })
 
 async function remove() {
   if (!deleting.value || deletingBusy.value || moving.value.size) return
@@ -95,6 +121,10 @@ function toggleColumn(slug) {
   else expanded.value.add(slug)
 }
 
+function toggleAll() {
+  expanded.value = allOpen.value ? new Set() : new Set(shownColumns.value.map((column) => column.slug))
+}
+
 function openMover(service, trigger) {
   moveTrigger = trigger
   selectedService.value = service
@@ -114,7 +144,7 @@ async function closeMover(moved = false) {
   }
 
   const section = `#services-${CSS.escape(columnKey(service.category_slug))}`
-  board.value?.querySelector(`${section} [data-service-reference="${CSS.escape(service.reference)}"] button`)?.focus()
+  board.value?.querySelector(`${section} [data-service-reference="${CSS.escape(service.reference)}"] [data-service-move]`)?.focus()
 }
 
 async function undoMove(reference, { previousCategory, categorySlug, version }) {
@@ -170,99 +200,105 @@ useFocusRevalidation(() => {
 })
 
 onMounted(() => {
-  updateMedia()
-  desktopMedia.addEventListener('change', updateMedia)
-  motionMedia.addEventListener('change', updateMedia)
+  for (const media of [wideMedia, desktopMedia, motionMedia]) media.addEventListener('change', updateMedia)
   void loadBoard()
 })
 
 onBeforeUnmount(() => {
-  desktopMedia.removeEventListener('change', updateMedia)
-  motionMedia.removeEventListener('change', updateMedia)
+  for (const media of [wideMedia, desktopMedia, motionMedia]) media.removeEventListener('change', updateMedia)
 })
 </script>
 
 <template>
   <div ref="board" class="flex min-h-0 flex-1 flex-col gap-3">
-    <div v-if="categoryLoading && !categories.length" role="status" class="flex shrink-0 gap-3 overflow-hidden pb-3">
+    <div v-if="categoryLoading && !categories.length" role="status" class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       <span class="sr-only">Cargando categorías…</span>
-      <div v-for="column in 3" :key="column" aria-hidden="true" class="category-column grid gap-3 rounded-md border border-border bg-surface p-3" :class="categoryColumnWidth">
-        <span class="h-12 w-32 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
-        <span class="h-20 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
-      </div>
+      <template v-if="wide">
+        <div aria-hidden="true" class="flex shrink-0 gap-2">
+          <span v-for="chip in 6" :key="chip" class="h-12 w-28 rounded-pill" :class="skeleton" />
+        </div>
+        <div aria-hidden="true" class="flex gap-4">
+          <div v-for="column in 3" :key="column" class="grid w-83 shrink-0 content-start gap-3 rounded-md border border-border bg-bg p-3">
+            <div class="flex items-center gap-2.5">
+              <span class="size-12 rounded-sm" :class="skeleton" />
+              <span class="grid flex-1 gap-1.5">
+                <span class="h-5 w-32 rounded-pill" :class="skeleton" />
+                <span class="h-4 w-24 rounded-pill" :class="skeleton" />
+              </span>
+            </div>
+            <span v-for="card in 2" :key="card" class="h-36 rounded-sm" :class="skeleton" />
+          </div>
+        </div>
+      </template>
+      <template v-else>
+        <span aria-hidden="true" class="h-5 w-44 shrink-0 rounded-pill" :class="skeleton" />
+        <span v-for="block in 5" :key="block" aria-hidden="true" class="h-18.5 shrink-0 rounded-md" :class="skeleton" />
+      </template>
     </div>
     <AppButton v-else-if="categoryError" variant="secondary" class="shrink-0 self-start" @click="retryCategories">Reintentar categorías</AppButton>
     <p v-else-if="!categories.length" class="shrink-0 text-ink-soft">Aún no hay categorías.</p>
     <span v-if="serviceLoading" role="status" class="sr-only">Cargando servicios…</span>
     <AppButton v-if="serviceError" variant="secondary" class="shrink-0 self-start" @click="serviceStore.loadAdmin">Reintentar servicios</AppButton>
 
-    <div
-      v-if="!categoryLoading || categories.length"
-      role="region"
-      aria-label="Columnas de categorías"
-      tabindex="0"
-      data-lenis-prevent-horizontal
-      class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:pb-3"
-    >
-      <section v-for="column in columns" :key="columnKey(column.slug)" :aria-labelledby="`category-${columnKey(column.slug)}`" class="category-column flex max-h-full flex-col rounded-md border border-border bg-bg p-2 sm:p-3" :class="categoryColumnWidth">
-        <header class="flex shrink-0 flex-wrap items-start gap-1 sm:flex-nowrap sm:gap-2">
-          <img v-if="column.slug" :src="column.image || DEFAULT_CATEGORY_IMAGE" alt="" class="size-12 shrink-0 rounded-sm object-cover" />
-          <span v-else class="grid size-12 shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover">
-            <PhTag :size="24" aria-hidden="true" />
-          </span>
-          <div class="min-w-0 flex-1 basis-1/2 sm:basis-auto">
-            <h2 :id="`category-${columnKey(column.slug)}`" class="wrap-break-word text-lg font-medium">{{ column.name }}</h2>
-            <p class="text-sm text-ink-soft">
-              <span v-if="serviceLoaded">{{ column.services.length }} {{ column.services.length === 1 ? 'servicio' : 'servicios' }}</span>
-              <span v-if="column.slug">{{ serviceLoaded ? ' · ' : '' }}{{ column.active ? 'Visible' : 'Oculta' }}</span>
-            </p>
-          </div>
-          <div class="ml-auto flex shrink-0">
-            <RouterLink v-if="column.slug" :to="{ name: 'admin-category-edit', params: { slug: column.slug } }" class="grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft" :aria-label="`Editar ${column.name}`">
-              <PhPencilSimple :size="20" aria-hidden="true" />
-            </RouterLink>
-            <button v-if="column.slug" type="button" class="grid size-12 place-items-center rounded-pill text-error hover:bg-error-bg disabled:opacity-60" :aria-label="`Eliminar ${column.name}`" :disabled="Boolean(moving.size)" @click="deleting = column">
-              <PhTrash :size="20" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class="grid size-12 place-items-center rounded-pill text-ink-soft hover:bg-primary-soft lg:hidden"
-              :aria-label="`Ver servicios de ${column.name}`"
-              :aria-controls="`services-${columnKey(column.slug)}`"
-              :aria-expanded="expanded.has(column.slug)"
-              @click="toggleColumn(column.slug)"
-            >
-              <PhCaretDown :size="20" :class="{ 'rotate-180': expanded.has(column.slug) }" aria-hidden="true" />
-            </button>
-          </div>
-        </header>
+    <template v-if="shownColumns.length && (!categoryLoading || categories.length)">
+      <template v-if="wide">
+        <CategoryJumpBar :columns="jumpColumns" :scroller="scroller" :reduce-motion="reduceMotion" />
         <div
-          :id="`services-${columnKey(column.slug)}`"
-          class="mt-2 min-h-0 overflow-y-auto overscroll-x-auto! overscroll-y-contain focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:mt-3 lg:block"
-          :class="{ hidden: !expanded.has(column.slug) }"
+          ref="scroller"
           role="region"
-          :aria-label="`Servicios de ${column.name}`"
+          aria-label="Columnas de categorías"
           tabindex="0"
-          data-lenis-prevent
+          data-lenis-prevent-horizontal
+          class="relative flex min-h-0 flex-1 items-start gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
         >
-          <BoardServiceList
-            v-if="serviceLoaded"
-            :services="column.services"
+          <CategoryColumn
+            v-for="column in shownColumns"
+            :key="columnKey(column.slug)"
+            :column="column"
+            :column-key="columnKey(column.slug)"
+            wide
+            :service-loaded="serviceLoaded"
+            :service-loading="serviceLoading"
             :category-images="categoryImages"
             :moving="moving"
             :draggable="canDrag"
             :animation="animation"
-            :category-slug="column.slug"
-            empty-message="Sin servicios"
+            :delete-disabled="Boolean(moving.size)"
+            @delete="deleting = column"
             @move="openMover"
             @drop="move"
           />
-          <span v-else-if="serviceLoading" aria-hidden="true" class="block h-20 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
         </div>
-      </section>
-    </div>
+      </template>
+      <template v-else>
+        <div class="flex shrink-0 items-center justify-between gap-2">
+          <p class="text-sm text-ink-soft">{{ summary }}</p>
+          <button type="button" class="min-h-12 rounded-pill px-3 font-semibold text-primary-hover hover:bg-primary-soft" @click="toggleAll">
+            {{ allOpen ? 'Cerrar todas' : 'Abrir todas' }}
+          </button>
+        </div>
+        <div class="-mx-1 grid min-h-0 flex-1 content-start gap-2 overflow-y-auto overscroll-y-contain px-1 pb-3" data-lenis-prevent>
+          <CategoryColumn
+            v-for="column in shownColumns"
+            :key="columnKey(column.slug)"
+            :column="column"
+            :column-key="columnKey(column.slug)"
+            :expanded="expanded.has(column.slug)"
+            :service-loaded="serviceLoaded"
+            :service-loading="serviceLoading"
+            :category-images="categoryImages"
+            :moving="moving"
+            :animation="animation"
+            :delete-disabled="Boolean(moving.size)"
+            @toggle="toggleColumn(column.slug)"
+            @delete="deleting = column"
+            @move="openMover"
+          />
+        </div>
+      </template>
+    </template>
 
-    <MoveServiceSheet :service="selectedService" :categories="categories" :busy="selectedBusy" @close="closeMover()" @move="move(selectedService.reference, $event)" />
+    <MoveServiceSheet :service="selectedService" :categories="categories" :counts="counts" :busy="selectedBusy" @close="closeMover()" @move="move(selectedService.reference, $event)" />
     <ConfirmSheet
       v-model:open="confirmOpen"
       title="Eliminar categoría"
@@ -275,11 +311,3 @@ onBeforeUnmount(() => {
     />
   </div>
 </template>
-
-<style scoped>
-@media (max-height: 40rem) and (width < 40rem) {
-  .category-column {
-    width: 100%;
-  }
-}
-</style>
