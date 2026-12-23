@@ -37,7 +37,7 @@ class DeactivateStaff
 
             $member->forceFill(['active' => false, 'updated_by' => $admin?->id])->save();
 
-            StaffInvitation::query()->where('invited_by', $member->id)->whereNull('accepted_at')->get()
+            StaffInvitation::query()->where('invited_by', $member->id)->whereNull('accepted_at')->lockForUpdate()->get()
                 ->each(fn (StaffInvitation $invitation) => $this->cancelInvitation->handle($invitation));
 
             return $member;
