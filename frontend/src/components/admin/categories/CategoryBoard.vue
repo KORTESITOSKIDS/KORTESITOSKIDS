@@ -38,18 +38,23 @@ const confirmOpen = computed({
   },
 })
 const columns = computed(() => {
-  const byId = new Map([[null, []], ...categories.value.map((category) => [category.id, []])])
-  for (const service of services.value) byId.get(service.category_id)?.push(service)
+  const bySlug = new Map([[null, []], ...categories.value.map((category) => [category.slug, []])])
+  for (const service of services.value) bySlug.get(service.category_slug)?.push(service)
   return [
-    { id: null, name: 'Sin categoría', services: byId.get(null) },
-    ...categories.value.map((category) => ({ ...category, services: byId.get(category.id) })),
+    { slug: null, name: 'Sin categoría', services: bySlug.get(null) },
+    ...categories.value.map((category) => ({ ...category, services: bySlug.get(category.slug) })),
   ]
 })
-const categoryImages = computed(() => new Map(categories.value.map(({ id, image }) => [id, image])))
-const selectedBusy = computed(() => moving.value.has(selectedService.value?.id))
+// A category renamed by someone else leaves its services with the old slug.
+const orphaned = computed(() => {
+  const slugs = new Set(categories.value.map((category) => category.slug))
+  return services.value.some((service) => service.category_slug !== null && !slugs.has(service.category_slug))
+})
+const categoryImages = computed(() => new Map(categories.value.map(({ slug, image }) => [slug, image])))
+const selectedBusy = computed(() => moving.value.has(selectedService.value?.reference))
 const canDrag = computed(() => desktop.value && serviceLoaded.value && !deletingBusy.value)
 const animation = computed(() => reduceMotion.value ? 0 : 150)
-const columnKey = (id) => id ?? 'unassigned'
+const columnKey = (slug) => slug === null ? 'none' : `c-${slug}`
 
 function updateMedia() {
   desktop.value = desktopMedia.matches
@@ -71,10 +76,10 @@ watch(serviceError, (message) => {
 
 async function remove() {
   if (!deleting.value || deletingBusy.value || moving.value.size) return
-  const id = deleting.value.id
+  const slug = deleting.value.slug
   deletingBusy.value = true
   try {
-    const { message } = await categoryStore.remove(id)
+    const { message } = await categoryStore.remove(slug)
     expanded.value.add(null)
     toast.success(message)
     deleting.value = null
@@ -85,9 +90,9 @@ async function remove() {
   }
 }
 
-function toggleColumn(id) {
-  if (expanded.value.has(id)) expanded.value.delete(id)
-  else expanded.value.add(id)
+function toggleColumn(slug) {
+  if (expanded.value.has(slug)) expanded.value.delete(slug)
+  else expanded.value.add(slug)
 }
 
 function openMover(service, trigger) {
@@ -108,25 +113,25 @@ async function closeMover(moved = false) {
     return
   }
 
-  const section = `#services-${CSS.escape(columnKey(service.category_id))}`
-  board.value?.querySelector(`${section} [data-service-id="${CSS.escape(service.id)}"] button`)?.focus()
+  const section = `#services-${CSS.escape(columnKey(service.category_slug))}`
+  board.value?.querySelector(`${section} [data-service-reference="${CSS.escape(service.reference)}"] button`)?.focus()
 }
 
-async function undoMove(id, { previousCategory, categoryId, version }) {
+async function undoMove(reference, { previousCategory, categorySlug, version }) {
   if (!board.value) return
-  const service = services.value.find((item) => item.id === id)
-  const originExists = previousCategory === null || categories.value.some((category) => category.id === previousCategory)
-  if (!originExists || !service || moving.value.has(id) || deletingBusy.value) {
+  const service = services.value.find((item) => item.reference === reference)
+  const originExists = previousCategory === null || categories.value.some((category) => category.slug === previousCategory)
+  if (!originExists || !service || moving.value.has(reference) || deletingBusy.value) {
     toast.warning(SERVICE_UNDO_UNAVAILABLE)
     return
   }
-  if (service.category_id !== categoryId || service.version !== version) {
+  if (service.category_slug !== categorySlug || service.version !== version) {
     toast.warning(SERVICE_UNDO_CONFLICT)
     return
   }
 
   try {
-    const result = await serviceStore.move(id, previousCategory, version)
+    const result = await serviceStore.move(reference, previousCategory, version)
     expanded.value.add(previousCategory)
     if (result?.message) toast.success(result.message)
   } catch (cause) {
@@ -134,18 +139,18 @@ async function undoMove(id, { previousCategory, categoryId, version }) {
   }
 }
 
-async function move(id, categoryId) {
+async function move(reference, categorySlug) {
   if (deletingBusy.value) return
   try {
-    const result = await serviceStore.move(id, categoryId)
+    const result = await serviceStore.move(reference, categorySlug)
     if (!result) return
     toast.success(result.message, {
-      id: `service-move-${id}`,
+      id: `service-move-${reference}`,
       duration: 8000,
-      action: { label: 'Deshacer', onClick: () => undoMove(id, result) },
+      action: { label: 'Deshacer', onClick: () => undoMove(reference, result) },
     })
-    expanded.value.add(result.categoryId)
-    if (selectedService.value?.id === id) await closeMover(true)
+    expanded.value.add(result.categorySlug)
+    if (selectedService.value?.reference === reference) await closeMover(true)
   } catch (cause) {
     toast.error(cause.message)
   }
@@ -154,6 +159,10 @@ async function move(id, categoryId) {
 function loadBoard() {
   return Promise.all([categoryStore.loadAdmin(), serviceStore.loadAdmin()])
 }
+
+watch(orphaned, (stale) => {
+  if (stale && !categoryLoading.value && !serviceLoading.value && !moving.value.size) void loadBoard()
+})
 
 useFocusRevalidation(() => {
   if (route.name !== 'admin-categories' || moving.value.size || deleting.value || selectedService.value) return
@@ -195,42 +204,42 @@ onBeforeUnmount(() => {
       data-lenis-prevent-horizontal
       class="flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:pb-3"
     >
-      <section v-for="column in columns" :key="columnKey(column.id)" :aria-labelledby="`category-${columnKey(column.id)}`" class="category-column flex max-h-full flex-col rounded-md border border-border bg-bg p-2 sm:p-3" :class="categoryColumnWidth">
+      <section v-for="column in columns" :key="columnKey(column.slug)" :aria-labelledby="`category-${columnKey(column.slug)}`" class="category-column flex max-h-full flex-col rounded-md border border-border bg-bg p-2 sm:p-3" :class="categoryColumnWidth">
         <header class="flex shrink-0 flex-wrap items-start gap-1 sm:flex-nowrap sm:gap-2">
-          <img v-if="column.id" :src="column.image || DEFAULT_CATEGORY_IMAGE" alt="" class="size-12 shrink-0 rounded-sm object-cover" />
+          <img v-if="column.slug" :src="column.image || DEFAULT_CATEGORY_IMAGE" alt="" class="size-12 shrink-0 rounded-sm object-cover" />
           <span v-else class="grid size-12 shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover">
             <PhTag :size="24" aria-hidden="true" />
           </span>
           <div class="min-w-0 flex-1 basis-1/2 sm:basis-auto">
-            <h2 :id="`category-${columnKey(column.id)}`" class="wrap-break-word text-lg font-medium">{{ column.name }}</h2>
+            <h2 :id="`category-${columnKey(column.slug)}`" class="wrap-break-word text-lg font-medium">{{ column.name }}</h2>
             <p class="text-sm text-ink-soft">
               <span v-if="serviceLoaded">{{ column.services.length }} {{ column.services.length === 1 ? 'servicio' : 'servicios' }}</span>
-              <span v-if="column.id">{{ serviceLoaded ? ' · ' : '' }}{{ column.active ? 'Visible' : 'Oculta' }}</span>
+              <span v-if="column.slug">{{ serviceLoaded ? ' · ' : '' }}{{ column.active ? 'Visible' : 'Oculta' }}</span>
             </p>
           </div>
           <div class="ml-auto flex shrink-0">
-            <RouterLink v-if="column.id" :to="{ name: 'admin-category-edit', params: { id: column.id } }" class="grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft" :aria-label="`Editar ${column.name}`">
+            <RouterLink v-if="column.slug" :to="{ name: 'admin-category-edit', params: { slug: column.slug } }" class="grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft" :aria-label="`Editar ${column.name}`">
               <PhPencilSimple :size="20" aria-hidden="true" />
             </RouterLink>
-            <button v-if="column.id" type="button" class="grid size-12 place-items-center rounded-pill text-error hover:bg-error-bg disabled:opacity-60" :aria-label="`Eliminar ${column.name}`" :disabled="Boolean(moving.size)" @click="deleting = column">
+            <button v-if="column.slug" type="button" class="grid size-12 place-items-center rounded-pill text-error hover:bg-error-bg disabled:opacity-60" :aria-label="`Eliminar ${column.name}`" :disabled="Boolean(moving.size)" @click="deleting = column">
               <PhTrash :size="20" aria-hidden="true" />
             </button>
             <button
               type="button"
               class="grid size-12 place-items-center rounded-pill text-ink-soft hover:bg-primary-soft lg:hidden"
               :aria-label="`Ver servicios de ${column.name}`"
-              :aria-controls="`services-${columnKey(column.id)}`"
-              :aria-expanded="expanded.has(column.id)"
-              @click="toggleColumn(column.id)"
+              :aria-controls="`services-${columnKey(column.slug)}`"
+              :aria-expanded="expanded.has(column.slug)"
+              @click="toggleColumn(column.slug)"
             >
-              <PhCaretDown :size="20" :class="{ 'rotate-180': expanded.has(column.id) }" aria-hidden="true" />
+              <PhCaretDown :size="20" :class="{ 'rotate-180': expanded.has(column.slug) }" aria-hidden="true" />
             </button>
           </div>
         </header>
         <div
-          :id="`services-${columnKey(column.id)}`"
+          :id="`services-${columnKey(column.slug)}`"
           class="mt-2 min-h-0 overflow-y-auto overscroll-x-auto! overscroll-y-contain focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:mt-3 lg:block"
-          :class="{ hidden: !expanded.has(column.id) }"
+          :class="{ hidden: !expanded.has(column.slug) }"
           role="region"
           :aria-label="`Servicios de ${column.name}`"
           tabindex="0"
@@ -243,7 +252,7 @@ onBeforeUnmount(() => {
             :moving="moving"
             :draggable="canDrag"
             :animation="animation"
-            :category-id="column.id"
+            :category-slug="column.slug"
             empty-message="Sin servicios"
             @move="openMover"
             @drop="move"
@@ -253,7 +262,7 @@ onBeforeUnmount(() => {
       </section>
     </div>
 
-    <MoveServiceSheet :service="selectedService" :categories="categories" :busy="selectedBusy" @close="closeMover()" @move="move(selectedService.id, $event)" />
+    <MoveServiceSheet :service="selectedService" :categories="categories" :busy="selectedBusy" @close="closeMover()" @move="move(selectedService.reference, $event)" />
     <ConfirmSheet
       v-model:open="confirmOpen"
       title="Eliminar categoría"

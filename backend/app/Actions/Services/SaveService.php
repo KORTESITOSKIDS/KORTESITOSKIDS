@@ -56,13 +56,17 @@ class SaveService
 
     private function persist(User $editor, array $data, ?string $newPath, ?Service $service, ?string $newVideoPath): array
     {
-        $categoryId = $data['category_id'] ?? null;
-        if ($categoryId !== null && ! Category::query()->whereKey($categoryId)->sharedLock()->first(['id'])) {
-            throw ValidationException::withMessages(['category_id' => 'La categoría seleccionada ya no está disponible.']);
+        $category = null;
+        $slug = $data['category_slug'] ?? null;
+        if ($slug !== null && ! $category = Category::query()->where('slug', $slug)->sharedLock()->first(['id'])) {
+            throw ValidationException::withMessages(['category_slug' => 'La categoría seleccionada ya no está disponible.']);
         }
 
         $saved = $service ? Service::query()->lockForUpdate()->findOrFail($service->id) : new Service;
-        $saved->fill(Arr::except($data, ['image', 'remove_image', 'video', 'remove_video', 'worker_ids']));
+        $saved->fill(Arr::except($data, ['category_slug', 'image', 'remove_image', 'video', 'remove_video', 'worker_ids']));
+        if (array_key_exists('category_slug', $data)) {
+            $saved->category_id = $category?->id;
+        }
 
         if (! $saved->exists) {
             $saved->reference = 'SRV-'.random_int(10000000, 99999999);
@@ -107,7 +111,7 @@ class SaveService
             $this->cache->invalidate(QueryCache::SERVICES);
         }
 
-        return [$saved->load('workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath, $oldVideoPath];
+        return [$saved->load('category:id,slug', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath, $oldVideoPath];
     }
 
     private function workerChanges(Service $service, ?array $workerIds): array

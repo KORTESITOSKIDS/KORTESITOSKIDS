@@ -9,8 +9,8 @@ class MoveServiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => ['present', 'nullable', 'uuid'],
-            'expected_category_id' => ['present', 'nullable', 'uuid'],
+            'category_slug' => ['present', 'nullable', 'string', 'max:120'],
+            'expected_category_slug' => ['present', 'nullable', 'string', 'max:120'],
             'expected_version' => ['required', 'integer:strict', 'between:1,2147483647'],
         ];
     }

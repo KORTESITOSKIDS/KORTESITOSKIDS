@@ -23,50 +23,52 @@ class ServiceTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $category = Category::query()->forceCreate(['name' => 'Cortes', 'slug' => 'cortes', 'active' => true]);
-        $payload = $this->payload(['category_id' => $category->id]);
+        $payload = $this->payload(['category_slug' => $category->slug]);
 
         $created = $this->fromFrontend()->actingAs($admin)->postJson(self::ENDPOINT, $payload)
             ->assertCreated()
             ->assertJsonPath('data.slug', 'corte-infantil')
-            ->assertJsonPath('data.category_id', $category->id)
+            ->assertJsonPath('data.category_slug', 'cortes')
+            ->assertJsonMissingPath('data.id')
+            ->assertJsonMissingPath('data.category_id')
             ->assertJsonPath('data.price', 35000)
             ->assertJsonPath('data.duration_min', 30)
             ->assertJsonPath('data.featured', false)
             ->assertJsonPath('data.updated_by', $admin->id)
             ->assertJsonPath('data.worker_ids', []);
 
-        $id = $created->json('data.id');
         $reference = $created->json('data.reference');
-        $this->assertTrue(Str::isUuid($id));
         $this->assertMatchesRegularExpression('/^SRV-\d{8}$/', $reference);
-        $this->getJson(self::ENDPOINT.'/'.$id)->assertOk()->assertJsonPath('data.description', $payload['description']);
+        $this->getJson(self::ENDPOINT.'/'.$reference)->assertOk()->assertJsonPath('data.description', $payload['description']);
 
-        $renamed = $this->putJson(self::ENDPOINT.'/'.$id, $this->payload([
-            'name' => 'Primer corte', 'active' => false, 'description' => null, 'category_id' => null,
+        $renamed = $this->putJson(self::ENDPOINT.'/'.$reference, $this->payload([
+            'name' => 'Primer corte', 'active' => false, 'description' => null, 'category_slug' => null,
         ]))->assertOk()
             ->assertJsonPath('data.reference', $reference)
             ->assertJsonPath('data.slug', 'primer-corte')
             ->assertJsonPath('data.active', false)
-            ->assertJsonPath('data.category_id', null);
+            ->assertJsonPath('data.category_slug', null);
 
-        $this->assertSame($id, $renamed->json('data.id'));
-        $this->assertDatabaseHas('services', ['id' => $id, 'active' => false, 'slug' => 'primer-corte']);
-        $this->deleteJson(self::ENDPOINT.'/'.$id)->assertNotFound();
-        $this->getJson(self::ENDPOINT.'/'.Str::uuid7())->assertNotFound();
+        $renamed->assertJsonMissingPath('data.id');
+        $this->assertDatabaseHas('services', ['reference' => $reference, 'active' => false, 'slug' => 'primer-corte']);
+        $this->getJson(self::ENDPOINT.'/'.$reference)->assertOk()->assertJsonPath('data.slug', 'primer-corte');
+        $this->deleteJson(self::ENDPOINT.'/'.$reference)->assertNotFound();
+        $this->getJson(self::ENDPOINT.'/'.Service::query()->value('id'))->assertNotFound();
+        $this->getJson(self::ENDPOINT.'/SRV-00000000')->assertNotFound();
     }
 
     public function test_admin_can_feature_a_service_and_hide_it_without_losing_the_selection(): void
     {
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
         $category = Category::query()->forceCreate(['name' => 'Cortes', 'slug' => 'cortes', 'active' => true]);
-        $payload = $this->payload(['category_id' => $category->id, 'featured' => true]);
+        $payload = $this->payload(['category_slug' => $category->slug, 'featured' => true]);
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data', []);
         $created = $this->postJson(self::ENDPOINT, $payload)->assertCreated()
             ->assertJsonPath('data.featured', true);
-        $url = self::ENDPOINT.'/'.$created->json('data.id');
+        $url = self::ENDPOINT.'/'.$created->json('data.reference');
 
         $etag = $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.featured', true)->headers->get('ETag');
-        $this->putJson($url, $this->payload(['price' => 40000, 'category_id' => $category->id]))->assertOk()
+        $this->putJson($url, $this->payload(['price' => 40000, 'category_slug' => $category->slug]))->assertOk()
             ->assertJsonPath('data.featured', true);
         $updated = $this->getJson('/api/services', ['If-None-Match' => $etag])->assertOk()->assertJsonPath('data.0.price', 40000);
         $this->assertNotSame($etag, $updated->headers->get('ETag'));
@@ -91,7 +93,7 @@ class ServiceTest extends TestCase
         $this->assertStringStartsWith('corte-infantil-', $second->json('data.slug'));
         $this->assertNotSame($first->json('data.reference'), $second->json('data.reference'));
 
-        $this->putJson(self::ENDPOINT.'/'.$first->json('data.id'), $this->payload(['name' => 'Corte Infantil']))
+        $this->putJson(self::ENDPOINT.'/'.$first->json('data.reference'), $this->payload(['name' => 'Corte Infantil']))
             ->assertOk()->assertJsonPath('data.reference', $first->json('data.reference'))
             ->assertJsonMissing(['slug' => 'corte-infantil']);
     }
@@ -134,7 +136,7 @@ class ServiceTest extends TestCase
             'price' => [0, -35000, 2.5, 2147483648, true, '35000'],
             'duration_min' => [45, 30.5],
             'description' => ['   '],
-            'category_id' => ['incorrecto', (string) Str::uuid7()],
+            'category_slug' => ['no-existe', str_repeat('a', 121), 25],
         ] as $field => $invalidValues) {
             foreach ($invalidValues as $value) {
                 $this->postJson(self::ENDPOINT, $this->payload([$field => $value]))
@@ -170,20 +172,21 @@ class ServiceTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.worker_ids', [$valentina->id])
             ->assertJsonPath('data.workers.0.assignment.updated_by', $firstEditor->id);
-        $id = $created->json('data.id');
+        $reference = $created->json('data.reference');
+        $id = Service::query()->where('reference', $reference)->value('id');
         $savedAssignment = DB::table('service_worker')->where('service_id', $id)->first();
 
         $this->travel(1)->minute();
-        $this->actingAs($secondEditor)->putJson(self::ENDPOINT.'/'.$id, $this->payload(['worker_ids' => [$valentina->id, $mateo->id]]))
+        $this->actingAs($secondEditor)->putJson(self::ENDPOINT.'/'.$reference, $this->payload(['worker_ids' => [$valentina->id, $mateo->id]]))
             ->assertOk()->assertJsonPath('data.updated_by', $secondEditor->id)->assertJsonCount(2, 'data.workers');
         $this->assertDatabaseHas('service_worker', (array) $savedAssignment);
         $this->assertDatabaseHas('service_worker', ['service_id' => $id, 'worker_id' => $mateo->id, 'updated_by' => $secondEditor->id]);
 
         $mateo->user->forceFill(['active' => false])->save();
-        $this->putJson(self::ENDPOINT.'/'.$id, $this->payload())->assertOk()->assertJsonCount(2, 'data.workers');
-        $this->putJson(self::ENDPOINT.'/'.$id, $this->payload(['worker_ids' => [$mateo->id]]))->assertOk()
+        $this->putJson(self::ENDPOINT.'/'.$reference, $this->payload())->assertOk()->assertJsonCount(2, 'data.workers');
+        $this->putJson(self::ENDPOINT.'/'.$reference, $this->payload(['worker_ids' => [$mateo->id]]))->assertOk()
             ->assertJsonPath('data.worker_ids', [$mateo->id])->assertJsonPath('data.workers.0.assignable', false);
-        $this->putJson(self::ENDPOINT.'/'.$id, $this->payload(['worker_ids' => []]))->assertOk()
+        $this->putJson(self::ENDPOINT.'/'.$reference, $this->payload(['worker_ids' => []]))->assertOk()
             ->assertJsonPath('data.worker_ids', []);
         $this->assertDatabaseCount('service_worker', 0);
     }
@@ -197,14 +200,15 @@ class ServiceTest extends TestCase
             'active' => '1', 'featured' => '1', 'image' => UploadedFile::fake()->image('corte.jpg', 1200, 900),
             'worker_ids' => [$worker->id],
         ]))->assertCreated()->assertJsonPath('data.worker_ids', [$worker->id])->assertJsonPath('data.featured', true);
-        $id = $created->json('data.id');
+        $reference = $created->json('data.reference');
+        $id = Service::query()->where('reference', $reference)->value('id');
         $firstPath = Service::query()->findOrFail($id)->image_path;
         $disk->assertExists($firstPath);
         [$width, $height, $format] = getimagesizefromstring($disk->get($firstPath));
         $this->assertSame([800, 600, IMAGETYPE_WEBP], [$width, $height, $format]);
         $this->assertStringEndsWith('.webp', $created->json('data.image_url'));
 
-        $url = self::ENDPOINT.'/'.$id;
+        $url = self::ENDPOINT.'/'.$reference;
         $this->post($url, $this->payload([
             '_method' => 'PUT', 'active' => '1', 'image' => UploadedFile::fake()->image('falla.png'),
             'worker_ids' => [(string) Str::uuid7()],

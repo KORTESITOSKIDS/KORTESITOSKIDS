@@ -113,8 +113,8 @@ test('the service store sends the saved ETag and keeps its data on HTTP 304', as
 test('board revalidation preserves a moving card and discards a response that predates its confirmation', async () => {
   setActivePinia(createPinia())
   const store = useServiceStore()
-  const original = { id: 'service-1', category_id: 'category-a', updated_at: '2026-12-21T12:00:00Z', version: 1 }
-  const updated = { ...original, category_id: 'category-b', version: 2 }
+  const original = { reference: 'SRV-1', category_slug: 'category-a', updated_at: '2026-12-21T12:00:00Z', version: 1 }
+  const updated = { ...original, category_slug: 'category-b', version: 2 }
   let initial = true
   let movement
   const reads = []
@@ -137,15 +137,15 @@ test('board revalidation preserves a moving card and discards a response that pr
 
   await store.loadAdmin()
   const card = store.services[0]
-  const move = store.move(card.id, updated.category_id)
-  assert.equal(card.category_id, updated.category_id)
+  const move = store.move(card.reference, updated.category_slug)
+  assert.equal(card.category_slug, updated.category_slug)
 
   const duringMove = store.loadAdmin()
   await setImmediate()
   reads[0].resolve([{ ...original }])
   await duringMove
   assert.equal(store.services[0], card)
-  assert.equal(card.category_id, updated.category_id)
+  assert.equal(card.category_slug, updated.category_slug)
 
   const staleRead = store.loadAdmin()
   await setImmediate()
@@ -157,7 +157,7 @@ test('board revalidation preserves a moving card and discards a response that pr
   reads[1].resolve([{ ...original }])
   await staleRead
   assert.equal(store.services[0], card)
-  assert.equal(card.category_id, updated.category_id)
+  assert.equal(card.category_slug, updated.category_slug)
   assert.equal(card.updated_at, updated.updated_at)
   assert.equal(card.version, 2)
   assert.equal(store.moving.size, 0)
@@ -166,7 +166,7 @@ test('board revalidation preserves a moving card and discards a response that pr
 test('undo sends the original movement version and refreshes the card after a conflict', async () => {
   setActivePinia(createPinia())
   const store = useServiceStore()
-  const original = { id: 'service-1', category_id: 'category-b', version: 2, updated_at: '2026-12-21T12:00:00Z' }
+  const original = { reference: 'SRV-1', category_slug: 'category-b', version: 2, updated_at: '2026-12-21T12:00:00Z' }
   const latest = { ...original, version: 4 }
   let moves = 0
   apiClient.defaults.adapter = async (config) => {
@@ -176,19 +176,55 @@ test('undo sends the original movement version and refreshes the card after a co
       assert.equal(JSON.parse(config.data).expected_version, 2)
       throw { response: { status: 409, data: { message: 'El servicio cambió.' } }, config }
     }
-    assert.equal(config.url, '/admin/services/service-1')
+    assert.equal(config.url, '/admin/services/SRV-1')
     return response(config, latest)
   }
 
   await store.loadAdmin()
-  await assert.rejects(store.move(original.id, 'category-a', 2), /El servicio cambió/)
-  assert.equal(store.services[0].category_id, 'category-b')
+  await assert.rejects(store.move(original.reference, 'category-a', 2), /El servicio cambió/)
+  assert.equal(store.services[0].category_slug, 'category-b')
   assert.equal(store.services[0].version, 4)
   assert.equal(store.moving.size, 0)
 
-  await assert.rejects(store.move(original.id, 'category-a', 2), /El servicio cambió/)
+  await assert.rejects(store.move(original.reference, 'category-a', 2), /El servicio cambió/)
   assert.equal(moves, 1)
   assert.equal(store.services[0].version, 4)
+})
+
+test('renaming a category moves its board cards to the new slug', async () => {
+  setActivePinia(createPinia())
+  const services = useServiceStore()
+  const categories = useCategoryStore()
+  apiClient.defaults.adapter = async (config) => {
+    if (config.url === '/admin/services/board') return response(config, [{ reference: 'SRV-1', category_slug: 'cortes', version: 1 }])
+    if (config.method === 'put') {
+      assert.equal(config.url, '/admin/categories/cortes')
+      return response(config, { slug: 'cortes-ninos', name: 'Cortes niños' })
+    }
+    return response(config, [])
+  }
+
+  await services.loadAdmin()
+  await categories.save('cortes', { name: 'Cortes niños', active: true, image: null, removeImage: false })
+  assert.equal(services.services[0].category_slug, 'cortes-ninos')
+})
+
+test('a stale category slug reloads the admin categories and keeps the server message', async () => {
+  setActivePinia(createPinia())
+  const categories = useCategoryStore()
+  const reads = []
+  apiClient.defaults.adapter = async (config) => {
+    if (config.method === 'get') {
+      reads.push(config.url)
+      return response(config, [{ slug: 'cortes-ninos', name: 'Cortes niños', image_url: null }])
+    }
+    throw { response: { status: 404, data: { message: 'Esta categoría cambió de nombre o ya no existe.' } }, config }
+  }
+
+  await assert.rejects(categories.remove('cortes'), /cambió de nombre/)
+  await setImmediate()
+  assert.deepEqual(reads, ['/admin/categories'])
+  assert.equal(categories.adminCategories[0].slug, 'cortes-ninos')
 })
 
 test('the admin list retains the latest page and its pagination metadata', async () => {
@@ -202,16 +238,66 @@ test('the admin list retains the latest page and its pagination metadata', async
     return request.promise
   }
 
-  const first = store.loadAdminPage(1)
-  const second = store.loadAdminPage(2)
+  const first = store.loadAdminPage({ page: 1 })
+  const second = store.loadAdminPage({ page: 2 })
   await setImmediate()
-  requests.get(2).resolve([{ id: 'service-11' }], { page: 2, per_page: 10, total: 20 })
+  requests.get(2).resolve([{ reference: 'SRV-11' }], { page: 2, per_page: 10, total: 20 })
   await second
-  requests.get(1).resolve([{ id: 'service-1' }], { page: 1, per_page: 10, total: 20 })
+  requests.get(1).resolve([{ reference: 'SRV-1' }], { page: 1, per_page: 10, total: 20 })
   await first
 
-  assert.equal(store.adminPageServices[0].id, 'service-11')
+  assert.equal(store.adminPageServices[0].reference, 'SRV-11')
   assert.equal(store.adminPagination.page, 2)
+})
+
+test('the admin list sends its filters and keeps them while the page changes', async () => {
+  setActivePinia(createPinia())
+  const store = useServiceStore()
+  const { UNCATEGORIZED } = await server.ssrLoadModule('/src/stores/service.js')
+  const sent = []
+  apiClient.defaults.adapter = async (config) => {
+    sent.push(config.params)
+    return response(config, [], { page: config.params.page, per_page: 10, total: 0 })
+  }
+
+  await store.loadAdminPage({ page: 1, search: '  bob ', status: 'featured', category: UNCATEGORIZED })
+  await store.loadAdminPage({ page: 2 })
+  await store.loadAdminPage({ search: '', category: 'cortes', page: 1 })
+  store.renameCategory('cortes', 'cortes-ninos')
+
+  assert.deepEqual(sent, [
+    { page: 1, search: 'bob', status: 'featured', uncategorized: 1 },
+    { page: 2, search: 'bob', status: 'featured', uncategorized: 1 },
+    { page: 1, status: 'featured', category: 'cortes' },
+  ])
+  assert.equal(store.adminQuery.category, 'cortes-ninos')
+})
+
+test('saving a service refreshes the counts that were being read', async () => {
+  setActivePinia(createPinia())
+  const store = useServiceStore()
+  let reads = 0
+  const pending = []
+  apiClient.defaults.adapter = (config) => {
+    if (config.url === '/admin/services/counts') {
+      reads += 1
+      const request = deferredResponse(config)
+      pending.push(request)
+      return request.promise
+    }
+    return Promise.resolve(response(config, { reference: 'SRV-1' }))
+  }
+
+  const stale = store.loadCounts()
+  await setImmediate()
+  await store.update('SRV-1', { name: 'Corte' })
+  await setImmediate()
+  pending[0].resolve({ total: 1, visible: 1, hidden: 0, featured: 0 })
+  pending[1].resolve({ total: 1, visible: 0, hidden: 1, featured: 0 })
+  await stale
+
+  assert.equal(reads, 2)
+  assert.deepEqual(store.serviceCounts, { total: 1, visible: 0, hidden: 1, featured: 0 })
 })
 
 test('HTTP reads have a bounded timeout while writes keep their own timeout', async () => {

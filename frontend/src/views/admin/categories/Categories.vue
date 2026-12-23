@@ -3,6 +3,10 @@ import { PhPlus } from '@phosphor-icons/vue'
 import CategoryBoard from '@/components/admin/categories/CategoryBoard.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
+import RouteTabs from '@/components/ui/navigation/RouteTabs.vue'
+import { useServiceTabs } from '@/composables/useServiceTabs'
+
+const tabs = useServiceTabs()
 </script>
 
 <template>
@@ -10,6 +14,7 @@ import PageTitle from '@/components/ui/display/PageTitle.vue'
     <PageTitle class="category-heading shrink-0" title="Categorías" subtitle="Organiza los servicios del catálogo por categoría.">
       <AppButton :to="{ name: 'admin-category-create' }" class="max-sm:px-2 max-sm:text-base"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nueva categoría</AppButton>
     </PageTitle>
+    <RouteTabs :tabs="tabs" label="Secciones de servicios" />
     <CategoryBoard />
     <RouterView v-slot="{ Component, route }">
       <component :is="Component" :key="route.path" />

@@ -32,14 +32,15 @@ export const API_ENDPOINTS = {
   categories: {
     publicList: '/categories',
     adminList: '/admin/categories',
-    manage: (id) => `/admin/categories/${encodeURIComponent(id)}`,
+    manage: (slug) => `/admin/categories/${encodeURIComponent(slug)}`,
   },
   services: {
     publicList: '/services',
     adminList: '/admin/services',
+    counts: '/admin/services/counts',
     workers: '/admin/services/workers',
     board: '/admin/services/board',
-    manage: (id) => `/admin/services/${encodeURIComponent(id)}`,
-    category: (id) => `/admin/services/${encodeURIComponent(id)}/category`,
+    manage: (reference) => `/admin/services/${encodeURIComponent(reference)}`,
+    category: (reference) => `/admin/services/${encodeURIComponent(reference)}/category`,
   },
 }

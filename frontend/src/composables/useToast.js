@@ -3,6 +3,8 @@ import { toast } from 'vue-sonner'
 const UNEXPECTED_ERROR = 'Ocurrió un error inesperado.'
 export const SERVICE_UNDO_UNAVAILABLE = 'Ya no se puede deshacer este movimiento.'
 export const SERVICE_UNDO_CONFLICT = 'El servicio cambió después del movimiento. Ya no se puede deshacer.'
+export const REFERENCE_COPIED = 'Referencia copiada.'
+export const REFERENCE_COPY_FAILED = 'No se pudo copiar la referencia. Cópiala a mano.'
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 

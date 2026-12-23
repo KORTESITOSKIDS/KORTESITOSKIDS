@@ -12,11 +12,11 @@ const props = defineProps({
 const emit = defineEmits(['close', 'move'])
 const formId = useId()
 const destination = ref('')
-const source = computed(() => props.service?.category_id ?? '')
+const source = computed(() => props.service?.category_slug ?? '')
 const canSubmit = computed(() => destination.value !== source.value && !props.busy)
 
 watch(() => props.service, (service) => {
-  destination.value = service?.category_id ?? ''
+  destination.value = service?.category_slug ?? ''
 })
 
 function submit() {
@@ -30,7 +30,7 @@ function submit() {
       <label :for="`${formId}-category`" class="font-medium">Categoría de destino</label>
       <select :id="`${formId}-category`" v-model="destination" :disabled="busy" class="min-h-12 w-full rounded-sm border border-border bg-surface px-3 text-ink focus-visible:outline-primary">
         <option value="">Sin categoría</option>
-        <option v-for="category in categories" :key="category.id" :value="category.id">
+        <option v-for="category in categories" :key="category.slug" :value="category.slug">
           {{ category.name }}{{ category.active ? '' : ' (oculta)' }}
         </option>
       </select>

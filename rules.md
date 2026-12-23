@@ -98,7 +98,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - `code` es siempre igual al código HTTP de la respuesta: nunca un `200` con `"success": false`. Sirve para desarrollar y depurar; no se muestra en pantalla.
 - `message` es lo único que ve el usuario.
 - `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
-- Lo que tiene slug (categorías y servicios) se identifica ante el cliente solo por su slug, en la web y en el panel: sus respuestas no incluyen `id` ni campos como `category_id`, y sus rutas usan el slug (`/admin/categories/{slug}`). Lo que no tiene slug (trabajadores, clientes, citas, países) se identifica por su `id`.
+- Las categorías se identifican ante el cliente solo por su slug, en la web y en el panel (`/admin/categories/{slug}`). Los servicios usan su slug en la web (`/services/{slug}`) y su referencia en el panel (`/admin/services/{reference}`), porque la referencia nunca cambia. Sus respuestas no incluyen `id` ni campos como `category_id`: un servicio indica su categoría con `category_slug`. El slug cambia cuando cambia el nombre y no se guardan los anteriores. Lo que no tiene slug ni referencia (trabajadores, clientes, citas, países) se identifica por su `id`, que es un UUID.
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
 - Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()`, `conditionalSuccess()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
@@ -272,7 +272,7 @@ Carpetas de `components/` por zona y sección:
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `RouteTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Una vista arma su pantalla con componentes. Si sus partes no dependen entre sí, como el inicio (categorías, servicios destacados, sobre nosotros, testimonios), la vista solo las ordena: cada parte es una sección en la carpeta de su ticket, que pide sus datos a su store al montarse, muestra sus propios estados y reserva su espacio mientras carga. Si la pantalla trata de una sola cosa, como la página de una categoría, la vista pide esos datos y se los pasa a sus componentes.

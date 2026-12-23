@@ -83,7 +83,7 @@ class ServiceCatalogTest extends TestCase
         $this->service('Corte bob', $category);
         $etag = $this->getJson('/api/services')->assertOk()->headers->get('ETag');
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
-        $this->putJson('/api/admin/categories/'.$category->id, ['name' => 'Cortes', 'active' => false])->assertOk();
+        $this->putJson('/api/admin/categories/'.$category->slug, ['name' => 'Cortes', 'active' => false])->assertOk();
 
         $updated = $this->getJson('/api/services', ['If-None-Match' => $etag])
             ->assertOk()->assertJsonPath('data.0.category_slug', null);
@@ -130,10 +130,10 @@ class ServiceCatalogTest extends TestCase
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', 'cortes');
 
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
-        $this->putJson('/api/admin/categories/'.$category->id, ['name' => 'Primer corte', 'active' => true])->assertOk();
+        $this->putJson('/api/admin/categories/'.$category->slug, ['name' => 'Primer corte', 'active' => true])->assertOk();
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', 'primer-corte');
 
-        $this->deleteJson('/api/admin/categories/'.$category->id)->assertOk();
+        $this->deleteJson('/api/admin/categories/primer-corte')->assertOk();
         $this->getJson('/api/services')->assertOk()
             ->assertJsonPath('data.0.name', 'Corte bob')->assertJsonPath('data.0.category_slug', null);
     }
@@ -162,7 +162,7 @@ class ServiceCatalogTest extends TestCase
 
         config(['cache.query_store' => 'unavailable']);
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
-        $this->putJson('/api/admin/categories/'.$category->id, ['name' => 'Cortes', 'active' => false])->assertOk();
+        $this->putJson('/api/admin/categories/'.$category->slug, ['name' => 'Cortes', 'active' => false])->assertOk();
         $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.category_slug', null);
 
         config(['cache.query_store' => 'array']);

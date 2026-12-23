@@ -28,14 +28,14 @@ class CategoryTest extends TestCase
             ->assertJsonPath('data.updated_by_email', $admin->email)
             ->assertJsonPath('data.image_url', null);
 
-        $id = $response->json('data.id');
+        $response->assertJsonMissingPath('data.id');
+        $slug = $response->json('data.slug');
         $createdAt = $response->json('data.updated_at');
-        $this->assertTrue(Str::isUuid($id));
         $this->assertNotEmpty($createdAt);
-        $this->assertDatabaseHas('categories', ['id' => $id, 'updated_by' => $admin->id]);
+        $this->assertDatabaseHas('categories', ['slug' => $slug, 'updated_by' => $admin->id]);
 
         $this->travel(1)->minutes();
-        $updated = $this->actingAs($editor)->putJson("/api/admin/categories/{$id}", [
+        $updated = $this->actingAs($editor)->putJson("/api/admin/categories/{$slug}", [
             'name' => 'Primer corte', 'active' => false,
         ])->assertOk()
             ->assertJsonPath('data.slug', 'primer-corte')
@@ -44,10 +44,14 @@ class CategoryTest extends TestCase
             ->assertJsonPath('data.active', false);
 
         $this->assertNotSame($createdAt, $updated->json('data.updated_at'));
-        $this->assertDatabaseHas('categories', ['id' => $id, 'updated_by' => $editor->id]);
+        $this->assertDatabaseHas('categories', ['slug' => 'primer-corte', 'updated_by' => $editor->id]);
+        $this->putJson("/api/admin/categories/{$slug}", ['name' => 'Otro nombre', 'active' => true])
+            ->assertNotFound()->assertJsonPath('message', 'Esta categoría cambió de nombre o ya no existe.');
+        $this->deleteJson("/api/admin/categories/{$slug}")->assertNotFound();
 
         $this->getJson('/api/admin/categories')->assertOk()
-            ->assertJsonPath('data.0.id', $id)
+            ->assertJsonPath('data.0.slug', 'primer-corte')
+            ->assertJsonMissingPath('data.0.id')
             ->assertJsonPath('data.0.updated_by', $editor->name)
             ->assertJsonPath('data.0.updated_by_email', $editor->email);
     }
@@ -65,10 +69,10 @@ class CategoryTest extends TestCase
         $second = $this->postJson('/api/admin/categories', ['name' => 'Cortes', 'active' => true])->assertCreated();
         $this->assertStringStartsWith('cortes-', $second->json('data.slug'));
 
-        $id = $first->json('data.id');
-        $this->putJson("/api/admin/categories/{$id}", ['name' => 'cortes', 'active' => true])
+        $slug = $first->json('data.slug');
+        $this->putJson("/api/admin/categories/{$slug}", ['name' => 'cortes', 'active' => true])
             ->assertUnprocessable()->assertJsonValidationErrors('name', 'errors');
-        $this->putJson("/api/admin/categories/{$id}", ['name' => 'CORTÉS', 'active' => true])
+        $this->putJson("/api/admin/categories/{$slug}", ['name' => 'CORTÉS', 'active' => true])
             ->assertOk()->assertJsonPath('data.slug', 'cortes');
     }
 
@@ -83,9 +87,9 @@ class CategoryTest extends TestCase
     public function test_the_slug_changes_only_when_the_name_gives_a_different_one(): void
     {
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());
-        $category = $this->createCategory('Primer corte', 'cortes-para-ninos');
+        $this->createCategory('Primer corte', 'cortes-para-ninos');
         $this->createCategory('Barba', 'barba');
-        $path = "/api/admin/categories/{$category->id}";
+        $path = '/api/admin/categories/cortes-para-ninos';
 
         $this->putJson($path, ['name' => 'PRIMER  CORTE', 'active' => true])
             ->assertOk()->assertJsonPath('data.slug', 'cortes-para-ninos');
@@ -94,7 +98,7 @@ class CategoryTest extends TestCase
 
         $renamed = $this->putJson($path, ['name' => 'Barba y cejas', 'active' => true])->assertOk();
         $this->assertSame('barba-y-cejas', $renamed->json('data.slug'));
-        $taken = $this->putJson($path, ['name' => 'Barba!', 'active' => true])->assertOk();
+        $taken = $this->putJson('/api/admin/categories/barba-y-cejas', ['name' => 'Barba!', 'active' => true])->assertOk();
         $this->assertStringStartsWith('barba-', $taken->json('data.slug'));
         $this->assertNotSame('barba-y-cejas', $taken->json('data.slug'));
     }
@@ -149,7 +153,7 @@ class CategoryTest extends TestCase
 
         $this->getJson('/api/categories')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', 'cortes');
         $this->fromFrontend()->actingAs(User::factory()->admin()->create())
-            ->deleteJson("/api/admin/categories/{$shown->id}")->assertOk();
+            ->deleteJson("/api/admin/categories/{$shown->slug}")->assertOk();
         $this->assertDatabaseHas('services', ['id' => $serviceId, 'category_id' => null, 'active' => true]);
     }
 
@@ -161,19 +165,20 @@ class CategoryTest extends TestCase
         $created = $this->post('/api/admin/categories', [
             'name' => 'Cortes', 'active' => '1', 'image' => UploadedFile::fake()->image('first.jpg', 1200, 900)->size(10240),
         ])->assertCreated();
-        $id = $created->json('data.id');
-        $firstPath = Category::query()->findOrFail($id)->image_path;
+        $slug = $created->json('data.slug');
+        $category = fn () => Category::query()->where('slug', $slug)->firstOrFail();
+        $firstPath = $category()->image_path;
 
         $disk->assertExists($firstPath);
         [$width, $height, $format] = getimagesizefromstring($disk->get($firstPath));
         $this->assertSame([800, 600, IMAGETYPE_WEBP], [$width, $height, $format]);
         $this->assertStringEndsWith('.webp', $created->json('data.image_url'));
 
-        $path = "/api/admin/categories/{$id}";
+        $path = "/api/admin/categories/{$slug}";
         $this->post($path, [
             '_method' => 'PUT', 'name' => 'Cortes', 'active' => '1', 'image' => UploadedFile::fake()->image('second.png'),
         ])->assertOk();
-        $secondPath = Category::query()->findOrFail($id)->image_path;
+        $secondPath = $category()->image_path;
 
         $disk->assertMissing($firstPath);
         $disk->assertExists($secondPath);
@@ -184,10 +189,10 @@ class CategoryTest extends TestCase
         $this->post($path, [
             '_method' => 'PUT', 'name' => 'Cortes', 'active' => '1', 'image' => UploadedFile::fake()->image('third.jpg'),
         ])->assertOk();
-        $thirdPath = Category::query()->findOrFail($id)->image_path;
+        $thirdPath = $category()->image_path;
         $this->deleteJson($path)->assertOk();
         $disk->assertMissing($thirdPath);
-        $this->assertDatabaseMissing('categories', ['id' => $id]);
+        $this->assertDatabaseMissing('categories', ['slug' => $slug]);
     }
 
     public function test_images_with_invalid_format_or_size_are_rejected(): void

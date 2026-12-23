@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Services;
 use App\Actions\Services\MoveService;
 use App\Actions\Services\SaveService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Services\ListServicesRequest;
 use App\Http\Requests\Services\MoveServiceRequest;
 use App\Http\Requests\Services\ServiceRequest;
 use App\Http\Resources\ServiceResource;
@@ -13,14 +14,13 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Service;
 use App\Models\Worker;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ServiceController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(ListServicesRequest $request): JsonResponse
     {
-        $request->validate(['page' => ['sometimes', 'required', 'integer', 'between:1,2147483647']]);
-        $services = Service::query()->alphabetical()->paginate(10);
+        $services = Service::query()->with('category:id,slug')
+            ->filtered($request->validated())->alphabetical()->paginate(10);
 
         return ApiResponse::success(ServiceResource::collection($services->getCollection()), meta: [
             'page' => $services->currentPage(),
@@ -29,16 +29,32 @@ class ServiceController extends Controller
         ]);
     }
 
+    public function counts(): JsonResponse
+    {
+        $counts = Service::query()->toBase()
+            ->selectRaw('COUNT(*) AS total')
+            ->selectRaw('COALESCE(SUM(CASE WHEN active THEN 1 ELSE 0 END), 0) AS visible')
+            ->selectRaw('COALESCE(SUM(CASE WHEN featured THEN 1 ELSE 0 END), 0) AS featured')
+            ->first();
+
+        return ApiResponse::success([
+            'total' => (int) $counts->total,
+            'visible' => (int) $counts->visible,
+            'hidden' => (int) $counts->total - (int) $counts->visible,
+            'featured' => (int) $counts->featured,
+        ]);
+    }
+
     public function board(): JsonResponse
     {
-        $services = Service::query()->with('editor:id,name,avatar')->alphabetical()->get();
+        $services = Service::query()->with('category:id,slug', 'editor:id,name,avatar')->alphabetical()->get();
 
         return ApiResponse::success(ServiceResource::collection($services));
     }
 
     public function show(Service $service): JsonResponse
     {
-        $service->load('editor:id,name,avatar', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name');
+        $service->load('category:id,slug', 'editor:id,name,avatar', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name');
 
         return ApiResponse::success(new ServiceResource($service));
     }

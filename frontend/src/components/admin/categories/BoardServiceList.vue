@@ -11,7 +11,7 @@ const props = defineProps({
   categoryImages: { type: Map, required: true },
   moving: { type: Set, required: true },
   draggable: Boolean,
-  categoryId: { type: String, default: null },
+  categorySlug: { type: String, default: null },
   animation: Number,
   emptyMessage: String,
 })
@@ -19,13 +19,13 @@ const props = defineProps({
 const emit = defineEmits(['move', 'drop'])
 
 function onDrop({ data }) {
-  if (data) emit('drop', data.id, props.categoryId)
+  if (data) emit('drop', data.reference, props.categorySlug)
 }
 
-function fallbackImage(event, categoryId) {
+function fallbackImage(event, categorySlug) {
   const image = event.currentTarget
   const current = image.getAttribute('src')
-  const fallback = props.categoryImages.get(categoryId)
+  const fallback = props.categoryImages.get(categorySlug)
   if (current !== DEFAULT_CATEGORY_IMAGE) {
     image.src = fallback && fallback !== current ? fallback : DEFAULT_CATEGORY_IMAGE
   }
@@ -51,23 +51,23 @@ function fallbackImage(event, categoryId) {
     >
       <article
         v-for="service in services"
-        :key="service.id"
+        :key="service.reference"
         role="listitem"
-        :data-service-id="service.id"
-        :aria-busy="moving.has(service.id)"
+        :data-service-reference="service.reference"
+        :aria-busy="moving.has(service.reference)"
         class="service-card min-w-0 rounded-sm border border-border bg-surface"
-        :class="{ 'opacity-65': moving.has(service.id) }"
+        :class="{ 'opacity-65': moving.has(service.reference) }"
       >
         <div class="flex min-w-0 items-center gap-2 p-2">
-          <span v-if="draggable && !moving.has(service.id)" aria-hidden="true" class="service-handle grid size-8 shrink-0 cursor-grab place-items-center text-ink-soft active:cursor-grabbing">
+          <span v-if="draggable && !moving.has(service.reference)" aria-hidden="true" class="service-handle grid size-8 shrink-0 cursor-grab place-items-center text-ink-soft active:cursor-grabbing">
             <PhDotsSixVertical :size="20" weight="bold" />
           </span>
           <img
-            :src="service.image_url || categoryImages.get(service.category_id) || DEFAULT_CATEGORY_IMAGE"
+            :src="service.image_url || categoryImages.get(service.category_slug) || DEFAULT_CATEGORY_IMAGE"
             alt=""
             loading="lazy"
             class="size-12 shrink-0 rounded-sm bg-primary-soft object-cover"
-            @error="fallbackImage($event, service.category_id)"
+            @error="fallbackImage($event, service.category_slug)"
           />
           <div class="min-w-0 flex-1">
             <p class="wrap-break-word font-medium">{{ service.name }}</p>
@@ -80,7 +80,7 @@ function fallbackImage(event, categoryId) {
             type="button"
             class="grid min-h-12 shrink-0 place-items-center rounded-pill px-2 text-sm text-primary-hover hover:bg-primary-soft disabled:opacity-60"
             :aria-label="`Mover ${service.name}`"
-            :disabled="moving.has(service.id)"
+            :disabled="moving.has(service.reference)"
             @click="emit('move', service, $event.currentTarget)"
           >
             Mover

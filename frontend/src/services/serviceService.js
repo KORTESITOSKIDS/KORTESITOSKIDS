@@ -8,16 +8,20 @@ export async function getPublicServices(etag) {
   return getConditional(API_ENDPOINTS.services.publicList, etag)
 }
 
-export async function listAdminServices(page) {
-  return apiClient.get(API_ENDPOINTS.services.adminList, { params: { page } })
+export async function listAdminServices(params) {
+  return apiClient.get(API_ENDPOINTS.services.adminList, { params })
+}
+
+export async function getServiceCounts() {
+  return apiClient.get(API_ENDPOINTS.services.counts)
 }
 
 export async function listBoardServices() {
   return apiClient.get(API_ENDPOINTS.services.board)
 }
 
-export async function getAdminService(id) {
-  return apiClient.get(API_ENDPOINTS.services.manage(id))
+export async function getAdminService(reference) {
+  return apiClient.get(API_ENDPOINTS.services.manage(reference))
 }
 
 export async function listServiceWorkers() {
@@ -28,14 +32,14 @@ export async function createService(fields, onUploadProgress) {
   return saveService(null, fields, onUploadProgress)
 }
 
-export async function updateService(id, fields, onUploadProgress) {
-  return saveService(id, fields, onUploadProgress)
+export async function updateService(reference, fields, onUploadProgress) {
+  return saveService(reference, fields, onUploadProgress)
 }
 
-async function saveService(id, { image, video, ...fields }, onUploadProgress) {
-  const path = id ? API_ENDPOINTS.services.manage(id) : API_ENDPOINTS.services.adminList
+async function saveService(reference, { image, video, ...fields }, onUploadProgress) {
+  const path = reference ? API_ENDPOINTS.services.manage(reference) : API_ENDPOINTS.services.adminList
   if (!(image instanceof File) && !(video instanceof File)) {
-    return id ? apiClient.put(path, fields) : apiClient.post(path, fields)
+    return reference ? apiClient.put(path, fields) : apiClient.post(path, fields)
   }
 
   const payload = new FormData()
@@ -45,21 +49,21 @@ async function saveService(id, { image, video, ...fields }, onUploadProgress) {
   payload.set('duration_min', String(fields.duration_min))
   payload.set('active', fields.active ? '1' : '0')
   if (fields.featured !== undefined) payload.set('featured', fields.featured ? '1' : '0')
-  if (fields.category_id) payload.set('category_id', fields.category_id)
+  if (fields.category_slug) payload.set('category_slug', fields.category_slug)
   if (fields.worker_ids !== undefined) payload.set('worker_ids', JSON.stringify(fields.worker_ids))
   if (image instanceof File) payload.set('image', image)
   if (video instanceof File) payload.set('video', video)
   if (fields.remove_image) payload.set('remove_image', '1')
   if (fields.remove_video) payload.set('remove_video', '1')
-  if (id) payload.set('_method', 'PUT')
+  if (reference) payload.set('_method', 'PUT')
 
   return apiClient.post(path, payload, { onUploadProgress })
 }
 
-export async function updateServiceCategory(id, categoryId, previousCategory, version) {
-  return apiClient.patch(API_ENDPOINTS.services.category(id), {
-    category_id: categoryId,
-    expected_category_id: previousCategory,
+export async function updateServiceCategory(reference, categorySlug, previousCategory, version) {
+  return apiClient.patch(API_ENDPOINTS.services.category(reference), {
+    category_slug: categorySlug,
+    expected_category_slug: previousCategory,
     expected_version: version,
   })
 }

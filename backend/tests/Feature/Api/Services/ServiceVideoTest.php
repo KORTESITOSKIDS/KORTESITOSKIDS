@@ -61,12 +61,12 @@ class ServiceVideoTest extends TestCase
         $clip = $this->clip(10);
         file_put_contents($clip->getRealPath(), 'KK_TRAILING_TEST_DATA', FILE_APPEND);
         $created = $this->post(self::ENDPOINT, $this->payload([
-            'category_id' => $category->id,
+            'category_slug' => $category->slug,
             'video' => $clip,
             'image' => UploadedFile::fake()->image('photo.png'),
         ]))->assertCreated();
-        $id = $created->json('data.id');
-        $service = Service::findOrFail($id);
+        $reference = $created->json('data.reference');
+        $service = Service::query()->where('reference', $reference)->firstOrFail();
         $firstPath = $service->video_path;
         $imagePath = $service->image_path;
         $this->assertMatchesRegularExpression('#^services/videos/[a-f0-9-]+\.mp4$#', $firstPath);
@@ -81,7 +81,7 @@ class ServiceVideoTest extends TestCase
         $this->assertSame('h264', $info['streams'][0]['codec_name']);
         $this->assertLessThanOrEqual(1280, $info['streams'][0]['width']);
         $this->assertLessThanOrEqual(720, $info['streams'][0]['height']);
-        $url = self::ENDPOINT.'/'.$id;
+        $url = self::ENDPOINT.'/'.$reference;
         $catalog = $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.video_url', $created->json('data.video_url'));
         $etag = $catalog->headers->get('ETag');
 

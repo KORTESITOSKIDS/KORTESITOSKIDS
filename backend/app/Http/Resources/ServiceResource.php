@@ -11,8 +11,7 @@ class ServiceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
-            'category_id' => $this->category_id,
+            'category_slug' => $this->category?->slug,
             'reference' => $this->reference,
             'name' => $this->name,
             'slug' => $this->slug,
