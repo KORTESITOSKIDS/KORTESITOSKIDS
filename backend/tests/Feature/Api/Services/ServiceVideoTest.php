@@ -85,12 +85,12 @@ class ServiceVideoTest extends TestCase
         $catalog = $this->getJson('/api/services')->assertOk()->assertJsonPath('data.0.video_url', $created->json('data.video_url'));
         $etag = $catalog->headers->get('ETag');
 
-        $this->post($url, $this->payload(['_method' => 'PUT', 'video' => $this->clip(11)]))
+        $this->post($url, $this->payload(['_method' => 'PUT', 'expected_version' => $service->version, 'video' => $this->clip(11)]))
             ->assertUnprocessable()->assertJsonValidationErrors('video');
         $disk->assertExists([$firstPath, $imagePath]);
         $this->assertSame($firstPath, $service->fresh()->video_path);
 
-        $updated = $this->post($url, $this->payload(['_method' => 'PUT', 'video' => $this->clip(1)]))->assertOk();
+        $updated = $this->post($url, $this->payload(['_method' => 'PUT', 'expected_version' => $service->version, 'video' => $this->clip(1)]))->assertOk();
         $secondPath = $service->fresh()->video_path;
         $this->assertNotSame($firstPath, $secondPath);
         $disk->assertMissing($firstPath);
@@ -100,7 +100,7 @@ class ServiceVideoTest extends TestCase
 
         $this->putJson($url, [
             'name' => 'Corte infantil', 'description' => 'Corte con calma.', 'price' => 35000,
-            'duration_min' => 30, 'active' => true, 'remove_video' => true,
+            'duration_min' => 30, 'active' => true, 'remove_video' => true, 'expected_version' => $service->fresh()->version,
         ])->assertOk()->assertJsonPath('data.video_url', null);
         $disk->assertMissing($secondPath);
         $disk->assertExists($imagePath);

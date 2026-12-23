@@ -132,7 +132,7 @@ class ServiceBoardTest extends TestCase
         ])->assertOk()->assertJsonPath('data.version', 1);
         $payload = [
             'name' => $service->name, 'description' => $service->description, 'price' => $service->price,
-            'duration_min' => $service->duration_min, 'active' => $service->active,
+            'duration_min' => $service->duration_min, 'active' => $service->active, 'expected_version' => 1,
         ];
         $this->putJson($url, $payload)->assertOk()->assertJsonPath('data.version', 1);
         $this->putJson($url, array_replace($payload, ['price' => 40000]))

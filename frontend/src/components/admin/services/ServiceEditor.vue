@@ -140,13 +140,16 @@ async function submit() {
     if (props.service && originalImage && image === null) payload.remove_image = true
     if (props.service && originalVideo && video === null) payload.remove_video = true
     const { message } = props.service
-      ? await store.update(props.service.reference, payload, updateProgress)
+      ? await store.update(props.service.reference, { ...payload, expected_version: props.service.version }, updateProgress)
       : await store.create({ ...payload, category_slug: null }, updateProgress)
     toast.success(message)
     leaving = true
     emit('saved')
   } catch (error) {
-    if (error.fields) {
+    if (error.status === 409) {
+      toast.error(error.message)
+      await store.loadDetail(props.service.reference)
+    } else if (error.fields) {
       await showErrors(error.fields, error.message)
     } else {
       toast.error(error.message)

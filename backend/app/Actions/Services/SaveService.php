@@ -6,6 +6,7 @@ use App\Actions\Images\DeleteStoredImage;
 use App\Actions\Images\StoreWebpImage;
 use App\Actions\Videos\DeleteStoredVideo;
 use App\Actions\Videos\StoreVideo;
+use App\Exceptions\ApiException;
 use App\Models\Category;
 use App\Models\Service;
 use App\Models\User;
@@ -31,6 +32,7 @@ class SaveService
 
     public function handle(User $editor, array $data, ?UploadedFile $image, ?Service $service = null, ?UploadedFile $video = null): Service
     {
+        $this->ensureCurrent($service, $data);
         $newPath = null;
         $newVideoPath = null;
 
@@ -63,7 +65,8 @@ class SaveService
         }
 
         $saved = $service ? Service::query()->lockForUpdate()->findOrFail($service->id) : new Service;
-        $saved->fill(Arr::except($data, ['category_slug', 'image', 'remove_image', 'video', 'remove_video', 'worker_ids']));
+        $this->ensureCurrent($service ? $saved : null, $data);
+        $saved->fill(Arr::except($data, ['category_slug', 'image', 'remove_image', 'video', 'remove_video', 'worker_ids', 'expected_version']));
         if (array_key_exists('category_slug', $data)) {
             $saved->category_id = $category?->id;
         }
@@ -112,6 +115,14 @@ class SaveService
         }
 
         return [$saved->load('category:id,slug', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath, $oldVideoPath];
+    }
+
+    private function ensureCurrent(?Service $service, array $data): void
+    {
+        // A form loaded before another edit would overwrite it.
+        if ($service && $service->version !== (int) $data['expected_version']) {
+            throw new ApiException(409, 'Alguien más cambió este servicio. Revisa los datos actuales y vuelve a guardar.');
+        }
     }
 
     private function workerChanges(Service $service, ?array $workerIds): array

@@ -42,6 +42,7 @@ class ServiceRequest extends FormRequest
             'remove_video' => ['sometimes', 'boolean', Rule::prohibitedIf(fn () => $this->hasFile('video') && $this->boolean('remove_video'))],
             'worker_ids' => ['sometimes', 'array', 'list'],
             'worker_ids.*' => ['required', 'uuid', 'distinct:ignore_case'],
+            'expected_version' => $this->route('service') ? ['bail', 'required', $integer, 'between:1,2147483647'] : ['exclude'],
         ];
     }
 
@@ -68,6 +69,9 @@ class ServiceRequest extends FormRequest
             'remove_video.prohibited' => 'Elige entre quitar el video o reemplazarlo.',
             'worker_ids.*.uuid' => 'Selecciona perfiles válidos de trabajadores.',
             'worker_ids.*.distinct' => 'Selecciona cada trabajador una sola vez.',
+            'expected_version.required' => 'Recarga la página para consultar la versión del servicio.',
+            'expected_version.integer' => 'La versión del servicio no es válida.',
+            'expected_version.between' => 'La versión del servicio no es válida.',
         ];
     }
 }

@@ -55,6 +55,7 @@ async function saveService(reference, { image, video, ...fields }, onUploadProgr
   if (video instanceof File) payload.set('video', video)
   if (fields.remove_image) payload.set('remove_image', '1')
   if (fields.remove_video) payload.set('remove_video', '1')
+  if (fields.expected_version !== undefined) payload.set('expected_version', String(fields.expected_version))
   if (reference) payload.set('_method', 'PUT')
 
   return apiClient.post(path, payload, { onUploadProgress })
