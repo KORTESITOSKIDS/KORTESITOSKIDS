@@ -30,7 +30,7 @@ class ServiceRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:100'],
-            'description' => [Rule::requiredIf(fn () => $this->boolean('active')), 'nullable', 'string'],
+            'description' => [Rule::requiredIf(fn () => $this->boolean('active')), 'nullable', 'string', 'max:500'],
             'price' => ['bail', 'required', $integer, 'between:1,2147483647'],
             'duration_min' => ['bail', 'required', $integer, Rule::in([30, 60, 90, 120])],
             'active' => ['required', 'boolean'],
@@ -50,6 +50,7 @@ class ServiceRequest extends FormRequest
         return [
             'name.required' => 'Escribe el nombre del servicio.',
             'description.required' => 'Escribe una descripción para activar el servicio.',
+            'description.max' => 'La descripción admite máximo 500 caracteres.',
             'price.integer' => 'Ingresa el precio en pesos colombianos enteros.',
             'price.between' => 'Ingresa un precio entre 1 y 2.147.483.647 pesos.',
             'duration_min.in' => 'Elige una duración de 30, 60, 90 o 120 minutos.',

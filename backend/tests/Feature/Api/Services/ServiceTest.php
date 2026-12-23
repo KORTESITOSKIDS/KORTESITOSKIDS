@@ -135,7 +135,7 @@ class ServiceTest extends TestCase
         foreach ([
             'price' => [0, -35000, 2.5, 2147483648, true, '35000'],
             'duration_min' => [45, 30.5],
-            'description' => ['   '],
+            'description' => ['   ', str_repeat('a', 501)],
             'category_slug' => ['no-existe', str_repeat('a', 121), 25],
         ] as $field => $invalidValues) {
             foreach ($invalidValues as $value) {
@@ -145,6 +145,10 @@ class ServiceTest extends TestCase
         }
 
         $this->assertDatabaseCount('services', 0);
+
+        $this->postJson(self::ENDPOINT, $this->payload(['description' => str_repeat('a', 501)]))
+            ->assertJsonPath('message', 'La descripción admite máximo 500 caracteres.');
+        $this->postJson(self::ENDPOINT, $this->payload(['description' => str_repeat('a', 500)]))->assertCreated();
     }
 
     public function test_worker_options_and_assignments_are_audited_without_changing_retained_assignments(): void

@@ -1,4 +1,5 @@
 <script setup>
+import { PhLock } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted } from 'vue'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
@@ -36,23 +37,29 @@ onMounted(loadWorkers)
 
 <template>
   <fieldset
-    class="min-w-0 rounded-md border bg-surface p-4 lg:p-5"
+    class="min-w-0 rounded-md border bg-surface p-4 lg:p-6"
     :class="error ? 'border-error' : 'border-border'"
     :aria-invalid="error ? 'true' : undefined"
     :aria-describedby="error ? 'service-workers-error' : undefined"
     tabindex="-1"
   >
     <legend class="sr-only">Trabajadores que realizan este servicio</legend>
-    <h2 class="mb-3 text-xl font-medium">Trabajadores que realizan este servicio</h2>
+    <div class="mb-4 flex items-center justify-between gap-3">
+      <h2 class="text-xl font-medium">Quién lo realiza</h2>
+      <span v-if="options.length" class="shrink-0 rounded-pill bg-primary-soft px-2.5 py-0.5 text-sm font-semibold text-primary-hover">{{ model.length }} de {{ options.length }}</span>
+    </div>
     <AppButton v-if="loadError" class="mb-3" type="button" variant="secondary" @click="loadWorkers">Reintentar trabajadores</AppButton>
     <WorkerSelectionSkeleton v-if="loading" />
     <p v-else-if="!loadError && !options.length" class="text-ink-soft">Todavía no hay trabajadores disponibles.</p>
-    <div v-else-if="options.length" class="grid gap-2 sm:grid-cols-2">
+    <div v-else-if="options.length" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
       <label
         v-for="worker in options"
         :key="worker.id"
         class="flex min-h-16 cursor-pointer items-center gap-3 rounded-sm border p-3"
-        :class="model.includes(worker.id) ? 'border-primary bg-primary-soft' : 'border-border bg-surface'"
+        :class="[
+          worker.assignable === false ? 'border-dashed' : '',
+          model.includes(worker.id) ? 'border-primary bg-primary-soft' : 'border-border bg-surface',
+        ]"
       >
         <input
           v-model="model"
@@ -64,7 +71,9 @@ onMounted(loadWorkers)
         <span class="min-w-0">
           <span class="block wrap-break-word font-medium">{{ worker.name }}</span>
           <span class="block text-sm text-ink-soft">{{ worker.worker_type?.name }}</span>
-          <span v-if="worker.assignable === false" class="block text-sm text-ink-soft">No disponible</span>
+          <span v-if="worker.assignable === false" class="flex items-center gap-1 text-sm text-ink-soft">
+            <PhLock :size="14" class="shrink-0" aria-hidden="true" /> Cuenta inactiva
+          </span>
         </span>
       </label>
     </div>

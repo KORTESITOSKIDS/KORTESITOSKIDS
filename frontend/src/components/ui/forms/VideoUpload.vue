@@ -86,37 +86,51 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div>
     <div class="flex items-baseline justify-between gap-2">
       <p class="field-label">{{ label }}</p>
       <span class="text-sm text-ink-soft">Opcional</span>
     </div>
-    <div class="aspect-video overflow-hidden rounded-sm border bg-bg" :class="error ? 'border-error' : 'border-border'">
-      <video v-if="preview" :key="preview" :src="preview" controls playsinline preload="metadata" class="size-full object-contain" aria-label="Vista previa del video" />
-      <div v-else class="flex size-full flex-col items-center justify-center gap-2 text-ink-soft">
-        <PhVideoCamera :size="28" aria-hidden="true" />
-        Vista previa del video
-      </div>
-    </div>
-    <p class="text-sm text-ink-soft">MP4 · Hasta 10 segundos y 10 MB.</p>
-    <div class="flex flex-wrap items-center justify-between gap-1">
-      <button
-        type="button"
-        class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
-        :disabled="validating"
-        :aria-invalid="error ? 'true' : undefined"
-        :aria-describedby="error ? errorId : undefined"
-        @click="input.click()"
+    <div class="space-y-2">
+      <div
+        class="aspect-video overflow-hidden rounded-sm bg-bg sm:aspect-[4/3]"
+        :class="[preview ? 'border' : 'border-2 border-dashed', error ? 'border-error' : 'border-border']"
       >
-        <PhUploadSimple :size="20" aria-hidden="true" />
-        {{ validating ? 'Validando…' : model ? 'Cambiar video' : 'Seleccionar video' }}
-      </button>
-      <button v-if="model" type="button" class="inline-flex min-h-12 items-center gap-2 px-4 text-sm text-ink-soft" :disabled="validating" @click="model = null">
-        <PhTrash :size="18" aria-hidden="true" /> Quitar
-      </button>
+        <video v-if="preview" :key="preview" :src="preview" controls playsinline preload="metadata" class="size-full object-contain" aria-label="Vista previa del video" />
+        <button
+          v-else
+          type="button"
+          tabindex="-1"
+          aria-hidden="true"
+          class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-ink-soft hover:bg-primary-soft"
+          :disabled="validating"
+          @click="input.click()"
+        >
+          <span class="grid size-12 place-items-center rounded-pill bg-primary-soft text-primary"><PhVideoCamera :size="24" /></span>
+          <span class="font-semibold text-ink">{{ validating ? 'Validando…' : 'Agrega un video corto' }}</span>
+          <span class="text-sm">Se muestra en la página del servicio.</span>
+        </button>
+      </div>
+      <p class="text-sm text-ink-soft">MP4 · Hasta 10 segundos y 10 MB.</p>
+      <div class="flex flex-wrap items-center justify-between gap-1">
+        <button
+          type="button"
+          class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
+          :disabled="validating"
+          :aria-invalid="error ? 'true' : undefined"
+          :aria-describedby="error ? errorId : undefined"
+          @click="input.click()"
+        >
+          <PhUploadSimple :size="20" aria-hidden="true" />
+          {{ validating ? 'Validando…' : model ? 'Cambiar video' : 'Seleccionar video' }}
+        </button>
+        <button v-if="model" type="button" class="inline-flex min-h-12 items-center gap-2 px-4 text-sm text-ink-soft" :disabled="validating" @click="model = null">
+          <PhTrash :size="18" aria-hidden="true" /> Quitar
+        </button>
+      </div>
+      <slot name="status" />
+      <span v-if="error" :id="errorId" class="sr-only">{{ error }}</span>
+      <input ref="input" type="file" accept="video/mp4,.mp4" class="hidden" tabindex="-1" aria-hidden="true" @change="onChange" />
     </div>
-    <slot name="status" />
-    <span v-if="error" :id="errorId" class="sr-only">{{ error }}</span>
-    <input ref="input" type="file" accept="video/mp4,.mp4" class="hidden" tabindex="-1" aria-hidden="true" @change="onChange" />
   </div>
 </template>
