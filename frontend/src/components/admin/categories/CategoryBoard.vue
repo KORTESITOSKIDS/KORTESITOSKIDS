@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
                 <span class="h-4 w-24 rounded-pill" :class="skeleton" />
               </span>
             </div>
-            <span v-for="card in 2" :key="card" class="h-36 rounded-sm" :class="skeleton" />
+            <span v-for="card in 2" :key="card" class="h-42.25 rounded-sm" :class="skeleton" />
           </div>
         </div>
       </template>

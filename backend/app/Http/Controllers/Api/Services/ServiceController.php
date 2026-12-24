@@ -19,7 +19,7 @@ class ServiceController extends Controller
 {
     public function index(ListServicesRequest $request): JsonResponse
     {
-        $services = Service::query()->with('category:id,slug')
+        $services = Service::query()->with('category:id,slug', 'editor:id,name,avatar')
             ->filtered($request->validated())->alphabetical()->paginate(10);
 
         return ApiResponse::success(ServiceResource::collection($services->getCollection()), meta: [

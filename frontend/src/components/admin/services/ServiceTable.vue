@@ -48,7 +48,8 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
         <td class="px-3.5 py-2"><span :class="bar" class="h-6 w-16" /></td>
         <td class="px-3.5 py-2">
           <span :class="bar" class="mb-1.5 h-3.5 w-20" />
-          <span :class="bar" class="h-3 w-12" />
+          <span :class="bar" class="mb-2 h-3 w-12" />
+          <span :class="bar" class="h-3 w-16" />
         </td>
         <td class="border-l-2 border-dashed border-border px-3.5 py-2"><span :class="bar" class="ml-auto h-4 w-16" /></td>
         <td class="px-3.5 py-2"><span :class="bar" class="ml-auto size-10" /></td>
@@ -93,6 +94,9 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
           <template v-if="service.updated_at">
             <span class="block text-sm">{{ formatShortDate(service.updated_at) }}</span>
             <span class="block text-xs text-ink-soft">{{ formatClockTime(service.updated_at) }}</span>
+            <span v-if="service.updated_by_user" class="block truncate text-xs text-ink-soft" :title="`por ${service.updated_by_user.name}`">
+              por {{ service.updated_by_user.name }}
+            </span>
           </template>
         </td>
         <td class="border-l-2 border-dashed border-border px-3.5 py-2 text-right font-semibold whitespace-nowrap">{{ formatCOP(service.price) }}</td>

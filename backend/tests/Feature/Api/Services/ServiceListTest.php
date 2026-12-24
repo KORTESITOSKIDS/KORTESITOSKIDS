@@ -35,6 +35,20 @@ class ServiceListTest extends TestCase
         $this->getJson(self::ENDPOINT.'?status=visible')->assertJsonPath('meta.total', 2);
     }
 
+    public function test_list_shows_who_updated_each_service_last(): void
+    {
+        $this->catalog();
+        $luis = User::factory()->admin()->create(['name' => 'Luis Pérez']);
+        Service::query()->where('reference', 'SRV-00000001')->update(['updated_by' => $luis->id]);
+        $this->fromFrontend()->actingAs(User::factory()->admin()->create());
+
+        $services = collect($this->getJson(self::ENDPOINT.'?category=cortes')->assertOk()->json('data'))->keyBy('reference');
+
+        $this->assertSame('Luis Pérez', $services['SRV-00000001']['updated_by_user']['name']);
+        $this->assertArrayHasKey('updated_by_user', $services['SRV-00000002']);
+        $this->assertNull($services['SRV-00000002']['updated_by_user']);
+    }
+
     public function test_list_filters_are_validated(): void
     {
         $this->fromFrontend()->actingAs(User::factory()->admin()->create());

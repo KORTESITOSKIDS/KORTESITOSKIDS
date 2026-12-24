@@ -24,10 +24,13 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
         </div>
         <span :class="bar" class="h-4 w-16" />
       </div>
-      <div class="flex h-7.5 items-center gap-1.5 border-t-2 border-dashed border-border pt-2">
+      <div class="flex h-10.5 items-center gap-1.5 border-t-2 border-dashed border-border pt-2">
         <span :class="bar" class="h-5 w-14" />
         <span :class="bar" class="h-5 w-14" />
-        <span :class="bar" class="ml-auto h-3 w-32" />
+        <span class="ml-auto flex flex-col items-end gap-1.5">
+          <span :class="bar" class="h-3 w-32" />
+          <span :class="bar" class="h-3 w-20" />
+        </span>
       </div>
     </li>
   </ul>
@@ -62,8 +65,11 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
           <span class="rounded-pill px-2 py-0.5 font-medium" :class="service.active ? 'bg-success-bg text-success' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'">
             {{ service.active ? 'Visible' : 'Oculto' }}
           </span>
-          <span v-if="service.updated_at" class="ml-auto text-right text-ink-soft">
-            Act. {{ formatShortDate(service.updated_at) }} · {{ formatClockTime(service.updated_at) }}
+          <span v-if="service.updated_at" class="ml-auto min-w-0 text-right text-ink-soft">
+            <span class="block">Act. {{ formatShortDate(service.updated_at) }} · {{ formatClockTime(service.updated_at) }}</span>
+            <span v-if="service.updated_by_user" class="block truncate" :title="`por ${service.updated_by_user.name}`">
+              por {{ service.updated_by_user.name }}
+            </span>
           </span>
           <PhCaretRight :size="16" class="shrink-0 text-primary-hover" :class="{ 'ml-auto': !service.updated_at }" aria-hidden="true" />
         </div>

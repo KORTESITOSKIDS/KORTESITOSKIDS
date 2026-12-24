@@ -118,7 +118,7 @@ watch(() => props.column.image, () => {
         @drag-end="emit('drag-end')"
       />
       <div v-else-if="serviceLoading" aria-hidden="true" class="grid gap-2">
-        <span v-for="card in 2" :key="card" class="block h-36 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+        <span v-for="card in 2" :key="card" class="block h-42.25 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
       </div>
     </div>
   </section>

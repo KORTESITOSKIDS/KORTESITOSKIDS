@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import { VueDraggable } from 'vue-draggable-plus'
 import ServiceReference from '@/components/admin/services/ServiceReference.vue'
 import ServiceThumb from '@/components/admin/services/ServiceThumb.vue'
-import { formatDuration } from '@/lib/dateTime'
+import { formatClockTime, formatDuration, formatShortDate } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
 import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
 
@@ -19,6 +19,10 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['move', 'drop', 'drag-start', 'drag-end'])
+const updatedText = (service) => {
+  const editor = service.updated_by_user?.name
+  return `Act. ${formatShortDate(service.updated_at)} · ${formatClockTime(service.updated_at)}${editor ? ` · por ${editor}` : ''}`
+}
 const action = 'inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover transition-colors hover:bg-primary-soft focus-visible:outline-3 focus-visible:outline-ink disabled:opacity-60'
 
 function onDrop({ data }) {
@@ -73,6 +77,7 @@ function onDrop({ data }) {
             </p>
           </div>
         </div>
+        <p v-if="service.updated_at" class="truncate px-3 pb-2.5 text-xs text-ink-soft" :title="updatedText(service)">{{ updatedText(service) }}</p>
         <div class="flex min-h-12 items-center gap-0.5 border-t border-border pr-1 pl-3">
           <span
             class="inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-medium"
