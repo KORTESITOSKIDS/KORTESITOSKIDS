@@ -66,11 +66,11 @@ function price(movement) {
             <span class="font-medium">Anulado<template v-if="movement.reversal.created_at"> el {{ formatDateTime(movement.reversal.created_at) }}</template><template v-if="movement.reversal.created_by"> por {{ movement.reversal.created_by }}</template>:</span>
             {{ movement.reversal.reason }}
           </p>
-          <RouterLink :to="{ name: 'admin-inventory-history', query: { movement_id: movement.reversal.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver anulación</RouterLink>
+          <RouterLink :to="{ name: 'admin-inventory-movements', query: { movement_id: movement.reversal.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver anulación</RouterLink>
         </div>
         <div v-if="movement.reverses" class="mt-1 text-sm wrap-anywhere">
           <p><span class="font-medium">Anula:</span> {{ undone(movement.reverses) }}</p>
-          <RouterLink :to="{ name: 'admin-inventory-history', query: { movement_id: movement.reverses.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver movimiento original</RouterLink>
+          <RouterLink :to="{ name: 'admin-inventory-movements', query: { movement_id: movement.reverses.id } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver movimiento original</RouterLink>
         </div>
       </div>
       <p class="text-right font-bold max-lg:order-4" :class="{ 'line-through': movement.reversed }">{{ signedUnits(movement.quantity) }}</p>

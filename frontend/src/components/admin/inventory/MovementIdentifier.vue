@@ -22,7 +22,7 @@ async function copy() {
 <template>
   <div class="flex min-w-0 items-center gap-1">
     <RouterLink
-      :to="{ name: 'admin-inventory-history', query: { movement_id: id } }"
+      :to="{ name: 'admin-inventory-movements', query: { movement_id: id } }"
       :title="id"
       :aria-label="`Ver movimiento ${id}`"
       class="inline-flex min-h-12 min-w-0 items-center gap-1 text-sm text-primary-hover hover:underline"

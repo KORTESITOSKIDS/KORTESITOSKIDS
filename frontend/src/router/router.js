@@ -72,9 +72,18 @@ const routes = [
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
-      { path: 'inventory', name: 'admin-inventory', component: () => import('@/views/admin/inventory/Inventory.vue') },
-      { path: 'inventory/history', name: 'admin-inventory-history', component: () => import('@/views/admin/inventory/InventoryHistory.vue') },
-      { path: 'inventory/report', name: 'admin-inventory-report', component: () => import('@/views/admin/inventory/InventoryReport.vue') },
+      {
+        path: 'inventory',
+        component: () => import('@/views/admin/inventory/Inventory.vue'),
+        children: [
+          { path: '', name: 'admin-inventory', component: () => import('@/views/admin/inventory/InventoryProducts.vue') },
+          { path: 'movements', name: 'admin-inventory-movements', component: () => import('@/views/admin/inventory/InventoryMovements.vue') },
+          { path: 'categories', name: 'admin-inventory-categories', component: () => import('@/views/admin/inventory/InventoryCategories.vue') },
+          { path: 'stats', name: 'admin-inventory-stats', component: () => import('@/views/admin/inventory/InventoryStats.vue') },
+          { path: 'history', redirect: { name: 'admin-inventory-movements' } },
+          { path: 'report', redirect: { name: 'admin-inventory-stats' } },
+        ],
+      },
       {
         path: 'inventory/:sku(PRD-\\d{8})',
         name: 'admin-inventory-product',

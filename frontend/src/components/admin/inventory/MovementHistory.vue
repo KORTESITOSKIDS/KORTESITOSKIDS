@@ -1,8 +1,8 @@
 <script setup>
-// Movements, 10 per page: of one product (sku), of the whole inventory, or the latest ones (recent).
+// Movements, 10 per page: of one product (sku) or of the whole inventory.
 import { storeToRefs } from 'pinia'
 import { computed, ref, shallowRef, useId, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import MovementRows from '@/components/admin/inventory/MovementRows.vue'
 import ReverseSheet from '@/components/admin/inventory/ReverseSheet.vue'
@@ -12,10 +12,7 @@ import Pagination from '@/components/ui/navigation/Pagination.vue'
 import { useToast } from '@/composables/useToast'
 import { useInventoryStore } from '@/stores/inventory'
 
-const props = defineProps({
-  sku: { type: String, default: '' },
-  recent: { type: Boolean, default: false }, // inventory home: no reversal, with a link to the full history
-})
+const props = defineProps({ sku: { type: String, default: '' } })
 const titleId = useId()
 const store = useInventoryStore()
 const { movements, movementsVersion, movementsRequests } = storeToRefs(store)
@@ -23,7 +20,7 @@ const route = useRoute()
 const router = useRouter()
 const search = ref('')
 const searchError = ref('')
-const movementId = computed(() => props.recent || typeof route.query.movement_id !== 'string' ? '' : route.query.movement_id.trim().toLowerCase())
+const movementId = computed(() => (typeof route.query.movement_id === 'string' ? route.query.movement_id.trim().toLowerCase() : ''))
 const toast = useToast()
 const reversing = ref(null)
 const wanted = ref(1)
@@ -92,11 +89,11 @@ watch(movementsVersion, () => void load())
 <template>
   <section class="rounded-md border border-border bg-surface p-4 sm:p-5" :aria-labelledby="titleId">
     <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-      <h2 :id="titleId" class="text-xl">{{ recent ? 'Últimos movimientos' : sku ? 'Movimientos' : 'Todos los movimientos' }}</h2>
-      <p class="text-sm text-ink-soft">{{ recent ? 'Solo el administrador registra entradas, salidas y ajustes.' : 'Un error no se borra: se anula con el movimiento contrario.' }}</p>
+      <h2 :id="titleId" class="text-xl">{{ sku ? 'Movimientos' : 'Todos los movimientos' }}</h2>
+      <p class="text-sm text-ink-soft">Solo el administrador los registra. Un error no se borra: se anula con el movimiento contrario.</p>
     </div>
 
-    <form v-if="!recent" class="mt-4" novalidate @submit.prevent="submitSearch">
+    <form class="mt-4" novalidate @submit.prevent="submitSearch">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
         <TextField
           :id="`${titleId}-movement-id`"
@@ -127,11 +124,10 @@ watch(movementsVersion, () => void load())
     <p v-else-if="!items.length" class="py-6 text-center text-ink-soft">{{ movementId ? 'No encontramos un movimiento con ese UUID.' : 'Aún no hay movimientos.' }}</p>
 
     <template v-else>
-      <MovementRows class="mt-2" :movements="items" :show-product="!sku" :reversible="!recent" :full-identifier="Boolean(movementId)" :aria-busy="loading || undefined" @reverse="reversing = $event" />
+      <MovementRows class="mt-2" :movements="items" :show-product="!sku" reversible :full-identifier="Boolean(movementId)" :aria-busy="loading || undefined" @reverse="reversing = $event" />
       <Pagination class="mt-3" :page="page" :pages="totalPages" label="Páginas de movimientos" :busy="loading" @change="goTo" />
-      <RouterLink v-if="recent" :to="{ name: 'admin-inventory-history' }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver todo el historial</RouterLink>
     </template>
 
-    <ReverseSheet v-if="!recent" v-model:open="reverseOpen" :movement="reversing" />
+    <ReverseSheet v-model:open="reverseOpen" :movement="reversing" />
   </section>
 </template>
