@@ -1,5 +1,5 @@
 <script setup>
-import { PhMagnifyingGlass } from '@phosphor-icons/vue'
+import { PhCaretRight, PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -48,6 +48,8 @@ const shown = computed(() => visible.value.slice((Math.min(page.value, pages.val
 watch([filter, search], () => (page.value = 1))
 
 const load = () => store.loadProducts(true)
+// Full bar at twice the minimum, so the bar shows how far it is from restocking.
+const stockLevel = ({ stock, min_stock: min }) => Math.min(100, (stock / Math.max(1, min * 2)) * 100)
 const productLink = (product) => ({ name: 'admin-inventory-product', params: { sku: product.sku } })
 
 watch(error, (message) => {
@@ -94,28 +96,32 @@ onMounted(() => store.loadProducts())
         <thead class="bg-bg text-sm text-ink-soft">
           <tr>
             <th scope="col" class="px-4 py-3 font-medium">Producto</th>
-            <th scope="col" class="px-3 py-3 font-medium">Tipo</th>
             <th scope="col" class="px-3 py-3 font-medium">Categoría</th>
-            <th scope="col" class="px-3 py-3 text-right font-medium">Compra</th>
-            <th scope="col" class="px-3 py-3 text-right font-medium">Venta</th>
-            <th scope="col" class="px-3 py-3 text-right font-medium">Disponible</th>
-            <th scope="col" class="px-3 py-3 text-right font-medium">Mínimo</th>
-            <th scope="col" class="px-4 py-3 font-medium">Estado</th>
+            <th scope="col" class="px-3 py-3 text-right font-medium">Precio</th>
+            <th scope="col" class="w-44 px-3 py-3 font-medium">Disponible</th>
+            <th scope="col" class="px-3 py-3 font-medium">Estado</th>
+            <th scope="col" class="px-4 py-3"><span class="sr-only">Detalle</span></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="product in shown" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
-            <th scope="row" class="px-4 py-2.5 font-semibold">
+            <th scope="row" class="px-4 py-3 font-semibold">
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
-              <span class="block text-xs font-normal text-ink-soft">{{ product.sku }}</span>
+              <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> {{ product.sku }}</span>
             </th>
-            <td class="px-3 py-2.5"><TypeTag :type="product.type" /></td>
-            <td class="px-3 py-2.5">{{ product.category?.name }}</td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap">{{ formatCOP(product.purchase_price) }}</td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap">{{ product.sale_price ? formatCOP(product.sale_price) : '—' }}</td>
-            <td class="px-3 py-2.5 text-right font-bold" :class="{ 'text-error': product.low }">{{ product.stock }}</td>
-            <td class="px-3 py-2.5 text-right">{{ product.min_stock }}</td>
-            <td class="px-4 py-2.5"><StockTag :product="product" /></td>
+            <td class="px-3 py-3">{{ product.category?.name }}</td>
+            <td class="px-3 py-3 text-right whitespace-nowrap">
+              <span class="block font-semibold">{{ product.sale_price ? formatCOP(product.sale_price) : 'No se vende' }}</span>
+              <span class="block text-xs text-ink-soft">Compra {{ formatCOP(product.purchase_price) }}</span>
+            </td>
+            <td class="px-3 py-3">
+              <span class="flex items-baseline justify-between gap-2"><strong class="text-lg" :class="{ 'text-error': product.low }">{{ product.stock }}</strong><span class="text-xs text-ink-soft">mín. {{ product.min_stock }}</span></span>
+              <span class="mt-1 block h-1.5 overflow-hidden rounded-pill bg-border" aria-hidden="true">
+                <span class="block h-full rounded-pill" :class="product.low ? 'bg-error' : 'bg-success'" :style="{ width: `${stockLevel(product)}%` }" />
+              </span>
+            </td>
+            <td class="px-3 py-3"><StockTag :product="product" /></td>
+            <td class="px-4 py-3 text-right text-sm font-medium text-primary-hover"><span class="inline-flex items-center gap-1">Ver <PhCaretRight :size="16" aria-hidden="true" /></span></td>
           </tr>
         </tbody>
       </table>
