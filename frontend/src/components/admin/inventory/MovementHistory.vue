@@ -1,9 +1,9 @@
 <script setup>
 // Movements, 10 per page: of one product (sku) or of the whole inventory.
-import { storeToRefs } from 'pinia'
-import { computed, ref, shallowRef, useId, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import MovementRows from '@/components/admin/inventory/MovementRows.vue'
 import ReverseSheet from '@/components/admin/inventory/ReverseSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
@@ -14,6 +14,7 @@ import { useInventoryStore } from '@/stores/inventory'
 
 const props = defineProps({ sku: { type: String, default: '' } })
 const titleId = useId()
+const searchId = `${titleId}-movement-id`
 const store = useInventoryStore()
 const { movements, movementsVersion, movementsRequests } = storeToRefs(store)
 const route = useRoute()
@@ -43,10 +44,14 @@ const reverseOpen = computed({
 const load = (force = false) => store.loadMovements(props.sku, wanted.value, movementId.value, force)
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-function submitSearch() {
+async function submitSearch() {
   const id = search.value.trim().toLowerCase()
   if (id && !UUID_PATTERN.test(id)) {
+    // One toast; the field keeps the red border, the focus and its text for screen readers.
     searchError.value = 'Escribe un UUID completo y válido.'
+    toast.error(searchError.value)
+    await nextTick()
+    document.getElementById(searchId)?.focus()
     return
   }
   searchError.value = ''
@@ -60,7 +65,7 @@ function submitSearch() {
 
 function clearSearch() {
   search.value = ''
-  submitSearch()
+  void submitSearch()
 }
 
 function goTo(number) {
@@ -96,7 +101,7 @@ watch(movementsVersion, () => void load())
     <form class="mt-4" novalidate @submit.prevent="submitSearch">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
         <TextField
-          :id="`${titleId}-movement-id`"
+          :id="searchId"
           v-model="search"
           class="min-w-0 flex-1"
           label="Buscar movimiento por UUID"
@@ -113,7 +118,6 @@ watch(movementsVersion, () => void load())
           <AppButton v-if="movementId" variant="secondary" @click="clearSearch">Limpiar</AppButton>
         </div>
       </div>
-      <p v-if="searchError" class="mt-1 text-sm text-error">{{ searchError }}</p>
     </form>
 
     <div v-if="!current && !error" role="status" class="mt-4 space-y-2">
