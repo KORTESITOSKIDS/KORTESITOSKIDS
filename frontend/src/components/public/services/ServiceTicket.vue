@@ -2,7 +2,9 @@
 // One service as a salon ticket: the whole ticket opens the service page.
 import { RouterLink } from 'vue-router'
 import ServiceDuration from '@/components/public/services/ServiceDuration.vue'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 import { formatCOP } from '@/lib/format'
+import { withDefault } from '@/lib/images'
 
 defineProps({
   service: { type: Object, required: true },
@@ -13,9 +15,8 @@ defineProps({
 <template>
   <li class="ticket">
     <article class="ticket-paper group">
-      <img
-        :src="service.image || fallbackImage"
-        alt=""
+      <FallbackImage
+        :sources="withDefault(service.image, fallbackImage)"
         loading="lazy"
         class="row-span-2 mb-3 size-28 rounded-sm bg-primary-soft object-cover lg:absolute lg:inset-y-0 lg:mb-0 lg:left-0 lg:h-full lg:w-55 lg:rounded-none"
       />

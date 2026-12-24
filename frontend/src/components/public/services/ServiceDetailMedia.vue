@@ -3,9 +3,10 @@
 import { PhCaretLeft, PhPlay, PhImage } from '@phosphor-icons/vue'
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 const props = defineProps({
-  image: { type: String, required: true },
+  images: { type: Array, required: true },
   video: { type: String, default: null },
   back: { type: Object, required: true },
 })
@@ -15,8 +16,8 @@ watch(() => props.video, () => { playing.value = false })
 
 <template>
   <div class="relative h-[clamp(12rem,calc(100dvh-26rem),28rem)] overflow-hidden bg-primary-soft lg:h-120">
-    <video v-if="video && playing" :src="video" controls autoplay playsinline preload="metadata" :poster="image" class="size-full bg-ink object-contain" aria-label="Video del servicio" />
-    <img v-else :src="image" alt="" class="size-full object-cover" />
+    <video v-if="video && playing" :src="video" controls autoplay playsinline preload="metadata" :poster="images.find(Boolean)" class="size-full bg-ink object-contain" aria-label="Video del servicio" />
+    <FallbackImage v-else :sources="images" class="size-full object-cover" />
     <button
       v-if="video"
       type="button"

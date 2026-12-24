@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
-import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
+import { withDefault } from '@/lib/images'
 import { useBookingStore } from '@/stores/booking'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
@@ -13,6 +13,7 @@ import { useToast } from '@/composables/useToast'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 const booking = useBookingStore()
 const route = useRoute()
@@ -30,7 +31,7 @@ const failure = computed(() => publicError.value || categoryError.value)
 let active = true
 let preselect = !booking.service && typeof route.query.service === 'string'
 
-const imageOf = (s) => s.image || categories.value.find((c) => c.slug === s.categorySlug)?.image || DEFAULT_CATEGORY_IMAGE
+const imagesOf = (s) => withDefault(s.image, categories.value.find((c) => c.slug === s.categorySlug)?.image)
 
 const visible = computed(() =>
   selected.value === null
@@ -85,7 +86,7 @@ useFocusRevalidation(load)
           class="flex min-h-16 w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary"
           @click="booking.pickService(service)"
         >
-          <img :src="imageOf(service)" alt="" class="h-12 w-16 shrink-0 rounded-sm object-cover" />
+          <FallbackImage :sources="imagesOf(service)" class="h-12 w-16 shrink-0 rounded-sm object-cover" />
           <span class="flex-1">
             <span class="block text-lg font-semibold">{{ service.name }}</span>
             <span class="text-sm text-ink-soft">{{ formatDuration(service.durationMin) }}</span>

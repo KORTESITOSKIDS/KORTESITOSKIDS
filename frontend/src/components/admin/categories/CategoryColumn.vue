@@ -3,6 +3,7 @@ import { PhCaretDown, PhPencilSimple, PhTag, PhTrash } from '@phosphor-icons/vue
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import BoardServiceList from '@/components/admin/categories/BoardServiceList.vue'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 const props = defineProps({
   column: { type: Object, required: true },
@@ -50,13 +51,12 @@ watch(() => props.column.image, () => {
         :class="{ 'min-h-18 w-full rounded-md px-3.5 py-3 font-normal focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ink': !wide }"
         @click="wide || emit('toggle')"
       >
-        <img
+        <FallbackImage
           v-if="column.image && !imageFailed"
-          :src="column.image"
-          alt=""
+          :sources="[column.image]"
           class="shrink-0 rounded-sm bg-primary-soft object-cover"
           :class="wide ? 'size-12' : 'size-11'"
-          @error="imageFailed = true"
+          @exhausted="imageFailed = true"
         />
         <span v-else class="grid shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover" :class="wide ? 'size-12' : 'size-11'">
           <PhTag :size="22" aria-hidden="true" />

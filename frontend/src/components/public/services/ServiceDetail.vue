@@ -8,6 +8,7 @@ import ServiceDetailMedia from '@/components/public/services/ServiceDetailMedia.
 import ServiceDuration from '@/components/public/services/ServiceDuration.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { formatCOP } from '@/lib/format'
+import { withDefault } from '@/lib/images'
 
 defineProps({
   service: { type: Object, required: true },
@@ -41,7 +42,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
     <div class="ticket lg:mt-2">
       <article class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-        <ServiceDetailMedia :image="service.image || fallbackImage" :video="service.video" :back="back" />
+        <ServiceDetailMedia :images="withDefault(service.image, fallbackImage)" :video="service.video" :back="back" />
 
         <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
           <h1 class="text-2xl leading-tight font-bold text-balance wrap-break-word lg:text-3xl">{{ service.name }}</h1>

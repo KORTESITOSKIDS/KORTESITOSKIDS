@@ -3,8 +3,9 @@
 import { PhClock } from '@phosphor-icons/vue'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
-import { DEFAULT_CATEGORY_IMAGE } from '@/lib/images'
+import { withDefault } from '@/lib/images'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 defineProps({
   service: { type: Object, required: true },
@@ -14,9 +15,8 @@ defineProps({
 
 <template>
   <article class="flex flex-col overflow-hidden rounded-md border border-border bg-surface">
-    <img
-      :src="service.image || category?.image || DEFAULT_CATEGORY_IMAGE"
-      alt=""
+    <FallbackImage
+      :sources="withDefault(service.image, category?.image)"
       loading="lazy"
       class="aspect-[16/9] w-full object-cover"
     />
