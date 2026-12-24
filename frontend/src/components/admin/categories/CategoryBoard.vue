@@ -170,9 +170,12 @@ async function undoMove(reference, { previousCategory, categorySlug, version }) 
     expanded.value.add(previousCategory)
     if (result?.message) toast.success(result.message)
   } catch (cause) {
-    toast.error(cause.status === 409 ? SERVICE_UNDO_CONFLICT : cause.message)
+    toast.error(cause.status === 409 ? SERVICE_UNDO_CONFLICT : cause.message, reloadAction(cause))
   }
 }
+
+// When the move could not be confirmed, the toast offers to reload the board.
+const reloadAction = (cause) => (cause.unconfirmed ? { action: { label: 'Recargar', onClick: loadBoard } } : undefined)
 
 async function move(reference, categorySlug) {
   if (deletingBusy.value) return
@@ -187,7 +190,7 @@ async function move(reference, categorySlug) {
     expanded.value.add(result.categorySlug)
     if (selectedService.value?.reference === reference) await closeMover(true)
   } catch (cause) {
-    toast.error(cause.message)
+    toast.error(cause.message, reloadAction(cause))
   }
 }
 

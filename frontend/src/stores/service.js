@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useCachedQuery } from '@/composables/useCachedQuery'
+import { SERVICE_MOVE_CONFIRMED, SERVICE_MOVE_UNCONFIRMED } from '@/composables/useToast'
 import { createService, getAdminService, getPublicServices, getServiceCounts, listAdminServices, listBoardServices, listServiceWorkers, updateService, updateServiceCategory } from '@/services/serviceService'
 
 // Value of the category filter that lists the services without a category.
@@ -123,6 +124,8 @@ export const useServiceStore = defineStore('service', () => {
       invalidatePublic()
       return { message, previousCategory, categorySlug: data.category_slug, version: data.version }
     } catch (cause) {
+      // Without an answer the move may have been saved: ask where the service is.
+      if (cause.status === undefined) return await confirmMove(service, categorySlug, previousCategory, cause)
       service.category_slug = previousCategory
       if (cause.status === 409) await refreshService(service)
       throw cause
@@ -131,6 +134,20 @@ export const useServiceStore = defineStore('service', () => {
       invalidateLists()
       moving.value.delete(reference)
     }
+  }
+
+  async function confirmMove(service, categorySlug, previousCategory, cause) {
+    let data
+    try {
+      ;({ data } = await getAdminService(service.reference))
+    } catch {
+      service.category_slug = previousCategory
+      throw Object.assign(new Error(SERVICE_MOVE_UNCONFIRMED), { unconfirmed: true })
+    }
+    applyService(service, data)
+    if (data.category_slug !== categorySlug) throw cause
+    invalidatePublic()
+    return { message: SERVICE_MOVE_CONFIRMED, previousCategory, categorySlug: data.category_slug, version: data.version }
   }
 
   function applyService(service, data) {
