@@ -38,6 +38,8 @@ class ReverseMovement
 
                 return InventoryMovement::query()->create([
                     'product_id' => $product->id,
+                    // Undoes the sale in the category it was counted in.
+                    'product_category_id' => $original->product_category_id,
                     'created_by' => $editor->id,
                     'reverses_id' => $original->id,
                     'type' => $original->type,

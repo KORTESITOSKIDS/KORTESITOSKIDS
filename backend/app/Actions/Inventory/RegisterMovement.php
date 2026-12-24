@@ -45,6 +45,7 @@ class RegisterMovement
 
             return InventoryMovement::query()->create([
                 'product_id' => $current->id,
+                'product_category_id' => $current->product_category_id,
                 'created_by' => $editor->id,
                 'type' => $type,
                 'quantity' => $delta,

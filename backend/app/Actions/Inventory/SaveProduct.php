@@ -71,6 +71,7 @@ class SaveProduct
 
         InventoryMovement::query()->create([
             'product_id' => $product->id,
+            'product_category_id' => $product->product_category_id,
             'created_by' => $editor->id,
             'type' => MovementType::Entry,
             'quantity' => $quantity,

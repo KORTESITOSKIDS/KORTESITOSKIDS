@@ -38,6 +38,7 @@ class BuildMonthlyReport
             'month' => $month,
             'sales' => $sales,
             'consumption' => $consumption,
+            'categories' => $this->categories($range),
             'totals' => [
                 'units_sold' => $sales->sum('units'),
                 'total_sold' => $sales->sum('total'),
@@ -64,6 +65,37 @@ class BuildMonthlyReport
             ->orderByRaw('LOWER(products.name)')
             ->toBase()
             ->get();
+    }
+
+    // What each category sold, by the category the product had on the day of the sale.
+    // A deleted category keeps its rows under the name saved in the movement.
+    private function categories(array $range): Collection
+    {
+        return InventoryMovement::query()
+            ->leftJoin('product_categories', 'product_categories.id', '=', 'inventory_movements.product_category_id')
+            ->where('inventory_movements.type', MovementType::Sale->value)
+            ->whereBetween('inventory_movements.moved_on', $range)
+            ->selectRaw('product_categories.slug, product_categories.name, inventory_movements.product_snapshot, inventory_movements.quantity, inventory_movements.unit_price, inventory_movements.unit_cost')
+            ->toBase()
+            ->get()
+            ->groupBy(fn ($row) => $row->slug ?? 'deleted:'.(json_decode($row->product_snapshot, true)['category'] ?? ''))
+            ->map(function (Collection $rows) {
+                $first = $rows->first();
+                $total = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_price);
+                $cost = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_cost);
+
+                return [
+                    'slug' => $first->slug,
+                    'name' => $first->name ?? json_decode($first->product_snapshot, true)['category'] ?? 'Sin categoría',
+                    'units' => (int) -$rows->sum('quantity'),
+                    'total' => $total,
+                    'cost' => $cost,
+                    'profit' => $total - $cost,
+                ];
+            })
+            ->filter(fn ($category) => $category['units'] !== 0)
+            ->sortByDesc('profit')
+            ->values();
     }
 
     // First and last price of the month, and the day of the first sale with the last one.
