@@ -2,6 +2,7 @@
 // Report table: rows on desktop, one card per product on phones.
 defineProps({
   title: { type: String, required: true },
+  firstLabel: { type: String, default: 'Producto' },
   note: { type: String, default: '' },
   empty: { type: String, required: true },
   columns: { type: Array, required: true }, // { key, label, strong, success }
@@ -20,7 +21,7 @@ defineProps({
     <table v-else class="w-full text-left max-md:block">
       <thead class="bg-bg text-sm text-ink-soft max-md:sr-only">
         <tr>
-          <th scope="col" class="px-4 py-3 font-medium">Producto</th>
+          <th scope="col" class="px-4 py-3 font-medium">{{ firstLabel }}</th>
           <th v-for="column in columns" :key="column.key" scope="col" class="px-4 py-3 text-right font-medium">{{ column.label }}</th>
         </tr>
       </thead>
