@@ -1,14 +1,19 @@
 <script setup>
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 
 // On/off switch used for "active" fields in admin forms.
 const model = defineModel({ type: Boolean, default: false })
 const id = useId()
-defineProps({
+const props = defineProps({
   label: { type: String, required: true },
   description: { type: String, default: '' },
   tone: { type: String, default: 'success' },
+  error: { type: String, default: '' },
 })
+const describedBy = computed(() => [
+  props.description && `${id}-description`,
+  props.error && `${id}-error`,
+].filter(Boolean).join(' ') || undefined)
 </script>
 
 <template>
@@ -22,7 +27,8 @@ defineProps({
       type="checkbox"
       role="switch"
       :aria-labelledby="`${id}-label`"
-      :aria-describedby="description ? `${id}-description` : undefined"
+      :aria-describedby="describedBy"
+      :aria-invalid="error ? 'true' : undefined"
       class="peer sr-only"
     />
     <span
@@ -30,5 +36,6 @@ defineProps({
       :class="tone === 'primary' ? 'peer-checked:bg-primary' : 'peer-checked:bg-success'"
       aria-hidden="true"
     />
+    <span v-if="error" :id="`${id}-error`" class="sr-only">{{ error }}</span>
   </label>
 </template>

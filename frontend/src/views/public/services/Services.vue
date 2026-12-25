@@ -2,39 +2,55 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
-import { getServices } from '@/services/serviceService'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
+import { useServiceStore } from '@/stores/service'
 
-const services = ref([])
-const store = useCategoryStore()
-const { categories, error } = storeToRefs(store)
+const serviceStore = useServiceStore()
+const categoryStore = useCategoryStore()
+const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
+const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
 const toast = useToast()
 const route = useRoute()
 const selected = ref(null)
-const loading = ref(true)
+const loading = computed(() =>
+  (!publicLoaded.value && !publicError.value)
+  || (!categoriesLoaded.value && !categoryError.value),
+)
+const failure = computed(() => publicError.value || categoryError.value)
 
-watch([() => route.query.category, categories], ([identifier]) => {
-  selected.value = categories.value.find((category) => category.slug === identifier)?.slug ?? null
+function availableCategory(slug) {
+  if (typeof slug !== 'string') return null
+  return !categoriesLoaded.value || categories.value.some((category) => category.slug === slug) ? slug : null
+}
+
+watch(() => route.query.category, (slug) => {
+  selected.value = availableCategory(slug)
 }, { immediate: true })
+watch([categories, categoriesLoaded], () => {
+  selected.value = availableCategory(selected.value)
+})
 
-watch(error, (message) => {
-  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.load() } })
+watch(failure, (message) => {
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: load } })
 })
 
 const visible = computed(() =>
   selected.value === null
-    ? services.value
-    : services.value.filter((s) => s.categorySlug === selected.value),
+    ? publicServices.value
+    : publicServices.value.filter((service) => service.categorySlug === selected.value),
 )
 
-onMounted(async () => {
-  ;[services.value] = await Promise.all([getServices(), store.load()])
-  loading.value = false
-})
+async function load() {
+  await Promise.all([serviceStore.loadPublic(), categoryStore.load()])
+}
+
+onMounted(load)
+useFocusRevalidation(load)
 </script>
 
 <template>
@@ -43,8 +59,8 @@ onMounted(async () => {
       <h1 class="text-2xl text-primary lg:text-3xl">Servicios</h1>
       <p class="text-ink-soft">Precio y duración de cada servicio.</p>
     </div>
-    <AppButton v-if="error" variant="secondary" @click="store.load()">Reintentar categorías</AppButton>
-    <CategoryChips v-else v-model="selected" :categories="categories" />
-    <ServiceGrid :services="visible" :categories="categories" :loading="loading" />
+    <AppButton v-if="failure" variant="secondary" @click="load">Reintentar</AppButton>
+    <CategoryChips v-if="categoriesLoaded" v-model="selected" :categories="categories" />
+    <ServiceGrid v-if="loading || publicLoaded" :services="visible" :categories="categories" :loading="loading" />
   </section>
 </template>

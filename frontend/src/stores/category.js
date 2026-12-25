@@ -1,72 +1,81 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { useCachedQuery } from '@/composables/useCachedQuery'
 import * as categoryService from '@/services/categoryService'
+import { useServiceStore } from '@/stores/service'
+
+const toCategories = (list) => list.map(({ image_url, ...category }) => ({ ...category, image: image_url }))
 
 function createCategoryList(fetchList) {
-  const categories = ref([])
-  const loading = ref(false)
-  const error = ref('')
-  let loaded = false
-  let pending
-
-  async function load(force = false) {
-    if (force && pending) await pending
-    if (pending) return pending
-    if (!force && loaded) return
-
-    loading.value = true
-    error.value = ''
-    pending = fetchCategories()
-    return pending
-  }
-
-  async function fetchCategories() {
-    try {
-      const { data } = await fetchList()
-      categories.value = data.map(({ image_url, ...category }) => ({ ...category, image: image_url }))
-      loaded = true
-    } catch (cause) {
-      loaded = false
-      error.value = cause.message
-    } finally {
-      loading.value = false
-      pending = null
-    }
-  }
-
-  return { categories, loading, error, load }
+  return useCachedQuery(fetchList, { select: ({ data }) => toCategories(data) })
 }
 
 export const useCategoryStore = defineStore('category', () => {
   const publicList = createCategoryList(categoryService.getCategories)
   const adminList = createCategoryList(categoryService.listCategories)
 
-  async function save(id, data, onUploadProgress) {
-    const response = await categoryService.saveCategory(id, data, onUploadProgress)
-    void adminList.load(true)
-    void publicList.load(true)
+  function reloadLists() {
+    adminList.invalidate()
+    publicList.invalidate({ clear: true, refreshPending: true })
+    return adminList.load()
+  }
+
+  // A slug that changed elsewhere refreshes the list before the error is shown.
+  async function staleAware(request) {
+    try {
+      return await request()
+    } catch (cause) {
+      if (cause.status === 404) void reloadLists()
+      throw cause
+    }
+  }
+
+  async function save(slug, data, onUploadProgress) {
+    const response = await staleAware(() => categoryService.saveCategory(slug, data, onUploadProgress))
+    const serviceStore = useServiceStore()
+    if (slug && response.data.slug !== slug) serviceStore.renameCategory(slug, response.data.slug)
+    serviceStore.invalidatePublic()
+    void reloadLists()
     return response
   }
 
-  const bySlug = (slug) => publicList.categories.value.find((category) => category.slug === slug)
+  async function saveOrder(slugs) {
+    try {
+      const response = await categoryService.saveCategoryOrder(slugs)
+      adminList.invalidate()
+      adminList.data.value = toCategories(response.data)
+      publicList.invalidate({ clear: true, refreshPending: true })
+      return response
+    } catch (cause) {
+      // Someone created or deleted a category meanwhile: show the current list.
+      if (cause.status === 409) await reloadLists()
+      throw cause
+    }
+  }
 
-  async function remove(id) {
-    const response = await categoryService.deleteCategory(id)
-    await Promise.all([adminList.load(true), publicList.load(true)])
+  const bySlug = (slug) => publicList.data.value.find((category) => category.slug === slug)
+
+  async function remove(slug) {
+    const response = await staleAware(() => categoryService.deleteCategory(slug))
+    const serviceStore = useServiceStore()
+    serviceStore.invalidatePublic()
+    await Promise.all([serviceStore.unassignCategory(slug), reloadLists()])
     return response
   }
 
   return {
-    categories: publicList.categories,
+    categories: publicList.data,
     loading: publicList.loading,
+    loaded: publicList.loaded,
     error: publicList.error,
-    load: publicList.load,
+    load: () => publicList.load(),
     bySlug,
-    adminCategories: adminList.categories,
+    adminCategories: adminList.data,
     adminLoading: adminList.loading,
+    adminLoaded: adminList.loaded,
     adminError: adminList.error,
-    loadAdmin: adminList.load,
+    loadAdmin: () => adminList.load(),
     save,
+    saveOrder,
     remove,
   }
 })

@@ -2,16 +2,18 @@
 // "Explora por categoría": category cards in a draggable carousel with parallax.
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { onMounted, watch } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import CategoryCard from '@/components/public/categories/CategoryCard.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AppCarousel from '@/components/ui/navigation/AppCarousel.vue'
 import { useToast } from '@/composables/useToast'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
 
 const store = useCategoryStore()
-const { categories, loading, error } = storeToRefs(store)
+const { categories, loaded, loading: requesting, error } = storeToRefs(store)
+const loading = computed(() => requesting.value && !loaded.value)
 const toast = useToast()
 
 watch(error, (message) => {
@@ -19,6 +21,7 @@ watch(error, (message) => {
 })
 
 onMounted(() => void store.load())
+useFocusRevalidation(() => store.load())
 </script>
 
 <template>
@@ -47,9 +50,9 @@ onMounted(() => void store.load())
         <div class="h-2 w-24 rounded-pill bg-primary-soft" />
       </div>
     </div>
-    <AppButton v-else-if="error" variant="secondary" @click="store.load()">Reintentar</AppButton>
+    <AppButton v-if="error" variant="secondary" @click="store.load()">Reintentar</AppButton>
     <AppCarousel
-      v-else
+      v-if="!loading && categories.length"
       :items="categories"
       labelledby="categories-title"
       slide-class="basis-[78%] sm:basis-1/2 lg:basis-1/4"

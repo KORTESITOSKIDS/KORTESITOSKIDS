@@ -13,11 +13,24 @@ class StoreWebpImage
 {
     public function handle(UploadedFile $file, string $directory, int $maxSide): string
     {
+        if (! $file->isValid() || $file->getSize() > 10 * 1024 * 1024 ||
+            ! in_array(strtolower($file->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            throw ValidationException::withMessages(['image' => 'Sube una imagen JPG, PNG o WebP de hasta 10 MB.']);
+        }
+
         $contents = $file->get();
         $info = $contents === false || $contents === '' ? false : @getimagesizefromstring($contents);
         $allowedTypes = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
-        $image = $info && in_array($info[2], $allowedTypes, true) ? @imagecreatefromstring($contents) : false;
+        if (! $info || ! in_array($info[2], $allowedTypes, true)) {
+            throw ValidationException::withMessages(['image' => 'Sube una imagen JPG, PNG o WebP válida.']);
+        }
 
+        [$width, $height] = $info;
+        if ($width < 1 || $height < 1 || $width * $height > 16_000_000) {
+            throw ValidationException::withMessages(['image' => 'La imagen debe tener como máximo 16 megapíxeles.']);
+        }
+
+        $image = @imagecreatefromstring($contents);
         if ($image === false) {
             throw ValidationException::withMessages(['image' => 'Sube una imagen JPG, PNG o WebP válida.']);
         }
@@ -26,7 +39,6 @@ class StoreWebpImage
             throw new RuntimeException('Could not convert the image to true color.');
         }
 
-        [$width, $height] = $info;
         $scale = $maxSide / max($width, $height);
 
         if ($scale < 1) {

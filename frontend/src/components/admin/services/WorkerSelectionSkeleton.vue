@@ -1,5 +1,5 @@
 <template>
-  <div role="status" class="grid gap-2 sm:grid-cols-2">
+  <div role="status" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
     <span class="sr-only">Cargando trabajadores…</span>
     <div
       v-for="row in 2"

@@ -16,12 +16,12 @@ class CategoryController extends Controller
 {
     public function index(): JsonResponse
     {
-        return ApiResponse::success(CategoryCatalogResource::collection(Category::query()->publiclyVisible()->alphabetical()->get()));
+        return ApiResponse::success(CategoryCatalogResource::collection(Category::query()->publiclyVisible()->ordered()->get()));
     }
 
     public function manage(): JsonResponse
     {
-        return ApiResponse::success(CategoryResource::collection(Category::query()->with('editor:id,name,email')->alphabetical()->get()));
+        return ApiResponse::success(CategoryResource::collection(Category::query()->with('editor:id,name,email')->ordered()->get()));
     }
 
     public function store(CategoryRequest $request, SaveCategory $save): JsonResponse

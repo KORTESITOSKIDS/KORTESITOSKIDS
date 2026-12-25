@@ -60,7 +60,7 @@ async function submit() {
   if (fields.image instanceof File) uploadStage.value = 'uploading'
 
   try {
-    const { message } = await store.save(props.category?.id, {
+    const { message } = await store.save(props.category?.slug, {
       ...fields,
       name,
       removeImage: Boolean(props.category?.image) && fields.image === null,

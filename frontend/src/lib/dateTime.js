@@ -21,6 +21,7 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 const longDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
+const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' })
 
 function calendarDate(iso) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -67,6 +68,15 @@ export function formatTime(hhmm) {
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
 
 export const formatDateTime = (timestamp) => dateTime.format(toMs(timestamp))
+
+// "2026-12-22T01:49:00Z" -> "21 dic 2026"
+export function formatShortDate(timestamp) {
+  const parts = Object.fromEntries(shortDate.formatToParts(toMs(timestamp)).map(({ type, value }) => [type, value]))
+  return `${parts.day} ${parts.month.replace('.', '')} ${parts.year}`
+}
+
+// "2026-12-22T01:49:00Z" -> "8:49 pm"
+export const formatClockTime = (timestamp) => formatTime(clock.format(toMs(timestamp)))
 
 // "2026-12-14" -> "lun"
 export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')
