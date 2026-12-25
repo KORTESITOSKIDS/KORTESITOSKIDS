@@ -29,11 +29,16 @@ export const adminNav = [
   { to: '/admin', label: 'Resumen', icon: PhChartBar, exact: true },
   { to: '/admin/floor', label: 'Mapa', icon: PhMapTrifold },
   { to: '/admin/services', label: 'Servicios', icon: PhScissors },
-  { to: '/admin/categories', label: 'Categorías', icon: PhTag, desktopOnly: true },
   { to: '/admin/workers', label: 'Equipo', icon: PhUsersThree },
   { to: '/admin/clients', label: 'Clientes', icon: PhAddressBook },
   { to: '/admin/inventory', label: 'Inventario', icon: PhPackage, desktopOnly: true },
   { to: '/admin/business', label: 'Negocio', icon: PhStorefront, desktopOnly: true },
+]
+
+// Tabs inside the admin Servicios section.
+export const adminServiceTabs = [
+  { key: 'services', to: { name: 'admin-services' }, label: 'Servicios', icon: PhScissors },
+  { key: 'categories', to: { name: 'admin-categories' }, label: 'Categorías', icon: PhTag },
 ]
 
 export const isActive = (currentPath, item) =>

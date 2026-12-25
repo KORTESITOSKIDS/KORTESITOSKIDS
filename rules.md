@@ -98,18 +98,19 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - `code` es siempre igual al código HTTP de la respuesta: nunca un `200` con `"success": false`. Sirve para desarrollar y depurar; no se muestra en pantalla.
 - `message` es lo único que ve el usuario.
 - `data` lleva lo que se devuelve. `errors` solo aparece con errores de validación por campo.
-- Lo que tiene slug (categorías y servicios) se identifica ante el cliente solo por su slug, en la web y en el panel: sus respuestas no incluyen `id` ni campos como `category_id`, y sus rutas usan el slug (`/admin/categories/{slug}`). Lo que no tiene slug (trabajadores, clientes, citas, países) se identifica por su `id`.
+- Las categorías se identifican ante el cliente solo por su slug, en la web y en el panel (`/admin/categories/{slug}`). Los servicios usan su slug en la web (`/services/{slug}`) y su referencia en el panel (`/admin/services/{reference}`), porque la referencia nunca cambia. Sus respuestas no incluyen `id` ni campos como `category_id`: un servicio indica su categoría con `category_slug`. El slug cambia cuando cambia el nombre y no se guardan los anteriores. Lo que no tiene slug ni referencia (trabajadores, clientes, citas, países) se identifica por su `id`, que es un UUID.
 - Las listas con páginas llevan los elementos en `data` y la paginación en `meta`: `{ "page": 1, "per_page": 20, "total": 57 }`.
-- Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()` y `error()`). Nadie arma el JSON a mano.
+- Los controladores responden solo con `App\Http\Responses\ApiResponse` (`success()`, `conditionalSuccess()` y `error()`). Nadie arma el JSON a mano.
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
 - Para responder un error con un mensaje propio, el código lanza `App\Exceptions\ApiException(<código>, '<mensaje>')` y `bootstrap/app.php` lo convierte a esta forma.
 - Un error 500 nunca muestra el detalle técnico; el detalle queda en el registro del servidor.
-- No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up` y `/sanctum/csrf-cookie`.
+- No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up`, `/sanctum/csrf-cookie` y las respuestas 304 de GET condicionales, que llevan ETag y ningún cuerpo. `conditionalSuccess()` calcula el ETag de la representación vigente y permite reutilizar los datos conservados por el cliente cuando coincide con `If-None-Match`.
 
 | Código | Cuándo | Mensaje por defecto |
 |---|---|---|
 | 200 | Todo bien | Operación exitosa. |
 | 201 | Se creó algo (registro, cita) | Creado con éxito. |
+| 304 | La representación solicitada mediante ETag sigue vigente | — |
 | 401 | No ha iniciado sesión | Inicia sesión para continuar. |
 | 403 | No tiene permiso | No tienes permiso para esto. |
 | 403 | La cuenta está desactivada | Tu cuenta está desactivada. |
@@ -271,7 +272,7 @@ Carpetas de `components/` por zona y sección:
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `RouteTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Una vista arma su pantalla con componentes. Si sus partes no dependen entre sí, como el inicio (categorías, servicios destacados, sobre nosotros, testimonios), la vista solo las ordena: cada parte es una sección en la carpeta de su ticket, que pide sus datos a su store al montarse, muestra sus propios estados y reserva su espacio mientras carga. Si la pantalla trata de una sola cosa, como la página de una categoría, la vista pide esos datos y se los pasa a sus componentes.
@@ -280,7 +281,7 @@ Carpetas de `components/` por zona y sección:
 - Dentro de `auth/`, los componentes mantienen sus subcarpetas por funcionalidad y su propia carpeta `shared/`.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
-- Lo que casi no cambia (negocio, categorías, servicios) se pide una vez y se reutiliza. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
+- Los datos que cambian poco se conservan en Pinia. Los módulos que usan revalidación (servicios y categorías) vuelven a consultar al abrir su pantalla y al recuperar el foco de una pantalla de consulta activa mediante `useFocusRevalidation`. Los datos disponibles se conservan durante la actualización. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Una consulta anterior a un cambio local no puede sobrescribir ese cambio. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
 - Al cerrar sesión se vacían todos los stores.
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.
@@ -358,10 +359,13 @@ app/Mail/
 | Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
 | Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
 
-### 4.5 Imágenes
+### 4.5 Imágenes y videos
 
-- En R2 solo se guardan imágenes WebP.
+- En R2 las imágenes de la app se guardan en WebP y los videos se guardan en MP4.
 - El administrador puede subir JPG, PNG o WebP: el servidor reduce la imagen al tamaño máximo de su tipo y la convierte a WebP con calidad 80 % antes de guardarla.
+- La subida de imágenes verifica el tipo real, la extensión permitida y el peso máximo de 10 MB. Antes de decodificar, se rechazan las dimensiones que superan 16 megapíxeles.
+- La subida de videos acepta únicamente archivos MP4 de hasta 10 MB y 10 segundos. Laravel valida el tipo y la extensión, FFprobe comprueba el contenido y FFmpeg genera un MP4 H.264 nuevo, con resolución máxima de 720p, 30 FPS, reducción de peso objetivo del 80 % y tamaño final máximo de 3 MB. Se descartan los metadatos y pistas adicionales. El archivo original se mantiene temporal y solo se guarda en R2 el resultado procesado.
+- Los archivos se nombran con UUID generados por el servidor. Los controles del navegador complementan las validaciones obligatorias del backend.
 - Las imágenes de los correos van en PNG o JPG, porque algunos programas de correo no muestran WebP.
 
 ---
