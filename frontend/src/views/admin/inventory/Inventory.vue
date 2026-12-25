@@ -1,27 +1,24 @@
 <script setup>
-import { PhArrowsDownUp, PhPlus } from '@phosphor-icons/vue'
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { PhArrowsDownUp, PhChartBar, PhPackage, PhPlus, PhTag } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed, onMounted, ref } from 'vue'
 import MovementSheet from '@/components/admin/inventory/MovementSheet.vue'
 import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
-import AppTabs from '@/components/ui/navigation/AppTabs.vue'
+import RouteTabs from '@/components/ui/navigation/RouteTabs.vue'
+import { useInventoryStore } from '@/stores/inventory'
 
-const TABS = [
-  { key: 'admin-inventory', label: 'Productos' },
-  { key: 'admin-inventory-movements', label: 'Movimientos' },
-  { key: 'admin-inventory-categories', label: 'Categorías' },
-  { key: 'admin-inventory-stats', label: 'Estadísticas' },
-]
+const store = useInventoryStore()
+const { products, productsReady, categories, categoriesReady } = storeToRefs(store)
 
-const route = useRoute()
-const router = useRouter()
 // Each tab has its own address, so links and the back button keep working.
-const tab = computed({
-  get: () => route.name,
-  set: (name) => router.push({ name }),
-})
+const tabs = computed(() => [
+  { label: 'Productos', to: { name: 'admin-inventory' }, icon: PhPackage, count: productsReady.value ? products.value.length : null },
+  { label: 'Movimientos', to: { name: 'admin-inventory-movements' }, icon: PhArrowsDownUp },
+  { label: 'Categorías', to: { name: 'admin-inventory-categories' }, icon: PhTag, count: categoriesReady.value ? categories.value.length : null },
+  { label: 'Estadísticas', to: { name: 'admin-inventory-stats' }, icon: PhChartBar },
+])
 const creating = ref(false)
 const moving = ref(false)
 const movement = ref({ kind: 'out', sku: '' })
@@ -30,6 +27,8 @@ function openMovement(kind, sku = '') {
   movement.value = { kind, sku }
   moving.value = true
 }
+
+onMounted(() => Promise.all([store.loadProducts(), store.loadCategories()]))
 </script>
 
 <template>
@@ -41,8 +40,8 @@ function openMovement(kind, sku = '') {
       </div>
     </PageTitle>
 
-    <AppTabs v-model="tab" :tabs="TABS" id-prefix="inventory" label="Secciones del inventario" />
-    <div :id="`inventory-panel-${tab}`" role="tabpanel" :aria-labelledby="`inventory-tab-${tab}`" class="space-y-5">
+    <RouteTabs :tabs="tabs" label="Secciones del inventario" />
+    <div class="space-y-5">
       <RouterView v-slot="{ Component }">
         <component :is="Component" @purchase="openMovement('entry', $event)" />
       </RouterView>
