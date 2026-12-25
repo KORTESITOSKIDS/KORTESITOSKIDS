@@ -3,9 +3,9 @@
 import { PhArrowCounterClockwise } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import MovementIdentifier from '@/components/admin/inventory/MovementIdentifier.vue'
 import MovementTypeTag from '@/components/admin/inventory/MovementTypeTag.vue'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
+import CopyValue from '@/components/ui/display/CopyValue.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { formatDateShort, formatDateTime, formatDayMonth } from '@/lib/dateTime'
@@ -46,8 +46,8 @@ const undone = ({ type, quantity, moved_on: day }) => `${movementType(type).labe
           </dd>
         </div>
         <div class="sm:col-span-2">
-          <dt class="text-sm text-ink-soft">UUID</dt>
-          <dd><MovementIdentifier :id="movement.id" full /></dd>
+          <dt class="text-sm text-ink-soft">Serial del movimiento</dt>
+          <dd class="mt-1"><CopyValue label="Serial" :value="movement.id" /></dd>
         </div>
         <div>
           <dt class="text-sm text-ink-soft">Responsable</dt>

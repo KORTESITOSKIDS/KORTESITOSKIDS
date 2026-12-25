@@ -61,7 +61,7 @@ async function fail(field, message) {
 
 function submitSearch() {
   const value = search.value.trim().toLowerCase()
-  if (value && !isUuid(value)) return fail('movement_id', 'Escribe un UUID completo y válido.')
+  if (value && !isUuid(value)) return fail('movement_id', 'Escribe un serial completo y válido.')
   errors.value = {}
   if (value !== (props.filters.movement_id ?? '')) apply({ movement_id: value }, 'push')
 }
@@ -87,9 +87,9 @@ onMounted(() => Promise.all([store.loadAuthors(), props.withProduct && store.loa
         <TextField
           :id="fieldId('movement_id')"
           v-model="search"
-          label="Buscar por UUID"
+          label="Buscar por serial de movimiento"
           :icon="PhMagnifyingGlass"
-          placeholder="UUID del movimiento"
+          placeholder="Ej.: 01a2a5a4-49d7-760c-9338-16ab22639cf3"
           type="search"
           :error="errors.movement_id"
           autocomplete="off"
@@ -97,7 +97,7 @@ onMounted(() => Promise.all([store.loadAuthors(), props.withProduct && store.loa
           @update:model-value="errors = {}"
         />
       </div>
-      <AppButton type="submit">Buscar</AppButton>
+      <AppButton type="submit" variant="secondary">Buscar</AppButton>
     </form>
 
     <div class="grid gap-3 sm:grid-cols-2" :class="withProduct ? 'lg:grid-cols-5' : 'lg:grid-cols-4'">

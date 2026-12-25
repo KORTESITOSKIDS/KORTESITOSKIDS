@@ -35,7 +35,7 @@ const total = computed(() => current.value?.meta.total ?? 0)
 const page = computed(() => current.value?.meta.page ?? 1)
 const totalPages = computed(() => (current.value ? Math.max(1, Math.ceil(current.value.meta.total / current.value.meta.per_page)) : 1))
 const empty = computed(() => {
-  if (filters.value.movement_id && Object.keys(filters.value).length === 1) return 'No encontramos un movimiento con ese UUID.'
+  if (filters.value.movement_id && Object.keys(filters.value).length === 1) return 'No encontramos un movimiento con ese serial.'
   return filtered.value ? 'Ningún movimiento coincide con los filtros.' : 'Aún no hay movimientos.'
 })
 const sheet = (target) => computed({

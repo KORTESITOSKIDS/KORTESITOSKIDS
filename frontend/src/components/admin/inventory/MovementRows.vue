@@ -2,6 +2,7 @@
 // Compact list: one line per movement; the whole row opens its detail.
 import { PhCaretRight } from '@phosphor-icons/vue'
 import MovementTypeTag from '@/components/admin/inventory/MovementTypeTag.vue'
+import CopyValue from '@/components/ui/display/CopyValue.vue'
 import { formatDayMonth } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
 import { movementType, signedUnits } from '@/lib/inventory'
@@ -41,6 +42,7 @@ function price(movement) {
           <span v-if="movement.is_reversal" class="shrink-0 rounded-pill bg-yellow px-2 text-sm font-medium text-ink">Anulación</span>
         </p>
         <p class="truncate text-sm text-ink-soft">{{ showProduct ? movement.reason : `Stock ${movement.stock_before} → ${movement.stock_after}` }}</p>
+        <CopyValue class="mt-0.5" label="Serial" :value="movement.id" short />
       </div>
       <p class="text-right font-bold tabular-nums max-lg:order-4" :class="{ 'line-through': movement.reversed }">{{ signedUnits(movement.quantity) }}</p>
       <p class="text-sm text-ink-soft max-lg:order-5 lg:text-right">{{ price(movement) }}</p>
