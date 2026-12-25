@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import SlideCommit from '@/components/ui/controls/SlideCommit.vue'
 import { formatCOP } from '@/lib/format'
 
-defineProps({
+const props = defineProps({
   service: { type: Object, required: true },
   summary: { type: Boolean, default: false },
 })
@@ -17,7 +17,7 @@ let timer
 
 // Leaves «¡Listo!» on screen for a moment before opening the booking.
 function openBooking() {
-  timer = setTimeout(() => router.push({ name: 'book' }), 600)
+  timer = setTimeout(() => router.push({ name: 'book', query: { service: props.service.slug } }), 600)
 }
 
 onBeforeUnmount(() => clearTimeout(timer))

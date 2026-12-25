@@ -6,6 +6,7 @@ use App\Actions\Images\DeleteStoredImage;
 use App\Actions\Images\StoreWebpImage;
 use App\Models\Category;
 use App\Models\User;
+use App\Support\Cache\QueryCache;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Throwable;
 
 class SaveCategory
 {
-    public function __construct(private StoreWebpImage $storeImage, private DeleteStoredImage $deleteImage) {}
+    public function __construct(private StoreWebpImage $storeImage, private DeleteStoredImage $deleteImage, private QueryCache $cache) {}
 
     public function handle(User $editor, array $data, ?Category $category, ?UploadedFile $image, bool $removeImage): Category
     {
@@ -38,6 +39,7 @@ class SaveCategory
                 }
 
                 $saved->save();
+                $this->cache->invalidate(QueryCache::SERVICES);
 
                 return [$saved, $oldPath];
             }), when: fn (Throwable $error) => $error instanceof UniqueConstraintViolationException);

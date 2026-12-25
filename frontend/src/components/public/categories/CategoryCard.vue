@@ -3,7 +3,8 @@
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { categoryImage } from '@/lib/images'
+import FallbackImage from '@/components/ui/display/FallbackImage.vue'
+import { withDefault } from '@/lib/images'
 
 const props = defineProps({
   category: { type: Object, required: true },
@@ -23,9 +24,8 @@ const services = computed(() => {
     :to="to"
     class="group relative block aspect-[4/3] overflow-hidden rounded-md bg-primary-soft shadow-[0_2px_8px_color-mix(in_srgb,var(--color-ink)_8%,transparent)] outline-none transition duration-300 after:pointer-events-none after:absolute after:inset-0 after:rounded-md after:opacity-0 after:ring-4 after:ring-primary after:ring-inset focus-visible:after:opacity-100 hover:shadow-[0_8px_8px_color-mix(in_srgb,var(--color-ink)_14%,transparent)] motion-safe:hover:-translate-y-1"
   >
-    <img
-      :src="categoryImage(category)"
-      alt=""
+    <FallbackImage
+      :sources="withDefault(category.image)"
       draggable="false"
       data-carousel-parallax
       class="absolute inset-y-0 h-full max-w-none object-cover transition-[scale] duration-300 motion-safe:group-hover:scale-105"

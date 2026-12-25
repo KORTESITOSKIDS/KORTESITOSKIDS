@@ -8,7 +8,7 @@ import AppButton from '@/components/ui/controls/AppButton.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { useCategoryStore } from '@/stores/category'
 
-const props = defineProps({ id: { type: String, default: null } })
+const props = defineProps({ slug: { type: String, default: null } })
 const router = useRouter()
 const store = useCategoryStore()
 const { adminCategories, adminError, adminLoading } = storeToRefs(store)
@@ -17,16 +17,16 @@ const busy = ref(false)
 const dirty = ref(false)
 const discardDestination = ref(null)
 const discardPrompt = ref(null)
-const category = computed(() => adminCategories.value.find((entry) => entry.id === props.id))
-const formReady = computed(() => !props.id || Boolean(category.value))
+const category = computed(() => adminCategories.value.find((entry) => entry.slug === props.slug))
+const formReady = computed(() => !props.slug || Boolean(category.value))
 const categoryList = { name: 'admin-categories' }
 let focusBeforeDiscard = null
 
 function loadCategory() {
-  return store.loadAdmin(true)
+  return store.loadAdmin()
 }
 
-if (props.id && !category.value) void loadCategory()
+if (props.slug && !category.value) void loadCategory()
 
 function returnToList() {
   const previous = router.options.history.state.back
@@ -85,16 +85,16 @@ onBeforeRouteUpdate(guardChanges)
 <template>
   <BottomSheet
     :open="true"
-    :title="id ? 'Editar categoría' : 'Nueva categoría'"
+    :title="slug ? 'Editar categoría' : 'Nueva categoría'"
     :dismissible="!busy"
     :can-close="!dirty"
     tall
     @blocked="close"
     @update:open="close"
   >
-    <CategoryEditorSkeleton v-if="id && !category && adminLoading" />
-    <AppButton v-else-if="id && !category && adminError" variant="secondary" @click="loadCategory">Reintentar</AppButton>
-    <p v-else-if="id && !category" class="text-ink-soft">No encontramos esa categoría.</p>
+    <CategoryEditorSkeleton v-if="slug && !category && adminLoading" />
+    <AppButton v-else-if="slug && !category && adminError" variant="secondary" @click="loadCategory">Reintentar</AppButton>
+    <p v-else-if="slug && !category" class="text-ink-soft">No encontramos esa categoría.</p>
     <CategoryForm v-else :form-id="formId" :category="category" v-model:busy="busy" v-model:dirty="dirty" @saved="saved" />
 
     <template #footer>
@@ -108,7 +108,7 @@ onBeforeRouteUpdate(guardChanges)
       <div v-else class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <AppButton variant="secondary" :disabled="busy" class="disabled:opacity-60" @click="close">{{ formReady ? 'Cancelar' : 'Cerrar' }}</AppButton>
         <AppButton v-if="formReady" type="submit" :form="formId" :disabled="busy" class="disabled:opacity-60">
-          {{ busy ? 'Guardando…' : id ? 'Guardar cambios' : 'Crear categoría' }}
+          {{ busy ? 'Guardando…' : slug ? 'Guardar cambios' : 'Crear categoría' }}
         </AppButton>
       </div>
     </template>
