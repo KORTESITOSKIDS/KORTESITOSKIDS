@@ -41,6 +41,9 @@ export const API_ENDPOINTS = {
   business: {
     show: '/business',
     manage: '/admin/business',
+    hours: '/admin/business/hours',
+    specialDates: '/admin/business/special-dates',
+    specialDate: (id) => `/admin/business/special-dates/${encodeURIComponent(id)}`,
   },
   categories: {
     publicList: '/categories',

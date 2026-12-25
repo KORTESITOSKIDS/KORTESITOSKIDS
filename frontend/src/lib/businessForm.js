@@ -11,6 +11,8 @@ export const BUSINESS_TABS = [
       { key: 'longitude', label: 'Longitud', name: 'la longitud', type: 'number', step: 'any' },
     ],
   },
+  // RQ-05: the week and the special dates, saved apart from the other tabs.
+  { key: 'hours', label: 'Horario', fields: [] },
   {
     key: 'contact',
     label: 'Contacto y redes',
@@ -36,6 +38,8 @@ export const BUSINESS_TABS = [
 ]
 
 export const VISIBILITY_FIELD = 'is_visible'
+
+export const SCHEDULE_TAB = 'hours'
 
 const FIELDS = BUSINESS_TABS.flatMap((tab) => tab.fields.map((field) => ({ ...field, tab })))
 const ownsKey = (field, key) => key === field.key || key === field.countryKey

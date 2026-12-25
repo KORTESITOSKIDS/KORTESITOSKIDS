@@ -20,6 +20,8 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 // A calendar day is read and shown in UTC, so no time zone can move it to another day.
 const longDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
+const longWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long' })
+const longMonth = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
 const fullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -40,6 +42,12 @@ export const minutesSince = (timestamp, now = Date.now()) => Math.max(0, Math.ro
 export function todayISO(offset = 0) {
   const [y, m, d] = calendarDay.format(new Date()).split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d + offset)).toISOString().slice(0, 10)
+}
+
+// The same day next year, like the backend: "2026-12-24" -> "2027-12-24".
+export function yearFromTodayISO() {
+  const [y, m, d] = todayISO().split('-').map(Number)
+  return new Date(Date.UTC(y + 1, m - 1, d)).toISOString().slice(0, 10)
 }
 
 export const currentYear = () => Number(calendarDay.format(new Date()).slice(0, 4))
@@ -67,10 +75,26 @@ export function formatTime(hhmm) {
 // "09:00", "19:00" -> "9:00 am a 7:00 pm"
 export const formatTimeRange = (from, to) => `${formatTime(from)} a ${formatTime(to)}`
 
+// "18:00" -> "6 pm", for hour marks; other minutes keep the full time.
+export function formatHourShort(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number)
+  return m ? formatTime(hhmm) : `${h % 12 || 12} ${h >= 12 ? 'pm' : 'am'}`
+}
+
+// "06:00" to "07:00" -> ["06:00", "06:30", "07:00"]
+export function timeSlots(from, to, step = 30) {
+  const slots = []
+  for (let min = timeToMin(from); min <= timeToMin(to); min += step) slots.push(minToTime(min))
+  return slots
+}
+
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
 
 // 1 -> "lunes", 7 -> "domingo", the same numbers the backend uses.
 export const weekdayName = (weekday) => WEEKDAYS[weekday - 1]
+
+// 3 -> "X": the initials used in Colombia, miércoles is X.
+export const weekdayLetter = (weekday) => 'LMXJVSD'[weekday - 1]
 
 // "2026-12-10" -> "jueves, 10 de diciembre"
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
@@ -84,6 +108,12 @@ export const formatDate = (timestamp) => fullDate.format(toMs(timestamp))
 export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')
 
 export const dayOfMonth = (iso) => Number(iso.slice(8, 10))
+
+// "2026-12-25" -> "viernes"
+export const formatWeekdayLong = (iso) => longWeekday.format(calendarDate(iso))
+
+// "2026-12-25" -> "diciembre"
+export const formatMonthName = (iso) => longMonth.format(calendarDate(iso))
 
 export function dayLabel(iso) {
   if (iso === todayISO()) return 'Hoy'
