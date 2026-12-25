@@ -38,6 +38,7 @@ class InventoryMovementResource extends JsonResource
                 'moved_on' => $original->moved_on->toDateString(),
             ] : null),
             'created_by' => $this->whenLoaded('author', fn ($author) => $author?->name),
+            'author' => $this->whenLoaded('author', fn ($author) => $author ? ['id' => $author->id, 'name' => $author->name, 'avatar' => $author->avatar] : null),
             'created_at' => $this->created_at?->toJSON(),
         ];
     }
