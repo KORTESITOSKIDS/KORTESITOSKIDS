@@ -17,6 +17,7 @@ Route::prefix('admin/inventory')->middleware(['auth:sanctum', 'role:admin'])->gr
     Route::post('/products', [ProductController::class, 'store']);
     Route::get('/products/{product}', [ProductController::class, 'show'])->where('product', 'PRD-[0-9]{8}');
     Route::put('/products/{product}', [ProductController::class, 'update'])->where('product', 'PRD-[0-9]{8}');
+    Route::patch('/products/{product}/category', [ProductController::class, 'move'])->where('product', 'PRD-[0-9]{8}');
 
     Route::get('/products/{product}/movements', [MovementController::class, 'product'])->where('product', 'PRD-[0-9]{8}');
     Route::post('/products/{product}/movements', [MovementController::class, 'store'])->where('product', 'PRD-[0-9]{8}');

@@ -13,6 +13,7 @@ class ProductCategoryResource extends JsonResource
         return [
             'slug' => $this->slug,
             'name' => $this->name,
+            'active' => (bool) $this->active,
             'products_count' => $this->whenCounted('products'),
             'updated_by' => $this->whenLoaded('editor', fn ($editor) => $editor?->name),
             'updated_at' => $this->updated_at?->toJSON(),

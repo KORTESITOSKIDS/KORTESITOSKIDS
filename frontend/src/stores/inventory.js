@@ -27,6 +27,8 @@ export const useInventoryStore = defineStore('inventory', () => {
   const productsLoading = ref(false)
   const productsError = ref('')
   const productsReady = ref(false)
+  // Products whose category change is still on its way.
+  const moving = ref(new Set())
 
   // Pages already asked, by `movementsKey`. The version grows with every new movement.
   const movements = ref({})
@@ -123,8 +125,8 @@ export const useInventoryStore = defineStore('inventory', () => {
     products.value = products.value.map((product) => (product.category?.slug === slug ? { ...product, category: { slug: newSlug, name } } : product))
   }
 
-  async function saveCategory(slug, name) {
-    const { data, message } = await inventoryService.saveCategory(slug, name)
+  async function saveCategory(slug, name, active) {
+    const { data, message } = await inventoryService.saveCategory(slug, name, active)
     keepCategory(data)
     if (slug) relabelProducts(slug, data)
     return { category: data, message }
@@ -140,6 +142,42 @@ export const useInventoryStore = defineStore('inventory', () => {
     }
     categories.value = categories.value.filter((item) => item.slug !== slug)
     return message
+  }
+
+  const setMoving = (sku, on) => {
+    const next = new Set(moving.value)
+    if (on) next.add(sku)
+    else next.delete(sku)
+    moving.value = next
+  }
+
+  // The card changes column at once; if the server says no, it goes back.
+  async function moveProduct(sku, target) {
+    const before = products.value.find((item) => item.sku === sku)
+    if (!before || before.category.slug === target.slug) return null
+
+    setMoving(sku, true)
+    keepProduct({ ...before, category: { slug: target.slug, name: target.name } })
+    countProducts(before.category.slug, -1)
+    countProducts(target.slug, 1)
+    try {
+      const { data, message } = await inventoryService.moveProduct(sku, {
+        category: target.slug,
+        expected_category: before.category.slug,
+        expected_updated_at: before.updated_at,
+      })
+      keepProduct(data)
+      return { product: data, from: before.category, message }
+    } catch (cause) {
+      keepProduct(before)
+      countProducts(before.category.slug, 1)
+      countProducts(target.slug, -1)
+      // Someone changed it meanwhile, or the category is gone: show what the server has.
+      if (cause.status === 409 || cause.fields) await Promise.all([loadProducts(true), loadCategories(true)])
+      throw cause
+    } finally {
+      setMoving(sku, false)
+    }
   }
 
   async function saveProduct(sku, payload) {
@@ -234,12 +272,12 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   return {
     categories, categoriesLoading, categoriesError,
-    products, productsReady, productsLoading, productsError,
+    products, productsReady, productsLoading, productsError, moving,
     movements, movementsVersion, movementsRequests,
     authors, authorsLoading, authorsError,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
-    loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct,
+    loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct, moveProduct,
     movementsKey, loadMovements, loadAuthors, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

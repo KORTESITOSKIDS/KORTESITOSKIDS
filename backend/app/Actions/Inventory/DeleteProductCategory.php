@@ -24,6 +24,9 @@ class DeleteProductCategory
                 if (! $target) {
                     throw ValidationException::withMessages(['move_to' => 'Elige a qué categoría pasar sus productos.']);
                 }
+                if (! $target->active) {
+                    throw ValidationException::withMessages(['move_to' => 'Esa categoría está oculta. Muéstrala para usarla.']);
+                }
 
                 Product::query()->whereBelongsTo($current, 'category')
                     ->update(['product_category_id' => $target->id, 'updated_by' => $editor->id]);

@@ -24,14 +24,14 @@ class ProductCategoryController extends Controller
 
     public function store(ProductCategoryRequest $request, SaveProductCategory $save): JsonResponse
     {
-        $category = $save->handle($request->user(), $request->validated('name'));
+        $category = $save->handle($request->user(), $request->validated('name'), null, $request->validated('active'));
 
         return ApiResponse::success($this->resource($category), 'Categoría creada.', 201);
     }
 
     public function update(ProductCategoryRequest $request, ProductCategory $productCategory, SaveProductCategory $save): JsonResponse
     {
-        $category = $save->handle($request->user(), $request->validated('name'), $productCategory);
+        $category = $save->handle($request->user(), $request->validated('name'), $productCategory, $request->validated('active'));
 
         return ApiResponse::success($this->resource($category), 'Categoría actualizada.');
     }

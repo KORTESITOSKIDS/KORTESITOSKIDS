@@ -12,6 +12,7 @@ class ProductCategoryRequest extends FormRequest
     {
         return [
             'name' => ['bail', 'required', 'string', 'max:50', $this->uniqueName(...)],
+            'active' => ['sometimes', 'boolean'],
         ];
     }
 

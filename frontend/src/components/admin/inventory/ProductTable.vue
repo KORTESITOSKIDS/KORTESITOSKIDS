@@ -37,7 +37,7 @@ const visible = computed(() => {
   const term = normalize(search.value.trim())
   return products.value
     .filter(FILTERS.find(({ value }) => value === filter.value).matches)
-    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.category?.name ?? ''}`).includes(term))
+    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.serial ?? ''} ${product.category?.name ?? ''}`).includes(term))
     .sort((a, b) => Number(b.low) - Number(a.low))
 })
 
@@ -78,7 +78,7 @@ onMounted(() => store.loadProducts())
       </div>
       <div class="relative lg:w-112 lg:shrink-0">
         <PhMagnifyingGlass :size="20" aria-hidden="true" class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-soft" />
-        <input v-model="search" type="search" aria-label="Buscar por nombre, SKU o categoría" :placeholder="isDesktop ? 'Buscar por nombre o SKU (ej.: PRD-12345678)' : 'Nombre o SKU (PRD-12345678)'" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
+        <input v-model="search" type="search" aria-label="Buscar por nombre, SKU, serial o categoría" :placeholder="isDesktop ? 'Nombre, SKU o serial (ej.: PRD-12345678)' : 'Nombre, SKU o serial'" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
       </div>
     </div>
 

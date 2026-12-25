@@ -9,6 +9,7 @@ import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import StatTile from '@/components/admin/inventory/StatTile.vue'
 import StockTag from '@/components/admin/inventory/StockTag.vue'
 import TypeTag from '@/components/admin/inventory/TypeTag.vue'
+import CopyValue from '@/components/ui/display/CopyValue.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 import { useToast } from '@/composables/useToast'
@@ -52,7 +53,7 @@ watch(error, (message) => {
         </div>
       </PageTitle>
       <p v-if="!product.active" class="text-ink-soft">Este producto está retirado. Actívalo desde «Editar» para registrar movimientos.</p>
-      <div class="flex flex-wrap gap-2"><TypeTag :type="product.type" /><StockTag :product="product" /></div>
+      <div class="flex flex-wrap items-center gap-2"><TypeTag :type="product.type" /><StockTag :product="product" /><CopyValue label="Serial" :value="product.serial" /></div>
       <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile :tone="product.low ? 'error' : 'soft'" label="Disponible" :value="product.stock" :note="product.low ? 'Toca comprar más' : 'Unidades en el local'" />
         <StatTile label="Cantidad mínima" :value="product.min_stock" note="Por debajo sale el aviso" />

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Api\Inventory;
 
+use App\Actions\Inventory\MoveProduct;
 use App\Actions\Inventory\SaveProduct;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Inventory\MoveProductRequest;
 use App\Http\Requests\Inventory\ProductRequest;
 use App\Http\Resources\ProductResource;
 use App\Http\Responses\ApiResponse;
@@ -36,6 +38,13 @@ class ProductController extends Controller
         $product = $save->handle($request->user(), $request->validated());
 
         return ApiResponse::success(new ProductResource($product), 'Producto creado.', 201);
+    }
+
+    public function move(MoveProductRequest $request, Product $product, MoveProduct $move): JsonResponse
+    {
+        $product = $move->handle($request->user(), $product, $request->validated());
+
+        return ApiResponse::success(new ProductResource($product), "Producto movido a {$product->category->name}.");
     }
 
     public function update(ProductRequest $request, Product $product, SaveProduct $save): JsonResponse

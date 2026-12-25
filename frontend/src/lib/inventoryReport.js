@@ -12,15 +12,6 @@ export const SALES_COLUMNS = [
 
 export const CATEGORY_SALES_COLUMNS = SALES_COLUMNS.filter(({ key }) => key !== 'price')
 
-export const CATEGORY_COLUMNS = [
-  { key: 'products', label: 'Productos' },
-  { key: 'stock', label: 'Unidades disponibles' },
-  { key: 'value', label: 'Valor al costo' },
-  { key: 'units', label: 'Unidades vendidas' },
-  { key: 'total', label: 'Vendido' },
-  { key: 'profit', label: 'Ganancia bruta', strong: true, success: true },
-]
-
 export const CONSUMPTION_COLUMNS = [
   { key: 'units', label: 'Unidades usadas' },
   { key: 'unitCost', label: 'Costo por unidad' },
@@ -85,43 +76,3 @@ export const categorySalesRows = (report) => report.categories.map((row) => ({
   cells: { units: { text: row.units }, total: money(row.total), cost: money(row.cost), profit: money(row.profit) },
 }))
 
-// Stock comes from today's products; sales from the month's report.
-export function categoryRows(categories, products, sales) {
-  const soldBy = new Map(sales.map((row) => [row.slug ?? `deleted:${row.name}`, row]))
-  const rows = categories.map(({ slug, name }) => {
-    const items = products.filter((product) => product.category?.slug === slug)
-    const sold = soldBy.get(slug)
-    soldBy.delete(slug)
-    return { slug, name, products: items.length, stock: items.reduce((sum, item) => sum + item.stock, 0), value: items.reduce((sum, item) => sum + item.stock * item.purchase_price, 0), sold }
-  })
-  rows.push(...[...soldBy.values()].map((sold) => ({ slug: null, name: sold.name, products: 0, stock: 0, value: 0, sold })))
-
-  return rows.map((row) => ({
-    sku: row.slug ?? `deleted:${row.name}`,
-    name: row.name,
-    hint: row.slug ? '' : deletedHint,
-    raw: row,
-    cells: {
-      products: { text: row.products },
-      stock: { text: row.stock },
-      value: { text: formatCOP(row.value) },
-      units: { text: row.sold?.units ?? 0 },
-      total: { text: formatCOP(row.sold?.total ?? 0) },
-      profit: money(row.sold?.profit ?? 0),
-    },
-  }))
-}
-
-export function categoryTotals(rows) {
-  const sum = (pick) => rows.reduce((total, { raw }) => total + pick(raw), 0)
-  const profit = sum((row) => row.sold?.profit ?? 0)
-  return {
-    products: sum((row) => row.products),
-    stock: sum((row) => row.stock),
-    value: formatCOP(sum((row) => row.value)),
-    units: sum((row) => row.sold?.units ?? 0),
-    total: formatCOP(sum((row) => row.sold?.total ?? 0)),
-    profit: formatCOP(profit),
-    loss: profit < 0,
-  }
-}

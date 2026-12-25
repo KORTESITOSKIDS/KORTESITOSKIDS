@@ -8,10 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name'])]
+#[Fillable(['name', 'active'])]
 class ProductCategory extends Model
 {
     use HasUuids;
+
+    protected function casts(): array
+    {
+        return ['active' => 'boolean'];
+    }
 
     public function getRouteKeyName(): string
     {

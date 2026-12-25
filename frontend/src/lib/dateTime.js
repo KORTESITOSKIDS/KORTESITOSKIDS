@@ -120,3 +120,11 @@ export const formatMonth = (month) => monthYear.format(calendarDate(`${month}-01
 
 // "2026-12" -> "diciembre"
 export const formatMonthName = (month) => monthName.format(calendarDate(`${month}-01`))
+
+// "2026-12-16T16:31:00Z" -> "16 dic 2026 · 11:31 am", in Bogotá time
+export function formatStamp(timestamp) {
+  const ms = toMs(timestamp)
+  const iso = calendarDay.format(ms)
+  const day = dayMonth.format(calendarDate(iso)).replace(' de ', ' ').replaceAll('.', '')
+  return `${day} ${iso.slice(0, 4)} · ${formatTime(clock.format(ms))}`
+}

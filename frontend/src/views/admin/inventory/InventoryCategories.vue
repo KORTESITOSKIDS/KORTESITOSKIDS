@@ -1,7 +1,7 @@
 <script setup>
-import CategoryStats from '@/components/admin/inventory/CategoryStats.vue'
+import CategoryBoard from '@/components/admin/inventory/CategoryBoard.vue'
 </script>
 
 <template>
-  <CategoryStats />
+  <CategoryBoard />
 </template>

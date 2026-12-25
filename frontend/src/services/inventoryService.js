@@ -8,8 +8,9 @@ export async function listCategories() {
   return apiClient.get(inventory.categories)
 }
 
-export async function saveCategory(slug, name) {
-  return slug ? apiClient.put(inventory.category(slug), { name }) : apiClient.post(inventory.categories, { name })
+// active: undefined keeps the current visibility; a new category starts visible.
+export async function saveCategory(slug, name, active) {
+  return slug ? apiClient.put(inventory.category(slug), { name, active }) : apiClient.post(inventory.categories, { name, active })
 }
 
 // moveTo: slug of the category that receives its products.
@@ -19,6 +20,11 @@ export async function deleteCategory(slug, moveTo) {
 
 export async function listProducts() {
   return apiClient.get(inventory.products)
+}
+
+// payload: { category, expected_category, expected_updated_at }
+export async function moveProduct(sku, payload) {
+  return apiClient.patch(inventory.productCategory(sku), payload)
 }
 
 export async function listLowStock() {

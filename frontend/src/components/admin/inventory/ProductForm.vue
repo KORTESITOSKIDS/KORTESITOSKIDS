@@ -42,7 +42,10 @@ const initial = {
 }
 const fields = reactive({ ...initial })
 const isSale = computed(() => fields.type === 'sale')
-const categoryOptions = computed(() => categories.value.map(({ slug, name }) => ({ value: slug, label: name })))
+// A hidden category is offered only to the product that already belongs to it.
+const categoryOptions = computed(() => categories.value
+  .filter(({ slug, active }) => active || slug === initial.category)
+  .map(({ slug, name, active }) => ({ value: slug, label: active ? name : `${name} (oculta)` })))
 const margin = computed(() => (isSale.value && fields.salePrice && fields.purchasePrice !== null ? fields.salePrice - fields.purchasePrice : null))
 
 watch(fields, () => {

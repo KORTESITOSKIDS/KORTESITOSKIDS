@@ -12,14 +12,19 @@ use Throwable;
 
 class SaveProductCategory
 {
-    public function handle(User $editor, string $name, ?ProductCategory $category = null): ProductCategory
+    // $active null keeps the current visibility; a new category starts visible.
+    public function handle(User $editor, string $name, ?ProductCategory $category = null, ?bool $active = null): ProductCategory
     {
         try {
-            return retry(3, fn () => DB::transaction(function () use ($editor, $name, $category) {
+            return retry(3, fn () => DB::transaction(function () use ($editor, $name, $category, $active) {
                 $saved = $category ? ProductCategory::query()->lockForUpdate()->findOrFail($category->id) : new ProductCategory;
                 $saved->name = $name;
+                if ($active !== null) {
+                    $saved->active = $active;
+                }
 
                 if (! $saved->exists) {
+                    $saved->active = $active ?? true;
                     $saved->slug = $this->newSlug($name);
                     $saved->created_by = $editor->id;
                 }

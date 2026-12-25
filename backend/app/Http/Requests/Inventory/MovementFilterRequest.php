@@ -26,7 +26,7 @@ class MovementFilterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'movement_id.uuid' => 'Escribe un UUID completo y válido.',
+            'movement_id.uuid' => 'Escribe un serial completo y válido.',
             'product.regex' => 'Elige un producto válido.',
             'author.uuid' => 'Elige un responsable válido.',
             'type.enum' => 'Elige un tipo de movimiento válido.',
@@ -41,6 +41,7 @@ class MovementFilterRequest extends FormRequest
         $filters = $this->validated();
 
         return $query
+            // The serial of a movement is its UUID.
             ->when($filters['movement_id'] ?? null, fn (Builder $query, string $id) => $query->whereKey(strtolower($id)))
             ->when($filters['product'] ?? null, fn (Builder $query, string $sku) => $query->whereHas('product', fn (Builder $product) => $product->where('sku', strtoupper($sku))))
             ->when($filters['author'] ?? null, fn (Builder $query, string $author) => $query->where('created_by', strtolower($author)))
