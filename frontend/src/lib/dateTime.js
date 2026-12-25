@@ -64,6 +64,14 @@ export function formatTime(hhmm) {
   return `${h % 12 || 12}:${pad(m)} ${suffix}`
 }
 
+// "09:00", "19:00" -> "9:00 am a 7:00 pm"
+export const formatTimeRange = (from, to) => `${formatTime(from)} a ${formatTime(to)}`
+
+const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
+
+// 1 -> "lunes", 7 -> "domingo", the same numbers the backend uses.
+export const weekdayName = (weekday) => WEEKDAYS[weekday - 1]
+
 // "2026-12-10" -> "jueves, 10 de diciembre"
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
 

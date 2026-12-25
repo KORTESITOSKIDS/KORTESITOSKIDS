@@ -15,6 +15,6 @@ class BusinessController extends Controller
         $business = Business::current();
         abort_unless($business->is_visible, 404);
 
-        return ApiResponse::success(new BusinessResource($business));
+        return ApiResponse::success(new BusinessResource($business->loadSchedule(upcomingOnly: true)));
     }
 }

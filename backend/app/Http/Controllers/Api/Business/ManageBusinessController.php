@@ -14,13 +14,13 @@ class ManageBusinessController extends Controller
 {
     public function show(): JsonResponse
     {
-        return ApiResponse::success(new BusinessResource(Business::current()));
+        return ApiResponse::success(new BusinessResource(Business::current()->loadSchedule()));
     }
 
     public function update(UpdateBusinessRequest $request, UpdateBusiness $updateBusiness): JsonResponse
     {
         $business = $updateBusiness->handle($request->user(), $request->validated());
 
-        return ApiResponse::success(new BusinessResource($business), 'Datos del negocio guardados.');
+        return ApiResponse::success(new BusinessResource($business->loadSchedule()), 'Datos del negocio guardados.');
     }
 }

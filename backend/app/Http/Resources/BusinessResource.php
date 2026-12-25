@@ -14,7 +14,9 @@ class BusinessResource extends JsonResource
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'google_place_id' => $this->google_place_id,
-            'hours' => $this->hours,
+            'hours' => BusinessHourResource::collection($this->whenLoaded('hours')),
+            'hours_updated_at' => $this->whenLoaded('hours', fn () => $this->hoursVersion()),
+            'special_dates' => SpecialDateResource::collection($this->whenLoaded('specialDates')),
             'phone' => $this->phone,
             'whatsapp' => [
                 'country_id' => $this->whatsapp_country_id,

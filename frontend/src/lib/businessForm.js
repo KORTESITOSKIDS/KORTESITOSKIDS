@@ -2,15 +2,13 @@
 export const BUSINESS_TABS = [
   {
     key: 'location',
-    label: 'Ubicación y horario',
-    shortLabel: 'Ubicación',
+    label: 'Ubicación',
     hint: 'En Google Maps, haz clic derecho sobre el local y copia las coordenadas: el primer número es la latitud y el segundo la longitud.',
     fields: [
       { key: 'address', label: 'Dirección', name: 'la dirección', maxlength: 255 },
       { key: 'google_place_id', label: 'Identificador de Google Maps (opcional)', name: 'el identificador de Google Maps', maxlength: 255, optional: true, hint: 'Mejora el botón «Cómo llegar». Si no lo tienes, déjalo vacío.' },
       { key: 'latitude', label: 'Latitud', name: 'la latitud', type: 'number', step: 'any' },
       { key: 'longitude', label: 'Longitud', name: 'la longitud', type: 'number', step: 'any' },
-      { key: 'hours', label: 'Horario', name: 'el horario', maxlength: 500, rows: 4, hint: 'Una línea por grupo de días, con dos puntos. Ejemplo: Lunes a sábado: 9:00 am a 7:00 pm.' },
     ],
   },
   {
