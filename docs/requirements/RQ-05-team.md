@@ -1,21 +1,21 @@
 # RQ-05 — Equipo de trabajo
 
-Ticket: KOR2004-13. Alcance acordado en el comentario 10257 de Jira (2026-12-19, actualizado el 2026-12-21).
+Ticket: KOR2004-13. Alcance acordado en el comentario 10257 de Jira (2026-12-19, actualizado el 2026-12-21). El horario del local entró al RQ-05 el 2026-12-23 (antes era el ticket aparte «Calendario del local»).
 
 ## 1. Qué es y para qué
-El administrador arma su equipo desde la app: invita a cada persona, define su tipo y arma las franjas en que trabaja. Así las reservas (RQ-09) ofrecen solo horas reales, con personas que de verdad están en el local.
+El administrador arma su equipo desde la app: invita a cada persona, define su tipo y arma las franjas en que trabaja, sobre el horario del local y sus días especiales. Así las reservas (RQ-09) ofrecen solo horas reales, con personas que de verdad están en el local.
 
 Hoy no existe esta parte: el prototipo tiene pantallas con datos de ejemplo, y las cuentas del equipo solo se crean con un comando de consola, sin fila en `workers`.
 
 ## 2. Alcance: qué incluye y qué no
 
-Se hace en dos partes, en este orden:
+Se hace en tres partes, en este orden:
 
 | Orden | Parte | Qué incluye |
 |---|---|---|
-| 1 | **RQ-05, parte 1: cuentas** | Invitaciones, registro del equipo, tipos, datos propios, desactivar y reactivar |
-| 2 | **Calendario del local** (otro ticket) | Horario semanal del local en tabla y fechas especiales |
-| 3 | **RQ-05, parte 2: franjas** | Franjas de cada trabajador y lienzo semanal |
+| 1 | **Parte 1: cuentas** (hecha) | Invitaciones, registro del equipo, tipos, datos propios, desactivar y reactivar |
+| 2 | **Parte 2: horario del local** | Horario semanal del local y días especiales |
+| 3 | **Parte 3: franjas** | Franjas de cada trabajador y lienzo semanal |
 
 Incluye:
 - Invitar administradores y trabajadores por correo, con un enlace único.
@@ -29,10 +29,14 @@ Incluye:
 - Filtros en la lista de «Equipo»: buscar por nombre o correo, por rol y, dentro de «Trabajadores», por tipo (pedido el 2026-12-21).
 - Rediseño de la lista de «Equipo» (aprobado el 2026-12-22): secciones «Por aceptar», «Activos» y «Desactivados» (plegada); el estado solo cuando no es el normal; una sola fila de filtros (Todos, Administradores y cada tipo); en el celular, filas compactas y los botones junto al título; tarjetas en 2 y 3 columnas en tablet y computador; iniciales con colores de la marca; «Reenviar» en la fila de una invitación vencida.
 - Mejoras de la página de cada persona (aprobado el 2026-12-22): la foto se toca para verla en grande y cambiarla desde ahí; logo de WhatsApp; botones para copiar el correo, el WhatsApp y el ID de la cuenta; «Miembro desde» e «Invitado por».
+- Horario semanal del local y días especiales: los marca el administrador en «Negocio» y los ven los clientes y el equipo (parte 2, 2026-12-23).
 
 No incluye:
 - Asignar servicios: se hace solo en el editor de servicios (RQ-04).
-- El horario del local y las fechas especiales: van en «Calendario del local».
+- Que la app marque sola los festivos: los marca siempre el administrador, a mano.
+- Días especiales de varios días seguidos, dos horarios el mismo día y el aviso «Abierto ahora».
+- Avisar al cerrar un día que ya tiene citas: RQ-09.
+- Que el asistente de WhatsApp lea el horario: RQ-08.
 - Inasistencias y cambios de franja para un solo día: ticket aparte, después de RQ-09 y RQ-10 (comentario 10256).
 - Reservas en la página del trabajador: RQ-09.
 - Mostrar a los clientes las tarjetas del equipo («Sobre nosotros» y la reserva) y las calificaciones: RQ-16.
@@ -59,27 +63,43 @@ No incluye:
 - Peluquero y Barbero ya existen. El administrador crea otros y les cambia el nombre.
 - Un tipo que alguien usa no se borra: se apaga, y ya no se puede elegir para personas nuevas.
 
-### 3.4 Franjas (parte 2)
+### 3.4 Horario del local (parte 2)
+**El administrador**, en «Negocio» → pestaña nueva «Horario». La pestaña «Ubicación y horario» pasa a llamarse «Ubicación».
+- **Horario semanal:** los 7 días, cada uno «Abierto» o «Cerrado». Si abre, elige la hora de apertura y la de cierre en una lista cada 30 minutos, de 6:00 am a 10:00 pm. Se guarda con su propio botón, «Guardar horario». Puede quedar cerrado los 7 días; la web muestra entonces «Lunes a domingo: Cerrado».
+- **Días especiales:** «Agregar día especial» abre una ventana (`BottomSheet`) con la fecha (desde hoy hasta un año adelante), el motivo (hasta 100 caracteres) y «Cerrado» u horas propias de la misma lista. Cada uno es de un solo día y ese día reemplaza al horario semanal, para todo el equipo. Los marca siempre el administrador: la app nunca marca festivos sola.
+- **La lista:** arriba, los próximos, con «Cambiar» y «Quitar» (pide confirmación). Abajo, la sección plegada «Ya pasaron», solo para mirar: los días que pasaron se guardan, pero no se cambian ni se quitan.
+- **Guardar con una pantalla vieja:** si otra persona cambió el horario o el día especial mientras la pantalla estaba abierta, la app avisa y no guarda hasta mostrar la versión nueva (409, como RQ-04).
+
+**Los clientes**, en el footer y en «Sobre nosotros» → «Cómo llegar»:
+- El horario semanal agrupado, por ejemplo «Lunes a sábado: 9:00 am a 7:00 pm».
+- Debajo, «Días especiales», por ejemplo «Jueves 25 de diciembre: Navidad, cerrado». Cada uno aparece un mes antes y desaparece cuando pasa. Si no hay ninguno cerca, esa parte no se muestra.
+- Desaparece la línea «Festivos: por confirmar».
+
+**Por dentro:**
+- Las horas se guardan en hora de Bogotá y los días especiales como día del calendario (`rules.md` 1.7).
+- El horario de hoy pasa solo a la tabla nueva (lunes a sábado de 9:00 am a 7:00 pm, domingo de 9:00 am a 5:00 pm) y se quita el campo de texto `hours`.
+
+### 3.5 Franjas (parte 3)
 - Una franja es un bloque de horas en que la persona está en el local ese día. No limita la cantidad de servicios.
 - El horario del local es el lienzo. El administrador marca las franjas de cada trabajador dentro de él; lo que está fuera se ve gris y no se puede elegir.
-- Se repiten cada semana. Propuesta, que se decide al llegar a la parte 2: máximo dos por día, en bloques de 30 minutos. Un día sin franjas es día libre.
-- El trabajador ve su horario, sin poder cambiarlo.
+- Se repiten cada semana. Propuesta, que se decide al llegar a la parte 3: máximo dos por día, en bloques de 30 minutos. Un día sin franjas es día libre.
+- El trabajador ve su horario, sin poder cambiarlo, y debajo los próximos días especiales (decidido el 2026-12-23).
 
-### 3.5 Datos propios
+### 3.6 Datos propios
 - Cada persona del equipo cambia su WhatsApp y su contraseña en «Mi cuenta».
 - Nombre, tipo y franjas los cambia el administrador.
 
-### 3.6 Desactivar y reactivar
+### 3.7 Desactivar y reactivar
 - Desactivar apaga la cuenta: la persona queda fuera en su próxima acción y no aparece en reservas.
 - La app avisa cuántas citas pendientes tiene y no las cancela (el aviso funciona cuando existan citas, con RQ-09).
 - Nunca se borra a alguien que ya aceptó: se conserva su historial. Si vuelve, se reactiva con sus mismas franjas.
 
-### 3.7 Administradores
+### 3.8 Administradores
 - Puede haber varios. No atienden clientes, por eso no tienen tipo ni franjas.
 - Para invitar a otro administrador se pide la contraseña otra vez, y se avisa por correo a los demás administradores.
 - Siempre queda al menos un administrador activo: el último no se puede desactivar, ni desde el panel ni con el comando.
 
-### 3.8 Foto y descripción (lote 7)
+### 3.9 Foto y descripción (lote 7)
 - Foto: la tiene cualquier persona del equipo y se guarda en `users.avatar`, el mismo campo de la foto de Google.
 - Solo un administrador sube fotos: la de cualquier persona en su página de «Equipo», y la suya en «Mi cuenta». El trabajador ve su foto en «Mi cuenta», pero no la cambia.
 - La foto es el botón (2026-12-22): al tocarla se ve en grande, y quien puede cambiarla tiene «Cambiar foto» ahí mismo. Sin foto, el administrador va directo a la ventana para agregarla. Un ícono de cámara avisa que se puede cambiar. En la página de la persona mide 112 px en el celular y 128 px desde tablet.
@@ -88,7 +108,7 @@ No incluye:
 - Descripción: solo los trabajadores, porque los administradores no atienden clientes. Máximo 160 caracteres, en «Editar datos». Por ejemplo, «Especialista en cortes para bebés. Paciente y divertida».
 - En RQ-05 solo se ven en el panel. A los clientes las muestra RQ-16, en «Sobre nosotros» y en la reserva. Antes de publicar una foto, el dueño debe tener la autorización escrita del trabajador (decisión anotada en RQ-16).
 
-### 3.9 Datos de la persona (2026-12-22)
+### 3.10 Datos de la persona (2026-12-22)
 - «ID de la cuenta»: el `id` (UUID) de la persona, el mismo de la dirección de su página, para buscarla rápido si algo falla en la app.
 - Se copian con un botón el correo, el WhatsApp (sin espacios, por ejemplo `+573001234567`) y el ID. Un aviso confirma la copia; si el navegador no deja copiar, el aviso pide hacerlo a mano.
 - «Miembro desde»: el día en que aceptó la invitación; si la cuenta se hizo sin invitación (por comando), el día en que se creó.
@@ -101,6 +121,8 @@ No incluye:
 - **Carlos, con el correo mal escrito:** el administrador cancela la invitación y lo invita otra vez con el correo bueno.
 - **Un nuevo administrador:** se invita con nombre, correo y rol, sin tipo ni franjas. Los demás administradores reciben un aviso.
 - **Laura deja el local:** el administrador la desactiva. Deja de aparecer en reservas y su historial se conserva.
+- **Navidad:** el 1 de diciembre, Ana marca «25 de diciembre: Navidad, cerrado». Desde ese momento los clientes lo ven en el footer y en «Cómo llegar», y Laura en su horario. El 26 deja de verse, y Ana lo encuentra en «Ya pasaron».
+- **Dos administradores a la vez:** Sofía cambia el domingo para que cierre a las 3:00 pm. Ana, con la pantalla abierta desde antes, cambia el lunes y guarda. La app le avisa que otra persona cambió el horario, y el cambio de Sofía no se pierde.
 
 ## 5. Casos reales y validaciones
 
@@ -126,6 +148,12 @@ No incluye:
 | La descripción pasa de 160 caracteres | No deja guardarla |
 | Se sube la foto de alguien que no ha aceptado la invitación | No deja: se sube cuando acepte |
 | Un trabajador quiere cambiar su foto | No ve el botón; se la cambia un administrador |
+| Un día cierra antes de abrir, o una hora no está en la lista | No deja guardar |
+| Dos días especiales en la misma fecha | «Ya hay un día especial el 25 de diciembre.» |
+| Un día especial con fecha pasada o a más de un año | No deja guardarlo |
+| Se intenta cambiar o quitar un día que ya pasó | No se puede: «Ya pasaron» es solo para mirar |
+| Otra persona cambió el horario o el día especial mientras la pantalla estaba abierta | Avisa y no guarda hasta mostrar la versión nueva |
+| Otra persona quitó el día especial que se está cambiando | Avisa que ya no existe |
 
 ## 6. Opciones: cuál elegimos y por qué
 
@@ -140,6 +168,16 @@ No incluye:
 | Lienzo | EventCalendar (MIT), tras una prueba | Hecho por nosotros o FullCalendar | Trae gratis la vista de todo el equipo y el arrastre; FullCalendar cobra esa vista |
 | Horario del local | Tabla semanal y otra de fechas especiales | Una sola tabla mezclada | Reglas claras y difícil confundir un festivo con el horario normal |
 | Otras pestañas al cambiar la sesión | Aviso entre las pestañas del navegador (`BroadcastChannel`) y recarga | Esperar a que se vuelva a la pestaña, o un WebSocket | Limpia la pestaña en el momento, sin servidor ni librerías; las pestañas del mismo navegador son las únicas que comparten la sesión |
+| Calendario del local | Dentro del RQ-05 | Ticket aparte | Menos tickets, y las franjas lo necesitan |
+| Dónde se edita | Pestaña «Horario» en «Negocio» | Pantalla propia en el menú | Todo lo del local en un lugar; el menú también lo cambia RQ-18 |
+| Horas | Lista cada 30 minutos, de 6:00 am a 10:00 pm | Cada 15 minutos, o el reloj del celular | Sin errores al escribir, y encaja con el lienzo |
+| Local cerrado los 7 días | Se permite | Exigir un día abierto | Decisión del usuario |
+| Días especiales | Un día a la vez, marcados a mano | Rangos, o festivos marcados por la app | Simple, sin cambiar el diagrama; el local decide qué días abre |
+| Dónde se ven | Footer, «Cómo llegar» y el horario del trabajador, desde un mes antes | En ninguna parte, o desde que se marcan | Clientes y equipo se enteran con tiempo, sin alargar el footer |
+| Hasta cuándo se marcan | Desde hoy hasta un año adelante | Sin límite | Evita errores con el año |
+| Días que pasaron | Se guardan en «Ya pasaron», solo para mirar | Esconderlos o borrarlos | Responde qué días se cerró y sirve de guía el año siguiente |
+| Pantalla vieja | Aviso 409 | Gana el último que guarda | No se pierde el cambio de otra persona |
+| Hora guardada | Hora de Bogotá | Hora universal (UTC) | Se repite cada semana y no es un momento exacto |
 
 ## 7. Organización en `frontend/src/` y `backend/`
 
@@ -156,7 +194,17 @@ Nombres propuestos; se confirman al programar cada parte.
 - Cambios en RQ-02: `SignInWithGoogle.php`, rutas de «Mi cuenta» para el equipo, `CreateUser`, `ActivateUser` y `DeactivateUser`
 - `tests/Feature/Api/Workers/`: una prueba por endpoint
 
-**Backend, parte 2**
+**Backend, parte 2: horario del local**
+- Una migración que crea `business_hours` y `business_special_dates`, pasa el horario de hoy y quita `businesses.hours`
+- `app/Models/BusinessHour.php` y `BusinessSpecialDate.php`; relaciones en `Business.php`
+- `app/Actions/Business/`: `SaveBusinessHours`, `SaveSpecialDate`, `DeleteSpecialDate`
+- `app/Http/Controllers/Api/Business/`: `BusinessHoursController` y `SpecialDateController`
+- `app/Http/Requests/Business/`: `BusinessHoursRequest` y `SpecialDateRequest`; `UpdateBusinessRequest` deja de recibir `hours`
+- `app/Http/Resources/`: `BusinessResource` (horario y días especiales), `BusinessHourResource`, `SpecialDateResource`
+- `routes/api/business.php`: `PUT /admin/business/hours`, `POST /admin/business/special-dates`, y `PUT` y `DELETE /admin/business/special-dates/{specialDate}`
+- `tests/Feature/Api/Business/`: una prueba por endpoint; se ajustan `BusinessShowTest` y `ManageBusinessTest`
+
+**Backend, parte 3: franjas**
 - `…_create_worker_shifts_table.php`, `app/Models/WorkerShift.php`, `app/Actions/Workers/SaveWorkerShifts.php` y sus rutas y pruebas
 
 **Frontend, parte 1**
@@ -169,53 +217,61 @@ Nombres propuestos; se confirman al programar cada parte.
 - `router/router.js` y, si hace falta, `router/navigation.js`
 - Otras pestañas (2026-12-22): `composables/useSessionSync.js`, que usa `stores/session.js`
 
-**Frontend, parte 2**
+**Frontend, parte 2: horario del local**
+- `config/apiEndpoints.js`, `services/businessService.js`, `stores/business.js`
+- `lib/businessForm.js` (la pestaña «Ubicación» sin el horario); `lib/businessHours.js` (agrupa los días y elige los próximos días especiales); `lib/dateTime.js` (nombres de los días y la lista de horas)
+- `components/admin/business/`: la semana, la lista de días especiales y su ventana, y la pestaña «Horario» en `BusinessForm.vue`
+- `components/shared/BusinessHours.vue`: horario y días especiales. Lo usan el footer, «Cómo llegar» y, en la parte 3, el horario del trabajador.
+- `AppFooter.vue` y `AboutLocation.vue`; se quita `parseHours` de `lib/format.js`
+
+**Frontend, parte 3: franjas**
 - Un solo componente con el lienzo, el único que importa EventCalendar, en `components/admin/workers/`
-- Pestaña «Horario» en la página de cada trabajador, y su vista de solo lectura en el panel del trabajador
+- Pestaña «Horario» en la página de cada trabajador, y su vista de solo lectura en el panel del trabajador, con los próximos días especiales
 
 **Documentos**
 - `rules.md` 4.4: el correo del trabajador lleva un enlace, no una contraseña temporal
 - `rules.md` 1.4: agregar EventCalendar tras la prueba
-- `rules.md` 1.7: las franjas y el horario del local se guardan como hora de Bogotá, porque se repiten cada semana y no son fechas
+- `rules.md` 1.7: «El horario del local y las franjas de los trabajadores se guardan en hora de Bogotá, porque se repiten cada semana y no son momentos exactos. Los días especiales se guardan como día del calendario, sin hora.»
+- `rules.md` 4.1: la carpeta `business/` también la usa RQ-05 (por acordar con el equipo)
 
-**Diagrama aprobado (2026-12-21).** `business_hours` y `business_special_dates` las crea «Calendario del local».
+**Diagrama aprobado (2026-12-21; notas del horario del local actualizadas y aprobadas el 2026-12-24).** `business_hours` y `business_special_dates` las crea la parte 2 (horario del local).
 
 ```dbml
 Table businesses {
   id bigint [pk, increment, note: 'Identificador del local']
   updated_by uuid [null, note: 'Administrador que hizo el último cambio']
-  Note: 'CAMBIA. Datos del local. Se quita el campo hours (texto libre): el horario pasa a business_hours y los festivos a business_special_dates'
+  Note: 'CAMBIA. Datos del local. Se quita el campo hours (texto libre): el horario pasa a business_hours y los días especiales a business_special_dates'
 }
 
 Table business_hours {
   id uuid [pk, note: 'Identificador de la fila']
   business_id bigint [not null, note: 'Local al que pertenece el horario']
   weekday smallint [not null, note: 'Día de la semana: 1 = lunes, 7 = domingo']
-  opens_at time [null, note: 'Hora en que abre, en hora de Bogotá. Vacía si ese día está cerrado']
-  closes_at time [null, note: 'Hora en que cierra, en hora de Bogotá. Vacía si ese día está cerrado']
+  opens_at time [null, note: 'Hora en que abre, en hora de Bogotá, cada 30 minutos entre 6:00 am y 10:00 pm. Vacía si ese día está cerrado']
+  closes_at time [null, note: 'Hora en que cierra, en hora de Bogotá, cada 30 minutos entre 6:00 am y 10:00 pm. Vacía si ese día está cerrado']
   updated_by uuid [null, note: 'Administrador que hizo el último cambio']
   created_at timestamp [note: 'Cuándo se creó la fila']
-  updated_at timestamp [note: 'Cuándo se cambió por última vez']
+  updated_at timestamp [note: 'Cuándo se cambió por última vez. Sirve para avisar si otra persona cambió el horario']
   indexes {
     (business_id, weekday) [unique, note: 'Una sola fila por día']
   }
-  Note: 'NUEVA. Horario del local: siete filas, una por día. Es el lienzo donde se marcan las franjas del equipo'
+  Note: 'NUEVA. Horario del local: siete filas, una por día. Puede tener los 7 días cerrados. Es el lienzo donde se marcan las franjas del equipo'
 }
 
 Table business_special_dates {
   id uuid [pk, note: 'Identificador de la fecha']
   business_id bigint [not null, note: 'Local al que pertenece la fecha']
-  date date [not null, note: 'Día del calendario, por ejemplo 2027-12-25']
+  date date [not null, note: 'Día del calendario, por ejemplo 2027-12-25. Desde hoy hasta un año adelante']
   opens_at time [null, note: 'Hora en que abre ese día, en hora de Bogotá. Vacía si está cerrado']
   closes_at time [null, note: 'Hora en que cierra ese día, en hora de Bogotá. Vacía si está cerrado']
   reason varchar(100) [not null, note: 'Motivo que se ve, por ejemplo «Navidad» o «Cierre temprano»']
   updated_by uuid [null, note: 'Administrador que hizo el último cambio']
   created_at timestamp [note: 'Cuándo se creó la fecha']
-  updated_at timestamp [note: 'Cuándo se cambió por última vez']
+  updated_at timestamp [note: 'Cuándo se cambió por última vez. Sirve para avisar si otra persona lo cambió']
   indexes {
     (business_id, date) [unique, note: 'Una sola fila por fecha']
   }
-  Note: 'NUEVA. Festivos y días especiales que marca el administrador. Ese día reemplaza al horario semanal, para todo el equipo'
+  Note: 'NUEVA. Días especiales que marca el administrador a mano. Ese día reemplaza al horario semanal, para todo el equipo. Los que pasaron se guardan y se ven en «Ya pasaron»'
 }
 
 Table users {
@@ -298,14 +354,16 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - **Del local:** el texto sobre el uso de los datos del equipo, que se acepta al registrarse. Lo redacta la IA y lo aprueba el negocio antes de publicar.
 - **Producción:** revisar si hay cuentas de trabajador creadas con el comando, sin fila en `workers`, antes de migrar.
 - **Correos:** límite diario de invitaciones (propuesta: 10). Hoy los límites suman 290 de los 300 de Brevo; hay que repartirlos antes de RQ-10.
-- **Calendario del local:** Gemini crea su ticket. El local debe decir si abre los festivos y en qué horario.
+- **Días especiales:** el local dice qué festivos abre y en qué horario, para cargarlos en la pantalla antes de publicar. No frena el código.
+- **Producción:** revisar el horario que hay hoy en producción antes de migrar. Si alguien lo cambió, se ajustan los datos iniciales.
+- **Jira:** Gemini cambia la descripción del ticket (el horario del local ya no está en «No incluye») y el tamaño a L.
 
 ## 9. Checklist
 
 **Definición**
 - [x] Diagrama DBML revisado (aprobado el 2026-12-21)
 - [x] Alcance actualizado en Jira (comentario 10257)
-- [x] Definición aprobada por el humano y la IA (2026-12-21): reglas de Jira 1 a 5 confirmadas; la de las franjas se decide en la parte 2. Las pantallas usan los colores del estilo Pasarela (aprobado por el cliente) sobre la estructura actual del panel; los colores llegan por las variables, que cambia el agente de estilos
+- [x] Definición aprobada por el humano y la IA (2026-12-21): reglas de Jira 1 a 5 confirmadas; la de las franjas se decide en la parte 3. Las pantallas usan los colores del estilo Pasarela (aprobado por el cliente) sobre la estructura actual del panel; los colores llegan por las variables, que cambia el agente de estilos
 - [x] Ticket en «En curso» (2026-12-21, rama `RQ-05-team`)
 
 **Parte 1: cuentas**
@@ -334,25 +392,37 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [ ] Texto de uso de datos del equipo aprobado por el local
 - [x] `rules.md` 4.4 actualizado (lote 6, 2026-12-21: tabla de correos del equipo y el final de las invitaciones)
 - [ ] Revisar producción antes de migrar: cuentas de trabajador sin su fila en `workers`
+- [x] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador (2026-12-22, y de nuevo después de cada corrección)
+
+**Parte 2: horario del local**
+- [x] Decisiones tomadas con el usuario (2026-12-23): las de la sección 6
+- [ ] Alcance actualizado en Jira (comentario 10257); descripción y tamaño, por Gemini
+- [ ] `rules.md` 1.7: nota de la hora de Bogotá, acordada por el equipo
+- [ ] `rules.md` 4.1: la carpeta `business/` también la usa RQ-05, acordado por el equipo
+- [ ] Revisar el horario de producción antes de migrar
+- [x] Revisar que no choca con otro agente (sección del negocio y `dateTime.js`) (2026-12-24: ninguna rama toca el negocio; `dateTime.js` choca con RQ-04 en el mismo lugar y se dejan las funciones de los dos)
+- [x] Backend: migración, modelos y horario semanal, con sus validaciones y el aviso 409 (lote 1, 2026-12-24)
+- [x] Backend: días especiales, con sus validaciones y el aviso 409 (lote 2, 2026-12-24)
+- [x] Backend: una prueba por endpoint (lotes 1 y 2, 2026-12-24)
+- [ ] Frontend: pestaña «Horario» en «Negocio», con sus tres estados (lote 3)
+- [x] Frontend: el footer y «Cómo llegar» muestran la semana agrupada por días (lote 1, 2026-12-24)
+- [ ] Frontend: días especiales en el footer y en «Cómo llegar» (lote 4)
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
-**Calendario del local (su propio ticket)**
-- [ ] Ticket creado por Gemini, con su definición en `docs/requirements/`
-- [ ] Terminado y unido antes de la parte 2
-
-**Parte 2: franjas**
-- [ ] RQ-04 cerrado (su PR #28 ya está en `main`; faltan los 2 commits del 19 dic)
+**Parte 3: franjas**
+- [ ] RQ-04 unido a `main` (hoy tiene 21 commits que no están en `main`)
+- [ ] Decidir si el administrador ve los horarios de todo el equipo juntos (propuesta: «Lista / Horarios» en «Equipo»)
 - [ ] Decidir la regla de las franjas (propuesta: máximo 2 por día, en bloques de 30 minutos)
 - [ ] Prueba de EventCalendar (celular, hora de Bogotá, horas cerradas, nuestros colores) y `rules.md` 1.4
-- [ ] `rules.md` 1.7: nota sobre la hora de Bogotá
 - [ ] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones
 - [ ] Backend: aviso de franjas fuera del horario del local
 - [ ] Backend: una prueba por endpoint
-- [ ] Frontend: lienzo, pestaña «Horario» y vista de solo lectura del trabajador, con sus tres estados
+- [ ] Frontend: lienzo, pestaña «Horario» en la página del trabajador y su vista de solo lectura con los próximos días especiales, con sus tres estados
 - [ ] Frontend: «Falta horario» en la lista del equipo
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
 **Cierre**
+- [ ] Hallazgos 3, 4 y 5 de la auditoría de la parte 1 (se dejaron para el final, decisión del 2026-12-23)
 - [ ] Auditoría propia
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»
