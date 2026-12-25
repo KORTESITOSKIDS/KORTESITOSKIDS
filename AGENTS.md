@@ -72,3 +72,10 @@ La definición y su checklist están en `rules.md` (sección 3.2). Al armarla, l
 - Agrega casos reales del negocio y de la industria, con sus validaciones. Por ejemplo: dos papás toman la misma hora al mismo tiempo, o la peluquera se enferma y ya tiene citas tomadas.
 - Explica corto, directo y con ejemplos: sin textos largos ni tecnicismos.
 - Le cuenta al usuario en qué paso del checklist va.
+- Cuando el usuario pide el checklist, responde solo con el checklist, sin texto de más:
+  - Primera línea: el avance total («RQ-05: 35 de 57 pasos hechos.»).
+  - Un bloque por sección del checklist, en el mismo orden, con el título en negrita y los pasos hechos («**Parte 2: horario del local (7/13)**»).
+  - Un paso por línea, corto: `- [x]` hecho, `- [ ]` pendiente.
+  - Si el estado real de un paso no coincide con el documento, una nota corta en negrita («**hecha, falta marcarla**», «**sin commit**»).
+  - Al final, «**Pendientes que todavía no están en el checklist**».
+  - Antes de responder, lo confirma contra el documento, el código y git.

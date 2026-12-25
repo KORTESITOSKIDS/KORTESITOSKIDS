@@ -244,6 +244,7 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 ### 3.2 Definición del requerimiento
 Ningún requerimiento ni arreglo se programa sin una definición escrita que el humano y la IA entiendan igual.
 
+- El checklist es obligatorio en todo requerimiento y arreglo: sin checklist aprobado no se escribe código.
 - Vive en `docs/requirements/<rama>.md` (por ejemplo `docs/requirements/RQ-04-service-catalog.md`) y es el primer commit de la rama.
 - Se arma conversando: el humano dice qué quiere y la IA lo escribe, pregunta, propone y corrige hasta que los dos están de acuerdo.
 - Se escribe en `.md` para que las casillas del checklist se vean en VS Code y en GitHub.
