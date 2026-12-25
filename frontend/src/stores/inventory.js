@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { reactive, ref, toRefs } from 'vue'
+import { filtersKey } from '@/lib/inventory'
 import * as inventoryService from '@/services/inventoryService'
 
 // Runs one request at a time per key: a second caller waits for the same answer.
@@ -31,6 +32,12 @@ export const useInventoryStore = defineStore('inventory', () => {
   const movements = ref({})
   const movementsVersion = ref(0)
   const movementsRequests = ref({})
+
+  // People who registered movements, for the person-in-charge filter.
+  const authors = ref([])
+  const authorsError = ref('')
+  const authorsLoading = ref(false)
+  let authorsLoaded = false
 
   const reports = ref({})
   const reportLoading = ref(false)
@@ -149,11 +156,11 @@ export const useInventoryStore = defineStore('inventory', () => {
     return { product: data, message }
   }
 
-  const movementsKey = (sku, page, movementId = '') => `${sku}:${page}:${movementId}`
+  const movementsKey = (sku, page, filters = {}) => `${sku}:${page}:${filtersKey(filters)}`
 
   // Without a sku: movements of every product, newest day first.
-  async function loadMovements(sku = '', page = 1, movementId = '', force = false) {
-    const key = movementsKey(sku, page, movementId)
+  async function loadMovements(sku = '', page = 1, filters = {}, force = false) {
+    const key = movementsKey(sku, page, filters)
     if (!force && movements.value[key] && !movements.value[key].stale) return
 
     const version = movementsVersion.value
@@ -162,11 +169,20 @@ export const useInventoryStore = defineStore('inventory', () => {
       movementsRequests.value[key] = state
       const { loading, error } = toRefs(state)
       await track(loading, error, async () => {
-        const { data, meta } = await (sku ? inventoryService.listMovements(sku, page, movementId) : inventoryService.listHistory(page, movementId))
+        const { data, meta } = await (sku ? inventoryService.listMovements(sku, page, filters) : inventoryService.listHistory(page, filters))
         // An answer older than the last movement is dropped: the screen already asked again.
         if (version === movementsVersion.value) movements.value = { ...movements.value, [key]: { items: data, meta, stale: false } }
       })
     })
+  }
+
+  async function loadAuthors() {
+    if (authorsLoaded) return
+    await once('authors', () => track(authorsLoading, authorsError, async () => {
+      const { data } = await inventoryService.listAuthors()
+      authors.value = data
+      authorsLoaded = true
+    }))
   }
 
   // The old rows stay on screen until the new ones arrive; other products are not touched.
@@ -185,6 +201,8 @@ export const useInventoryStore = defineStore('inventory', () => {
       const { [day.slice(0, 7)]: _expired, ...rest } = reports.value
       reports.value = rest
     }
+    const { author } = data.movement
+    if (authorsLoaded && author && !authors.value.some(({ id }) => id === author.id)) authors.value = [...authors.value, author].sort(byName)
     expireMovements(sku)
     return { ...data, message }
   }
@@ -218,9 +236,10 @@ export const useInventoryStore = defineStore('inventory', () => {
     categories, categoriesLoading, categoriesError,
     products, productsReady, productsLoading, productsError,
     movements, movementsVersion, movementsRequests,
+    authors, authorsLoading, authorsError,
     reports, reportLoading, reportError,
     lowStock, lowStockLoading, lowStockError,
     loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct,
-    movementsKey, loadMovements, registerMovement, reverseMovement, loadReport, loadLowStock,
+    movementsKey, loadMovements, loadAuthors, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })
