@@ -23,6 +23,7 @@ const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday:
 const longWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long' })
 const longMonth = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
+const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' })
 const fullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
 
 function calendarDate(iso) {
@@ -100,6 +101,15 @@ export const weekdayLetter = (weekday) => 'LMXJVSD'[weekday - 1]
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
 
 export const formatDateTime = (timestamp) => dateTime.format(toMs(timestamp))
+
+// "2026-12-22T01:49:00Z" -> "21 dic 2026"
+export function formatShortDate(timestamp) {
+  const parts = Object.fromEntries(shortDate.formatToParts(toMs(timestamp)).map(({ type, value }) => [type, value]))
+  return `${parts.day} ${parts.month.replace('.', '')} ${parts.year}`
+}
+
+// "2026-12-22T01:49:00Z" -> "8:49 pm"
+export const formatClockTime = (timestamp) => formatTime(clock.format(toMs(timestamp)))
 
 // A moment, as the day it was in Bogotá: "21 de diciembre de 2026"
 export const formatDate = (timestamp) => fullDate.format(toMs(timestamp))

@@ -16,6 +16,7 @@ const toast = useToast()
 const items = computed(() => (session.isAdmin ? adminNav : workerNav))
 const hasTabs = computed(() => items.value.length > 1)
 const fitViewport = computed(() => route.meta.fitViewport === true)
+const fullWidth = computed(() => route.meta.fullWidth === true)
 const logoutOpen = ref(false)
 
 function onTogglePush() {
@@ -27,18 +28,23 @@ function onTogglePush() {
   <div
     :class="[
       fitViewport ? 'flex h-dvh flex-col' : 'min-h-dvh',
-      hasTabs ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-28' : '',
+      hasTabs ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : '',
+      hasTabs && (fitViewport ? 'lg:pb-22' : 'lg:pb-28'),
     ]"
   >
     <PanelTopbar
       :user="session.user"
+      :full-width="fullWidth"
       :class="{ 'shrink-0': fitViewport }"
       @logout="logoutOpen = true"
       @toggle-push="onTogglePush"
     />
     <main
-      class="mx-auto max-w-6xl px-4 py-5 lg:px-8 lg:py-8"
-      :class="{ 'flex min-h-0 w-full flex-1 flex-col': fitViewport }"
+      class="px-4 py-5 lg:px-8 lg:py-8"
+      :class="[
+        fullWidth ? '2xl:px-12' : 'mx-auto max-w-6xl',
+        { 'flex min-h-0 w-full flex-1 flex-col': fitViewport, 'lg:pb-0': fitViewport && hasTabs },
+      ]"
     >
       <RouterView />
     </main>

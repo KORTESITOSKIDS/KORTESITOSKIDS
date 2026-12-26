@@ -40,7 +40,7 @@ async function onChange(event) {
   event.target.value = '' // allows choosing the same file again
   if (!file) return
 
-  if (props.uploadOriginal && file.type && !originalTypes.includes(file.type)) {
+  if (props.uploadOriginal && (!/\.(jpe?g|png|webp)$/i.test(file.name) || (file.type && !originalTypes.includes(file.type)))) {
     toast.error('Sube una imagen JPG, PNG o WebP.')
     return
   }

@@ -1,24 +1,16 @@
 <script setup>
 import { PhArrowRight, PhBaby, PhQuotes, PhScissors, PhSmiley, PhSparkle } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
-import { useCategoryStore } from '@/stores/category'
-import { getServices } from '@/services/serviceService'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
 import CategoryCarousel from '@/components/public/categories/CategoryCarousel.vue'
-import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
+import FeaturedServices from '@/components/public/services/FeaturedServices.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 
 const businessStore = useBusinessStore()
 const { business, error: businessError, testimonials } = storeToRefs(businessStore)
-const services = ref([])
-const { categories } = storeToRefs(useCategoryStore())
-const loading = ref(true)
-
-const featured = computed(() => services.value.slice(0, 3))
-
 // Decorative tiles for the hero (desktop only).
 const tiles = [
   { icon: PhScissors, bg: 'bg-yellow' },
@@ -27,17 +19,11 @@ const tiles = [
   { icon: PhSparkle, bg: 'bg-orange' },
 ]
 
-const valueOf = (result, fallback) => (result.status === 'fulfilled' ? result.value : fallback)
-
-// Each part shows what did load; the business store keeps its own error.
 onMounted(async () => {
-  const [servicesResult] = await Promise.allSettled([
-    getServices(),
+  await Promise.allSettled([
     businessStore.loadTestimonials(),
     businessStore.load(),
   ])
-  services.value = valueOf(servicesResult, [])
-  loading.value = false
 })
 </script>
 
@@ -69,16 +55,7 @@ onMounted(async () => {
 
   <CategoryCarousel />
 
-  <!-- Featured services -->
-  <section class="mx-auto max-w-6xl space-y-5 px-4 py-8 lg:px-8">
-    <div class="flex items-end justify-between gap-4">
-      <h2 class="text-xl lg:text-2xl">Servicios</h2>
-      <RouterLink to="/services" class="inline-flex min-h-12 items-center gap-1 font-medium text-primary-hover">
-        Ver todos <PhArrowRight :size="20" aria-hidden="true" />
-      </RouterLink>
-    </div>
-    <ServiceGrid :services="featured" :categories="categories" :loading="loading" />
-  </section>
+  <FeaturedServices />
 
   <!-- About -->
   <section v-if="business || businessError" class="mx-auto max-w-6xl px-4 py-8 lg:px-8">

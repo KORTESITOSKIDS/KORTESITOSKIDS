@@ -6,6 +6,9 @@ export const DEFAULT_CATEGORY_IMAGE = '/categories/default.svg'
 
 export const categoryImage = (category) => category?.image || DEFAULT_CATEGORY_IMAGE
 
+// Images to try in order, ending with the default one.
+export const withDefault = (...images) => [...images, DEFAULT_CATEGORY_IMAGE]
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image()
