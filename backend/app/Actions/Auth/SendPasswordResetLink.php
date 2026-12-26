@@ -5,7 +5,7 @@ namespace App\Actions\Auth;
 use App\Exceptions\ApiException;
 use App\Mail\Auth\PasswordReset\PasswordResetMail;
 use App\Models\User;
-use Illuminate\Support\Carbon;
+use App\Support\BusinessTime;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
@@ -37,7 +37,7 @@ class SendPasswordResetLink
         }
 
         $requests[] = now()->getTimestamp();
-        Cache::put($this->key($email), $requests, $this->endOfDay());
+        Cache::put($this->key($email), $requests, BusinessTime::endOfToday());
 
         return $this->secondsUntilNext($requests);
     }
@@ -55,7 +55,7 @@ class SendPasswordResetLink
             throw new ApiException(500, 'No pudimos enviar el enlace. Inténtalo de nuevo en unos minutos.');
         }
 
-        Cache::add($this->totalKey(), 0, $this->endOfDay());
+        Cache::add($this->totalKey(), 0, BusinessTime::endOfToday());
         Cache::increment($this->totalKey());
     }
 
@@ -94,21 +94,11 @@ class SendPasswordResetLink
 
     private function key(string $email): string
     {
-        return 'password-reset:'.sha1($email).':'.$this->today();
+        return 'password-reset:'.sha1($email).':'.BusinessTime::today()->toDateString();
     }
 
     private function totalKey(): string
     {
-        return 'password-reset:total:'.$this->today();
-    }
-
-    private function today(): string
-    {
-        return now(config('app.business_timezone'))->toDateString();
-    }
-
-    private function endOfDay(): Carbon
-    {
-        return now(config('app.business_timezone'))->endOfDay();
+        return 'password-reset:total:'.BusinessTime::today()->toDateString();
     }
 }

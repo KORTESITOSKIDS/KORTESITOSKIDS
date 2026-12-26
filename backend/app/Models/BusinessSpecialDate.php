@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BusinessTime;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +16,6 @@ class BusinessSpecialDate extends Model
     // Today still counts as upcoming; from tomorrow it is only kept to look at.
     public function hasPassed(): bool
     {
-        return substr($this->date, 0, 10) < Business::today()->toDateString();
+        return substr($this->date, 0, 10) < BusinessTime::today()->toDateString();
     }
 }

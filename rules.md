@@ -132,6 +132,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - En el frontend, todo lo de fechas y horas vive en un solo archivo: `src/lib/dateTime.js`. Ningún otro archivo arma, convierte ni formatea una fecha, una hora o una duración, ni usa `new Date()`, `Date.now()` o `Intl.DateTimeFormat`.
 - La app usa la hora de Bogotá (`America/Bogota`): "hoy", "ahora" y cada hora en pantalla se calculan en esa zona, sin importar la zona del dispositivo.
 - El backend guarda y envía las fechas en UTC. La zona del negocio sale solo de `config('app.business_timezone')`; ningún otro archivo escribe `America/Bogota`.
+- En el backend, la hora del negocio sale solo de `app/Support/BusinessTime.php`: ningún otro archivo lee `config('app.business_timezone')`.
 - Un formato nuevo se agrega a `dateTime.js` y se reutiliza; nunca se crea dentro de un componente.
 - No aplica a la duración de las animaciones ni de los avisos.
 
@@ -311,6 +312,7 @@ app/Mail/Layout/                el marco común de los correos: encabezado, pie,
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
+app/Support/                    piezas reutilizables sin tabla: la hora del negocio (BusinessTime) y la caché de consultas (Cache/)
 routes/api.php                  carga un archivo de rutas por tema
 routes/api/<tema>.php           las rutas de un tema (auth.php)
 lang/es/                        textos en español de validación

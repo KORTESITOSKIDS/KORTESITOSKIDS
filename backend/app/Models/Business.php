@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Carbon\CarbonImmutable;
+use App\Support\BusinessTime;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,12 +32,6 @@ class Business extends Model
         return static::query()->firstOrFail();
     }
 
-    // Today in the business's time zone, at midnight.
-    public static function today(): CarbonImmutable
-    {
-        return now(config('app.business_timezone'))->startOfDay()->toImmutable();
-    }
-
     public function whatsappCountry(): BelongsTo
     {
         return $this->belongsTo(Country::class, 'whatsapp_country_id');
@@ -61,7 +55,7 @@ class Business extends Model
     // The public gets the special dates of the coming month; the panel gets all of them.
     public function loadSchedule(bool $upcomingOnly = false): static
     {
-        $today = self::today();
+        $today = BusinessTime::today();
 
         return $this->load([
             'hours',

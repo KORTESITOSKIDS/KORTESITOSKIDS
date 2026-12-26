@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Business;
 
-use App\Models\Business;
 use App\Rules\HalfHourTime;
+use App\Support\BusinessTime;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -11,7 +11,7 @@ class SpecialDateRequest extends FormRequest
 {
     public function rules(): array
     {
-        $today = Business::today();
+        $today = BusinessTime::today();
 
         return [
             'date' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.$today->toDateString(), 'before_or_equal:'.$today->addYear()->toDateString()],

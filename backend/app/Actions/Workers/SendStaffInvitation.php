@@ -7,7 +7,7 @@ use App\Exceptions\ApiException;
 use App\Mail\Workers\WorkerAccessGranted\WorkerAccessGrantedMail;
 use App\Mail\Workers\WorkerInvitation\WorkerInvitationMail;
 use App\Models\StaffInvitation;
-use Illuminate\Support\Carbon;
+use App\Support\BusinessTime;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -75,27 +75,17 @@ class SendStaffInvitation
 
     private function count(string $key): void
     {
-        Cache::add($key, 0, $this->endOfDay());
+        Cache::add($key, 0, BusinessTime::endOfToday());
         Cache::increment($key);
     }
 
     private function emailKey(string $email): string
     {
-        return 'staff-invitations:'.$this->today().':'.hash('sha256', mb_strtolower($email));
+        return 'staff-invitations:'.BusinessTime::today()->toDateString().':'.hash('sha256', mb_strtolower($email));
     }
 
     private function totalKey(): string
     {
-        return 'staff-invitations:'.$this->today().':total';
-    }
-
-    private function today(): string
-    {
-        return now(config('app.business_timezone'))->toDateString();
-    }
-
-    private function endOfDay(): Carbon
-    {
-        return now(config('app.business_timezone'))->endOfDay();
+        return 'staff-invitations:'.BusinessTime::today()->toDateString().':total';
     }
 }

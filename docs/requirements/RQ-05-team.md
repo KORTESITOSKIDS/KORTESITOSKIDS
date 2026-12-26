@@ -178,6 +178,7 @@ No incluye:
 | Días que pasaron | Se guardan en «Ya pasaron», solo para mirar | Esconderlos o borrarlos | Responde qué días se cerró y sirve de guía el año siguiente |
 | Pantalla vieja | Aviso 409 | Gana el último que guarda | No se pierde el cambio de otra persona |
 | Hora guardada | Hora de Bogotá | Hora universal (UTC) | Se repite cada semana y no es un momento exacto |
+| Hora del negocio en el servidor | Un solo reloj: `app/Support/BusinessTime.php` | Que cada archivo la calcule | Las franjas y las reservas (RQ-09) la reutilizan; decisión del usuario (2026-12-26) |
 
 ## 7. Organización en `frontend/src/` y `backend/`
 
@@ -203,6 +204,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Http/Resources/`: `BusinessResource` (horario y días especiales), `BusinessHourResource`, `SpecialDateResource`
 - `routes/api/business.php`: `PUT /admin/business/hours`, `POST /admin/business/special-dates`, y `PUT` y `DELETE /admin/business/special-dates/{specialDate}`
 - `tests/Feature/Api/Business/`: una prueba por endpoint; se ajustan `BusinessShowTest` y `ManageBusinessTest`
+- Hora del negocio (2026-12-26): `app/Support/BusinessTime.php`, el único que lee la zona. Lo usan `Business.php`, los días especiales y los límites diarios de correos (`SendVerificationCode` y `SendPasswordResetLink` de RQ-02, y `SendStaffInvitation`); su prueba es `tests/Feature/Support/BusinessTimeTest.php`
 
 **Backend, parte 3: franjas**
 - `…_create_worker_shifts_table.php`, `app/Models/WorkerShift.php`, `app/Actions/Workers/SaveWorkerShifts.php` y sus rutas y pruebas
@@ -233,6 +235,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `rules.md` 1.4: agregar EventCalendar tras la prueba
 - `rules.md` 1.7: «El horario del local y las franjas de los trabajadores se guardan en hora de Bogotá, porque se repiten cada semana y no son momentos exactos. Los días especiales se guardan como día del calendario, sin hora.»
 - `rules.md` 4.1: la carpeta `business/` también la usa RQ-05 (por acordar con el equipo)
+- `rules.md` 1.7 y 4.2 (2026-12-26): solo `app/Support/BusinessTime.php` lee la zona del negocio, y la carpeta `app/Support/` entra a la lista
 
 **Diagrama aprobado (2026-12-21; notas del horario del local actualizadas y aprobadas el 2026-12-24).** `business_hours` y `business_special_dates` las crea la parte 2 (horario del local).
 
@@ -408,6 +411,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Frontend: el footer y «Cómo llegar» muestran la semana agrupada por días (lote 1, 2026-12-24)
 - [x] Frontend: días especiales en el footer y en «Cómo llegar» (lote 4, 2026-12-24)
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
+- [x] Backend: la hora del negocio en un solo lugar, `app/Support/BusinessTime.php`, con `rules.md` 1.7 y 4.2 (2026-12-26, decisión del usuario; auditado, 322 pruebas)
 
 **Parte 3: franjas**
 - [ ] RQ-04 unido a `main` (hoy tiene 21 commits que no están en `main`)
