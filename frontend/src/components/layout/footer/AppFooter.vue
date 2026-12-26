@@ -95,7 +95,7 @@ onMounted(businessStore.load)
             <span><span class="sr-only">Teléfono: </span>{{ business.phone }}</span>
           </li>
         </ul>
-        <BusinessHours :hours="business.hours" />
+        <BusinessHours :hours="business.hours" :special-dates="business.special_dates" />
       </div>
 
       <p class="border-t border-border pt-6 text-center text-sm text-ink-soft sm:text-left">

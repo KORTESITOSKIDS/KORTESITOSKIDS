@@ -27,7 +27,7 @@ const location = computed(() => ({
             <PhMapPin :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.address }}
           </li>
           <li>
-            <BusinessHours :hours="business.hours" :icon-size="22" />
+            <BusinessHours :hours="business.hours" :special-dates="business.special_dates" :icon-size="22" />
           </li>
           <li class="flex items-start gap-2">
             <PhPhone :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.phone }}

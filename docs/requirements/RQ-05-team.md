@@ -406,7 +406,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: una prueba por endpoint (lotes 1 y 2, 2026-12-24)
 - [ ] Frontend: pestaña «Horario» en «Negocio», con sus tres estados (lote 3)
 - [x] Frontend: el footer y «Cómo llegar» muestran la semana agrupada por días (lote 1, 2026-12-24)
-- [ ] Frontend: días especiales en el footer y en «Cómo llegar» (lote 4)
+- [x] Frontend: días especiales en el footer y en «Cómo llegar» (lote 4, 2026-12-24)
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
 **Parte 3: franjas**

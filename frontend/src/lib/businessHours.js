@@ -1,8 +1,10 @@
 // Business hours (RQ-05): the week grouped to read, the hour lists of the panel and the special dates.
-import { formatHourShort, formatTime, formatTimeRange, timeSlots, timeToMin, todayISO, weekdayName } from '@/lib/dateTime'
+import { formatDayMonth, formatHourShort, formatTime, formatTimeRange, timeSlots, timeToMin, todayISO, weekdayName } from '@/lib/dateTime'
 
 const DAY_START = '06:00'
 const DAY_END = '22:00'
+// The web shows each special date from this many days before, like the backend.
+const SPECIAL_DATES_AHEAD_DAYS = 30
 const SLOTS = timeSlots(DAY_START, DAY_END)
 const toOption = (value) => ({ value, label: formatTime(value) })
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -93,4 +95,17 @@ export function splitSpecialDates(dates = [], today = todayISO()) {
     upcoming: sorted.filter((day) => day.date >= today),
     past: sorted.filter((day) => day.date < today).reverse(),
   }
+}
+
+// The web's lines, from today to a month ahead: "Viernes 25 de diciembre", "Navidad" and "cerrado".
+export function upcomingSpecialDates(dates = [], today = todayISO(), last = todayISO(SPECIAL_DATES_AHEAD_DAYS)) {
+  return dates
+    .filter((day) => day.date >= today && day.date <= last)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((day) => ({
+      date: day.date,
+      day: capitalize(formatDayMonth(day.date)),
+      reason: day.reason,
+      time: day.opens_at ? formatTimeRange(day.opens_at, day.closes_at) : 'cerrado',
+    }))
 }

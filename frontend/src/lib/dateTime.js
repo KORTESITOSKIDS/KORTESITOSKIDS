@@ -115,6 +115,9 @@ export const formatWeekdayLong = (iso) => longWeekday.format(calendarDate(iso))
 // "2026-12-25" -> "diciembre"
 export const formatMonthName = (iso) => longMonth.format(calendarDate(iso))
 
+// "2026-12-25" -> "viernes 25 de diciembre"
+export const formatDayMonth = (iso) => `${formatWeekdayLong(iso)} ${dayOfMonth(iso)} de ${formatMonthName(iso)}`
+
 export function dayLabel(iso) {
   if (iso === todayISO()) return 'Hoy'
   if (iso === todayISO(1)) return 'Mañana'
