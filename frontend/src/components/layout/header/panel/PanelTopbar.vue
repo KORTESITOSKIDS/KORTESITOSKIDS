@@ -12,6 +12,7 @@ defineProps({
   unreadCount: { type: Number, default: null },
   pushActive: { type: Boolean, default: false },
   pushDisabled: { type: Boolean, default: false },
+  fullWidth: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['logout', 'read', 'dismiss', 'action', 'select', 'toggle-push'])
@@ -32,8 +33,8 @@ const accountOpen = bindMenu('account')
 </script>
 
 <template>
-  <header class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2">
+  <header class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8" :class="{ '2xl:px-12': fullWidth }">
+    <div class="mx-auto flex items-center justify-between gap-2" :class="{ 'max-w-6xl': !fullWidth }">
       <HeaderBrandPill aria-label="Ir al sitio público" />
 
       <div class="pointer-events-auto flex shrink-0 items-center gap-2">
