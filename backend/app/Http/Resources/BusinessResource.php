@@ -17,7 +17,13 @@ class BusinessResource extends JsonResource
             'hours' => BusinessHourResource::collection($this->whenLoaded('hours')),
             'hours_updated_at' => $this->whenLoaded('hours', fn () => $this->hoursVersion()),
             'special_dates' => SpecialDateResource::collection($this->whenLoaded('specialDates')),
-            'phone' => $this->phone,
+            'phone' => [
+                'country_id' => $this->phone_country_id,
+                'iso_code' => $this->phoneCountry->iso_code,
+                'dial_code' => $this->phoneCountry->dial_code,
+                'number' => $this->phone,
+            ],
+            'phone_url' => 'tel:'.$this->phoneCountry->dial_code.$this->phone,
             'whatsapp' => [
                 'country_id' => $this->whatsapp_country_id,
                 'iso_code' => $this->whatsappCountry->iso_code,

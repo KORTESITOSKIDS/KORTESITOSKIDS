@@ -8,7 +8,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class PhoneNumber implements ValidationRule
 {
-    public function __construct(private readonly mixed $countryId) {}
+    // The field defaults to the WhatsApp, the phone that clients and staff sign up with.
+    public function __construct(private readonly mixed $countryId, private readonly string $field = 'WhatsApp') {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -22,7 +23,7 @@ class PhoneNumber implements ValidationRule
         $number = (string) $value;
 
         if (! ctype_digit($number)) {
-            $fail('Escribe solo los números del WhatsApp.');
+            $fail("Escribe solo los números del {$this->field}.");
 
             return;
         }

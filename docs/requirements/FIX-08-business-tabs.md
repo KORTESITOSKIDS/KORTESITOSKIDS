@@ -72,17 +72,17 @@ No incluye:
 - [x] Revisar que no choca con otro agente (2026-12-25: RQ-18 no toca estos archivos y el FIX-07 no ha empezado)
 
 **Lote A: teléfono con indicativo**
-- [ ] Migración: `businesses.phone_country_id` y `phone` solo con números (máximo 15). Convierte «304 450 5010» en Colombia + 3044505010; si no entiende el número, se detiene sin cambiar nada. Se puede revertir
-- [ ] `Business.php`: relación con el país del teléfono
-- [ ] `PhoneNumber.php`: el mensaje nombra su campo («Escribe solo los números del teléfono.»). Los otros 5 usos quedan igual
-- [ ] `UpdateBusinessRequest.php`: país obligatorio («Elige el país del teléfono.») y dígitos según el país
-- [ ] `BusinessResource.php`: `phone` con país, indicativo y número, más `phone_url` para llamar
-- [ ] Pruebas en `tests/Feature/Api/Business/`
-- [ ] `lib/phone.js`: formato «+57 304 450 5010»
-- [ ] Pie de página y «Sobre nosotros»: muestran el indicativo y se pueden tocar para llamar
-- [ ] `lib/businessForm.js`: el campo Teléfono pide el país, igual que el WhatsApp
-- [ ] `PhoneField.vue`: ícono dentro del campo (teléfono o logo de WhatsApp), pasó del lote B el 2026-12-25
-- [ ] Verificación: `php -l`, pruebas, Pint, migrar/revertir/migrar en una copia, curl, build y navegador (360/768/1366)
+- [x] Migración: `businesses.phone_country_id` y `phone` solo con números (máximo 15). Convierte «304 450 5010» en Colombia + 3044505010; si no entiende el número, se detiene sin cambiar nada. Se puede revertir
+- [x] `Business.php`: relación con el país del teléfono
+- [x] `PhoneNumber.php`: el mensaje nombra su campo («Escribe solo los números del teléfono.»). Los otros 5 usos quedan igual
+- [x] `UpdateBusinessRequest.php`: país obligatorio («Elige el país del teléfono.») y dígitos según el país
+- [x] `BusinessResource.php`: `phone` con país, indicativo y número, más `phone_url` para llamar
+- [x] Pruebas en `tests/Feature/Api/Business/`
+- [x] `lib/phone.js`: formato «+57 304 450 5010»
+- [x] Pie de página y «Sobre nosotros»: muestran el indicativo y se pueden tocar para llamar
+- [x] `lib/businessForm.js`: el campo Teléfono pide el país, igual que el WhatsApp
+- [x] `PhoneField.vue`: ícono dentro del campo (teléfono o logo de WhatsApp), pasó del lote B el 2026-12-25
+- [x] Verificación: `php -l`, pruebas, Pint, migrar/revertir/migrar en una copia, curl, build y navegador (360/768/1366)
 
 **Lote B: pestañas del panel, después del FIX-07**
 - [ ] Ubicación: un solo campo de coordenadas («3.386705, -76.5405061»)

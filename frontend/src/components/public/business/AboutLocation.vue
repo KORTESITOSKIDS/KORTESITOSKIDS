@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import { directionsUrl, mapEmbedUrl } from '@/lib/maps'
+import { fullPhone } from '@/lib/phone'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 
@@ -29,8 +30,11 @@ const location = computed(() => ({
           <li>
             <BusinessHours :hours="business.hours" :special-dates="business.special_dates" :icon-size="22" />
           </li>
-          <li class="flex items-start gap-2">
-            <PhPhone :size="22" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />{{ business.phone }}
+          <li>
+            <a :href="business.phone_url" class="inline-flex min-h-12 items-center gap-2 font-medium hover:text-primary-hover">
+              <PhPhone :size="22" class="shrink-0 text-primary" aria-hidden="true" />
+              <span><span class="sr-only">Llamar al </span>{{ fullPhone(business.phone) }}</span>
+            </a>
           </li>
         </ul>
         <AppButton :href="directionsUrl(location)" block>

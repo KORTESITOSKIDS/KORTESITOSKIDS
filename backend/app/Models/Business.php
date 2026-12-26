@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'address', 'latitude', 'longitude', 'google_place_id', 'phone',
+    'address', 'latitude', 'longitude', 'google_place_id', 'phone_country_id', 'phone',
     'whatsapp_country_id', 'whatsapp', 'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
 ])]
 class Business extends Model
@@ -36,6 +36,11 @@ class Business extends Model
     public static function today(): CarbonImmutable
     {
         return now(config('app.business_timezone'))->startOfDay()->toImmutable();
+    }
+
+    public function phoneCountry(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'phone_country_id');
     }
 
     public function whatsappCountry(): BelongsTo
