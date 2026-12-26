@@ -37,7 +37,7 @@ watch(() => props.column.image, () => {
     class="rounded-md border border-border outline-none focus-visible:outline-2 focus-visible:outline-primary"
     :class="[
       { 'border-dashed': !column.slug },
-      wide ? 'flex max-h-full w-83 shrink-0 flex-col gap-3 bg-bg p-3' : 'bg-surface',
+      wide ? 'flex max-h-full w-[var(--board-column,calc(var(--spacing)*83))] shrink-0 flex-col gap-3 bg-bg p-3' : 'bg-surface',
     ]"
   >
     <component

@@ -10,6 +10,7 @@ import MoveServiceSheet from '@/components/admin/categories/MoveServiceSheet.vue
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import ConfirmSheet from '@/components/ui/overlays/ConfirmSheet.vue'
 import { SERVICE_UNDO_CONFLICT, SERVICE_UNDO_UNAVAILABLE, useToast } from '@/composables/useToast'
+import { useFitColumns } from '@/composables/useFitColumns'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
@@ -35,6 +36,8 @@ const wide = ref(wideMedia.matches)
 const desktop = ref(desktopMedia.matches)
 const reduceMotion = ref(motionMedia.matches)
 const skeleton = 'bg-primary-soft motion-safe:animate-pulse'
+// Columns of at least 20rem with the board's gap-4.
+const { count: fitCount, width: columnWidth } = useFitColumns(board, { min: 20, gap: 1 })
 let moveTrigger
 let firstOpened = false
 
@@ -218,7 +221,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="board" class="flex min-h-0 flex-1 flex-col gap-3">
+  <div ref="board" class="flex min-h-0 flex-1 flex-col gap-3" :style="columnWidth && { '--board-column': columnWidth }">
     <div v-if="categoryLoading && !categories.length" role="status" class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
       <span class="sr-only">Cargando categorías…</span>
       <template v-if="wide">
@@ -226,7 +229,7 @@ onBeforeUnmount(() => {
           <span v-for="chip in 6" :key="chip" class="h-12 w-28 rounded-pill" :class="skeleton" />
         </div>
         <div aria-hidden="true" class="flex gap-4">
-          <div v-for="column in 3" :key="column" class="grid w-83 shrink-0 content-start gap-3 rounded-md border border-border bg-bg p-3">
+          <div v-for="column in fitCount" :key="column" class="grid w-[var(--board-column,calc(var(--spacing)*83))] shrink-0 content-start gap-3 rounded-md border border-border bg-bg p-3">
             <div class="flex items-center gap-2.5">
               <span class="size-12 rounded-sm" :class="skeleton" />
               <span class="grid flex-1 gap-1.5">
