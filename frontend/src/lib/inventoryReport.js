@@ -8,6 +8,7 @@ export const SALES_COLUMNS = [
   { key: 'total', label: 'Total vendido' },
   { key: 'cost', label: 'Costo' },
   { key: 'profit', label: 'Ganancia bruta', strong: true, success: true },
+  { key: 'margin', label: 'Margen' },
 ]
 
 export const CATEGORY_SALES_COLUMNS = SALES_COLUMNS.filter(({ key }) => key !== 'price')
@@ -19,6 +20,25 @@ export const CONSUMPTION_COLUMNS = [
 ]
 
 const money = (value) => ({ text: formatCOP(value), negative: value < 0 })
+const decimal = (value) => value.toLocaleString('es-CO', { maximumFractionDigits: 1 })
+
+// Gross margin: the part of each peso sold that is profit.
+export const margin = (profit, total) => (total ? (profit / total) * 100 : null)
+export const formatPercent = (value) => (value === null ? '—' : `${decimal(value)} %`)
+const marginCell = ({ profit, total }) => ({ text: formatPercent(margin(profit, total)) })
+
+// "12 % más que en noviembre"; the margin changes in points, not in percent.
+export function trend(now, before, monthName, { points = false } = {}) {
+  if (now === null) return null
+  // A month without sales has no margin to compare with.
+  if (before === null) return { text: `Sin ventas en ${monthName}`, direction: 'up' }
+  if (!points && before === 0) return now === 0 ? { text: `Igual que en ${monthName}`, direction: 'same' } : { text: `Sin ventas en ${monthName}`, direction: 'up' }
+  const change = points ? now - before : ((now - before) / Math.abs(before)) * 100
+  const size = Math.abs(Math.round(change * 10) / 10)
+  if (size === 0) return { text: `Igual que en ${monthName}`, direction: 'same' }
+  const unit = points ? (size === 1 ? ' punto' : ' puntos') : ' %'
+  return { text: `${decimal(size)}${unit} ${change > 0 ? 'más' : 'menos'} que en ${monthName}`, direction: change > 0 ? 'up' : 'down' }
+}
 
 function priceCell(price) {
   if (!price) return { text: '—' }
@@ -36,7 +56,7 @@ function unitCostCell({ units, cost }) {
 export const salesRows = (report) => report.sales.map((row) => ({
   sku: row.sku,
   name: row.name,
-  cells: { units: { text: row.units }, price: priceCell(row.price), total: money(row.total), cost: money(row.cost), profit: money(row.profit) },
+  cells: { units: { text: row.units }, price: priceCell(row.price), total: money(row.total), cost: money(row.cost), profit: money(row.profit), margin: marginCell(row) },
 }))
 
 export const consumptionRows = (report) => report.consumption.map((row) => ({
@@ -73,6 +93,6 @@ export const categorySalesRows = (report) => report.categories.map((row) => ({
   sku: row.slug ?? `deleted:${row.name}`,
   name: row.name,
   hint: row.slug ? '' : deletedHint,
-  cells: { units: { text: row.units }, total: money(row.total), cost: money(row.cost), profit: money(row.profit) },
+  cells: { units: { text: row.units }, total: money(row.total), cost: money(row.cost), profit: money(row.profit), margin: marginCell(row) },
 }))
 
