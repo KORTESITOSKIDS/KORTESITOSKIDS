@@ -31,8 +31,8 @@ const marginCell = ({ profit, total }) => ({ text: formatPercent(margin(profit, 
 export function trend(now, before, monthName, { points = false } = {}) {
   if (now === null) return null
   // A month without sales has no margin to compare with.
-  if (before === null) return { text: `Sin ventas en ${monthName}`, direction: 'up' }
-  if (!points && before === 0) return now === 0 ? { text: `Igual que en ${monthName}`, direction: 'same' } : { text: `Sin ventas en ${monthName}`, direction: 'up' }
+  if (before === null) return { text: `Sin ventas en ${monthName}`, direction: 'none' }
+  if (!points && before === 0) return now === 0 ? { text: `Igual que en ${monthName}`, direction: 'same' } : { text: `Sin ventas en ${monthName}`, direction: 'none' }
   const change = points ? now - before : ((now - before) / Math.abs(before)) * 100
   const size = Math.abs(Math.round(change * 10) / 10)
   if (size === 0) return { text: `Igual que en ${monthName}`, direction: 'same' }

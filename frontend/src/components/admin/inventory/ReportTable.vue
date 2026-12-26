@@ -1,14 +1,25 @@
 <script setup>
 // Report table: rows on desktop, one card per product on phones.
-defineProps({
+import { computed, ref, watch } from 'vue'
+import Pagination from '@/components/ui/navigation/Pagination.vue'
+
+const props = defineProps({
   title: { type: String, required: true },
   firstLabel: { type: String, default: 'Producto' },
   note: { type: String, default: '' },
   empty: { type: String, required: true },
   columns: { type: Array, required: true }, // { key, label, strong, success }
   rows: { type: Array, required: true }, // { sku, name, hint, cells: { key: { text, note } } }
-  totals: { type: Object, required: true },
+  totals: { type: Object, required: true }, // always the whole month, whatever the page
 })
+
+const PER_PAGE = 10
+const page = ref(1)
+const pages = computed(() => Math.max(1, Math.ceil(props.rows.length / PER_PAGE)))
+const shown = computed(() => props.rows.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
+
+// Another month or a new movement starts again on the first page.
+watch(() => props.rows, () => (page.value = 1))
 </script>
 
 <template>
@@ -26,7 +37,7 @@ defineProps({
         </tr>
       </thead>
       <tbody class="max-md:block">
-        <tr v-for="row in rows" :key="row.sku" class="border-t border-border max-md:block max-md:p-4">
+        <tr v-for="row in shown" :key="row.sku" class="border-t border-border max-md:block max-md:p-4">
           <th scope="row" class="px-4 py-3 font-semibold wrap-anywhere max-md:block max-md:p-0">
             {{ row.name }}<span v-if="row.hint" class="block text-sm font-normal text-ink-soft">{{ row.hint }}</span>
           </th>
@@ -54,5 +65,6 @@ defineProps({
         </tr>
       </tfoot>
     </table>
+    <Pagination class="border-t border-border py-3" :page="page" :pages="pages" :label="`Páginas de ${title.toLowerCase()}`" @change="page = $event" />
   </section>
 </template>

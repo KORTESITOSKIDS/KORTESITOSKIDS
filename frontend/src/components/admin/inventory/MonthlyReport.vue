@@ -2,7 +2,7 @@
 import { PhDownloadSimple } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import ReportTable from '@/components/admin/inventory/ReportTable.vue'
+import ReportViews from '@/components/admin/inventory/ReportViews.vue'
 import StatTile from '@/components/admin/inventory/StatTile.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import MonthPicker from '@/components/ui/navigation/MonthPicker.vue'
@@ -10,7 +10,7 @@ import { useToast } from '@/composables/useToast'
 import { downloadCsv } from '@/lib/csv'
 import { currentMonth, formatMonthName, shiftMonth } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
-import { CATEGORY_SALES_COLUMNS, CONSUMPTION_COLUMNS, SALES_COLUMNS, categorySalesRows, consumptionRows, formatPercent, margin, reportSheet, salesRows, trend } from '@/lib/inventoryReport'
+import { formatPercent, margin, reportSheet, trend } from '@/lib/inventoryReport'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
@@ -78,16 +78,7 @@ watch(error, (message) => {
         <StatTile tone="soft" label="Margen bruto" :value="salesTotals.margin" note="Ganancia por cada peso vendido" :trend="trends.margin" />
         <StatTile label="Unidades vendidas" :value="report.totals.units_sold" :note="report.sales.length === 1 ? '1 producto de venta' : `${report.sales.length} productos de venta`" :trend="trends.units" />
       </dl>
-      <ReportTable title="Ventas y ganancia bruta por categoría" note="Con la categoría que tenía cada producto el día de la venta" empty="No hubo ventas este mes." first-label="Categoría" :columns="CATEGORY_SALES_COLUMNS" :rows="categorySalesRows(report)" :totals="salesTotals" />
-      <ReportTable title="Ventas y ganancia bruta por producto" note="Ordenado por ganancia" empty="No hubo ventas este mes." :columns="SALES_COLUMNS" :rows="salesRows(report)" :totals="salesTotals" />
-      <ReportTable
-        title="Insumos consumidos"
-        :note="report.totals.units_consumed === 1 ? '1 unidad usada en el local' : `${report.totals.units_consumed} unidades usadas en el local`"
-        empty="No se registró uso interno este mes."
-        :columns="CONSUMPTION_COLUMNS"
-        :rows="consumptionRows(report)"
-        :totals="{ units: report.totals.units_consumed, cost: formatCOP(report.totals.consumption_cost) }"
-      />
+      <ReportViews :report="report" :sales-totals="salesTotals" />
     </template>
   </section>
 </template>
