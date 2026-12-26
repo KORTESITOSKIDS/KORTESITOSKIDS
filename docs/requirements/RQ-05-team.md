@@ -400,21 +400,21 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 **Parte 2: horario del local**
 - [x] Decisiones tomadas con el usuario (2026-12-23): las de la sección 6
 - [ ] Alcance actualizado en Jira (comentario 10257); descripción y tamaño, por Gemini
-- [ ] `rules.md` 1.7: nota de la hora de Bogotá, acordada por el equipo
-- [ ] `rules.md` 4.1: la carpeta `business/` también la usa RQ-05, acordado por el equipo
+- [x] `rules.md` 1.7: nota de la hora de Bogotá, acordada por el equipo (2026-12-26, aprobada por el usuario)
+- [x] `rules.md` 4.1: la carpeta `business/` también la usa RQ-05, acordado por el equipo (2026-12-26, aprobado por el usuario)
 - [ ] Revisar el horario de producción antes de migrar
 - [x] Revisar que no choca con otro agente (sección del negocio y `dateTime.js`) (2026-12-24: ninguna rama toca el negocio; `dateTime.js` choca con RQ-04 en el mismo lugar y se dejan las funciones de los dos)
 - [x] Backend: migración, modelos y horario semanal, con sus validaciones y el aviso 409 (lote 1, 2026-12-24)
 - [x] Backend: días especiales, con sus validaciones y el aviso 409 (lote 2, 2026-12-24)
 - [x] Backend: una prueba por endpoint (lotes 1 y 2, 2026-12-24)
-- [ ] Frontend: pestaña «Horario» en «Negocio», con sus tres estados (lote 3)
+- [x] Frontend: pestaña «Horario» en «Negocio», con sus tres estados (lote 3, 2026-12-24, `b4e0fbb`)
 - [x] Frontend: el footer y «Cómo llegar» muestran la semana agrupada por días (lote 1, 2026-12-24)
 - [x] Frontend: días especiales en el footer y en «Cómo llegar» (lote 4, 2026-12-24)
-- [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
+- [x] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador (2026-12-26: 318 pruebas, curl de la semana y de los días especiales, navegador a 360, 390, 768 y 1366 px)
 - [x] Backend: la hora del negocio en un solo lugar, `app/Support/BusinessTime.php`, con `rules.md` 1.7 y 4.2 (2026-12-26, decisión del usuario; auditado, 322 pruebas)
 
 **Parte 3: franjas**
-- [ ] RQ-04 unido a `main` (hoy tiene 21 commits que no están en `main`)
+- [x] RQ-04 unido a `main` (PR #30 y #32, 2026-12-25; traído a esta rama en `1df3ab4`)
 - [ ] Decidir si el administrador ve los horarios de todo el equipo juntos (propuesta: «Lista / Horarios» en «Equipo»)
 - [ ] Decidir la regla de las franjas (propuesta: máximo 2 por día, en bloques de 30 minutos)
 - [ ] Prueba de EventCalendar (celular, hora de Bogotá, horas cerradas, nuestros colores) y `rules.md` 1.4
