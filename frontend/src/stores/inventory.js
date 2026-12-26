@@ -21,7 +21,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   const categories = ref([])
   const categoriesLoading = ref(false)
   const categoriesError = ref('')
-  const categoriesReady = ref(false)
+  let categoriesLoaded = false
 
   const products = ref([])
   const productsLoading = ref(false)
@@ -64,11 +64,11 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   // Categories and products barely change: asked once, then kept up to date by the save actions.
   async function loadCategories(force = false) {
-    if (categoriesReady.value && !force) return
+    if (categoriesLoaded && !force) return
     await once('categories', () => track(categoriesLoading, categoriesError, async () => {
       const { data } = await inventoryService.listCategories()
       categories.value = data
-      categoriesReady.value = true
+      categoriesLoaded = true
     }))
   }
 
@@ -271,7 +271,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   }
 
   return {
-    categories, categoriesReady, categoriesLoading, categoriesError,
+    categories, categoriesLoading, categoriesError,
     products, productsReady, productsLoading, productsError, moving,
     movements, movementsVersion, movementsRequests,
     authors, authorsLoading, authorsError,
