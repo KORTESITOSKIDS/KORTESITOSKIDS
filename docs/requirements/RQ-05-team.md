@@ -15,7 +15,7 @@ Se hace en tres partes, en este orden:
 |---|---|---|
 | 1 | **Parte 1: cuentas** (hecha) | Invitaciones, registro del equipo, tipos, datos propios, desactivar y reactivar |
 | 2 | **Parte 2: horario del local** | Horario semanal del local y días especiales |
-| 3 | **Parte 3: franjas** | Franjas de cada trabajador y lienzo semanal |
+| 3 | **Parte 3: franjas** | Franjas de cada trabajador, por día de la semana |
 
 Incluye:
 - Invitar administradores y trabajadores por correo, con un enlace único.
@@ -23,7 +23,7 @@ Incluye:
 - Tipos de trabajador propios, como «Manicurista».
 - «Mi cuenta» del equipo: cambiar el propio WhatsApp y la contraseña.
 - Desactivar y reactivar personas del equipo.
-- Franjas de trabajo semanales, dentro del horario del local, en un lienzo.
+- Franjas de trabajo semanales de cada trabajador, dentro del horario del local: hasta 6 por día.
 - Página de cada persona en «Equipo», con sus datos, sus franjas y, solo para consultar, los servicios que hace.
 - Foto de cada persona del equipo y descripción breve de cada trabajador, que carga el administrador (pasaron de RQ-16 el 2026-12-21).
 - Filtros en la lista de «Equipo»: buscar por nombre o correo, por rol y, dentro de «Trabajadores», por tipo (pedido el 2026-12-21).
@@ -81,8 +81,10 @@ No incluye:
 
 ### 3.5 Franjas (parte 3)
 - Una franja es un bloque de horas en que la persona está en el local ese día. No limita la cantidad de servicios.
-- El horario del local es el lienzo. El administrador marca las franjas de cada trabajador dentro de él; lo que está fuera se ve gris y no se puede elegir.
-- Se repiten cada semana. Propuesta, que se decide al llegar a la parte 3: máximo dos por día, en bloques de 30 minutos. Un día sin franjas es día libre.
+- Cada trabajador tiene su propio horario por día de la semana, y se repite cada semana hasta que el administrador lo cambie. Un día sin franjas es día libre.
+- Hasta 6 franjas por día, en horas de 30 minutos, dentro del horario del local de ese día, sin cruzarse ni quedar pegadas: «9:00 am a 1:00 pm» y «1:00 pm a 3:00 pm» se unen en una sola (decidido el 2026-12-27).
+- Se arman igual que la pestaña «Horario» del local: una fila por día y, al tocarla, una ventana con las horas de la lista, que solo ofrece las del horario del local de ese día (decidido el 2026-12-27).
+- No hay vista de todo el equipo junto por ahora: puede venir en su propio ticket, cuando las reservas la necesiten (decidido el 2026-12-27).
 - El trabajador ve su horario, sin poder cambiarlo, y debajo los próximos días especiales (decidido el 2026-12-23).
 
 ### 3.6 Datos propios
@@ -140,7 +142,8 @@ No incluye:
 | Dos administradores invitan el mismo correo a la vez | Solo una invitación se crea |
 | Se intenta desactivar al último administrador | No deja |
 | Se desactiva a un administrador con invitaciones pendientes | Sus invitaciones pendientes se cancelan |
-| Una franja se sale del horario del local o se cruza con otra | No deja guardarla |
+| Una franja se sale del horario del local, se cruza con otra o queda pegada a otra | No deja guardarla |
+| El administrador intenta marcar una séptima franja el mismo día | No deja: «Puedes marcar hasta 6 franjas por día.» |
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
 | Un tipo está en uso | No se puede borrar, solo apagar |
 | Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo |
@@ -165,12 +168,14 @@ No incluye:
 | Cuándo se crea la cuenta | Al invitar, apagada | Al aceptar | El administrador puede armar sus franjas antes de que acepte |
 | Servicios | Solo en el editor de servicios | También en «Equipo» | Un solo lugar decide quién hace qué |
 | Franjas | Del trabajador, dentro del horario del local | Todos con el horario del local | Laura trabaja 8 horas y Camila 4 |
-| Lienzo | EventCalendar (MIT), tras una prueba | Hecho por nosotros o FullCalendar | Trae gratis la vista de todo el equipo y el arrastre; FullCalendar cobra esa vista |
+| Cómo se arman las franjas | Igual que el horario del local: una fila por día y su ventana (2026-12-27) | EventCalendar o FullCalendar | Sin la vista de todo el equipo no hace falta una librería, y ya está probado en el celular. Solo se pierde el arrastre |
+| Vista de todo el equipo | Después, en su propio ticket (2026-12-27) | Dentro del RQ-05 | El ticket pide el horario de cada trabajador, y en el celular no caben 10 personas a lo ancho |
+| Franjas por día | Hasta 6, sin cruzarse ni quedar pegadas (2026-12-27) | Hasta 2, o sin límite | Alcanza para cualquier día y protege la pantalla; subir el tope no cambia la tabla |
 | Horario del local | Tabla semanal y otra de fechas especiales | Una sola tabla mezclada | Reglas claras y difícil confundir un festivo con el horario normal |
 | Otras pestañas al cambiar la sesión | Aviso entre las pestañas del navegador (`BroadcastChannel`) y recarga | Esperar a que se vuelva a la pestaña, o un WebSocket | Limpia la pestaña en el momento, sin servidor ni librerías; las pestañas del mismo navegador son las únicas que comparten la sesión |
 | Calendario del local | Dentro del RQ-05 | Ticket aparte | Menos tickets, y las franjas lo necesitan |
 | Dónde se edita | Pestaña «Horario» en «Negocio» | Pantalla propia en el menú | Todo lo del local en un lugar; el menú también lo cambia RQ-18 |
-| Horas | Lista cada 30 minutos, de 6:00 am a 10:00 pm | Cada 15 minutos, o el reloj del celular | Sin errores al escribir, y encaja con el lienzo |
+| Horas | Lista cada 30 minutos, de 6:00 am a 10:00 pm | Cada 15 minutos, o el reloj del celular | Sin errores al escribir, y sirve igual para las franjas |
 | Local cerrado los 7 días | Se permite | Exigir un día abierto | Decisión del usuario |
 | Días especiales | Un día a la vez, marcados a mano | Rangos, o festivos marcados por la app | Simple, sin cambiar el diagrama; el local decide qué días abre |
 | Dónde se ven | Footer, «Cómo llegar» y el horario del trabajador, desde un mes antes | En ninguna parte, o desde que se marcan | Clientes y equipo se enteran con tiempo, sin alargar el footer |
@@ -227,14 +232,13 @@ Nombres propuestos; se confirman al programar cada parte.
 - `AppFooter.vue` y `AboutLocation.vue`; se quita `parseHours` de `lib/format.js`
 
 **Frontend, parte 3: franjas**
-- Un solo componente con el lienzo, el único que importa EventCalendar, en `components/admin/workers/`
+- El horario de cada trabajador en `components/admin/workers/`, con el mismo diseño de la pestaña «Horario» del local: una fila por día y su ventana
 - Pestaña «Horario» en la página de cada trabajador, y su vista de solo lectura en el panel del trabajador, con los próximos días especiales
 
 **Documentos**
 - `rules.md` 4.4: el correo del trabajador lleva un enlace, no una contraseña temporal
-- `rules.md` 1.4: agregar EventCalendar tras la prueba
 - `rules.md` 1.7: «El horario del local y las franjas de los trabajadores se guardan en hora de Bogotá, porque se repiten cada semana y no son momentos exactos. Los días especiales se guardan como día del calendario, sin hora.»
-- `rules.md` 4.1: la carpeta `business/` también la usa RQ-05 (por acordar con el equipo)
+- `rules.md` 4.1: la carpeta `business/` también la usa RQ-05 (aprobado el 2026-12-26)
 - `rules.md` 1.7 y 4.2 (2026-12-26): solo `app/Support/BusinessTime.php` lee la zona del negocio, y la carpeta `app/Support/` entra a la lista
 
 **Diagrama aprobado (2026-12-21; notas del horario del local actualizadas y aprobadas el 2026-12-24).** `business_hours` y `business_special_dates` las crea la parte 2 (horario del local).
@@ -334,7 +338,7 @@ Table worker_shifts {
   indexes {
     (worker_id, weekday, starts_at) [unique, note: 'No se repite la misma franja']
   }
-  Note: 'NUEVA. Franjas de trabajo que arma el administrador dentro del horario del local. Se repiten cada semana. Hasta dos por día. Un día sin filas es día libre'
+  Note: 'NUEVA. Franjas de trabajo que arma el administrador dentro del horario del local. Se repiten cada semana. Hasta seis por día, sin cruzarse ni quedar pegadas. Un día sin filas es día libre'
 }
 
 Ref: business_hours.business_id > businesses.id [delete: cascade]
@@ -415,13 +419,13 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 
 **Parte 3: franjas**
 - [x] RQ-04 unido a `main` (PR #30 y #32, 2026-12-25; traído a esta rama en `1df3ab4`)
-- [ ] Decidir si el administrador ve los horarios de todo el equipo juntos (propuesta: «Lista / Horarios» en «Equipo»)
-- [ ] Decidir la regla de las franjas (propuesta: máximo 2 por día, en bloques de 30 minutos)
-- [ ] Prueba de EventCalendar (celular, hora de Bogotá, horas cerradas, nuestros colores) y `rules.md` 1.4
+- [x] Decidir si el administrador ve los horarios de todo el equipo juntos (2026-12-27: no por ahora; cada horario va en la página de su trabajador, sin EventCalendar)
+- [x] Decidir la regla de las franjas (2026-12-27: hasta 6 por día, en horas de 30 minutos, sin cruzarse ni quedar pegadas)
+- [x] No aplica (2026-12-27): prueba de EventCalendar y `rules.md` 1.4. EventCalendar se descartó
 - [ ] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones
 - [ ] Backend: aviso de franjas fuera del horario del local
 - [ ] Backend: una prueba por endpoint
-- [ ] Frontend: lienzo, pestaña «Horario» en la página del trabajador y su vista de solo lectura con los próximos días especiales, con sus tres estados
+- [ ] Frontend: pestaña «Horario» en la página del trabajador (una fila por día y su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados
 - [ ] Frontend: «Falta horario» en la lista del equipo
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
