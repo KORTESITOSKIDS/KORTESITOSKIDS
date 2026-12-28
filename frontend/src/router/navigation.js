@@ -22,7 +22,10 @@ export const publicNav = [
 // Phone tab bar: Inicio in the middle; PublicLayout adds the account tab at the end.
 export const publicTabs = ['/services', '/about', '/', '/book'].map((to) => publicNav.find((item) => item.to === to))
 
-export const workerNav = [{ to: '/worker', label: 'Agenda', icon: PhListChecks, exact: true }]
+export const workerNav = [
+  { to: '/worker', label: 'Agenda', icon: PhListChecks, exact: true },
+  { to: '/worker/schedule', label: 'Horario', icon: PhCalendarBlank },
+]
 
 export const adminNav = [
   { to: '/admin', label: 'Resumen', icon: PhChartBar, exact: true },

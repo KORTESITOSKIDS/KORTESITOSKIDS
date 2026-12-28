@@ -31,6 +31,8 @@ export const API_ENDPOINTS = {
     member: (id) => `/admin/workers/${encodeURIComponent(id)}`,
     memberStatus: (id) => `/admin/workers/status/${encodeURIComponent(id)}`,
     memberPhoto: (id) => `/admin/workers/photo/${encodeURIComponent(id)}`,
+    memberShifts: (id) => `/admin/workers/shifts/${encodeURIComponent(id)}`,
+    ownSchedule: '/worker/schedule',
     types: '/admin/workers/types',
     type: (id) => `/admin/workers/types/${encodeURIComponent(id)}`,
     invitations: '/admin/workers/invitations',

@@ -1,8 +1,9 @@
 <script setup>
 // Business hours as a list: one row per group of days, then the special dates of the coming month.
 import { PhClock } from '@phosphor-icons/vue'
-import { computed, useId } from 'vue'
-import { groupWeek, upcomingSpecialDates } from '@/lib/businessHours'
+import { computed } from 'vue'
+import { groupWeek } from '@/lib/businessHours'
+import UpcomingSpecialDates from '@/components/shared/UpcomingSpecialDates.vue'
 
 const props = defineProps({
   hours: { type: Array, default: () => [] },
@@ -11,8 +12,6 @@ const props = defineProps({
 })
 
 const rows = computed(() => groupWeek(props.hours))
-const specialRows = computed(() => upcomingSpecialDates(props.specialDates))
-const specialTitleId = useId()
 </script>
 
 <template>
@@ -25,14 +24,7 @@ const specialTitleId = useId()
           <dd class="whitespace-nowrap">{{ row.time }}</dd>
         </template>
       </dl>
-      <div v-if="specialRows.length">
-        <p :id="specialTitleId" class="font-semibold">Días especiales</p>
-        <ul :aria-labelledby="specialTitleId" class="mt-1 space-y-1">
-          <li v-for="row in specialRows" :key="row.date">
-            <span class="font-medium">{{ row.day }}:</span> {{ row.reason }}, <span class="whitespace-nowrap">{{ row.time }}</span>
-          </li>
-        </ul>
-      </div>
+      <UpcomingSpecialDates :dates="specialDates" />
     </div>
   </div>
 </template>

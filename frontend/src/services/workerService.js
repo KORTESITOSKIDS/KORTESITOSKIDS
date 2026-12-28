@@ -19,6 +19,12 @@ export function saveTeamMemberPhoto(id, image, onUploadProgress) {
 
 export const removeTeamMemberPhoto = (id) => apiClient.delete(workers.memberPhoto(id))
 
+// The whole week at once; expectedUpdatedAt is the version the screen loaded.
+export const saveTeamMemberShifts = (id, shifts, expectedUpdatedAt) =>
+  apiClient.put(workers.memberShifts(id), { shifts, expected_updated_at: expectedUpdatedAt })
+
+export const getOwnSchedule = () => apiClient.get(workers.ownSchedule)
+
 export const listWorkerTypes = () => apiClient.get(workers.types)
 export const createWorkerType = (details) => apiClient.post(workers.types, details)
 export const updateWorkerType = (id, details) => apiClient.put(workers.type(id), details)

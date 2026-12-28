@@ -97,6 +97,9 @@ export const weekdayName = (weekday) => WEEKDAYS[weekday - 1]
 // 3 -> "X": the initials used in Colombia, miércoles is X.
 export const weekdayLetter = (weekday) => 'LMXJVSD'[weekday - 1]
 
+// 3 -> "Mié", for narrow day buttons.
+export const weekdayShort = (weekday) => ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][weekday - 1]
+
 // "2026-12-10" -> "jueves, 10 de diciembre"
 export const formatDateLong = (iso) => longDate.format(calendarDate(iso))
 

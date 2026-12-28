@@ -13,6 +13,9 @@ export const useWorkerStore = defineStore('worker', () => {
   const types = ref([])
   const typesLoading = ref(false)
   const typesError = ref('')
+  const schedule = ref(null)
+  const scheduleLoading = ref(false)
+  const scheduleError = ref('')
   let teamRequest = 0
   let memberRequest = 0
 
@@ -53,7 +56,7 @@ export const useWorkerStore = defineStore('worker', () => {
     memberRequest++
     memberLoading.value = false
     member.value = updated
-    const { phone, services, bio, ...summary } = updated
+    const { phone, services, bio, shifts, shifts_updated_at, ...summary } = updated
     team.value = team.value.map((person) => (person.id === updated.id ? summary : person))
     const session = useSessionStore()
     if (session.user?.id === updated.id) session.syncUser({ name: updated.name, avatar: updated.avatar })
@@ -86,6 +89,12 @@ export const useWorkerStore = defineStore('worker', () => {
     return message
   }
 
+  async function saveMemberShifts(id, shifts, expectedUpdatedAt) {
+    const { data, message } = await workerService.saveTeamMemberShifts(id, shifts, expectedUpdatedAt)
+    keep(data)
+    return message
+  }
+
   // The list shows the new link at once; the person page reloads only if it is open.
   async function resendInvitation(person) {
     const { data, message } = await workerService.resendInvitation(person.invitation.id)
@@ -104,6 +113,20 @@ export const useWorkerStore = defineStore('worker', () => {
     // The page stays as it is while it goes back to the list.
     team.value = team.value.filter((other) => other.id !== person.id)
     return message
+  }
+
+  // The signed-in worker's own week; asked again every time the screen opens, because an admin may change it.
+  async function loadSchedule() {
+    scheduleLoading.value = true
+    scheduleError.value = ''
+    try {
+      const { data } = await workerService.getOwnSchedule()
+      schedule.value = data
+    } catch (cause) {
+      scheduleError.value = cause.message
+    } finally {
+      scheduleLoading.value = false
+    }
   }
 
   async function loadTypes({ force = false } = {}) {
@@ -147,14 +170,19 @@ export const useWorkerStore = defineStore('worker', () => {
     activeTypes,
     typesLoading,
     typesError,
+    schedule,
+    scheduleLoading,
+    scheduleError,
     loadTeam,
     loadMember,
     invite,
     updateMember,
     setMemberStatus,
     saveMemberPhoto,
+    saveMemberShifts,
     resendInvitation,
     cancelInvitation,
+    loadSchedule,
     loadTypes,
     saveType,
     deleteType,

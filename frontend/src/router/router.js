@@ -50,6 +50,7 @@ const routes = [
     meta: { role: 'worker' },
     children: [
       { path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') },
+      { path: 'schedule', name: 'worker-schedule', component: () => import('@/views/worker/schedule/Schedule.vue') },
       { path: 'account', name: 'worker-account', component: () => import('@/views/auth/account/Account.vue') },
     ],
   },

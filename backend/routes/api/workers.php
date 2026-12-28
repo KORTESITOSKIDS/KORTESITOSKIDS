@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Workers\InvitationAcceptanceController;
+use App\Http\Controllers\Api\Workers\OwnScheduleController;
 use App\Http\Controllers\Api\Workers\StaffInvitationController;
 use App\Http\Controllers\Api\Workers\TeamController;
 use App\Http\Controllers\Api\Workers\WorkerShiftsController;
@@ -30,3 +31,5 @@ Route::prefix('admin/workers')->middleware(['auth:sanctum', 'role:admin'])->grou
     Route::delete('/photo/{member}', [TeamController::class, 'removePhoto'])->whereUuid('member');
     Route::put('/shifts/{member}', [WorkerShiftsController::class, 'update'])->whereUuid('member');
 });
+
+Route::get('/worker/schedule', [OwnScheduleController::class, 'show'])->middleware(['auth:sanctum', 'role:worker']);

@@ -83,7 +83,7 @@ No incluye:
 - Una franja es un bloque de horas en que la persona está en el local ese día. No limita la cantidad de servicios.
 - Cada trabajador tiene su propio horario por día de la semana, y se repite cada semana hasta que el administrador lo cambie. Un día sin franjas es día libre.
 - Hasta 6 franjas por día, en horas de 30 minutos, dentro del horario del local de ese día, sin cruzarse ni quedar pegadas: «9:00 am a 1:00 pm» y «1:00 pm a 3:00 pm» se unen en una sola (decidido el 2026-12-27).
-- Se arman igual que la pestaña «Horario» del local: una fila por día y, al tocarla, una ventana con las horas de la lista, que solo ofrece las del horario del local de ese día (decidido el 2026-12-27).
+- Se ven en un calendario hecho a mano: en el computador, los 7 días en columnas con las horas hacia abajo, desde la apertura más temprana hasta el cierre más tarde de la semana; en el celular, un día a la vez. Las horas cerradas van rayadas y una franja por fuera, en rojo. Al tocar un día o una franja se cambia el día completo, con las horas de la lista, que solo ofrece las del horario del local: en un panel al lado del calendario desde 1280 px y en una ventana en pantallas más chicas. Sin librería ni arrastre (decidido el 2026-12-28; antes, una fila por día).
 - No hay vista de todo el equipo junto por ahora: puede venir en su propio ticket, cuando las reservas la necesiten (decidido el 2026-12-27).
 - El trabajador ve su horario, sin poder cambiarlo, y debajo los próximos días especiales (decidido el 2026-12-23).
 
@@ -169,7 +169,7 @@ No incluye:
 | Cuándo se crea la cuenta | Al invitar, apagada | Al aceptar | El administrador puede armar sus franjas antes de que acepte |
 | Servicios | Solo en el editor de servicios | También en «Equipo» | Un solo lugar decide quién hace qué |
 | Franjas | Del trabajador, dentro del horario del local | Todos con el horario del local | Laura trabaja 8 horas y Camila 4 |
-| Cómo se arman las franjas | Igual que el horario del local: una fila por día y su ventana (2026-12-27) | EventCalendar o FullCalendar | Sin la vista de todo el equipo no hace falta una librería, y ya está probado en el celular. Solo se pierde el arrastre |
+| Cómo se arman las franjas | Calendario hecho a mano, con un panel al lado o una ventana, que cambia el día completo (2026-12-28) | EventCalendar o FullCalendar; una fila por día (2026-12-27) | Se ve el horario como tal. Sin la vista de todo el equipo no hace falta una librería, y el día completo mantiene juntas sus reglas y la copia a otros días. Solo se pierde el arrastre |
 | Vista de todo el equipo | Después, en su propio ticket (2026-12-27) | Dentro del RQ-05 | El ticket pide el horario de cada trabajador, y en el celular no caben 10 personas a lo ancho |
 | Franjas por día | Hasta 6, sin cruzarse ni quedar pegadas (2026-12-27) | Hasta 2, o sin límite | Alcanza para cualquier día y protege la pantalla; subir el tope no cambia la tabla |
 | Horario del local | Tabla semanal y otra de fechas especiales | Una sola tabla mezclada | Reglas claras y difícil confundir un festivo con el horario normal |
@@ -220,6 +220,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Http/Resources/WorkerShiftResource.php`; `TeamMemberDetailResource` trae `shifts` y `shifts_updated_at`
 - Franjas por fuera (2026-12-28): `covers()` en `BusinessHour.php` decide si una franja cabe; cada franja trae `outside_hours`, y `app/Actions/Workers/FindShiftsOutsideHours.php` nombra en el aviso de «Horario guardado.» a las personas activas o pendientes que quedaron por fuera (hasta 3 nombres; si son más, cuántas). Las franjas no se cambian solas y los días especiales no cuentan
 - `tests/Feature/Api/Workers/WorkerShiftsTest.php`
+- `app/Http/Controllers/Api/Workers/OwnScheduleController.php`: `GET /worker/schedule`, con la semana del trabajador, el horario del local y los días especiales del próximo mes; su prueba, `OwnScheduleTest.php`
 
 **Frontend, parte 1**
 - `config/apiEndpoints.js`, `services/workerService.js`, `stores/worker.js`
@@ -239,7 +240,8 @@ Nombres propuestos; se confirman al programar cada parte.
 - `AppFooter.vue` y `AboutLocation.vue`; se quita `parseHours` de `lib/format.js`
 
 **Frontend, parte 3: franjas**
-- El horario de cada trabajador en `components/admin/workers/`, con el mismo diseño de la pestaña «Horario» del local: una fila por día y su ventana
+- El calendario en `components/shared/` (`ShiftWeekBoard.vue`, `ShiftDayColumn.vue` y `ShiftDayPicker.vue`), con sus cuentas en `lib/workerShifts.js`
+- El horario de cada trabajador en `components/admin/workers/`: `TeamMemberSchedule.vue`, el formulario del día en `ShiftDayForm.vue` y `ShiftDayFields.vue`, y dónde se muestra, `ShiftDayPanel.vue` o `ShiftDaySheet.vue`
 - Pestaña «Horario» en la página de cada trabajador, y su vista de solo lectura en el panel del trabajador, con los próximos días especiales
 
 **Documentos**
@@ -431,8 +433,8 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] No aplica (2026-12-27): prueba de EventCalendar y `rules.md` 1.4. EventCalendar se descartó
 - [x] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones (2026-12-27: 336 pruebas, curl y la migración hacia adelante y hacia atrás)
 - [x] Backend: aviso de franjas fuera del horario del local (2026-12-28: 342 pruebas y curl)
-- [ ] Backend: una prueba por endpoint
-- [ ] Frontend: pestaña «Horario» en la página del trabajador (una fila por día y su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados
+- [x] Backend: una prueba por endpoint (2026-12-28: `WorkerShiftsTest` y `OwnScheduleTest`)
+- [x] Frontend: pestaña «Horario» en la página del trabajador (calendario con su panel o su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados (2026-12-28: 345 pruebas, curl, build y navegador a 360, 768, 1024, 1280, 1366 y 1920 px)
 - [ ] Frontend: «Falta horario» en la lista del equipo
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
