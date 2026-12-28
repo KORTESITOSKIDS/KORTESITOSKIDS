@@ -45,7 +45,7 @@ class MovementFiltersTest extends TestCase
         $this->getJson(self::HISTORY.'?product='.strtolower($this->soda))->assertJsonPath('meta.total', 3);
         $this->getJson(self::HISTORY.'?author='.strtoupper($this->other->id))
             ->assertJsonPath('meta.total', 3)
-            ->assertJsonPath('data.0.author', ['id' => $this->other->id, 'name' => 'Bruno', 'avatar' => 'https://example.test/bruno.png']);
+            ->assertJsonPath('data.0.snapshot.author', ['id' => $this->other->id, 'name' => 'Bruno', 'email' => $this->other->email]);
         $this->getJson(self::HISTORY.'?type=sale')->assertJsonPath('meta.total', 2);
         $this->getJson(self::HISTORY.'?from=2026-12-10&to=2026-12-12')
             ->assertJsonPath('meta.total', 2)

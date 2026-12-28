@@ -24,12 +24,13 @@ class MoveProduct
             }
 
             $current = Product::query()->with('category')->lockForUpdate()->findOrFail($product->id);
-            if ($current->category?->slug !== $data['expected_category'] || $current->updated_at?->toJSON() !== $data['expected_updated_at']) {
+            if ($current->category?->slug !== $data['expected_category'] || $current->version !== $data['expected_version']) {
                 throw new ApiException(409, 'El producto cambió mientras lo movías. Revisa su categoría e inténtalo de nuevo.');
             }
 
             if ($current->product_category_id !== $targetId) {
                 $current->product_category_id = $targetId;
+                $current->version++;
                 $current->updated_by = $editor->id;
                 $current->save();
             }

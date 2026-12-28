@@ -1,7 +1,7 @@
 <script setup>
 // Movements, 10 per page: of one product (sku) or of the whole inventory, filtered from the address.
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, ref, shallowRef, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import MovementDetailSheet from '@/components/admin/inventory/MovementDetailSheet.vue'
 import MovementFilters from '@/components/admin/inventory/MovementFilters.vue'
@@ -9,6 +9,7 @@ import MovementRows from '@/components/admin/inventory/MovementRows.vue'
 import ReverseSheet from '@/components/admin/inventory/ReverseSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import Pagination from '@/components/ui/navigation/Pagination.vue'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useToast } from '@/composables/useToast'
 import { movementFiltersFrom } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
@@ -16,20 +17,18 @@ import { useInventoryStore } from '@/stores/inventory'
 const props = defineProps({ sku: { type: String, default: '' } })
 const titleId = useId()
 const store = useInventoryStore()
-const { movements, movementsVersion, movementsRequests } = storeToRefs(store)
+const { movements, movementsVersion, movementsLoading: loading, movementsError: error } = storeToRefs(store)
 const route = useRoute()
 const toast = useToast()
 const filters = computed(() => movementFiltersFrom(route.query, { withProduct: !props.sku }))
 const filtered = computed(() => Object.keys(filters.value).length > 0)
 const wanted = ref(1)
-// The last page that loaded stays visible while the next one arrives.
-const current = shallowRef(null)
+const listKey = computed(() => store.movementsListKey(props.sku, filters.value))
+// The last page of the same list stays visible while the next one arrives.
+const current = computed(() => (movements.value?.list === listKey.value ? movements.value : null))
 const detail = ref(null)
 const reversing = ref(null)
 
-const key = computed(() => store.movementsKey(props.sku, wanted.value, filters.value))
-const loading = computed(() => movementsRequests.value[key.value]?.loading ?? false)
-const error = computed(() => movementsRequests.value[key.value]?.error ?? '')
 const items = computed(() => current.value?.items ?? [])
 const total = computed(() => current.value?.meta.total ?? 0)
 const page = computed(() => current.value?.meta.page ?? 1)
@@ -47,7 +46,7 @@ const sheet = (target) => computed({
 const detailOpen = sheet(detail)
 const reverseOpen = sheet(reversing)
 
-const load = (force = false) => store.loadMovements(props.sku, wanted.value, filters.value, force)
+const load = () => store.loadMovements(props.sku, wanted.value, filters.value)
 
 function goTo(number) {
   wanted.value = number
@@ -62,22 +61,18 @@ async function startReversal(movement) {
 }
 
 watch(error, (message) => {
-  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load(true) } })
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load() } })
 })
 
-// New filters start again on page 1, with the rows already kept for them.
-watch(() => store.movementsKey(props.sku, 1, filters.value), () => {
+// New filters start again on page 1.
+watch(listKey, () => {
   wanted.value = 1
   detail.value = null
-  current.value = movements.value[key.value] ?? null
   void load()
 }, { immediate: true })
-
-watch(() => movements.value[key.value], (entry) => {
-  if (entry) current.value = entry
-}, { immediate: true })
-// The store answers from its copy unless there is a new movement.
 watch(movementsVersion, () => void load())
+// Not while a movement is open.
+useFocusRevalidation(() => (detail.value || reversing.value ? undefined : load()))
 </script>
 
 <template>
@@ -95,7 +90,7 @@ watch(movementsVersion, () => void load())
       <span class="sr-only">Cargando movimientos…</span>
       <span v-for="row in 10" :key="row" aria-hidden="true" class="block h-14 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
     </div>
-    <AppButton v-else-if="error && !items.length" variant="secondary" class="mt-4" @click="load(true)">Reintentar</AppButton>
+    <AppButton v-else-if="error && !items.length" variant="secondary" class="mt-4" @click="load()">Reintentar</AppButton>
     <p v-else-if="!items.length" class="py-6 text-center text-ink-soft">{{ empty }}</p>
 
     <template v-else>

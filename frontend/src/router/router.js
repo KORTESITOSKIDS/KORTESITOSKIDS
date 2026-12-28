@@ -78,7 +78,7 @@ const routes = [
         component: () => import('@/views/admin/inventory/Inventory.vue'),
         meta: { fullWidth: true },
         children: [
-          { path: '', redirect: { name: 'admin-inventory' } },
+          { path: '', redirect: { name: 'admin-inventory-stats' } },
           { path: 'products', name: 'admin-inventory', component: () => import('@/views/admin/inventory/InventoryProducts.vue') },
           { path: 'movements', name: 'admin-inventory-movements', component: () => import('@/views/admin/inventory/InventoryMovements.vue') },
           { path: 'categories', name: 'admin-inventory-categories', component: () => import('@/views/admin/inventory/InventoryCategories.vue'), meta: { fitViewport: true } },

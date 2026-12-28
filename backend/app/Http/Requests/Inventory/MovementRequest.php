@@ -20,6 +20,7 @@ class MovementRequest extends FormRequest
             'unit_cost' => ['bail', Rule::requiredIf(fn () => $this->input('type') === MovementType::Entry->value), 'nullable', $integer, 'between:0,2147483647'],
             'reason' => ['required', 'string', 'max:255'],
             'moved_on' => ['bail', 'required', 'date_format:Y-m-d', 'before_or_equal:'.$today],
+            'request_key' => ['bail', 'required', 'uuid'],
         ];
     }
 
@@ -38,6 +39,8 @@ class MovementRequest extends FormRequest
             'moved_on.required' => 'Elige la fecha del movimiento.',
             'moved_on.date_format' => 'Elige una fecha válida.',
             'moved_on.before_or_equal' => 'La fecha no puede ser posterior a hoy.',
+            'request_key.required' => 'Vuelve a abrir la ventana para registrar el movimiento.',
+            'request_key.uuid' => 'Vuelve a abrir la ventana para registrar el movimiento.',
         ];
     }
 }

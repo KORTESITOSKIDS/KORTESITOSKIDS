@@ -1,106 +1,80 @@
 import { defineStore } from 'pinia'
-import { reactive, ref, toRefs } from 'vue'
+import { ref } from 'vue'
+import { useCachedQuery } from '@/composables/useCachedQuery'
 import { filtersKey } from '@/lib/inventory'
 import * as inventoryService from '@/services/inventoryService'
 
-// Runs one request at a time per key: a second caller waits for the same answer.
-function createLoader() {
-  const pending = new Map()
-
-  return (key, request) => {
-    if (!pending.has(key)) pending.set(key, request().finally(() => pending.delete(key)))
-    return pending.get(key)
-  }
-}
-
 const byName = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' })
 
+// The same list of movements (one product or all, same filters) on any page.
+const movementsListKey = (sku, filters = {}) => `${sku}:${filtersKey(filters)}`
+
+// Revalidated like the services panel (RQ-04): asked again on open and on focus, keeping what is shown.
 export const useInventoryStore = defineStore('inventory', () => {
-  const once = createLoader()
-
-  const categories = ref([])
-  const categoriesLoading = ref(false)
-  const categoriesError = ref('')
-  let categoriesLoaded = false
-
-  const products = ref([])
-  const productsLoading = ref(false)
-  const productsError = ref('')
-  const productsReady = ref(false)
   // Products whose category change is still on its way.
   const moving = ref(new Set())
+  // Grows with every local change: a product asked before it is dropped.
+  let edits = 0
 
-  // Pages already asked, by `movementsKey`. The version grows with every new movement.
-  const movements = ref({})
+  const categoryList = useCachedQuery(() => inventoryService.listCategories())
+  const productList = useCachedQuery(() => inventoryService.listProducts(), {
+    // A card still moving keeps its new column until the server answers.
+    select: ({ data }) => data.map((incoming) => (moving.value.has(incoming.sku) ? productList.data.value.find((item) => item.sku === incoming.sku) ?? incoming : incoming)),
+  })
+  const movementList = useCachedQuery(async (key) => {
+    const { sku, page, filters } = JSON.parse(key)
+    const response = await (sku ? inventoryService.listMovements(sku, page, filters) : inventoryService.listHistory(page, filters))
+    return { ...response, list: movementsListKey(sku, filters) }
+  }, { initialValue: () => null, select: ({ data, meta, list }) => ({ list, items: data, meta }) })
+  const authorList = useCachedQuery(() => inventoryService.listAuthors())
+  // A month and the one before, to compare them.
+  const reportQuery = useCachedQuery(async (key) => {
+    const [month, previousMonth] = key.split('|')
+    const [current, previous] = await Promise.all([inventoryService.getReport(month), inventoryService.getReport(previousMonth)])
+    return { month, current: current.data, previous: previous.data }
+  }, { initialValue: () => null, select: (report) => report })
+  const lowStockList = useCachedQuery(() => inventoryService.listLowStock())
+
+  const categories = categoryList.data
+  const products = productList.data
+  const authors = authorList.data
+  // Grows with every new movement: the screens showing movements or reports ask again.
   const movementsVersion = ref(0)
-  const movementsRequests = ref({})
 
-  // People who registered movements, for the person-in-charge filter.
-  const authors = ref([])
-  const authorsError = ref('')
-  const authorsLoading = ref(false)
-  let authorsLoaded = false
+  const productLoading = ref(false)
+  const productError = ref('')
+  let productRequest = 0
 
-  const reports = ref({})
-  const reportLoading = ref(false)
-  const reportError = ref('')
+  const loadCategories = () => categoryList.load()
+  const loadProducts = () => productList.load()
+  const loadAuthors = () => authorList.load()
+  const loadLowStock = () => lowStockList.load()
+  const loadMovements = (sku = '', page = 1, filters = {}) => movementList.load(JSON.stringify({ sku, page, filters }))
+  const loadReport = (month, previousMonth) => reportQuery.load(`${month}|${previousMonth}`)
 
-  const lowStock = ref([])
-  const lowStockLoading = ref(false)
-  const lowStockError = ref('')
-
-  async function track(loading, error, request) {
-    loading.value = true
-    error.value = ''
+  // One product, asked each time its page opens; it joins the list the other screens read.
+  async function loadProduct(sku) {
+    const current = ++productRequest
+    const seen = edits
+    productLoading.value = true
+    productError.value = ''
     try {
-      return await request()
+      const { data } = await inventoryService.getProduct(sku)
+      if (current === productRequest && seen === edits) keepProduct(data)
+      return data
     } catch (cause) {
-      error.value = cause.message
+      // 404 is not an error to retry: the product simply does not exist.
+      if (current === productRequest && cause.status !== 404) productError.value = cause.message
       return null
     } finally {
-      loading.value = false
+      if (current === productRequest) productLoading.value = false
     }
   }
 
-  // Categories and products barely change: asked once, then kept up to date by the save actions.
-  async function loadCategories(force = false) {
-    if (categoriesLoaded && !force) return
-    await once('categories', () => track(categoriesLoading, categoriesError, async () => {
-      const { data } = await inventoryService.listCategories()
-      categories.value = data
-      categoriesLoaded = true
-    }))
-  }
-
-  async function loadProducts(force = false) {
-    if (productsReady.value && !force) return
-    await once('products', () => track(productsLoading, productsError, async () => {
-      const { data } = await inventoryService.listProducts()
-      products.value = data
-      productsReady.value = true
-    }))
-  }
-
-  // A product opened by its link before the list was loaded.
-  async function loadProduct(sku) {
-    const known = products.value.find((product) => product.sku === sku)
-    if (known) return known
-
-    return once(`product:${sku}`, async () => {
-      productsLoading.value = true
-      productsError.value = ''
-      try {
-        const { data } = await inventoryService.getProduct(sku)
-        keepProduct(data)
-        return data
-      } catch (cause) {
-        // 404 is not an error to retry: the product simply does not exist.
-        if (cause.status !== 404) productsError.value = cause.message
-        return null
-      } finally {
-        productsLoading.value = false
-      }
-    })
+  // A local change drops the answers asked before it and asks again what was on its way.
+  function changed(...lists) {
+    edits++
+    for (const list of lists) list.invalidate({ refreshPending: true })
   }
 
   function keepProduct(product) {
@@ -127,6 +101,7 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function saveCategory(slug, name, active) {
     const { data, message } = await inventoryService.saveCategory(slug, name, active)
+    changed(categoryList, productList)
     keepCategory(data)
     if (slug) relabelProducts(slug, data)
     return { category: data, message }
@@ -134,6 +109,7 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function deleteCategory(slug, moveTo) {
     const { message } = await inventoryService.deleteCategory(slug, moveTo)
+    changed(categoryList, productList)
     const moved = categories.value.find((item) => item.slug === slug)?.products_count ?? 0
     const target = categories.value.find((item) => item.slug === moveTo)
     if (target) {
@@ -167,16 +143,21 @@ export const useInventoryStore = defineStore('inventory', () => {
       const { data, message } = await inventoryService.moveProduct(sku, {
         category: to,
         expected_category: from,
-        expected_updated_at: before.updated_at,
+        expected_version: before.version,
       })
+      changed(productList, categoryList)
       keepProduct(data)
       return { product: data, from: before.category, message }
     } catch (cause) {
       keepProduct(before)
       countProducts(from, 1)
       countProducts(to, -1)
+      setMoving(sku, false)
       // Someone changed it meanwhile, or the category is gone: show what the server has.
-      if (cause.status === 409 || cause.fields) await Promise.all([loadProducts(true), loadCategories(true)])
+      if (cause.status === 409 || cause.fields) {
+        changed(productList, categoryList)
+        await Promise.all([loadProducts(), loadCategories()])
+      }
       throw cause
     } finally {
       setMoving(sku, false)
@@ -185,7 +166,19 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function saveProduct(sku, payload) {
     const before = products.value.find((product) => product.sku === sku)
-    const { data, message } = await inventoryService.saveProduct(sku, payload)
+    let response
+    try {
+      response = await inventoryService.saveProduct(sku, payload)
+    } catch (cause) {
+      // Someone changed it meanwhile: show what the server has.
+      if (cause.status === 409) {
+        changed(productList, categoryList)
+        await Promise.all([loadProducts(), loadCategories()])
+      }
+      throw cause
+    }
+    const { data, message } = response
+    changed(productList, categoryList)
     keepProduct(data)
     const from = before?.category?.slug ?? null
     const to = data.category?.slug ?? null
@@ -194,95 +187,58 @@ export const useInventoryStore = defineStore('inventory', () => {
       countProducts(to, 1)
     }
     // The report shows the current name and type; the initial stock is a movement.
-    if (before && (before.name !== data.name || before.type !== data.type)) reports.value = {}
-    if (!sku && data.stock > 0) expireMovements(data.sku)
+    if (before && (before.name !== data.name || before.type !== data.type)) reportQuery.invalidate({ refreshPending: true })
+    if (!sku && data.stock > 0) newMovement()
     return { product: data, message }
   }
 
-  const movementsKey = (sku, page, filters = {}) => `${sku}:${page}:${filtersKey(filters)}`
-
-  // Without a sku: movements of every product, newest day first.
-  async function loadMovements(sku = '', page = 1, filters = {}, force = false) {
-    const key = movementsKey(sku, page, filters)
-    if (!force && movements.value[key] && !movements.value[key].stale) return
-
-    const version = movementsVersion.value
-    await once(`movements:${key}:${version}`, async () => {
-      const state = reactive({ loading: true, error: '' })
-      movementsRequests.value[key] = state
-      const { loading, error } = toRefs(state)
-      await track(loading, error, async () => {
-        const { data, meta } = await (sku ? inventoryService.listMovements(sku, page, filters) : inventoryService.listHistory(page, filters))
-        // An answer older than the last movement is dropped: the screen already asked again.
-        if (version === movementsVersion.value) movements.value = { ...movements.value, [key]: { items: data, meta, stale: false } }
-      })
-    })
-  }
-
-  async function loadAuthors() {
-    if (authorsLoaded) return
-    await once('authors', () => track(authorsLoading, authorsError, async () => {
-      const { data } = await inventoryService.listAuthors()
-      authors.value = data
-      authorsLoaded = true
-    }))
-  }
-
-  // The old rows stay on screen until the new ones arrive; other products are not touched.
-  function expireMovements(sku) {
-    movements.value = Object.fromEntries(Object.entries(movements.value).map(([key, entry]) => [
-      key, [sku, ''].includes(key.split(':')[0]) ? { ...entry, stale: true } : entry,
-    ]))
+  function newMovement() {
+    movementList.invalidate({ refreshPending: true })
     movementsVersion.value++
   }
 
-  function afterMovement(sku, { data, message }) {
+  function afterMovement({ data, message }) {
+    changed(productList, lowStockList)
     keepProduct(data.product)
-    const { type, moved_on: day } = data.movement
-    // Only sales and internal use count in the report, in the month they happened.
-    if (['sale', 'internal_use'].includes(type)) {
-      const { [day.slice(0, 7)]: _expired, ...rest } = reports.value
-      reports.value = rest
-    }
+    // Only sales and internal use count in the report.
+    if (['sale', 'internal_use'].includes(data.movement.type)) reportQuery.invalidate({ refreshPending: true })
     const { author } = data.movement
-    if (authorsLoaded && author && !authors.value.some(({ id }) => id === author.id)) authors.value = [...authors.value, author].sort(byName)
-    expireMovements(sku)
+    if (authorList.loaded.value && author && !authors.value.some(({ id }) => id === author.id)) {
+      authorList.invalidate({ refreshPending: true })
+      authors.value = [...authors.value, author].sort(byName)
+    }
+    newMovement()
     return { ...data, message }
   }
 
   async function registerMovement(sku, payload) {
-    return afterMovement(sku, await inventoryService.registerMovement(sku, payload))
+    try {
+      return afterMovement(await inventoryService.registerMovement(sku, payload))
+    } catch (cause) {
+      // The sheet already saved a movement whose answer was lost: show what the server has.
+      if (cause.status === 409) {
+        changed(productList, lowStockList)
+        reportQuery.invalidate({ refreshPending: true })
+        newMovement()
+        await loadProducts()
+      }
+      throw cause
+    }
   }
 
-  async function reverseMovement(sku, id, reason) {
-    return afterMovement(sku, await inventoryService.reverseMovement(id, reason))
-  }
-
-  async function loadReport(month, force = false) {
-    if (reports.value[month] && !force) return
-    const version = movementsVersion.value
-    await once(`report:${month}:${version}`, () => track(reportLoading, reportError, async () => {
-      const { data } = await inventoryService.getReport(month)
-      if (version === movementsVersion.value) reports.value = { ...reports.value, [month]: data }
-    }))
-  }
-
-  // Live data for the admin summary: asked every time the screen opens.
-  async function loadLowStock() {
-    await once('low-stock', () => track(lowStockLoading, lowStockError, async () => {
-      const { data } = await inventoryService.listLowStock()
-      lowStock.value = data
-    }))
+  async function reverseMovement(id, reason) {
+    return afterMovement(await inventoryService.reverseMovement(id, reason))
   }
 
   return {
-    categories, categoriesLoading, categoriesError,
-    products, productsReady, productsLoading, productsError, moving,
-    movements, movementsVersion, movementsRequests,
-    authors, authorsLoading, authorsError,
-    reports, reportLoading, reportError,
-    lowStock, lowStockLoading, lowStockError,
+    categories, categoriesReady: categoryList.loaded, categoriesLoading: categoryList.loading, categoriesError: categoryList.error,
+    products, productsReady: productList.loaded, productsLoading: productList.loading, productsError: productList.error, moving,
+    productLoading, productError,
+    movements: movementList.data, movementsLoading: movementList.loading, movementsError: movementList.error, movementsVersion,
+    authors, authorsLoading: authorList.loading, authorsError: authorList.error,
+    report: reportQuery.data, reportLoading: reportQuery.loading, reportError: reportQuery.error,
+    lowStock: lowStockList.data, lowStockLoading: lowStockList.loading, lowStockError: lowStockList.error,
     loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct, moveProduct,
-    movementsKey, loadMovements, loadAuthors, registerMovement, reverseMovement, loadReport, loadLowStock,
+    movementsListKey, loadMovements, loadAuthors, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

@@ -26,7 +26,7 @@ class CategoryStatsTest extends TestCase
             ->assertJsonPath('data.movement.stock_after', 10)
             ->json('data.movement.id');
 
-        $this->putJson('/api/admin/inventory/products/'.$sku, $this->productPayload(['category' => 'snacks']))->assertOk();
+        $this->editProduct($sku, ['category' => 'snacks'])->assertOk();
         $this->move($sku, ['type' => 'sale', 'quantity' => 1]);
         $this->postJson("/api/admin/inventory/movements/{$sale}/reversal", ['reason' => 'Error'])->assertCreated();
 
@@ -67,7 +67,7 @@ class CategoryStatsTest extends TestCase
         $this->patchJson("/api/admin/inventory/products/{$sku}/category", [
             'category' => null,
             'expected_category' => 'bebidas',
-            'expected_updated_at' => $product['updated_at'],
+            'expected_version' => $product['version'],
         ])->assertOk();
         $this->move($sku, ['type' => 'sale', 'quantity' => 2])->assertCreated();
 

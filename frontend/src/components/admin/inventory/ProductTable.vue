@@ -7,6 +7,7 @@ import StockTag from '@/components/admin/inventory/StockTag.vue'
 import TypeTag from '@/components/admin/inventory/TypeTag.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import Pagination from '@/components/ui/navigation/Pagination.vue'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useIsDesktop } from '@/composables/useIsDesktop'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
@@ -38,7 +39,7 @@ const visible = computed(() => {
   const term = normalize(search.value.trim())
   return products.value
     .filter(FILTERS.find(({ value }) => value === filter.value).matches)
-    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.serial ?? ''} ${product.category?.name ?? UNCATEGORIZED_LABEL}`).includes(term))
+    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.category?.name ?? UNCATEGORIZED_LABEL}`).includes(term))
     .sort((a, b) => Number(b.low) - Number(a.low))
 })
 
@@ -48,7 +49,7 @@ const shown = computed(() => visible.value.slice((Math.min(page.value, pages.val
 
 watch([filter, search], () => (page.value = 1))
 
-const load = () => store.loadProducts(true)
+const load = () => store.loadProducts()
 // Full bar at twice the minimum, so the bar shows how far it is from restocking.
 const stockLevel = ({ stock, min_stock: min }) => Math.min(100, (stock / Math.max(1, min * 2)) * 100)
 const productLink = (product) => ({ name: 'admin-inventory-product', params: { sku: product.sku } })
@@ -58,6 +59,7 @@ watch(error, (message) => {
 })
 
 onMounted(() => store.loadProducts())
+useFocusRevalidation(() => store.loadProducts())
 </script>
 
 <template>
@@ -79,7 +81,7 @@ onMounted(() => store.loadProducts())
       </div>
       <div class="relative lg:w-112 lg:shrink-0">
         <PhMagnifyingGlass :size="20" aria-hidden="true" class="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-soft" />
-        <input v-model="search" type="search" aria-label="Buscar por nombre, SKU, serial o categoría" :placeholder="isDesktop ? 'Nombre, SKU o serial (ej.: PRD-12345678)' : 'Nombre, SKU o serial'" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
+        <input v-model="search" type="search" aria-label="Buscar por nombre, SKU o categoría" :placeholder="isDesktop ? 'Nombre, SKU o categoría (ej.: PRD-12345678)' : 'Nombre, SKU o categoría'" class="field min-h-12 rounded-pill ps-11 placeholder:text-ink-soft focus:border-primary" />
       </div>
     </div>
 
@@ -108,7 +110,7 @@ onMounted(() => store.loadProducts())
           <tr v-for="product in shown" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
             <th scope="row" class="px-4 py-3 font-semibold">
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
-              <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> {{ product.sku }}</span>
+              <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> <span><span class="font-medium">SKU:</span> {{ product.sku }}</span></span>
             </th>
             <td class="px-3 py-3">{{ product.category?.name ?? UNCATEGORIZED_LABEL }}</td>
             <td class="px-3 py-3 text-right whitespace-nowrap">
@@ -133,7 +135,7 @@ onMounted(() => store.loadProducts())
             <span class="flex items-start justify-between gap-3">
               <span class="min-w-0">
                 <span class="block font-semibold wrap-anywhere">{{ product.name }}</span>
-                <span class="block text-sm text-ink-soft">{{ product.category?.name ?? UNCATEGORIZED_LABEL }} · {{ product.sku }}</span>
+                <span class="block text-sm text-ink-soft">{{ product.category?.name ?? UNCATEGORIZED_LABEL }} · <span class="font-medium">SKU:</span> {{ product.sku }}</span>
               </span>
               <StockTag :product="product" />
             </span>

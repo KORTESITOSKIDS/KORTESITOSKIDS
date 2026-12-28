@@ -25,11 +25,11 @@ onMounted(() => store.loadLowStock())
   <section v-if="lowStock.length" class="rounded-md border border-orange bg-surface p-4 sm:p-5" aria-labelledby="low-stock-title">
     <div class="flex flex-wrap items-center gap-3">
       <span class="grid size-11 shrink-0 place-items-center rounded-full bg-orange/15" aria-hidden="true"><PhWarning :size="22" /></span>
-      <div class="min-w-0 flex-1">
+      <div class="min-w-0 flex-1 basis-64">
         <h2 id="low-stock-title" class="text-xl">Hay que comprar: {{ lowStock.length === 1 ? '1 producto' : `${lowStock.length} productos` }}</h2>
         <p class="text-sm text-ink-soft">Por debajo de la cantidad mínima. El aviso se quita solo al registrar la compra.</p>
       </div>
-      <AppButton variant="outline" :to="{ name: 'admin-inventory' }">Ir a inventario <PhCaretRight :size="18" aria-hidden="true" /></AppButton>
+      <AppButton variant="outline" class="max-sm:w-full" :to="{ name: 'admin-inventory' }">Ir a inventario <PhCaretRight :size="18" aria-hidden="true" /></AppButton>
     </div>
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="product in lowStock" :key="product.sku">
@@ -47,5 +47,6 @@ onMounted(() => store.loadLowStock())
     </ul>
   </section>
   <AppButton v-else-if="error" variant="secondary" @click="store.loadLowStock()">Reintentar</AppButton>
-  <p v-else class="text-sm text-ink-soft" role="status">{{ loading ? 'Revisando el inventario…' : 'Inventario al día: ningún producto está por debajo de su mínimo.' }}</p>
+  <p v-else-if="loading" class="h-5 w-96 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" role="status"><span class="sr-only">Revisando el inventario…</span></p>
+  <p v-else class="text-sm text-ink-soft" role="status">Inventario al día: ningún producto está por debajo de su mínimo.</p>
 </template>

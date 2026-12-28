@@ -55,8 +55,12 @@ const warning = computed(() => {
   return after.value < product.value.min_stock ? 'Saldrá en el aviso del resumen' : ''
 })
 
+// One receipt per opened sheet: a retry after a lost answer is not saved twice.
+let receipt = ''
+
 watch(open, (isOpen) => {
   if (!isOpen) return
+  receipt = crypto.randomUUID()
   void store.loadProducts()
   errors.value = {}
   const unitCost = products.value.find((item) => item.sku === props.sku)?.purchase_price ?? null
@@ -104,6 +108,7 @@ async function submit() {
       unit_cost: fields.kind === 'entry' ? fields.unitCost : null,
       reason: fields.reason.trim(),
       moved_on: fields.movedOn,
+      request_key: receipt,
     })
     toast.success(message)
     open.value = false

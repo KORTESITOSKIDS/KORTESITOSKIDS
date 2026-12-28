@@ -19,7 +19,7 @@ use Illuminate\Http\JsonResponse;
 
 class MovementController extends Controller
 {
-    private const RELATIONS = ['author:id,name,avatar', 'reversal.author:id,name', 'reversedMovement'];
+    private const RELATIONS = ['reversal', 'reversedMovement'];
 
     // The whole inventory, by the day each movement happened.
     public function index(MovementFilterRequest $request): JsonResponse
@@ -60,7 +60,10 @@ class MovementController extends Controller
     {
         $movement = $register->handle($request->user(), $product, $request->validated());
 
-        return ApiResponse::success($this->result($movement), 'Movimiento registrado.', 201);
+        // A repeated receipt answers with the movement it already saved.
+        return $movement->wasRecentlyCreated
+            ? ApiResponse::success($this->result($movement), 'Movimiento registrado.', 201)
+            : ApiResponse::success($this->result($movement), 'Este movimiento ya estaba registrado.');
     }
 
     public function reverse(ReversalRequest $request, InventoryMovement $movement, ReverseMovement $reverse): JsonResponse

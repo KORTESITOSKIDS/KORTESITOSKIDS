@@ -4,7 +4,7 @@ import { PhArrowsLeftRight, PhCheckCircle, PhDotsSixVertical, PhPencilSimple, Ph
 import { RouterLink } from 'vue-router'
 import CopyValue from '@/components/ui/display/CopyValue.vue'
 import { formatStamp } from '@/lib/dateTime'
-import { formatCOP } from '@/lib/format'
+import { productTypeLabel } from '@/lib/inventory'
 
 defineProps({
   product: { type: Object, required: true },
@@ -29,13 +29,7 @@ const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 te
         <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" draggable="false" class="block truncate leading-tight font-semibold hover:text-primary-hover hover:underline" :title="product.name">
           {{ product.name }}
         </RouterLink>
-        <CopyValue class="mt-1" label="Serial" :value="product.serial" short />
-        <p class="mt-1 flex flex-wrap items-center gap-1.5 text-sm font-semibold">
-          {{ product.sale_price ? formatCOP(product.sale_price) : `Compra ${formatCOP(product.purchase_price)}` }}
-          <span class="rounded-pill px-2 py-0.5 text-xs whitespace-nowrap" :class="product.low ? 'bg-error-bg text-error' : 'bg-aqua text-ink'">
-            {{ product.stock }} de {{ product.min_stock }} mín.
-          </span>
-        </p>
+        <CopyValue class="mt-1" label="SKU" :value="product.sku" />
       </div>
     </div>
     <p v-if="product.created_at" class="truncate px-3 pb-2.5 text-xs text-ink-soft">Creado {{ formatStamp(product.created_at) }}</p>
@@ -47,6 +41,7 @@ const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 te
         <component :is="product.active ? PhCheckCircle : PhProhibit" :size="14" aria-hidden="true" />
         {{ product.active ? 'Activo' : 'Retirado' }}
       </span>
+      <span v-if="product.type === 'supply'" class="ms-1 rounded-pill bg-sky/15 px-2 py-0.5 text-xs font-medium text-ink">{{ productTypeLabel(product.type) }}</span>
       <span class="flex-1" />
       <button type="button" :class="action" :aria-label="`Editar ${product.name}`" @click="emit('edit', product)">
         <PhPencilSimple :size="16" aria-hidden="true" /> Editar

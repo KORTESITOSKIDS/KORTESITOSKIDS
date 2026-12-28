@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api\Inventory;
 
 use App\Models\InventoryMovement;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -55,11 +56,11 @@ class MovementTest extends TestCase
         $sku = $this->createProduct(['initial_stock' => 5]);
         $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 1])->json('data.movement.id');
 
-        $this->putJson('/api/admin/inventory/products/'.$sku, $this->productPayload(['sale_price' => 6000]))->assertOk();
+        $this->editProduct($sku, ['sale_price' => 6000])->assertOk();
         $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertJsonPath('data.movement.unit_price', 6000);
 
         $this->assertDatabaseHas('inventory_movements', ['id' => $sale, 'unit_price' => 4000, 'unit_cost' => 2500]);
-        $this->assertSame('Gaseosa', InventoryMovement::query()->find($sale)->product_snapshot['name']);
+        $this->assertSame('Gaseosa', InventoryMovement::query()->find($sale)->snapshot['product']['name']);
     }
 
     public function test_the_stock_never_goes_below_zero_and_supplies_are_not_sold(): void
@@ -139,8 +140,8 @@ class MovementTest extends TestCase
         $this->getJson('/api/admin/inventory/movements')
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonPath('data.0.product.sku', $soda)
-            ->assertJsonPath('data.1.product.sku', $chips)
+            ->assertJsonPath('data.0.snapshot.product.sku', $soda)
+            ->assertJsonPath('data.1.snapshot.product.sku', $chips)
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('meta.per_page', 10);
     }
@@ -178,5 +179,122 @@ class MovementTest extends TestCase
 
         $this->move($sku, ['type' => 'sale', 'quantity' => 1])
             ->assertJsonValidationErrors(['type' => 'Activa el producto para registrar movimientos.']);
+    }
+
+    public function test_the_same_receipt_saves_the_movement_only_once(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 2]);
+        $sale = ['type' => 'sale', 'quantity' => 2, 'request_key' => (string) Str::uuid()];
+
+        $first = $this->move($sku, $sale)
+            ->assertCreated()
+            ->assertJsonPath('message', 'Movimiento registrado.')
+            ->json('data.movement.id');
+        // The answer was lost and the stock is now 0: the retry still finds the first sale.
+        $this->move($sku, $sale)
+            ->assertOk()
+            ->assertJsonPath('message', 'Este movimiento ya estaba registrado.')
+            ->assertJsonPath('data.movement.id', $first)
+            ->assertJsonPath('data.product.stock', 0);
+        $this->assertSame(1, InventoryMovement::query()->where('type', 'sale')->count());
+
+        $count = ['type' => 'adjustment', 'quantity' => 7, 'request_key' => (string) Str::uuid()];
+        $this->move($sku, $count)->assertCreated();
+        $this->move($sku, $count)->assertOk()->assertJsonPath('data.product.stock', 7);
+        $this->assertSame(1, InventoryMovement::query()->where('type', 'adjustment')->count());
+    }
+
+    public function test_a_receipt_with_other_data_is_rejected_and_two_receipts_are_two_movements(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $other = $this->createProduct(['name' => 'Agua', 'initial_stock' => 5]);
+        $key = (string) Str::uuid();
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'request_key' => $key])->assertCreated();
+
+        $this->move($sku, ['type' => 'sale', 'quantity' => 2, 'request_key' => $key])
+            ->assertConflict()
+            ->assertJsonPath('message', 'Esta ventana ya registró un movimiento. Revisa el historial antes de registrar otro.');
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'reason' => 'Otra', 'request_key' => $key])->assertConflict();
+        $this->move($other, ['type' => 'sale', 'quantity' => 1, 'request_key' => $key])->assertConflict();
+
+        // Two customers buying the same thing are two receipts.
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated();
+        $this->getJson('/api/admin/inventory/products/'.$sku)->assertJsonPath('data.stock', 3);
+        $this->getJson('/api/admin/inventory/products/'.$other)->assertJsonPath('data.stock', 5);
+
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'request_key' => null])
+            ->assertJsonValidationErrors(['request_key' => 'Vuelve a abrir la ventana para registrar el movimiento.']);
+    }
+
+    public function test_the_snapshot_keeps_the_movement_product_category_and_author(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 2, 'reason' => 'Venta en el local'])->assertCreated()->json('data.movement');
+
+        $this->assertSame([
+            'movement' => [
+                'id' => $sale['id'],
+                'type' => 'sale',
+                'quantity' => -2,
+                'unit_cost' => 2500,
+                'unit_price' => 4000,
+                'stock_before' => 5,
+                'stock_after' => 3,
+                'reason' => 'Venta en el local',
+                'moved_on' => $sale['moved_on'],
+                'created_at' => $sale['created_at'],
+                'reverses' => null,
+            ],
+            'product' => ['sku' => $sku, 'name' => 'Gaseosa', 'type' => 'sale', 'purchase_price' => 2500, 'sale_price' => 4000, 'min_stock' => 3, 'active' => true],
+            'category' => ['slug' => 'bebidas', 'name' => 'Bebidas', 'active' => true],
+            'author' => ['id' => $this->admin->id, 'name' => $this->admin->name, 'email' => $this->admin->email],
+        ], $sale['snapshot']);
+        $this->getJson("/api/admin/inventory/products/{$sku}/movements")
+            ->assertJsonPath('data.1.snapshot.movement.reason', 'Cantidad inicial')
+            ->assertJsonPath('data.1.snapshot.movement.stock_before', 0)
+            ->assertJsonMissingPath('data.0.author')
+            ->assertJsonMissingPath('data.0.created_by');
+    }
+
+    public function test_the_movement_keeps_the_data_of_that_day_after_everything_changes(): void
+    {
+        $this->actAsAdmin();
+        [$name, $email] = [$this->admin->name, $this->admin->email];
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated();
+
+        $this->editProduct($sku, ['name' => 'Gaseosa 400 ml', 'purchase_price' => 3000, 'sale_price' => 5000, 'min_stock' => 8])->assertOk();
+        $this->putJson('/api/admin/inventory/categories/bebidas', ['name' => 'Refrescos'])->assertOk();
+        $this->admin->update(['name' => 'Otro nombre', 'email' => 'otro@example.test']);
+
+        $this->getJson("/api/admin/inventory/products/{$sku}/movements")
+            ->assertJsonPath('data.0.snapshot.product.name', 'Gaseosa')
+            ->assertJsonPath('data.0.snapshot.product.purchase_price', 2500)
+            ->assertJsonPath('data.0.snapshot.product.sale_price', 4000)
+            ->assertJsonPath('data.0.snapshot.product.min_stock', 3)
+            ->assertJsonPath('data.0.snapshot.category.name', 'Bebidas')
+            ->assertJsonPath('data.0.snapshot.author.name', $name)
+            ->assertJsonPath('data.0.snapshot.author.email', $email);
+    }
+
+    public function test_a_reversal_keeps_the_original_product_and_its_own_author(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 2])->json('data.movement');
+        $this->editProduct($sku, ['name' => 'Gaseosa 400 ml'])->assertOk();
+
+        $other = User::factory()->admin()->create(['name' => 'Bruno Díaz']);
+        $this->actingAs($other);
+        $reversal = $this->postJson("/api/admin/inventory/movements/{$sale['id']}/reversal", ['reason' => 'Error'])->assertCreated()->json('data.movement.snapshot');
+
+        $this->assertSame('Gaseosa', $reversal['product']['name']);
+        $this->assertSame(['id' => $other->id, 'name' => 'Bruno Díaz', 'email' => $other->email], $reversal['author']);
+        $this->assertSame(['id' => $sale['id'], 'type' => 'sale', 'quantity' => -2, 'moved_on' => $sale['moved_on']], $reversal['movement']['reverses']);
+        $this->assertSame([3, 5], [$reversal['movement']['stock_before'], $reversal['movement']['stock_after']]);
+        $this->getJson("/api/admin/inventory/products/{$sku}/movements")->assertJsonPath('data.1.reversal.created_by', 'Bruno Díaz');
     }
 }

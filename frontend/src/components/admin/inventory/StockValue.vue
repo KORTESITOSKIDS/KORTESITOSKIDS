@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import StatTile from '@/components/admin/inventory/StatTile.vue'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
 import { useInventoryStore } from '@/stores/inventory'
@@ -21,8 +22,9 @@ const low = computed(() => products.value.filter((product) => product.low).lengt
 const show = (value) => (productsReady.value ? value : productsError.value ? '—' : null)
 
 onMounted(() => store.loadProducts())
+useFocusRevalidation(() => store.loadProducts())
 watch(productsError, (message) => {
-  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.loadProducts(true) } })
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => store.loadProducts() } })
 })
 </script>
 

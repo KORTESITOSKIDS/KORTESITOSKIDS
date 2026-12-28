@@ -59,15 +59,48 @@ class ProductTest extends TestCase
         $this->actAsAdmin();
         $sku = $this->createProduct(['initial_stock' => 5]);
 
-        $this->putJson(self::ENDPOINT.'/'.$sku, $this->productPayload(['name' => 'Gaseosa 400 ml', 'sale_price' => 4500]))
+        $this->editProduct($sku, ['name' => 'Gaseosa 400 ml', 'sale_price' => 4500])
             ->assertOk()
             ->assertJsonPath('data.sku', $sku)
             ->assertJsonPath('data.sale_price', 4500)
             ->assertJsonPath('data.stock', 5);
 
-        $this->putJson(self::ENDPOINT.'/'.$sku, $this->productPayload(['initial_stock' => 40]))
+        $this->editProduct($sku, ['initial_stock' => 40])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('initial_stock');
+    }
+
+    public function test_a_form_opened_before_another_change_cannot_overwrite_it(): void
+    {
+        $this->actAsAdmin();
+        $this->postJson('/api/admin/inventory/categories', ['name' => 'Snacks'])->assertCreated();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $url = self::ENDPOINT.'/'.$sku;
+        $opened = $this->getJson($url)->assertJsonPath('data.version', 1)->json('data.version');
+
+        $this->putJson($url, $this->productPayload(['sale_price' => 4500]))
+            ->assertJsonValidationErrors(['expected_version' => 'Recarga la página para consultar la versión del producto.']);
+
+        // A sale does not count: the form never changes the stock.
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated();
+        $this->putJson($url, $this->productPayload(['sale_price' => 4500, 'expected_version' => $opened]))
+            ->assertOk()
+            ->assertJsonPath('data.version', 2);
+
+        $this->putJson($url, $this->productPayload(['min_stock' => 1, 'expected_version' => $opened]))
+            ->assertConflict()
+            ->assertJsonPath('message', 'Alguien más cambió este producto. Revisa los datos actuales y vuelve a guardar.');
+        $this->assertDatabaseHas('products', ['sku' => $sku, 'sale_price' => 4500, 'min_stock' => 3, 'stock' => 4, 'version' => 2]);
+
+        $this->patchJson($url.'/category', ['category' => 'snacks', 'expected_category' => 'bebidas', 'expected_version' => 2])
+            ->assertOk()
+            ->assertJsonPath('data.version', 3);
+        $this->putJson($url, $this->productPayload(['sale_price' => 4500, 'min_stock' => 1, 'expected_version' => 2]))->assertConflict();
+        $this->getJson($url)->assertJsonPath('data.category.slug', 'snacks')->assertJsonPath('data.min_stock', 3);
+
+        $this->putJson($url, $this->productPayload(['category' => 'snacks', 'sale_price' => 4500, 'expected_version' => 3]))
+            ->assertOk()
+            ->assertJsonPath('data.version', 3);
     }
 
     public function test_names_are_unique_ignoring_case_and_unknown_categories_are_rejected(): void

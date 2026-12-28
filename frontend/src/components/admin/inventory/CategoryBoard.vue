@@ -1,5 +1,5 @@
 <script setup>
-import { PhPencilSimple, PhPlus, PhTag, PhTrash } from '@phosphor-icons/vue'
+import { PhPencilSimple, PhTag, PhTrash } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, ref, watch } from 'vue'
 import BoardProductCard from '@/components/admin/inventory/BoardProductCard.vue'
@@ -9,19 +9,20 @@ import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AppKanban from '@/components/ui/display/AppKanban.vue'
 import KanbanDropZone from '@/components/ui/display/KanbanDropZone.vue'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useToast } from '@/composables/useToast'
 import { UNCATEGORIZED_LABEL } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
-const { categories, categoriesLoading, categoriesError, products, productsReady, productsError, moving } = storeToRefs(store)
+const { categories, categoriesReady, categoriesError, products, productsReady, productsError, moving } = storeToRefs(store)
 const toast = useToast()
 const board = ref(null)
 const choosing = ref(null)
-const editing = ref(undefined) // undefined: closed · null: new category
+const editing = ref(undefined) // undefined: closed
 const deletingFirst = ref(false) // the trash opens the sheet on its delete step
 const editingProduct = ref(null)
-const ready = computed(() => productsReady.value && (categories.value.length > 0 || !categoriesLoading.value))
+const ready = computed(() => productsReady.value && categoriesReady.value)
 const error = computed(() => categoriesError.value || productsError.value)
 const categoryKey = (slug) => slug == null ? 'none' : `c-${slug}`
 const columns = computed(() => {
@@ -65,22 +66,19 @@ async function move(product, target) {
   }
 }
 
-const retry = () => Promise.all([store.loadCategories(true), store.loadProducts(true)])
+const loadBoard = () => Promise.all([store.loadCategories(), store.loadProducts()])
 
 watch(error, (message) => {
-  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: retry } })
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: loadBoard } })
 })
 
-onMounted(() => Promise.all([store.loadCategories(), store.loadProducts()]))
+onMounted(loadBoard)
+// Not while a card moves or a sheet is open, like the services board.
+useFocusRevalidation(() => (moving.value.size || moveOpen.value || editOpen.value || productOpen.value ? undefined : loadBoard()))
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
-      <p class="text-ink-soft max-lg:hidden">Arrastra un producto a otra categoría, o usa «Mover».</p>
-      <AppButton variant="outline" @click="openCategory(null)"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nueva categoría</AppButton>
-    </div>
-
     <AppKanban
       ref="board"
       :columns="columns"
@@ -94,7 +92,7 @@ onMounted(() => Promise.all([store.loadCategories(), store.loadProducts()]))
       @move="(product, column) => move(product, column.category)"
     >
       <template #status>
-        <AppButton v-if="error && !ready" variant="secondary" class="shrink-0 self-start" @click="retry">Reintentar</AppButton>
+        <AppButton v-if="error && !ready" variant="secondary" class="shrink-0 self-start" @click="loadBoard">Reintentar</AppButton>
         <p v-else-if="ready && !columns.length" class="rounded-md border border-border bg-surface p-8 text-center text-sm text-ink-soft">Aún no hay categorías. Crea la primera con «Nueva categoría».</p>
       </template>
       <template #mobile-summary>{{ categories.length }} {{ categories.length === 1 ? 'categoría' : 'categorías' }}</template>

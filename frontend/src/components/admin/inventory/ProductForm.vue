@@ -17,7 +17,7 @@ const props = defineProps({
   formId: { type: String, required: true },
   product: { type: Object, default: null },
 })
-const emit = defineEmits(['saved'])
+const emit = defineEmits(['saved', 'conflict'])
 const busy = defineModel('busy', { type: Boolean, default: false })
 const dirty = defineModel('dirty', { type: Boolean, default: false })
 const store = useInventoryStore()
@@ -89,7 +89,7 @@ async function submit() {
       sale_price: isSale.value ? fields.salePrice : null,
       min_stock: toWholeNumber(fields.minStock),
       active: fields.active,
-      ...(props.product ? {} : { initial_stock: toWholeNumber(fields.initialStock) ?? 0 }),
+      ...(props.product ? { expected_version: props.product.version } : { initial_stock: toWholeNumber(fields.initialStock) ?? 0 }),
     })
     toast.success(message)
     dirty.value = false
@@ -100,7 +100,11 @@ async function submit() {
     busy.value = false
   }
 
-  if (failed?.fields) await report(firstErrors(failed.fields), failed.message)
+  // Someone saved this product meanwhile: the sheet shows what the server has now.
+  if (failed?.status === 409) {
+    toast.error(failed.message)
+    emit('conflict')
+  } else if (failed?.fields) await report(firstErrors(failed.fields), failed.message)
   else if (failed) toast.error(failed.message)
 }
 

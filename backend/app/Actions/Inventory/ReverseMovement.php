@@ -36,21 +36,17 @@ class ReverseMovement
                 $product->stock -= $original->quantity;
                 $product->save();
 
-                return InventoryMovement::query()->create([
-                    'product_id' => $product->id,
+                return InventoryMovement::record($product, $editor, [
                     // Undoes the sale in the category it was counted in.
                     'product_category_id' => $original->product_category_id,
-                    'created_by' => $editor->id,
-                    'reverses_id' => $original->id,
                     'type' => $original->type,
                     'quantity' => -$original->quantity,
                     'unit_cost' => $original->unit_cost,
                     'unit_price' => $original->unit_price,
                     'stock_after' => $product->stock,
-                    'product_snapshot' => $original->product_snapshot,
                     'reason' => Str::limit('Anulación: '.$reason, 255, ''),
                     'moved_on' => $original->moved_on->toDateString(),
-                ])->setRelation('product', $product->load('category'));
+                ], $original)->setRelation('product', $product->load('category'));
             });
         } catch (UniqueConstraintViolationException) {
             throw new ApiException(409, 'Este movimiento ya fue anulado.');

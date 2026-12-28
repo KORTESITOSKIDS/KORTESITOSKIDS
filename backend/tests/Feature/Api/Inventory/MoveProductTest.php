@@ -18,7 +18,7 @@ class MoveProductTest extends TestCase
         return $this->patchJson("/api/admin/inventory/products/{$sku}/category", [
             'category' => $category,
             'expected_category' => $seen['category']['slug'] ?? null,
-            'expected_updated_at' => $seen['updated_at'],
+            'expected_version' => $seen['version'],
         ]);
     }
 
@@ -59,11 +59,11 @@ class MoveProductTest extends TestCase
             ->assertJsonPath('data.stock', 5);
         $this->assertDatabaseHas('products', ['sku' => $sku, 'product_category_id' => null]);
 
-        $this->patchJson($url.'/category', ['category' => 'bebidas', 'expected_updated_at' => $seen['updated_at']])
+        $this->patchJson($url.'/category', ['category' => 'bebidas', 'expected_version' => $seen['version']])
             ->assertJsonValidationErrors(['expected_category']);
         $this->moveTo($sku, 'bebidas', $seen)->assertConflict();
 
-        $updated = $this->putJson($url, $this->productPayload(['name' => 'Gaseosa grande', 'category' => null]))
+        $updated = $this->editProduct($sku, ['name' => 'Gaseosa grande', 'category' => null])
             ->assertOk()
             ->assertJsonPath('data.name', 'Gaseosa grande')
             ->assertJsonPath('data.category', null)
@@ -96,6 +96,24 @@ class MoveProductTest extends TestCase
         $this->getJson("/api/admin/inventory/products/{$sku}")->assertJsonPath('data.category.slug', 'snacks');
     }
 
+    public function test_a_sale_made_meanwhile_does_not_block_the_move(): void
+    {
+        Carbon::setTestNow('2026-12-20 15:00:00');
+        $this->actAsAdmin();
+        $this->postJson('/api/admin/inventory/categories', ['name' => 'Snacks'])->assertCreated();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $seen = $this->getJson("/api/admin/inventory/products/{$sku}")->json('data');
+
+        Carbon::setTestNow('2026-12-20 15:01:00');
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated();
+
+        $this->moveTo($sku, 'snacks', $seen)
+            ->assertOk()
+            ->assertJsonPath('data.category.slug', 'snacks')
+            ->assertJsonPath('data.stock', 4)
+            ->assertJsonPath('data.version', 2);
+    }
+
     public function test_the_destination_must_exist_and_only_the_admin_moves(): void
     {
         $this->actAsAdmin();
@@ -103,7 +121,7 @@ class MoveProductTest extends TestCase
         $seen = $this->getJson("/api/admin/inventory/products/{$sku}")->json('data');
 
         $this->moveTo($sku, 'no-existe', $seen)->assertJsonValidationErrors(['category' => 'La categoría de destino ya no existe.']);
-        $this->patchJson("/api/admin/inventory/products/{$sku}/category", [])->assertJsonValidationErrors(['category', 'expected_category', 'expected_updated_at']);
+        $this->patchJson("/api/admin/inventory/products/{$sku}/category", [])->assertJsonValidationErrors(['category', 'expected_category', 'expected_version']);
 
         $this->actingAs(User::factory()->worker()->create());
         $this->moveTo($sku, 'bebidas', $seen)->assertForbidden();

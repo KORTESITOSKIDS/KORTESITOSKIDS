@@ -6,6 +6,7 @@ import ReportViews from '@/components/admin/inventory/ReportViews.vue'
 import StatTile from '@/components/admin/inventory/StatTile.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import MonthPicker from '@/components/ui/navigation/MonthPicker.vue'
+import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useToast } from '@/composables/useToast'
 import { downloadCsv } from '@/lib/csv'
 import { currentMonth, formatMonthName, shiftMonth } from '@/lib/dateTime'
@@ -14,12 +15,14 @@ import { formatPercent, margin, reportSheet, trend } from '@/lib/inventoryReport
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
-const { reports, reportError: error, movementsVersion } = storeToRefs(store)
+const { report: loaded, reportError: error, movementsVersion } = storeToRefs(store)
 const toast = useToast()
 const month = ref(currentMonth())
-const report = computed(() => reports.value[month.value] ?? null)
+// The figures of another month never show under this one.
+const shown = computed(() => (loaded.value?.month === month.value ? loaded.value : null))
+const report = computed(() => shown.value?.current ?? null)
 const previousMonth = computed(() => shiftMonth(month.value, -1))
-const previous = computed(() => reports.value[previousMonth.value]?.totals ?? null)
+const previous = computed(() => shown.value?.previous.totals ?? null)
 const salesTotals = computed(() => {
   const { units_sold: units, total_sold: total, cost_sold: cost, profit } = report.value.totals
   return { units, total: formatCOP(total), cost: formatCOP(cost), profit: formatCOP(profit), margin: formatPercent(margin(profit, total)), loss: profit < 0 }
@@ -39,13 +42,13 @@ const trends = computed(() => {
   }
 })
 
-const load = (force = false) => Promise.all([store.loadReport(month.value, force), store.loadReport(previousMonth.value, force)])
+const load = () => store.loadReport(month.value, previousMonth.value)
 const download = () => downloadCsv(`inventario-${month.value}.csv`, reportSheet(report.value))
 
-// A sale or an internal use removes its month, and then it is asked again.
 watch([month, movementsVersion], () => load(), { immediate: true })
+useFocusRevalidation(load)
 watch(error, (message) => {
-  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load(true) } })
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load() } })
 })
 </script>
 
@@ -62,7 +65,7 @@ watch(error, (message) => {
       </div>
     </div>
 
-    <AppButton v-if="error && !report" variant="secondary" @click="load(true)">Reintentar</AppButton>
+    <AppButton v-if="error && !report" variant="secondary" @click="load()">Reintentar</AppButton>
     <div v-else-if="!report" role="status" class="space-y-5">
       <span class="sr-only">Cargando reporte…</span>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">

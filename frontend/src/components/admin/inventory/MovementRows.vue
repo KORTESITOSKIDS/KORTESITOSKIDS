@@ -33,10 +33,10 @@ function price(movement) {
           <button
             type="button"
             class="truncate text-left after:absolute after:inset-0 hover:text-primary-hover focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink"
-            :aria-label="`Ver detalle: ${movementType(movement.type).label}, ${movement.product.name}, ${signedUnits(movement.quantity)}`"
+            :aria-label="`Ver detalle: ${movementType(movement.type).label}, ${movement.snapshot.product.name}, ${signedUnits(movement.quantity)}`"
             @click="$emit('open', movement)"
           >
-            {{ showProduct ? movement.product.name : movement.reason }}
+            {{ showProduct ? movement.snapshot.product.name : movement.reason }}
           </button>
           <span v-if="movement.reversed" class="shrink-0 rounded-pill bg-border px-2 text-sm font-medium">Anulado</span>
           <span v-if="movement.is_reversal" class="shrink-0 rounded-pill bg-yellow px-2 text-sm font-medium text-ink">Anulación</span>

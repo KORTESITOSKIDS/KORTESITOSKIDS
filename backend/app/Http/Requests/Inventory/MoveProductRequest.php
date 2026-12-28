@@ -12,7 +12,7 @@ class MoveProductRequest extends FormRequest
         return [
             'category' => ['present', 'nullable', 'string', 'max:60'],
             'expected_category' => ['present', 'nullable', 'string', 'max:60'],
-            'expected_updated_at' => ['present', 'nullable', 'date_format:Y-m-d\TH:i:s.u\Z'],
+            'expected_version' => ['required', 'integer:strict', 'between:1,2147483647'],
         ];
     }
 
@@ -21,6 +21,9 @@ class MoveProductRequest extends FormRequest
         return [
             'category.present' => 'Elige la categoría de destino.',
             'expected_category.present' => 'Vuelve a cargar la categoría actual del producto.',
+            'expected_version.required' => 'Actualiza el tablero para consultar la versión del producto.',
+            'expected_version.integer' => 'La versión del producto no es válida.',
+            'expected_version.between' => 'La versión del producto no es válida.',
         ];
     }
 }

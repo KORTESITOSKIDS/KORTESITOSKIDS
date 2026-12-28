@@ -76,7 +76,7 @@ class ProductCategoryTest extends TestCase
         foreach ([$active, $retired] as $sku) {
             $this->getJson('/api/admin/inventory/products/'.$sku)->assertJsonPath('data.category.slug', 'refrescos');
         }
-        $this->getJson("/api/admin/inventory/products/{$active}/movements")->assertJsonPath('data.0.product.category', 'Bebidas');
+        $this->getJson("/api/admin/inventory/products/{$active}/movements")->assertJsonPath('data.0.snapshot.category.name', 'Bebidas');
         $this->getJson(self::ENDPOINT)->assertJsonCount(1, 'data')->assertJsonPath('data.0.products_count', 2);
     }
 

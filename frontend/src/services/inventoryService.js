@@ -22,7 +22,7 @@ export async function listProducts() {
   return apiClient.get(inventory.products)
 }
 
-// payload: { category, expected_category, expected_updated_at }
+// payload: { category, expected_category, expected_version }
 export async function moveProduct(sku, payload) {
   return apiClient.patch(inventory.productCategory(sku), payload)
 }

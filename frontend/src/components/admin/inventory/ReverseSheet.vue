@@ -37,7 +37,7 @@ async function confirm() {
   busy.value = true
   let failed = null
   try {
-    const { message } = await store.reverseMovement(props.movement.product.sku, props.movement.id, reason.value.trim())
+    const { message } = await store.reverseMovement(props.movement.id, reason.value.trim())
     toast.success(message)
     open.value = false
   } catch (cause) {
@@ -55,7 +55,7 @@ async function confirm() {
   <BottomSheet v-model:open="open" title="Anular movimiento" :icon="PhArrowCounterClockwise" :dismissible="!busy">
     <form v-if="movement" id="reverse-form" class="space-y-4" novalidate @submit.prevent="confirm">
       <p class="text-center text-ink-soft">
-        {{ movementType(movement.type).label }} · {{ movement.product.name }} · {{ formatUnits(Math.abs(movement.quantity)) }} · {{ formatDateShort(movement.moved_on) }}.
+        {{ movementType(movement.type).label }} · {{ movement.snapshot.product.name }} · {{ formatUnits(Math.abs(movement.quantity)) }} · {{ formatDateShort(movement.moved_on) }}.
         Se registrará el movimiento contrario y el reporte dejará de contarlo. El historial lo conserva.
       </p>
       <TextField id="reverse-reason" v-model="reason" label="Motivo de la anulación" placeholder="Ej. Se registró por error" maxlength="200" :disabled="busy" :error="error" required />

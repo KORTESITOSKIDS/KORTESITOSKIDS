@@ -75,17 +75,17 @@ class BuildMonthlyReport
             ->leftJoin('product_categories', 'product_categories.id', '=', 'inventory_movements.product_category_id')
             ->where('inventory_movements.type', MovementType::Sale->value)
             ->whereBetween('inventory_movements.moved_on', $range)
-            ->selectRaw('product_categories.slug, product_categories.name, inventory_movements.product_snapshot, inventory_movements.quantity, inventory_movements.unit_price, inventory_movements.unit_cost')
+            ->selectRaw('product_categories.slug, product_categories.name, inventory_movements.snapshot, inventory_movements.quantity, inventory_movements.unit_price, inventory_movements.unit_cost')
             ->toBase()
             ->get()
             ->groupBy(function ($row) {
-                $snapshotName = json_decode($row->product_snapshot, true)['category'] ?? null;
+                $snapshotName = json_decode($row->snapshot, true)['category']['name'] ?? null;
 
                 return $row->slug !== null ? 'category:'.$row->slug : ($snapshotName === null ? 'uncategorized' : 'deleted:'.$snapshotName);
             })
             ->map(function (Collection $rows) {
                 $first = $rows->first();
-                $snapshotName = json_decode($first->product_snapshot, true)['category'] ?? null;
+                $snapshotName = json_decode($first->snapshot, true)['category']['name'] ?? null;
                 $total = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_price);
                 $cost = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_cost);
 

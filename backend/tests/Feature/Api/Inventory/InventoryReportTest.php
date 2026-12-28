@@ -26,7 +26,7 @@ class InventoryReportTest extends TestCase
         $this->move($gel, ['type' => 'internal_use', 'quantity' => 1, 'moved_on' => '2026-12-07']);
         $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-11-30']);
 
-        $this->putJson('/api/admin/inventory/products/'.$soda, $this->productPayload(['sale_price' => 9000]))->assertOk();
+        $this->editProduct($soda, ['sale_price' => 9000])->assertOk();
 
         $this->getJson('/api/admin/inventory/report?month=2026-12')
             ->assertOk()
@@ -51,11 +51,11 @@ class InventoryReportTest extends TestCase
         $soda = $this->createProduct(['sale_price' => 3000, 'initial_stock' => 20]);
         $this->move($soda, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-12-08']);
 
-        $this->putJson('/api/admin/inventory/products/'.$soda, $this->productPayload(['sale_price' => 3500]))->assertOk();
+        $this->editProduct($soda, ['sale_price' => 3500])->assertOk();
         $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-12']);
         $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-14']);
 
-        $this->putJson('/api/admin/inventory/products/'.$soda, $this->productPayload(['sale_price' => 9000]))->assertOk();
+        $this->editProduct($soda, ['sale_price' => 9000])->assertOk();
         $wrong = $this->move($soda, ['type' => 'sale', 'quantity' => 1])->json('data.movement.id');
         $this->postJson("/api/admin/inventory/movements/{$wrong}/reversal", ['reason' => 'Error'])->assertCreated();
 

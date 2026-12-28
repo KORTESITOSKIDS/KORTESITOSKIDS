@@ -28,6 +28,7 @@ class ProductRequest extends FormRequest
             'min_stock' => ['bail', 'required', $integer, 'between:0,'.self::MAX_UNITS],
             'active' => ['required', 'boolean'],
             'initial_stock' => [$creating ? 'sometimes' : 'prohibited', 'bail', 'nullable', $integer, 'between:0,'.self::MAX_UNITS],
+            'expected_version' => $creating ? ['exclude'] : ['bail', 'required', $integer, 'between:1,2147483647'],
         ];
     }
 
@@ -48,6 +49,9 @@ class ProductRequest extends FormRequest
             'min_stock.integer' => 'La cantidad mínima va en unidades enteras.',
             'initial_stock.integer' => 'La cantidad inicial va en unidades enteras.',
             'initial_stock.prohibited' => 'La cantidad disponible solo cambia con movimientos.',
+            'expected_version.required' => 'Recarga la página para consultar la versión del producto.',
+            'expected_version.integer' => 'La versión del producto no es válida.',
+            'expected_version.between' => 'La versión del producto no es válida.',
         ];
     }
 

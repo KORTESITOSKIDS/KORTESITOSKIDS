@@ -20,7 +20,8 @@ class InventoryMovementResource extends JsonResource
             'stock_after' => $this->stock_after,
             'reason' => $this->reason,
             'moved_on' => $this->moved_on->toDateString(),
-            'product' => $this->product_snapshot,
+            // What the movement, product, category and author were that day; it never changes.
+            'snapshot' => $this->snapshot,
             'is_reversal' => $this->reverses_id !== null,
             'reversed' => (bool) ($this->reversal_exists ?? $this->reversal),
             // On a reversed row: why, when and who undid it.
@@ -28,7 +29,7 @@ class InventoryMovementResource extends JsonResource
                 'id' => $reversal->id,
                 'reason' => Str::chopStart($reversal->reason, 'Anulación: '),
                 'created_at' => $reversal->created_at?->toJSON(),
-                'created_by' => $reversal->author?->name,
+                'created_by' => $reversal->snapshot['author']['name'] ?? null,
             ] : null),
             // On a reversal: the movement it undoes.
             'reverses' => $this->whenLoaded('reversedMovement', fn ($original) => $original ? [
@@ -37,8 +38,6 @@ class InventoryMovementResource extends JsonResource
                 'quantity' => $original->quantity,
                 'moved_on' => $original->moved_on->toDateString(),
             ] : null),
-            'created_by' => $this->whenLoaded('author', fn ($author) => $author?->name),
-            'author' => $this->whenLoaded('author', fn ($author) => $author ? ['id' => $author->id, 'name' => $author->name, 'avatar' => $author->avatar] : null),
             'created_at' => $this->created_at?->toJSON(),
         ];
     }

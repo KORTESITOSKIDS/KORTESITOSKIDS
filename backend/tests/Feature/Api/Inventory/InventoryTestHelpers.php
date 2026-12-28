@@ -3,6 +3,8 @@
 namespace Tests\Feature\Api\Inventory;
 
 use App\Models\User;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 
 trait InventoryTestHelpers
 {
@@ -34,11 +36,20 @@ trait InventoryTestHelpers
             ->assertCreated()->json('data.sku');
     }
 
+    // Saves with the version the edit form would have open.
+    protected function editProduct(string $sku, array $overrides = []): TestResponse
+    {
+        $version = $this->getJson("/api/admin/inventory/products/{$sku}")->json('data.version');
+
+        return $this->putJson("/api/admin/inventory/products/{$sku}", $this->productPayload(array_merge(['expected_version' => $version], $overrides)));
+    }
+
     protected function move(string $sku, array $data)
     {
         return $this->postJson("/api/admin/inventory/products/{$sku}/movements", array_merge([
             'reason' => 'Prueba',
             'moved_on' => now(config('app.business_timezone'))->toDateString(),
+            'request_key' => (string) Str::uuid(),
         ], $data));
     }
 }

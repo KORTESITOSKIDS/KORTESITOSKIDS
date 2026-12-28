@@ -75,7 +75,7 @@ function remove(moveTo) {
   if (props.category.products_count && !moveTo) return fail(markError, 'category-move-to', 'Elige a qué categoría pasar sus productos.')
   // It may have received products meanwhile: the new count shows where to move them.
   void run(() => store.deleteCategory(props.category.slug, moveTo), async (message) => {
-    await store.loadCategories(true)
+    await store.loadCategories()
     await fail(markError, 'category-move-to', message)
   })
 }

@@ -4,6 +4,7 @@ namespace App\Actions\Inventory;
 
 use App\Enums\MovementType;
 use App\Enums\ProductType;
+use App\Exceptions\ApiException;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductCategory;
@@ -40,6 +41,10 @@ class SaveProduct
         }
 
         $saved = $product ? Product::query()->lockForUpdate()->findOrFail($product->id) : new Product;
+        // A form opened before another edit or move would overwrite it.
+        if ($product && $saved->version !== (int) $data['expected_version']) {
+            throw new ApiException(409, 'Alguien más cambió este producto. Revisa los datos actuales y vuelve a guardar.');
+        }
         // A hidden category keeps its products, but does not receive new ones.
         if ($category && ! $category->active && $saved->product_category_id !== $category->id) {
             throw ValidationException::withMessages(['category' => 'Esa categoría está oculta. Muéstrala para usarla.']);
@@ -58,6 +63,9 @@ class SaveProduct
         }
 
         if ($saved->isDirty()) {
+            if ($saved->exists) {
+                $saved->version++;
+            }
             $saved->updated_by = $editor->id;
             $saved->save();
         }
@@ -76,16 +84,13 @@ class SaveProduct
         $product->stock = $quantity;
         $product->save();
 
-        InventoryMovement::query()->create([
-            'product_id' => $product->id,
+        InventoryMovement::record($product->load('category'), $editor, [
             'product_category_id' => $product->product_category_id,
-            'created_by' => $editor->id,
             'type' => MovementType::Entry,
             'quantity' => $quantity,
             'unit_cost' => $product->purchase_price,
             'unit_price' => null,
             'stock_after' => $quantity,
-            'product_snapshot' => $product->load('category')->snapshot(),
             'reason' => 'Cantidad inicial',
             'moved_on' => now(config('app.business_timezone'))->toDateString(),
         ]);

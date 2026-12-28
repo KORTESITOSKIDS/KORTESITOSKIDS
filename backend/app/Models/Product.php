@@ -16,6 +16,8 @@ class Product extends Model
 {
     use HasUuids;
 
+    protected $attributes = ['version' => 1];
+
     protected function casts(): array
     {
         return [
@@ -25,6 +27,7 @@ class Product extends Model
             'stock' => 'integer',
             'min_stock' => 'integer',
             'active' => 'boolean',
+            'version' => 'integer',
         ];
     }
 
@@ -48,14 +51,24 @@ class Product extends Model
         return $this->hasMany(InventoryMovement::class);
     }
 
-    // Kept in every movement, so old rows still show what was moved.
+    // Kept in every movement, so old rows still show the product as it was that day.
     public function snapshot(): array
     {
         return [
-            'sku' => $this->sku,
-            'name' => $this->name,
-            'category' => $this->category?->name,
-            'type' => $this->type->value,
+            'product' => [
+                'sku' => $this->sku,
+                'name' => $this->name,
+                'type' => $this->type->value,
+                'purchase_price' => $this->purchase_price,
+                'sale_price' => $this->sale_price,
+                'min_stock' => $this->min_stock,
+                'active' => $this->active,
+            ],
+            'category' => $this->category ? [
+                'slug' => $this->category->slug,
+                'name' => $this->category->name,
+                'active' => $this->category->active,
+            ] : null,
         ];
     }
 
