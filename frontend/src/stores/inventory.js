@@ -154,24 +154,27 @@ export const useInventoryStore = defineStore('inventory', () => {
   // The card changes column at once; if the server says no, it goes back.
   async function moveProduct(sku, target) {
     const before = products.value.find((item) => item.sku === sku)
-    if (!before || before.category.slug === target.slug) return null
+    if (!before || moving.value.has(sku)) return null
+    const from = before.category?.slug ?? null
+    const to = target?.slug ?? null
+    if (from === to) return null
 
     setMoving(sku, true)
-    keepProduct({ ...before, category: { slug: target.slug, name: target.name } })
-    countProducts(before.category.slug, -1)
-    countProducts(target.slug, 1)
+    keepProduct({ ...before, category: target ? { slug: to, name: target.name } : null })
+    countProducts(from, -1)
+    countProducts(to, 1)
     try {
       const { data, message } = await inventoryService.moveProduct(sku, {
-        category: target.slug,
-        expected_category: before.category.slug,
+        category: to,
+        expected_category: from,
         expected_updated_at: before.updated_at,
       })
       keepProduct(data)
       return { product: data, from: before.category, message }
     } catch (cause) {
       keepProduct(before)
-      countProducts(before.category.slug, 1)
-      countProducts(target.slug, -1)
+      countProducts(from, 1)
+      countProducts(to, -1)
       // Someone changed it meanwhile, or the category is gone: show what the server has.
       if (cause.status === 409 || cause.fields) await Promise.all([loadProducts(true), loadCategories(true)])
       throw cause
@@ -184,9 +187,11 @@ export const useInventoryStore = defineStore('inventory', () => {
     const before = products.value.find((product) => product.sku === sku)
     const { data, message } = await inventoryService.saveProduct(sku, payload)
     keepProduct(data)
-    if (before?.category.slug !== data.category.slug) {
-      if (before) countProducts(before.category.slug, -1)
-      countProducts(data.category.slug, 1)
+    const from = before?.category?.slug ?? null
+    const to = data.category?.slug ?? null
+    if (from !== to) {
+      countProducts(from, -1)
+      countProducts(to, 1)
     }
     // The report shows the current name and type; the initial stock is a movement.
     if (before && (before.name !== data.name || before.type !== data.type)) reports.value = {}

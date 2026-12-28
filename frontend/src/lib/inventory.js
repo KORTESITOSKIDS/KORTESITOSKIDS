@@ -1,3 +1,5 @@
+export const UNCATEGORIZED_LABEL = 'Sin categoría'
+
 // Labels and small helpers of the inventory (RQ-18).
 export const PRODUCT_TYPES = [
   { value: 'sale', label: 'De venta', short: 'Venta', hint: 'Papitas, gaseosas, accesorios' },

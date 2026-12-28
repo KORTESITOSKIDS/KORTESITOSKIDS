@@ -90,7 +90,7 @@ function remove(moveTo) {
         v-model="visible"
         class="mt-4 rounded-sm border border-border bg-bg px-3 py-2"
         label="Categoría visible"
-        :description="visible ? 'Se ofrece al crear y al mover productos.' : 'Oculta: conserva sus productos, pero no recibe nuevos.'"
+        :description="visible ? 'Se ofrece al crear y al mover productos.' : 'Oculta: puedes mover productos hacia o desde esta categoría.'"
         tone="primary"
       />
     </form>

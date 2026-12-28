@@ -50,7 +50,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
-| Arrastre de servicios en el tablero de categorías en escritorio (RQ-04) | `vue-draggable-plus` |
+| Arrastre en el tablero compartido de categorías en escritorio (RQ-04 y RQ-18) | `vue-draggable-plus` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |

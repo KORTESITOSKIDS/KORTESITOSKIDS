@@ -31,18 +31,21 @@ class SaveProduct
 
     private function persist(User $editor, array $data, ?Product $product): Product
     {
-        $category = ProductCategory::query()->where('slug', $data['category'])->sharedLock()->first(['id', 'active']);
-        if (! $category) {
-            throw ValidationException::withMessages(['category' => 'La categoría seleccionada ya no existe.']);
+        $category = null;
+        if ($data['category'] !== null) {
+            $category = ProductCategory::query()->where('slug', $data['category'])->sharedLock()->first(['id', 'active']);
+            if (! $category) {
+                throw ValidationException::withMessages(['category' => 'La categoría seleccionada ya no existe.']);
+            }
         }
 
         $saved = $product ? Product::query()->lockForUpdate()->findOrFail($product->id) : new Product;
         // A hidden category keeps its products, but does not receive new ones.
-        if (! $category->active && $saved->product_category_id !== $category->id) {
+        if ($category && ! $category->active && $saved->product_category_id !== $category->id) {
             throw ValidationException::withMessages(['category' => 'Esa categoría está oculta. Muéstrala para usarla.']);
         }
         $saved->fill(Arr::only($data, ['name', 'type', 'purchase_price', 'sale_price', 'min_stock', 'active']));
-        $saved->product_category_id = $category->id;
+        $saved->product_category_id = $category?->id;
 
         if ($saved->type === ProductType::Supply) {
             $saved->sale_price = null;

@@ -14,6 +14,7 @@ import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
+import { UNCATEGORIZED_LABEL } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const props = defineProps({ sku: { type: String, required: true } })
@@ -44,7 +45,7 @@ watch(error, (message) => {
     <InventoryBack />
 
     <template v-if="product">
-      <PageTitle :title="product.name" :subtitle="`${product.sku} · ${product.category?.name}`">
+      <PageTitle :title="product.name" :subtitle="`${product.sku} · ${product.category?.name ?? UNCATEGORIZED_LABEL}`">
         <div class="flex flex-wrap gap-2">
           <AppButton variant="outline" @click="editing = true"><PhPencilSimple :size="20" aria-hidden="true" /> Editar</AppButton>
           <AppButton :disabled="!product.active" class="disabled:opacity-60" @click="moving = true">

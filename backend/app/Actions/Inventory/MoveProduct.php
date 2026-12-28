@@ -15,22 +15,21 @@ class MoveProduct
     public function handle(User $editor, Product $product, array $data): Product
     {
         return DB::transaction(function () use ($editor, $product, $data) {
-            $target = ProductCategory::query()->where('slug', $data['category'])->sharedLock()->first(['id', 'slug', 'name', 'active']);
-            if (! $target) {
-                throw ValidationException::withMessages(['category' => 'La categoría de destino ya no existe.']);
-            }
-
-            if (! $target->active) {
-                throw ValidationException::withMessages(['category' => 'Esa categoría está oculta. Muéstrala para usarla.']);
+            $targetId = null;
+            if ($data['category'] !== null) {
+                $targetId = ProductCategory::query()->where('slug', $data['category'])->sharedLock()->value('id');
+                if ($targetId === null) {
+                    throw ValidationException::withMessages(['category' => 'La categoría de destino ya no existe.']);
+                }
             }
 
             $current = Product::query()->with('category')->lockForUpdate()->findOrFail($product->id);
-            if ($current->category->slug !== $data['expected_category'] || $current->updated_at?->toJSON() !== $data['expected_updated_at']) {
+            if ($current->category?->slug !== $data['expected_category'] || $current->updated_at?->toJSON() !== $data['expected_updated_at']) {
                 throw new ApiException(409, 'El producto cambió mientras lo movías. Revisa su categoría e inténtalo de nuevo.');
             }
 
-            if ($current->product_category_id !== $target->id) {
-                $current->product_category_id = $target->id;
+            if ($current->product_category_id !== $targetId) {
+                $current->product_category_id = $targetId;
                 $current->updated_by = $editor->id;
                 $current->save();
             }

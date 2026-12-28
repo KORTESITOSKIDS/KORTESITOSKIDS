@@ -14,11 +14,12 @@ class CategoryVisibilityTest extends TestCase
 
     private const HIDDEN = 'Esa categoría está oculta. Muéstrala para usarla.';
 
-    public function test_a_hidden_category_keeps_its_products_but_receives_no_new_ones(): void
+    public function test_products_can_move_into_and_out_of_a_hidden_category(): void
     {
         $this->actAsAdmin();
         $this->postJson(self::CATEGORIES, ['name' => 'Snacks'])->assertCreated()->assertJsonPath('data.active', true);
         $sku = $this->createProduct(['initial_stock' => 2]);
+        $snack = $this->createProduct(['name' => 'Papitas', 'category' => 'snacks']);
 
         $this->putJson(self::CATEGORIES.'/bebidas', ['name' => 'Bebidas', 'active' => false])->assertOk()->assertJsonPath('data.active', false);
         $this->putJson(self::CATEGORIES.'/bebidas', ['name' => 'Refrescos'])->assertJsonPath('data.active', false);
@@ -31,11 +32,16 @@ class CategoryVisibilityTest extends TestCase
         $this->patchJson("/api/admin/inventory/products/{$sku}/category", ['category' => 'snacks', 'expected_category' => 'bebidas', 'expected_updated_at' => $seen['updated_at']])->assertOk();
         $seen = $this->getJson("/api/admin/inventory/products/{$sku}")->json('data');
         $this->patchJson("/api/admin/inventory/products/{$sku}/category", ['category' => 'bebidas', 'expected_category' => 'snacks', 'expected_updated_at' => $seen['updated_at']])
-            ->assertJsonValidationErrors(['category' => self::HIDDEN]);
+            ->assertOk()
+            ->assertJsonPath('data.category.slug', 'bebidas')
+            ->assertJsonPath('data.stock', 2);
+        $category = collect($this->getJson(self::CATEGORIES)->assertOk()->json('data'))->firstWhere('slug', 'bebidas');
+        $this->assertFalse($category['active']);
         $this->deleteJson(self::CATEGORIES.'/snacks', ['move_to' => 'bebidas'])->assertJsonValidationErrors(['move_to' => self::HIDDEN]);
 
         $this->putJson(self::CATEGORIES.'/bebidas', ['name' => 'Refrescos', 'active' => true])->assertJsonPath('data.active', true);
         $this->deleteJson(self::CATEGORIES.'/snacks', ['move_to' => 'bebidas'])->assertOk();
+        $this->getJson("/api/admin/inventory/products/{$snack}")->assertJsonPath('data.category.slug', 'bebidas');
     }
 
     public function test_products_show_their_serial_and_movements_are_found_by_theirs(): void

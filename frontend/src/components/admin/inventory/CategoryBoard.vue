@@ -1,34 +1,43 @@
 <script setup>
-// Inventory categories as columns: drag a product with the mouse, or use "Mover" anywhere.
-import { PhPlus } from '@phosphor-icons/vue'
+import { PhPencilSimple, PhPlus, PhTag, PhTrash } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import CategoryColumn from '@/components/admin/inventory/CategoryColumn.vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import BoardProductCard from '@/components/admin/inventory/BoardProductCard.vue'
 import CategoryEditSheet from '@/components/admin/inventory/CategoryEditSheet.vue'
 import MoveProductSheet from '@/components/admin/inventory/MoveProductSheet.vue'
 import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import AppKanban from '@/components/ui/display/AppKanban.vue'
+import KanbanDropZone from '@/components/ui/display/KanbanDropZone.vue'
 import { useToast } from '@/composables/useToast'
+import { UNCATEGORIZED_LABEL } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
 const { categories, categoriesLoading, categoriesError, products, productsReady, productsError, moving } = storeToRefs(store)
 const toast = useToast()
-const dragging = ref(null)
+const board = ref(null)
 const choosing = ref(null)
 const editing = ref(undefined) // undefined: closed · null: new category
 const deletingFirst = ref(false) // the trash opens the sheet on its delete step
 const editingProduct = ref(null)
-const desktopMedia = window.matchMedia('(min-width: 64rem) and (pointer: fine)')
-const desktop = ref(desktopMedia.matches)
-const updateMedia = () => (desktop.value = desktopMedia.matches)
-
 const ready = computed(() => productsReady.value && (categories.value.length > 0 || !categoriesLoading.value))
 const error = computed(() => categoriesError.value || productsError.value)
-const columns = computed(() => categories.value.map((category) => ({
-  category,
-  products: products.value.filter((product) => product.category?.slug === category.slug),
-})))
+const categoryKey = (slug) => slug == null ? 'none' : `c-${slug}`
+const columns = computed(() => {
+  if (!ready.value) return []
+  const byCategory = new Map([[null, []], ...categories.value.map(({ slug }) => [slug, []])])
+  for (const product of products.value) byCategory.get(product.category?.slug ?? null)?.push(product)
+
+  const unassigned = byCategory.get(null)
+  return [
+    ...(unassigned.length ? [{ key: categoryKey(null), name: UNCATEGORIZED_LABEL, category: null, items: unassigned, count: unassigned.length, dashed: true }] : []),
+    ...categories.value.map((category) => {
+      const items = byCategory.get(category.slug)
+      return { key: categoryKey(category.slug), name: category.name, category, items, count: items.length }
+    }),
+  ]
+})
 const sheet = (target, closed) => computed({
   get: () => target.value !== closed,
   set: (open) => {
@@ -46,10 +55,10 @@ function openCategory(category, remove = false) {
 
 async function move(product, target) {
   choosing.value = null
-  dragging.value = null
   try {
     const result = await store.moveProduct(product.sku, target)
     if (!result) return
+    board.value?.openColumn(categoryKey(target?.slug))
     toast.success(result.message, { action: { label: 'Deshacer', onClick: () => void move(result.product, result.from) } })
   } catch (cause) {
     toast.error(cause.message)
@@ -62,44 +71,71 @@ watch(error, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: retry } })
 })
 
-onMounted(() => {
-  desktopMedia.addEventListener('change', updateMedia)
-  void Promise.all([store.loadCategories(), store.loadProducts()])
-})
-onBeforeUnmount(() => desktopMedia.removeEventListener('change', updateMedia))
+onMounted(() => Promise.all([store.loadCategories(), store.loadProducts()]))
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-ink-soft">{{ desktop ? 'Arrastra un producto a otra categoría, o usa «Mover».' : 'Usa «Mover» para cambiar un producto de categoría.' }}</p>
-    <AppButton variant="outline" @click="openCategory(null)"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nueva categoría</AppButton>
-  </div>
+  <div class="flex min-h-0 flex-1 flex-col gap-3">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
+      <p class="text-ink-soft max-lg:hidden">Arrastra un producto a otra categoría, o usa «Mover».</p>
+      <AppButton variant="outline" @click="openCategory(null)"><PhPlus :size="20" weight="bold" aria-hidden="true" /> Nueva categoría</AppButton>
+    </div>
 
-  <AppButton v-if="error && !ready" variant="secondary" @click="retry">Reintentar</AppButton>
-  <div v-else-if="!ready" role="status" class="flex gap-3 overflow-hidden">
-    <span class="sr-only">Cargando categorías…</span>
-    <span v-for="column in 3" :key="column" aria-hidden="true" class="block h-72 w-[85%] shrink-0 rounded-md bg-primary-soft motion-safe:animate-pulse sm:w-1/2 lg:w-1/3" />
-  </div>
-  <p v-else-if="!columns.length" class="rounded-md border border-border bg-surface p-8 text-center text-ink-soft">Aún no hay categorías. Crea la primera con «Nueva categoría».</p>
-  <div v-else class="-mx-1 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto px-1 pb-3" data-lenis-prevent>
-    <CategoryColumn
-      v-for="column in columns"
-      :key="column.category.slug"
-      :category="column.category"
-      :products="column.products"
-      :dragging="dragging"
-      :draggable="desktop"
-      :moving="moving"
-      @drag="dragging = $event"
-      @drop="move($event, column.category)"
-      @move="choosing = $event"
-      @edit="openCategory($event)"
-      @delete="openCategory($event, true)"
-      @edit-product="editingProduct = $event"
-    />
-  </div>
+    <AppKanban
+      ref="board"
+      :columns="columns"
+      item-key="sku"
+      :item-labels="['producto', 'productos']"
+      label="Tablero de categorías de inventario"
+      empty-message="Sin productos"
+      :loading="!ready && !error"
+      :can-drag="ready"
+      :show-drop-target="(product) => Boolean(product.category)"
+      @move="(product, column) => move(product, column.category)"
+    >
+      <template #status>
+        <AppButton v-if="error && !ready" variant="secondary" class="shrink-0 self-start" @click="retry">Reintentar</AppButton>
+        <p v-else-if="ready && !columns.length" class="rounded-md border border-border bg-surface p-8 text-center text-sm text-ink-soft">Aún no hay categorías. Crea la primera con «Nueva categoría».</p>
+      </template>
+      <template #mobile-summary>{{ categories.length }} {{ categories.length === 1 ? 'categoría' : 'categorías' }}</template>
+      <template #drop-target="{ group, animation }">
+        <KanbanDropZone :group="group" :animation="animation" @drop="move($event, null)" />
+      </template>
+      <template #column-icon="{ wide }">
+        <span class="grid shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover" :class="wide ? 'size-12' : 'size-11'" aria-hidden="true"><PhTag :size="22" /></span>
+      </template>
+      <template #column-meta="{ column }">
+        <span v-if="column.category" class="rounded-pill px-2 py-0.5 text-xs font-medium" :class="column.category.active ? 'bg-success-bg text-success' : 'bg-primary-soft text-primary-hover'">
+          {{ column.category.active ? 'Visible' : 'Oculta' }}
+        </span>
+      </template>
+      <template #column-actions="{ column, wide }">
+        <div v-if="column.category" class="flex gap-2">
+          <button
+            type="button"
+            :class="wide ? 'grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft' : 'inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-pill bg-primary-soft px-3 font-semibold text-primary-hover hover:bg-border'"
+            :aria-label="`Editar ${column.name}`"
+            @click="openCategory(column.category)"
+          >
+            <PhPencilSimple :size="20" aria-hidden="true" /><span v-if="!wide">Editar categoría</span>
+          </button>
+          <button
+            type="button"
+            :class="wide ? 'grid size-12 place-items-center rounded-pill text-error hover:bg-error-bg' : 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-3 font-semibold text-error hover:bg-error-bg'"
+            :aria-label="`Eliminar ${column.name}`"
+            @click="openCategory(column.category, true)"
+          >
+            <PhTrash :size="20" aria-hidden="true" /><span v-if="!wide">Eliminar</span>
+          </button>
+        </div>
+      </template>
+      <template #card="{ item, draggable }">
+        <BoardProductCard :product="item" :draggable="draggable" :busy="moving.has(item.sku)" @move="choosing = $event" @edit="editingProduct = $event" />
+      </template>
+    </AppKanban>
 
-  <MoveProductSheet v-model:open="moveOpen" :product="choosing" :categories="categories" @move="move(choosing, $event)" />
-  <CategoryEditSheet v-model:open="editOpen" :category="editing ?? null" :start-deleting="deletingFirst" />
-  <ProductSheet v-model:open="productOpen" :product="editingProduct" />
+    <MoveProductSheet v-model:open="moveOpen" :product="choosing" :categories="categories" @move="move(choosing, $event)" />
+    <CategoryEditSheet v-model:open="editOpen" :category="editing ?? null" :start-deleting="deletingFirst" />
+    <ProductSheet v-model:open="productOpen" :product="editingProduct" />
+  </div>
 </template>

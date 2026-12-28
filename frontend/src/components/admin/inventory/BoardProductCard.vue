@@ -11,27 +11,18 @@ defineProps({
   draggable: { type: Boolean, default: false }, // desktop with a mouse; elsewhere the "Mover" button
   busy: { type: Boolean, default: false },
 })
-const emit = defineEmits(['drag', 'move', 'edit'])
+const emit = defineEmits(['move', 'edit'])
 const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover hover:bg-primary-soft disabled:opacity-40'
-
-function start(event, product) {
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('text/plain', product.sku)
-  emit('drag', product)
-}
 </script>
 
 <template>
-  <li
+  <article
     class="min-w-0 rounded-sm border border-border bg-surface"
     :class="{ 'opacity-65': busy }"
-    :draggable="draggable && !busy"
     :aria-busy="busy || undefined"
-    @dragstart="start($event, product)"
-    @dragend="emit('drag', null)"
   >
     <div class="flex min-w-0 items-center gap-2.5 py-2.5 pr-3" :class="draggable ? 'pl-1.5' : 'pl-3'">
-      <span v-if="draggable" aria-hidden="true" class="grid w-5 shrink-0 cursor-grab place-items-center self-stretch text-field-border active:cursor-grabbing" :class="{ invisible: busy }">
+      <span v-if="draggable" aria-hidden="true" class="kanban-handle grid w-5 shrink-0 cursor-grab place-items-center self-stretch text-field-border active:cursor-grabbing" :class="{ invisible: busy }">
         <PhDotsSixVertical :size="20" weight="bold" />
       </span>
       <div class="min-w-0 flex-1">
@@ -60,9 +51,9 @@ function start(event, product) {
       <button type="button" :class="action" :aria-label="`Editar ${product.name}`" @click="emit('edit', product)">
         <PhPencilSimple :size="16" aria-hidden="true" /> Editar
       </button>
-      <button type="button" :class="action" :disabled="busy" :aria-label="`Mover ${product.name} a otra categoría`" @click="emit('move', product)">
+      <button type="button" data-kanban-move :class="action" :disabled="busy" :aria-label="`Mover ${product.name} a otra categoría`" @click="emit('move', product)">
         <PhArrowsLeftRight :size="16" aria-hidden="true" /> Mover
       </button>
     </div>
-  </li>
+  </article>
 </template>

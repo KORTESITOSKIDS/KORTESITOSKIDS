@@ -78,15 +78,21 @@ class BuildMonthlyReport
             ->selectRaw('product_categories.slug, product_categories.name, inventory_movements.product_snapshot, inventory_movements.quantity, inventory_movements.unit_price, inventory_movements.unit_cost')
             ->toBase()
             ->get()
-            ->groupBy(fn ($row) => $row->slug ?? 'deleted:'.(json_decode($row->product_snapshot, true)['category'] ?? ''))
+            ->groupBy(function ($row) {
+                $snapshotName = json_decode($row->product_snapshot, true)['category'] ?? null;
+
+                return $row->slug !== null ? 'category:'.$row->slug : ($snapshotName === null ? 'uncategorized' : 'deleted:'.$snapshotName);
+            })
             ->map(function (Collection $rows) {
                 $first = $rows->first();
+                $snapshotName = json_decode($first->product_snapshot, true)['category'] ?? null;
                 $total = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_price);
                 $cost = (int) $rows->sum(fn ($row) => -$row->quantity * $row->unit_cost);
 
                 return [
                     'slug' => $first->slug,
-                    'name' => $first->name ?? json_decode($first->product_snapshot, true)['category'] ?? 'Sin categoría',
+                    'name' => $first->name ?? $snapshotName ?? 'Sin categoría',
+                    'category_deleted' => $first->slug === null && $snapshotName !== null,
                     'units' => (int) -$rows->sum('quantity'),
                     'total' => $total,
                     'cost' => $cost,

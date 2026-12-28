@@ -90,9 +90,9 @@ export function reportSheet({ month, sales, consumption, categories, totals }) {
 const deletedHint = 'Categoría eliminada'
 
 export const categorySalesRows = (report) => report.categories.map((row) => ({
-  sku: row.slug ?? `deleted:${row.name}`,
+  sku: row.slug !== null ? `category:${row.slug}` : row.category_deleted ? `deleted:${row.name}` : 'uncategorized',
   name: row.name,
-  hint: row.slug ? '' : deletedHint,
+  hint: row.category_deleted ? deletedHint : '',
   cells: { units: { text: row.units }, total: money(row.total), cost: money(row.cost), profit: money(row.profit), margin: marginCell(row) },
 }))
 

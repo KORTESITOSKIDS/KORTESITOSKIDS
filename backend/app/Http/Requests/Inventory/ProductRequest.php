@@ -22,7 +22,7 @@ class ProductRequest extends FormRequest
         return [
             'name' => ['bail', 'required', 'string', 'max:100', $this->uniqueName(...)],
             'type' => ['required', Rule::enum(ProductType::class)],
-            'category' => ['bail', 'required', 'string', Rule::exists('product_categories', 'slug')],
+            'category' => ['bail', $creating ? 'required' : 'present', 'nullable', 'string', Rule::exists('product_categories', 'slug')],
             'purchase_price' => ['bail', 'required', $integer, 'between:0,'.self::MAX_PRICE],
             'sale_price' => ['bail', Rule::requiredIf(fn () => $this->input('type') === ProductType::Sale->value), 'nullable', $integer, 'between:1,'.self::MAX_PRICE],
             'min_stock' => ['bail', 'required', $integer, 'between:0,'.self::MAX_UNITS],

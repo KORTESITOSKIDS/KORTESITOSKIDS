@@ -13,11 +13,11 @@ class MoveProductTest extends TestCase
     use InventoryTestHelpers;
     use RefreshDatabase;
 
-    private function moveTo(string $sku, string $category, array $seen): TestResponse
+    private function moveTo(string $sku, ?string $category, array $seen): TestResponse
     {
         return $this->patchJson("/api/admin/inventory/products/{$sku}/category", [
             'category' => $category,
-            'expected_category' => $seen['category']['slug'],
+            'expected_category' => $seen['category']['slug'] ?? null,
             'expected_updated_at' => $seen['updated_at'],
         ]);
     }
@@ -43,6 +43,39 @@ class MoveProductTest extends TestCase
         $this->getJson('/api/admin/inventory/report?month=2026-12')
             ->assertJsonPath('data.categories.0.slug', 'bebidas')
             ->assertJsonPath('data.categories.0.units', 2);
+    }
+
+    public function test_a_product_can_leave_and_rejoin_a_category_without_losing_stock(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+        $url = "/api/admin/inventory/products/{$sku}";
+        $seen = $this->getJson($url)->assertOk()->json('data');
+
+        $this->moveTo($sku, null, $seen)
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['category']])
+            ->assertJsonPath('data.category', null)
+            ->assertJsonPath('data.stock', 5);
+        $this->assertDatabaseHas('products', ['sku' => $sku, 'product_category_id' => null]);
+
+        $this->patchJson($url.'/category', ['category' => 'bebidas', 'expected_updated_at' => $seen['updated_at']])
+            ->assertJsonValidationErrors(['expected_category']);
+        $this->moveTo($sku, 'bebidas', $seen)->assertConflict();
+
+        $updated = $this->putJson($url, $this->productPayload(['name' => 'Gaseosa grande', 'category' => null]))
+            ->assertOk()
+            ->assertJsonPath('data.name', 'Gaseosa grande')
+            ->assertJsonPath('data.category', null)
+            ->json('data');
+
+        $this->moveTo($sku, 'bebidas', $updated)
+            ->assertOk()
+            ->assertJsonPath('data.category.slug', 'bebidas')
+            ->assertJsonPath('data.stock', 5);
+
+        $this->postJson('/api/admin/inventory/products', $this->productPayload(['name' => 'Agua', 'category' => null]))
+            ->assertJsonValidationErrors(['category']);
     }
 
     public function test_a_change_made_meanwhile_is_not_overwritten(): void

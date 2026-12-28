@@ -10,8 +10,8 @@ class MoveProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category' => ['required', 'string', 'max:60'],
-            'expected_category' => ['required', 'string', 'max:60'],
+            'category' => ['present', 'nullable', 'string', 'max:60'],
+            'expected_category' => ['present', 'nullable', 'string', 'max:60'],
             'expected_updated_at' => ['present', 'nullable', 'date_format:Y-m-d\TH:i:s.u\Z'],
         ];
     }
@@ -19,7 +19,8 @@ class MoveProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category.required' => 'Elige la categoría de destino.',
+            'category.present' => 'Elige la categoría de destino.',
+            'expected_category.present' => 'Vuelve a cargar la categoría actual del producto.',
         ];
     }
 }

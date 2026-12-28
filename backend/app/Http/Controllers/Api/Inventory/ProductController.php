@@ -44,7 +44,11 @@ class ProductController extends Controller
     {
         $product = $move->handle($request->user(), $product, $request->validated());
 
-        return ApiResponse::success(new ProductResource($product), "Producto movido a {$product->category->name}.");
+        $message = $product->category
+            ? "Producto movido a {$product->category->name}."
+            : 'Se quitó la categoría del producto.';
+
+        return ApiResponse::success(new ProductResource($product), $message);
     }
 
     public function update(ProductRequest $request, Product $product, SaveProduct $save): JsonResponse

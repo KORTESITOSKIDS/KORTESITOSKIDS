@@ -10,6 +10,7 @@ import Pagination from '@/components/ui/navigation/Pagination.vue'
 import { useIsDesktop } from '@/composables/useIsDesktop'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
+import { UNCATEGORIZED_LABEL } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
@@ -37,7 +38,7 @@ const visible = computed(() => {
   const term = normalize(search.value.trim())
   return products.value
     .filter(FILTERS.find(({ value }) => value === filter.value).matches)
-    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.serial ?? ''} ${product.category?.name ?? ''}`).includes(term))
+    .filter((product) => !term || normalize(`${product.name} ${product.sku} ${product.serial ?? ''} ${product.category?.name ?? UNCATEGORIZED_LABEL}`).includes(term))
     .sort((a, b) => Number(b.low) - Number(a.low))
 })
 
@@ -109,7 +110,7 @@ onMounted(() => store.loadProducts())
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
               <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> {{ product.sku }}</span>
             </th>
-            <td class="px-3 py-3">{{ product.category?.name }}</td>
+            <td class="px-3 py-3">{{ product.category?.name ?? UNCATEGORIZED_LABEL }}</td>
             <td class="px-3 py-3 text-right whitespace-nowrap">
               <span class="block font-semibold">{{ product.sale_price ? formatCOP(product.sale_price) : 'No se vende' }}</span>
               <span class="block text-xs text-ink-soft">Compra {{ formatCOP(product.purchase_price) }}</span>
@@ -132,7 +133,7 @@ onMounted(() => store.loadProducts())
             <span class="flex items-start justify-between gap-3">
               <span class="min-w-0">
                 <span class="block font-semibold wrap-anywhere">{{ product.name }}</span>
-                <span class="block text-sm text-ink-soft">{{ product.category?.name }} · {{ product.sku }}</span>
+                <span class="block text-sm text-ink-soft">{{ product.category?.name ?? UNCATEGORIZED_LABEL }} · {{ product.sku }}</span>
               </span>
               <StockTag :product="product" />
             </span>

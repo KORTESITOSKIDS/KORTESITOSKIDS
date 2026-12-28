@@ -10,7 +10,7 @@ import AppButton from '@/components/ui/controls/AppButton.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 import { formatDateShort, formatDateTime, formatDayMonth } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
-import { formatUnits, movementType, productTypeLabel, signedUnits } from '@/lib/inventory'
+import { UNCATEGORIZED_LABEL, formatUnits, movementType, productTypeLabel, signedUnits } from '@/lib/inventory'
 
 const props = defineProps({
   movement: { type: Object, default: null },
@@ -40,7 +40,7 @@ const undone = ({ type, quantity, moved_on: day }) => `${movementType(type).labe
         <div class="sm:col-span-2">
           <dt class="text-sm text-ink-soft">Producto</dt>
           <dd class="font-semibold">{{ movement.product.name }}</dd>
-          <dd class="text-sm text-ink-soft">{{ movement.product.sku }} · {{ movement.product.category }} · {{ productTypeLabel(movement.product.type) }}</dd>
+          <dd class="text-sm text-ink-soft">{{ movement.product.sku }} · {{ movement.product.category ?? UNCATEGORIZED_LABEL }} · {{ productTypeLabel(movement.product.type) }}</dd>
           <dd v-if="movement.product.sku !== sku">
             <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: movement.product.sku } }" class="inline-flex min-h-12 items-center font-medium text-primary-hover underline">Ver producto</RouterLink>
           </dd>

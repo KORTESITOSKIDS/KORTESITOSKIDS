@@ -10,7 +10,7 @@ import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { formatCOP } from '@/lib/format'
 import { errorSummary } from '@/lib/formErrors'
-import { INVENTORY_FIELD_NAMES, PRODUCT_TYPES, WHOLE_NUMBER_INPUT, firstErrors, isWholeNumber, toWholeNumber } from '@/lib/inventory'
+import { UNCATEGORIZED_LABEL, INVENTORY_FIELD_NAMES, PRODUCT_TYPES, WHOLE_NUMBER_INPUT, firstErrors, isWholeNumber, toWholeNumber } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const props = defineProps({
@@ -33,7 +33,7 @@ const newCategoryError = ref('')
 const initial = {
   name: props.product?.name ?? '',
   type: props.product?.type ?? 'sale',
-  category: props.product?.category?.slug ?? '',
+  category: props.product ? props.product.category?.slug ?? null : '',
   purchasePrice: props.product?.purchase_price ?? null,
   salePrice: props.product?.sale_price ?? null,
   minStock: String(props.product?.min_stock ?? 0),
@@ -43,9 +43,12 @@ const initial = {
 const fields = reactive({ ...initial })
 const isSale = computed(() => fields.type === 'sale')
 // A hidden category is offered only to the product that already belongs to it.
-const categoryOptions = computed(() => categories.value
-  .filter(({ slug, active }) => active || slug === initial.category)
-  .map(({ slug, name, active }) => ({ value: slug, label: active ? name : `${name} (oculta)` })))
+const categoryOptions = computed(() => [
+  ...(initial.category === null ? [{ value: null, label: UNCATEGORIZED_LABEL }] : []),
+  ...categories.value
+    .filter(({ slug, active }) => active || slug === initial.category)
+    .map(({ slug, name, active }) => ({ value: slug, label: active ? name : `${name} (oculta)` })),
+])
 const margin = computed(() => (isSale.value && fields.salePrice && fields.purchasePrice !== null ? fields.salePrice - fields.purchasePrice : null))
 
 watch(fields, () => {
@@ -55,7 +58,7 @@ watch(fields, () => {
 function localErrors() {
   const found = {}
   if (!fields.name.trim()) found.name = 'Escribe el nombre del producto.'
-  if (!fields.category) found.category = 'Elige la categoría del producto.'
+  if (fields.category === '') found.category = 'Elige la categoría del producto.'
   if (fields.purchasePrice === null) found.purchase_price = 'Escribe el precio de compra en pesos enteros.'
   if (isSale.value && !fields.salePrice) found.sale_price = 'Escribe el precio de venta en pesos, mayor que cero.'
   if (!isWholeNumber(fields.minStock)) found.min_stock = 'Escribe la cantidad mínima en unidades enteras.'
