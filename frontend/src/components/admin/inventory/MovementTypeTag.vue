@@ -9,12 +9,15 @@ const STYLES = {
   adjustment: { icon: PhArrowsLeftRight, tone: 'bg-yellow/25 text-ink' },
 }
 
-defineProps({ type: { type: String, required: true } })
+defineProps({
+  type: { type: String, required: true },
+  short: { type: Boolean, default: false }, // "Venta" instead of "Salida · Venta"
+})
 </script>
 
 <template>
   <span class="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-sm font-medium whitespace-nowrap" :class="STYLES[type].tone">
     <component :is="STYLES[type].icon" :size="14" weight="bold" aria-hidden="true" />
-    {{ movementType(type).label }}
+    {{ short ? movementType(type).short : movementType(type).label }}
   </span>
 </template>
