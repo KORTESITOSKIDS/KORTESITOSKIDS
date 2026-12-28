@@ -7,6 +7,7 @@ use App\Exceptions\ApiException;
 use App\Models\Business;
 use App\Models\User;
 use App\Models\Worker;
+use App\Models\WorkerShift;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,8 @@ class SaveWorkerShifts
                 throw new ApiException(409, "Otra persona cambió el horario de {$member->name} mientras lo tenías abierto. Revisa los cambios y vuelve a guardar.");
             }
 
-            $this->ensureInsideBusinessHours($data['shifts']);
+            $saved = $worker->shifts()->get()->map(fn (WorkerShift $shift) => $this->key($shift->weekday, $shift->starts_at, $shift->ends_at))->all();
+            $this->ensureInsideBusinessHours($data['shifts'], $saved);
 
             $worker->shifts()->delete();
             $now = now();
@@ -43,16 +45,18 @@ class SaveWorkerShifts
         });
     }
 
+    // Only new or changed shifts must fit, so a day the business hours no longer cover doesn't block the others.
     // Read with a shared lock, so the business hours can't change in the middle of the save.
-    private function ensureInsideBusinessHours(array $shifts): void
+    private function ensureInsideBusinessHours(array $shifts, array $saved): void
     {
         $hours = Business::current()->hours()->sharedLock()->get()->keyBy('weekday');
         $errors = [];
 
         foreach ($shifts as $index => $shift) {
             $day = $hours->get((int) $shift['weekday']);
+            $unchanged = in_array($this->key((int) $shift['weekday'], $shift['starts_at'], $shift['ends_at']), $saved, true);
 
-            if ($day?->covers($shift['starts_at'], $shift['ends_at'])) {
+            if ($unchanged || $day?->covers($shift['starts_at'], $shift['ends_at'])) {
                 continue;
             }
 
@@ -69,5 +73,11 @@ class SaveWorkerShifts
         if ($errors) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    // "6 14:00 19:00": the day and hours of a shift, to tell if it was already saved.
+    private function key(int $weekday, string $startsAt, string $endsAt): string
+    {
+        return $weekday.' '.substr($startsAt, 0, 5).' '.substr($endsAt, 0, 5);
     }
 }

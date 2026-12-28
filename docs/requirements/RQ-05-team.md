@@ -145,6 +145,7 @@ No incluye:
 | Una franja se sale del horario del local, se cruza con otra o queda pegada a otra | No deja guardarla |
 | El administrador intenta marcar una séptima franja el mismo día | No deja: «Puedes marcar hasta 6 franjas por día.» |
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
+| Se guarda un día y otro tiene una franja que quedó por fuera | Guarda: solo se revisan las franjas nuevas o cambiadas. La que quedó por fuera sigue en rojo hasta que el administrador la cambie (2026-12-28) |
 | Un tipo está en uso | No se puede borrar, solo apagar |
 | Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo |
 | La foto pesa más de 10 MB o no es JPG, PNG o WebP | No deja subirla |

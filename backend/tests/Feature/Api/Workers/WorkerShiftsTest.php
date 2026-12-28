@@ -158,6 +158,43 @@ class WorkerShiftsTest extends TestCase
         $this->save($laura, [$this->shift(1, '09:00', '19:00'), $this->shift(7, '09:00', '17:00')])->assertOk();
     }
 
+    public function test_a_saved_shift_the_business_hours_no_longer_cover_does_not_block_other_days(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->save($laura, [$this->shift(6, '14:00', '19:00'), $this->shift(7, '10:00', '12:00')])->assertOk();
+        Business::current()->hours()->where('weekday', 6)->update(['closes_at' => '17:00']);
+        Business::current()->hours()->where('weekday', 7)->update(['opens_at' => null, 'closes_at' => null]);
+        $this->travel(1)->minutes();
+
+        $this->save($laura, [$this->shift(4, '09:00', '13:00'), $this->shift(6, '14:00', '19:00'), $this->shift(7, '10:00', '12:00')])
+            ->assertOk()
+            ->assertJsonPath('data.shifts.*.outside_hours', [false, true, true]);
+        $this->travel(1)->minutes();
+
+        $this->save($laura, [$this->shift(4, '09:00', '13:00'), $this->shift(6, '14:00', '17:00'), $this->shift(7, '10:00', '12:00')])
+            ->assertOk()
+            ->assertJsonPath('data.shifts.*.outside_hours', [false, false, true]);
+
+        $this->assertSame([[4, '09:00', '13:00'], [6, '14:00', '17:00'], [7, '10:00', '12:00']], $this->shiftsOf($laura));
+    }
+
+    public function test_a_changed_shift_must_fit_the_business_hours(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->save($laura, [$this->shift(6, '14:00', '19:00')])->assertOk();
+        Business::current()->hours()->where('weekday', 6)->update(['closes_at' => '17:00']);
+        $this->travel(1)->minutes();
+
+        foreach ([[6, '14:00', '18:00'], [6, '09:00', '19:00'], [7, '14:00', '19:00']] as [$weekday, $startsAt, $endsAt]) {
+            $this->save($laura, [$this->shift($weekday, $startsAt, $endsAt)])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['shifts.0.ends_at']);
+        }
+
+        $this->save($laura, [$this->shift(6, '14:00', '19:00'), $this->shift(6, '09:00', '12:00')])->assertOk();
+        $this->assertSame([[6, '09:00', '12:00'], [6, '14:00', '19:00']], $this->shiftsOf($laura));
+    }
+
     public function test_a_shift_on_a_day_the_business_is_closed_is_rejected(): void
     {
         Business::current()->hours()->where('weekday', 7)->update(['opens_at' => null, 'closes_at' => null]);
