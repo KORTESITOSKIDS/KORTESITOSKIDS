@@ -217,6 +217,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Http/Requests/Workers/WorkerShiftsRequest.php`, `app/Actions/Workers/SaveWorkerShifts.php` y `app/Http/Controllers/Api/Workers/WorkerShiftsController.php`
 - `routes/api/workers.php`: `PUT /admin/workers/shifts/{member}`, con la semana completa en cada guardado
 - `app/Http/Resources/WorkerShiftResource.php`; `TeamMemberDetailResource` trae `shifts` y `shifts_updated_at`
+- Franjas por fuera (2026-12-28): `covers()` en `BusinessHour.php` decide si una franja cabe; cada franja trae `outside_hours`, y `app/Actions/Workers/FindShiftsOutsideHours.php` nombra en el aviso de «Horario guardado.» a las personas activas o pendientes que quedaron por fuera (hasta 3 nombres; si son más, cuántas). Las franjas no se cambian solas y los días especiales no cuentan
 - `tests/Feature/Api/Workers/WorkerShiftsTest.php`
 
 **Frontend, parte 1**
@@ -428,7 +429,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Decidir la regla de las franjas (2026-12-27: hasta 6 por día, en horas de 30 minutos, sin cruzarse ni quedar pegadas)
 - [x] No aplica (2026-12-27): prueba de EventCalendar y `rules.md` 1.4. EventCalendar se descartó
 - [x] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones (2026-12-27: 336 pruebas, curl y la migración hacia adelante y hacia atrás)
-- [ ] Backend: aviso de franjas fuera del horario del local
+- [x] Backend: aviso de franjas fuera del horario del local (2026-12-28: 342 pruebas y curl)
 - [ ] Backend: una prueba por endpoint
 - [ ] Frontend: pestaña «Horario» en la página del trabajador (una fila por día y su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados
 - [ ] Frontend: «Falta horario» en la lista del equipo

@@ -13,6 +13,7 @@ class WorkerShiftResource extends JsonResource
             'weekday' => $this->weekday,
             'starts_at' => substr($this->starts_at, 0, 5),
             'ends_at' => substr($this->ends_at, 0, 5),
+            'outside_hours' => $this->isOutsideHours(),
         ];
     }
 }

@@ -45,9 +45,9 @@ class WorkerShiftsTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message', 'Guardamos el horario de Laura Gómez.')
             ->assertJsonPath('data.shifts', [
-                ['weekday' => 1, 'starts_at' => '09:00', 'ends_at' => '13:00'],
-                ['weekday' => 1, 'starts_at' => '14:00', 'ends_at' => '19:00'],
-                ['weekday' => 6, 'starts_at' => '10:00', 'ends_at' => '14:00'],
+                ['weekday' => 1, 'starts_at' => '09:00', 'ends_at' => '13:00', 'outside_hours' => false],
+                ['weekday' => 1, 'starts_at' => '14:00', 'ends_at' => '19:00', 'outside_hours' => false],
+                ['weekday' => 6, 'starts_at' => '10:00', 'ends_at' => '14:00', 'outside_hours' => false],
             ])
             ->assertJsonPath('data.shifts_updated_at', now()->toISOString());
 
@@ -62,8 +62,22 @@ class WorkerShiftsTest extends TestCase
 
         $this->getJson('/api/admin/workers/'.$laura->id)
             ->assertOk()
-            ->assertJsonPath('data.shifts', [['weekday' => 2, 'starts_at' => '09:00', 'ends_at' => '12:00']])
+            ->assertJsonPath('data.shifts', [['weekday' => 2, 'starts_at' => '09:00', 'ends_at' => '12:00', 'outside_hours' => false]])
             ->assertJsonPath('data.shifts_updated_at', now()->toISOString());
+    }
+
+    public function test_the_page_marks_the_shifts_the_business_hours_no_longer_cover(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->save($laura, [$this->shift(1, '09:00', '13:00'), $this->shift(6, '14:00', '19:00'), $this->shift(7, '10:00', '12:00')])->assertOk();
+        Business::current()->hours()->where('weekday', 6)->update(['closes_at' => '17:00']);
+        Business::current()->hours()->where('weekday', 7)->update(['opens_at' => null, 'closes_at' => null]);
+
+        $this->getJson('/api/admin/workers/'.$laura->id)
+            ->assertOk()
+            ->assertJsonPath('data.shifts.*.outside_hours', [false, true, true]);
+
+        $this->assertSame([[1, '09:00', '13:00'], [6, '14:00', '19:00'], [7, '10:00', '12:00']], $this->shiftsOf($laura));
     }
 
     public function test_each_save_replaces_the_week_and_an_empty_week_is_all_days_off(): void

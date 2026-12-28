@@ -51,14 +51,18 @@ class SaveWorkerShifts
 
         foreach ($shifts as $index => $shift) {
             $day = $hours->get((int) $shift['weekday']);
+
+            if ($day?->covers($shift['starts_at'], $shift['ends_at'])) {
+                continue;
+            }
+
             $name = Weekday::from((int) $shift['weekday'])->label();
 
-            if (! $day?->opens_at) {
+            if (! $day?->opensAt()) {
                 $errors["shifts.{$index}.weekday"] = "Revisa el {$name}: ese día el local está cerrado.";
-            } elseif ($shift['starts_at'] < substr($day->opens_at, 0, 5)) {
-                $errors["shifts.{$index}.starts_at"] = "Revisa el {$name}: la franja queda fuera del horario del local.";
-            } elseif ($shift['ends_at'] > substr($day->closes_at, 0, 5)) {
-                $errors["shifts.{$index}.ends_at"] = "Revisa el {$name}: la franja queda fuera del horario del local.";
+            } else {
+                $field = $shift['starts_at'] < $day->opensAt() ? 'starts_at' : 'ends_at';
+                $errors["shifts.{$index}.{$field}"] = "Revisa el {$name}: la franja queda fuera del horario del local.";
             }
         }
 

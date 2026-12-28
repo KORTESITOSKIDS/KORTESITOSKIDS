@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 class TeamMemberDetailResource extends TeamMemberResource
 {
     // What a person's page needs loaded.
-    public const RELATIONS = ['staffInvitation.invitedBy', 'phoneCountry', 'worker.workerType', 'worker.services', 'worker.shifts'];
+    public const RELATIONS = ['staffInvitation.invitedBy', 'phoneCountry', 'worker.workerType', 'worker.services', 'worker.shifts.businessHour'];
 
     public function toArray(Request $request): array
     {

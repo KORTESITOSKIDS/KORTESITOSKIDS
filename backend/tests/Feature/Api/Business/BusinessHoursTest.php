@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Api\Business;
 
+use App\Actions\Workers\InviteStaff;
 use App\Models\Business;
 use App\Models\User;
+use App\Models\WorkerType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class BusinessHoursTest extends TestCase
@@ -48,6 +51,29 @@ class BusinessHoursTest extends TestCase
         $day = Business::current()->hours()->where('weekday', $weekday)->first();
 
         return [$day->opens_at ? substr($day->opens_at, 0, 5) : null, $day->closes_at ? substr($day->closes_at, 0, 5) : null];
+    }
+
+    // Someone of the team with their shifts, as the panel leaves them: [weekday, starts_at, ends_at].
+    private function workerWith(string $name, array $shifts, bool $active = true): User
+    {
+        $member = User::factory()->worker()->create(['name' => $name, 'active' => $active]);
+        $member->worker()->forceCreate(['worker_type_id' => $this->hairdresserId()]);
+
+        return $this->withShifts($member, $shifts);
+    }
+
+    private function withShifts(User $member, array $shifts): User
+    {
+        foreach ($shifts as [$weekday, $startsAt, $endsAt]) {
+            $member->worker->shifts()->create(['weekday' => $weekday, 'starts_at' => $startsAt, 'ends_at' => $endsAt]);
+        }
+
+        return $member;
+    }
+
+    private function hairdresserId(): string
+    {
+        return WorkerType::query()->where('code', 'hairdresser')->value('id');
     }
 
     public function test_admin_saves_the_week_and_is_saved_as_editor(): void
@@ -166,6 +192,53 @@ class BusinessHoursTest extends TestCase
             ->putJson('/api/admin/business/hours', ['hours' => $this->week()])
             ->assertUnprocessable()
             ->assertJsonPath('message', 'Recarga la página para ver el horario actual.');
+    }
+
+    public function test_shifts_left_outside_are_named_and_kept(): void
+    {
+        $laura = $this->workerWith('Laura Gómez', [[1, '09:00', '13:00'], [7, '10:00', '16:00']]);
+        $andres = $this->workerWith('Andrés Ruiz', [[6, '09:00', '19:00']]);
+        $this->workerWith('Valentina Ríos', [[1, '09:00', '13:00'], [6, '09:00', '17:00']]);
+
+        $this->save(User::factory()->admin()->create(), $this->week([6 => ['closes_at' => '17:00'], 7 => ['opens_at' => null, 'closes_at' => null]]))
+            ->assertOk()
+            ->assertJsonPath('message', 'Horario guardado. Andrés Ruiz y Laura Gómez tienen franjas por fuera del nuevo horario; revísalas en «Equipo».');
+
+        $this->assertSame(2, $laura->worker->shifts()->count());
+        $this->assertSame(1, $andres->worker->shifts()->count());
+    }
+
+    public function test_the_message_stays_when_every_shift_still_fits(): void
+    {
+        $this->workerWith('Laura Gómez', [[1, '10:00', '13:00'], [7, '10:00', '16:00']]);
+
+        $this->save(User::factory()->admin()->create(), $this->week([1 => ['opens_at' => '10:00']]))
+            ->assertOk()
+            ->assertJsonPath('message', 'Horario guardado.');
+    }
+
+    public function test_more_than_three_people_are_counted(): void
+    {
+        foreach (['Laura Gómez', 'Andrés Ruiz', 'Valentina Ríos', 'Pedro Díaz'] as $name) {
+            $this->workerWith($name, [[7, '10:00', '16:00']]);
+        }
+
+        $this->save(User::factory()->admin()->create(), $this->week([7 => ['opens_at' => null, 'closes_at' => null]]))
+            ->assertOk()
+            ->assertJsonPath('message', 'Horario guardado. 4 personas tienen franjas por fuera del nuevo horario; revísalas en «Equipo».');
+    }
+
+    public function test_pending_people_are_named_and_deactivated_ones_are_not(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->admin()->create();
+        app(InviteStaff::class)->handle(['name' => 'Valentina Ríos', 'email' => 'valentina@correo.com', 'role' => 'worker', 'worker_type_id' => $this->hairdresserId()], $admin);
+        $this->withShifts(User::query()->where('email', 'valentina@correo.com')->firstOrFail(), [[7, '10:00', '16:00']]);
+        $this->workerWith('Andrés Ruiz', [[7, '10:00', '16:00']], active: false);
+
+        $this->save($admin, $this->week([7 => ['opens_at' => null, 'closes_at' => null]]))
+            ->assertOk()
+            ->assertJsonPath('message', 'Horario guardado. Valentina Ríos tiene franjas por fuera del nuevo horario; revísalas en «Equipo».');
     }
 
     public function test_only_admins_save_the_hours(): void
