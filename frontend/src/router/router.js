@@ -55,7 +55,7 @@ const routes = [
         path: 'services',
         name: 'admin-services',
         component: () => import('@/views/admin/services/Services.vue'),
-        meta: { fitViewport: true },
+        meta: { fitViewport: true, fullWidth: true },
       },
       { path: 'services/new', name: 'admin-service-create', component: () => import('@/views/admin/services/ManageService.vue') },
       { path: 'services/edit/:reference', name: 'admin-service-edit', component: () => import('@/views/admin/services/ManageService.vue'), props: true },
@@ -63,7 +63,7 @@ const routes = [
         path: 'services/categories',
         name: 'admin-categories',
         component: () => import('@/views/admin/categories/Categories.vue'),
-        meta: { fitViewport: true },
+        meta: { fitViewport: true, fullWidth: true },
         children: [
           { path: 'new', name: 'admin-category-create', component: () => import('@/components/admin/categories/CategorySheet.vue') },
           { path: 'edit/:slug', name: 'admin-category-edit', component: () => import('@/components/admin/categories/CategorySheet.vue'), props: true },
