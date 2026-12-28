@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Workers\InvitationAcceptanceController;
 use App\Http\Controllers\Api\Workers\StaffInvitationController;
 use App\Http\Controllers\Api\Workers\TeamController;
+use App\Http\Controllers\Api\Workers\WorkerShiftsController;
 use App\Http\Controllers\Api\Workers\WorkerTypeController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,4 +28,5 @@ Route::prefix('admin/workers')->middleware(['auth:sanctum', 'role:admin'])->grou
     Route::put('/status/{member}', [TeamController::class, 'status'])->whereUuid('member');
     Route::post('/photo/{member}', [TeamController::class, 'savePhoto'])->whereUuid('member');
     Route::delete('/photo/{member}', [TeamController::class, 'removePhoto'])->whereUuid('member');
+    Route::put('/shifts/{member}', [WorkerShiftsController::class, 'update'])->whereUuid('member');
 });

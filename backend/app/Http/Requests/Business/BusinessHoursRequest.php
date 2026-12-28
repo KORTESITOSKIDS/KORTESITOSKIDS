@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests\Business;
 
+use App\Enums\Weekday;
 use App\Rules\HalfHourTime;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
 class BusinessHoursRequest extends FormRequest
 {
-    private const DAY_NAMES = [1 => 'lunes', 2 => 'martes', 3 => 'miércoles', 4 => 'jueves', 5 => 'viernes', 6 => 'sábado', 7 => 'domingo'];
-
     public function rules(): array
     {
         return [
@@ -47,7 +46,7 @@ class BusinessHoursRequest extends FormRequest
             }
 
             foreach ($this->input('hours') as $index => $day) {
-                $name = self::DAY_NAMES[$day['weekday']];
+                $name = Weekday::from((int) $day['weekday'])->label();
                 $opensAt = $day['opens_at'] ?? null;
                 $closesAt = $day['closes_at'] ?? null;
 

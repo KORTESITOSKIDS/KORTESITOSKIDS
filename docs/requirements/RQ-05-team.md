@@ -212,7 +212,12 @@ Nombres propuestos; se confirman al programar cada parte.
 - Hora del negocio (2026-12-26): `app/Support/BusinessTime.php`, el único que lee la zona. Lo usan `Business.php`, los días especiales y los límites diarios de correos (`SendVerificationCode` y `SendPasswordResetLink` de RQ-02, y `SendStaffInvitation`); su prueba es `tests/Feature/Support/BusinessTimeTest.php`
 
 **Backend, parte 3: franjas**
-- `…_create_worker_shifts_table.php`, `app/Models/WorkerShift.php`, `app/Actions/Workers/SaveWorkerShifts.php` y sus rutas y pruebas
+- `2026_12_27_000000_create_worker_shifts_table.php`, `app/Models/WorkerShift.php` y `shifts()` en `Worker.php`
+- `app/Enums/Weekday.php`: los nombres de los días, que también usa `BusinessHoursRequest`
+- `app/Http/Requests/Workers/WorkerShiftsRequest.php`, `app/Actions/Workers/SaveWorkerShifts.php` y `app/Http/Controllers/Api/Workers/WorkerShiftsController.php`
+- `routes/api/workers.php`: `PUT /admin/workers/shifts/{member}`, con la semana completa en cada guardado
+- `app/Http/Resources/WorkerShiftResource.php`; `TeamMemberDetailResource` trae `shifts` y `shifts_updated_at`
+- `tests/Feature/Api/Workers/WorkerShiftsTest.php`
 
 **Frontend, parte 1**
 - `config/apiEndpoints.js`, `services/workerService.js`, `stores/worker.js`
@@ -334,7 +339,7 @@ Table worker_shifts {
   ends_at time [not null, note: 'Hora en que termina, en hora de Bogotá']
   updated_by uuid [null, note: 'Administrador que hizo el último cambio']
   created_at timestamp [note: 'Cuándo se creó la franja']
-  updated_at timestamp [note: 'Cuándo se cambió por última vez']
+  updated_at timestamp [note: 'Cuándo se cambió por última vez. Sirve para avisar si otra persona cambió el horario']
   indexes {
     (worker_id, weekday, starts_at) [unique, note: 'No se repite la misma franja']
   }
@@ -422,7 +427,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Decidir si el administrador ve los horarios de todo el equipo juntos (2026-12-27: no por ahora; cada horario va en la página de su trabajador, sin EventCalendar)
 - [x] Decidir la regla de las franjas (2026-12-27: hasta 6 por día, en horas de 30 minutos, sin cruzarse ni quedar pegadas)
 - [x] No aplica (2026-12-27): prueba de EventCalendar y `rules.md` 1.4. EventCalendar se descartó
-- [ ] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones
+- [x] Backend: migración `worker_shifts`, modelo, guardar la semana y sus validaciones (2026-12-27: 336 pruebas, curl y la migración hacia adelante y hacia atrás)
 - [ ] Backend: aviso de franjas fuera del horario del local
 - [ ] Backend: una prueba por endpoint
 - [ ] Frontend: pestaña «Horario» en la página del trabajador (una fila por día y su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados

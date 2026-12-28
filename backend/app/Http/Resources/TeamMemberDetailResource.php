@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 
 class TeamMemberDetailResource extends TeamMemberResource
 {
+    // What a person's page needs loaded.
+    public const RELATIONS = ['staffInvitation.invitedBy', 'phoneCountry', 'worker.workerType', 'worker.services', 'worker.shifts'];
+
     public function toArray(Request $request): array
     {
         $invitation = $this->staffInvitation;
@@ -23,6 +26,8 @@ class TeamMemberDetailResource extends TeamMemberResource
             'bio' => $this->worker?->bio,
             'services' => $this->worker?->services->sortBy('name')
                 ->map(fn ($service) => ['slug' => $service->slug, 'name' => $service->name])->values() ?? [],
+            'shifts' => $this->worker ? WorkerShiftResource::collection($this->worker->shifts) : [],
+            'shifts_updated_at' => $this->worker?->shiftsVersion(),
         ];
     }
 }

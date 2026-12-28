@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Worker extends Model
 {
@@ -27,6 +28,17 @@ class Worker extends Model
     public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class);
+    }
+
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(WorkerShift::class)->orderBy('weekday')->orderBy('starts_at');
+    }
+
+    // When the week last changed; a screen sends it back so an older one can't overwrite a newer change.
+    public function shiftsVersion(): ?string
+    {
+        return $this->shifts->max('updated_at')?->toISOString();
     }
 
     #[Scope]

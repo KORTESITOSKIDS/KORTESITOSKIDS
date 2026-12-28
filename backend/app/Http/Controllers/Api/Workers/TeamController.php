@@ -79,8 +79,6 @@ class TeamController extends Controller
 
     private function find(string $id): User
     {
-        return User::query()->team()
-            ->with(['staffInvitation.invitedBy', 'phoneCountry', 'worker.workerType', 'worker.services'])
-            ->findOrFail($id);
+        return User::query()->team()->with(TeamMemberDetailResource::RELATIONS)->findOrFail($id);
     }
 }
