@@ -15,6 +15,7 @@ class ReversalRequest extends FormRequest
     {
         return [
             'reason.required' => 'Escribe por qué anulas el movimiento.',
+            'reason.string' => 'Escribe por qué anulas el movimiento.',
             'reason.max' => 'El motivo puede tener hasta 200 caracteres.',
         ];
     }

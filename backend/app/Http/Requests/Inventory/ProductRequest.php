@@ -34,20 +34,31 @@ class ProductRequest extends FormRequest
 
     public function messages(): array
     {
+        $price = '$ '.number_format(self::MAX_PRICE, 0, ',', '.');
+        $units = number_format(self::MAX_UNITS, 0, ',', '.');
+
         return [
             'name.required' => 'Escribe el nombre del producto.',
+            'name.string' => 'Escribe el nombre del producto.',
+            'name.max' => 'El nombre del producto puede tener hasta 100 caracteres.',
             'type.required' => 'Elige si el producto es de venta o un insumo.',
             'type.enum' => 'Elige si el producto es de venta o un insumo.',
             'category.required' => 'Elige la categoría del producto.',
+            'category.present' => 'Elige la categoría del producto.',
+            'category.string' => 'Elige una categoría válida.',
             'category.exists' => 'La categoría seleccionada ya no existe.',
             'purchase_price.required' => 'Escribe el precio de compra.',
             'purchase_price.integer' => 'Escribe el precio de compra en pesos enteros.',
+            'purchase_price.between' => "Escribe un precio de compra entre $ 0 y {$price}.",
             'sale_price.required' => 'Escribe el precio de venta.',
             'sale_price.integer' => 'Escribe el precio de venta en pesos enteros.',
-            'sale_price.between' => 'El precio de venta debe ser mayor que cero.',
+            'sale_price.between' => "Escribe un precio de venta entre $ 1 y {$price}.",
             'min_stock.required' => 'Escribe la cantidad mínima.',
             'min_stock.integer' => 'La cantidad mínima va en unidades enteras.',
+            'min_stock.between' => "Escribe una cantidad mínima entre 0 y {$units} unidades.",
+            'active' => 'Elige si el producto está activo o retirado.',
             'initial_stock.integer' => 'La cantidad inicial va en unidades enteras.',
+            'initial_stock.between' => "Escribe una cantidad disponible entre 0 y {$units} unidades.",
             'initial_stock.prohibited' => 'La cantidad disponible solo cambia con movimientos.',
             'expected_version.required' => 'Recarga la página para consultar la versión del producto.',
             'expected_version.integer' => 'La versión del producto no es válida.',

@@ -26,15 +26,20 @@ class MovementRequest extends FormRequest
 
     public function messages(): array
     {
+        // In an adjustment the quantity is the counted stock, so 0 is allowed.
+        $adjustment = $this->input('type') === MovementType::Adjustment->value;
+
         return [
             'type.required' => 'Elige el tipo de movimiento.',
             'type.enum' => 'Elige un tipo de movimiento válido.',
             'quantity.required' => 'Escribe la cantidad.',
             'quantity.integer' => 'La cantidad va en unidades enteras.',
-            'quantity.between' => 'Escribe una cantidad entre 1 y 1.000.000 unidades.',
+            'quantity.between' => $adjustment ? 'Escribe las unidades contadas, entre 0 y 1.000.000.' : 'Escribe una cantidad entre 1 y 1.000.000 unidades.',
             'unit_cost.required' => 'Escribe cuánto costó cada unidad.',
             'unit_cost.integer' => 'Escribe el costo en pesos enteros.',
+            'unit_cost.between' => 'Escribe un costo por unidad entre $ 0 y $ 2.147.483.647.',
             'reason.required' => 'Escribe el motivo del movimiento.',
+            'reason.string' => 'Escribe el motivo del movimiento.',
             'reason.max' => 'El motivo puede tener hasta 255 caracteres.',
             'moved_on.required' => 'Elige la fecha del movimiento.',
             'moved_on.date_format' => 'Elige una fecha válida.',

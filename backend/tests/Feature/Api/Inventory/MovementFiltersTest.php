@@ -78,6 +78,9 @@ class MovementFiltersTest extends TestCase
         $this->getJson(self::HISTORY.'?author=bruno')->assertJsonValidationErrors(['author' => 'Elige un responsable válido.']);
         $this->getJson(self::HISTORY.'?product=gaseosa')->assertJsonValidationErrors(['product' => 'Elige un producto válido.']);
         $this->getJson(self::HISTORY.'?from=15-12-2026')->assertJsonValidationErrors('from');
+        $this->getJson(self::HISTORY.'?page=abc')->assertJsonValidationErrors(['page' => 'Elige una página válida.']);
+        $this->getJson(self::HISTORY.'?page=0')->assertJsonValidationErrors(['page' => 'Elige una página válida.']);
+        $this->getJson(self::HISTORY.'?type=')->assertJsonValidationErrors(['type' => 'Elige un tipo de movimiento válido.']);
     }
 
     public function test_the_person_in_charge_filter_lists_who_registered_movements(): void

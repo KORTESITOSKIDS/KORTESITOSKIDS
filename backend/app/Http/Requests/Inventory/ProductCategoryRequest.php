@@ -20,7 +20,9 @@ class ProductCategoryRequest extends FormRequest
     {
         return [
             'name.required' => 'Escribe el nombre de la categoría.',
+            'name.string' => 'Escribe el nombre de la categoría.',
             'name.max' => 'El nombre de la categoría puede tener hasta 50 caracteres.',
+            'active' => 'Elige si la categoría está visible u oculta.',
         ];
     }
 

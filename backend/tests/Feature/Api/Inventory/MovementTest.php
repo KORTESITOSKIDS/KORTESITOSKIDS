@@ -297,4 +297,26 @@ class MovementTest extends TestCase
         $this->assertSame([3, 5], [$reversal['movement']['stock_before'], $reversal['movement']['stock_after']]);
         $this->getJson("/api/admin/inventory/products/{$sku}/movements")->assertJsonPath('data.1.reversal.created_by', 'Bruno Díaz');
     }
+
+    public function test_wrong_quantities_and_costs_are_explained_in_spanish(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['initial_stock' => 5]);
+
+        $this->move($sku, ['type' => 'sale', 'quantity' => 0])
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Escribe una cantidad entre 1 y 1.000.000 unidades.');
+        // An adjustment is the counted stock: 0 is valid, below 0 is not.
+        $this->move($sku, ['type' => 'adjustment', 'quantity' => -1])
+            ->assertJsonPath('message', 'Escribe las unidades contadas, entre 0 y 1.000.000.');
+        $this->move($sku, ['type' => 'entry', 'quantity' => 1, 'unit_cost' => 3000000000])
+            ->assertJsonPath('message', 'Escribe un costo por unidad entre $ 0 y $ 2.147.483.647.');
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'reason' => 123])
+            ->assertJsonValidationErrors(['reason' => 'Escribe el motivo del movimiento.']);
+
+        $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 1])->assertCreated()->json('data.movement.id');
+        $this->postJson("/api/admin/inventory/movements/{$sale}/reversal", ['reason' => 123])
+            ->assertJsonValidationErrors(['reason' => 'Escribe por qué anulas el movimiento.']);
+        $this->move($sku, ['type' => 'adjustment', 'quantity' => 0])->assertCreated();
+    }
 }

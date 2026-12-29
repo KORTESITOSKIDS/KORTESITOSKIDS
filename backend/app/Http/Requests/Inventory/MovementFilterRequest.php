@@ -23,15 +23,17 @@ class MovementFilterRequest extends FormRequest
         ];
     }
 
+    // One message per filter, whatever rule fails; only the date order has its own.
     public function messages(): array
     {
         return [
-            'movement_id.uuid' => 'Escribe un serial completo y válido.',
-            'product.regex' => 'Elige un producto válido.',
-            'author.uuid' => 'Elige un responsable válido.',
-            'type.enum' => 'Elige un tipo de movimiento válido.',
-            'from.date_format' => 'Elige una fecha inicial válida.',
-            'to.date_format' => 'Elige una fecha final válida.',
+            'page' => 'Elige una página válida.',
+            'movement_id' => 'Escribe un serial completo y válido.',
+            'product' => 'Elige un producto válido.',
+            'author' => 'Elige un responsable válido.',
+            'type' => 'Elige un tipo de movimiento válido.',
+            'from' => 'Elige una fecha inicial válida.',
+            'to' => 'Elige una fecha final válida.',
             'to.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.',
         ];
     }

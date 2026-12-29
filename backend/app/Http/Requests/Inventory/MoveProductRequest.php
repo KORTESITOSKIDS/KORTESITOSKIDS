@@ -20,7 +20,8 @@ class MoveProductRequest extends FormRequest
     {
         return [
             'category.present' => 'Elige la categoría de destino.',
-            'expected_category.present' => 'Vuelve a cargar la categoría actual del producto.',
+            'category' => 'Elige una categoría de destino válida.',
+            'expected_category' => 'Vuelve a cargar la categoría actual del producto.',
             'expected_version.required' => 'Actualiza el tablero para consultar la versión del producto.',
             'expected_version.integer' => 'La versión del producto no es válida.',
             'expected_version.between' => 'La versión del producto no es válida.',

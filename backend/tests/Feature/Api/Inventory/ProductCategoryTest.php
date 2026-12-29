@@ -93,4 +93,16 @@ class ProductCategoryTest extends TestCase
         $this->getJson('/api/admin/inventory/products')->assertForbidden();
         $this->getJson('/api/admin/inventory/report?month=2026-12')->assertForbidden();
     }
+
+    public function test_wrong_category_data_is_explained_in_spanish(): void
+    {
+        $this->actAsAdmin();
+
+        $this->postJson(self::ENDPOINT, ['name' => ['Snacks']])
+            ->assertJsonValidationErrors(['name' => 'Escribe el nombre de la categoría.']);
+        $this->putJson(self::ENDPOINT.'/bebidas', ['name' => 'Bebidas', 'active' => 'tal vez'])
+            ->assertJsonValidationErrors(['active' => 'Elige si la categoría está visible u oculta.']);
+        $this->deleteJson(self::ENDPOINT.'/bebidas', ['move_to' => ['snacks']])
+            ->assertJsonValidationErrors(['move_to' => 'Elige a qué categoría pasan los productos.']);
+    }
 }

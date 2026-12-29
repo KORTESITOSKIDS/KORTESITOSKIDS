@@ -122,6 +122,8 @@ class MoveProductTest extends TestCase
 
         $this->moveTo($sku, 'no-existe', $seen)->assertJsonValidationErrors(['category' => 'La categoría de destino ya no existe.']);
         $this->patchJson("/api/admin/inventory/products/{$sku}/category", [])->assertJsonValidationErrors(['category', 'expected_category', 'expected_version']);
+        $this->patchJson("/api/admin/inventory/products/{$sku}/category", ['category' => ['snacks'], 'expected_category' => ['bebidas'], 'expected_version' => $seen['version']])
+            ->assertJsonValidationErrors(['category' => 'Elige una categoría de destino válida.', 'expected_category' => 'Vuelve a cargar la categoría actual del producto.']);
 
         $this->actingAs(User::factory()->worker()->create());
         $this->moveTo($sku, 'bebidas', $seen)->assertForbidden();

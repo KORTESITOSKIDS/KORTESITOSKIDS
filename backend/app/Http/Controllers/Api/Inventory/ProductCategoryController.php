@@ -38,7 +38,7 @@ class ProductCategoryController extends Controller
 
     public function destroy(Request $request, ProductCategory $productCategory, DeleteProductCategory $delete): JsonResponse
     {
-        $data = $request->validate(['move_to' => ['nullable', 'string', 'max:60']]);
+        $data = $request->validate(['move_to' => ['nullable', 'string', 'max:60']], ['move_to' => 'Elige a qué categoría pasan los productos.']);
         $delete->handle($request->user(), $productCategory, $data['move_to'] ?? null);
 
         return ApiResponse::success(message: 'Categoría eliminada.');

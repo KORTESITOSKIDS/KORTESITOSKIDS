@@ -150,4 +150,23 @@ class ProductTest extends TestCase
             ->assertJsonPath('data.0.sku', $low)
             ->assertJsonPath('data.0.low', true);
     }
+
+    public function test_values_out_of_range_are_explained_in_spanish(): void
+    {
+        $this->actAsAdmin();
+
+        $this->postJson(self::ENDPOINT, $this->productPayload(['purchase_price' => 3000000000]))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Escribe un precio de compra entre $ 0 y $ 2.147.483.647.');
+        $this->postJson(self::ENDPOINT, $this->productPayload(['sale_price' => 3000000000]))
+            ->assertJsonPath('message', 'Escribe un precio de venta entre $ 1 y $ 2.147.483.647.');
+        $this->postJson(self::ENDPOINT, $this->productPayload(['min_stock' => 2000000]))
+            ->assertJsonPath('message', 'Escribe una cantidad mínima entre 0 y 1.000.000 unidades.');
+        $this->postJson(self::ENDPOINT, $this->productPayload(['initial_stock' => 2000000]))
+            ->assertJsonPath('message', 'Escribe una cantidad disponible entre 0 y 1.000.000 unidades.');
+        $this->postJson(self::ENDPOINT, $this->productPayload(['active' => 'tal vez']))
+            ->assertJsonValidationErrors(['active' => 'Elige si el producto está activo o retirado.']);
+        $this->postJson(self::ENDPOINT, $this->productPayload(['name' => ['Gaseosa'], 'category' => ['bebidas']]))
+            ->assertJsonValidationErrors(['name' => 'Escribe el nombre del producto.', 'category' => 'Elige una categoría válida.']);
+    }
 }
