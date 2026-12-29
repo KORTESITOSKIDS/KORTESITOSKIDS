@@ -96,7 +96,8 @@ async function send() {
     toast.success(await workerStore.invite(payload()))
     open.value = false
   } catch (cause) {
-    errors.value = cause.fields ?? {}
+    // A 409 is about the person behind the email: already invited or already on the team.
+    errors.value = cause.fields ?? (cause.status === 409 ? { email: [cause.message] } : {})
     if (hasErrors(errors.value)) report(errors.value, cause.message)
     else toast.error(cause.message)
   } finally {
