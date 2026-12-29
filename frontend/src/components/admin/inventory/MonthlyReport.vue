@@ -22,7 +22,7 @@ const month = ref(currentMonth())
 const shown = computed(() => (loaded.value?.month === month.value ? loaded.value : null))
 const report = computed(() => shown.value?.current ?? null)
 const previousMonth = computed(() => shiftMonth(month.value, -1))
-const previous = computed(() => shown.value?.previous.totals ?? null)
+const previous = computed(() => shown.value?.previous?.totals ?? null)
 const salesTotals = computed(() => {
   const { units_sold: units, total_sold: total, cost_sold: cost, profit } = report.value.totals
   return { units, total: formatCOP(total), cost: formatCOP(cost), profit: formatCOP(profit), margin: formatPercent(margin(profit, total)), loss: profit < 0 }
@@ -49,6 +49,10 @@ watch([month, movementsVersion], () => load(), { immediate: true })
 useFocusRevalidation(load)
 watch(error, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: () => load() } })
+})
+// Without the month before, the figures show without their comparison.
+watch(shown, (value) => {
+  if (value?.previousError) toast.error(value.previousError, { action: { label: 'Reintentar', onClick: () => load() } })
 })
 </script>
 

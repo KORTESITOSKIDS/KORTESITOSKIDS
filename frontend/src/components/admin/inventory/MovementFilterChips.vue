@@ -31,7 +31,7 @@ const chips = computed(() => {
       v-for="chip in chips"
       :key="chip.key"
       type="button"
-      class="inline-flex min-h-11 max-w-64 shrink-0 items-center gap-1.5 rounded-pill bg-primary-soft ps-4 pe-3 text-sm font-semibold text-primary-hover transition-colors hover:bg-border sm:max-w-full"
+      class="inline-flex min-h-12 max-w-64 shrink-0 items-center gap-1.5 rounded-pill bg-primary-soft ps-4 pe-3 text-sm font-semibold text-primary-hover transition-colors hover:bg-border sm:max-w-full"
       :aria-label="`Quitar el filtro ${chip.label}: ${chip.value}`"
       @click="apply({ [chip.key]: '' })"
     >
@@ -39,6 +39,6 @@ const chips = computed(() => {
       <span class="truncate">{{ chip.value }}</span>
       <PhX :size="16" weight="bold" class="shrink-0" aria-hidden="true" />
     </button>
-    <button type="button" class="inline-flex min-h-11 shrink-0 items-center px-2 font-medium whitespace-nowrap text-primary-hover underline" @click="clear">Quitar filtros</button>
+    <button type="button" class="inline-flex min-h-12 shrink-0 items-center px-2 font-medium whitespace-nowrap text-primary-hover underline" @click="clear">Quitar filtros</button>
   </div>
 </template>

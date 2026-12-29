@@ -37,11 +37,12 @@ export const useInventoryStore = defineStore('inventory', () => {
     return { ...response, list: movementsListKey(sku, filters) }
   }, { initialValue: () => null, select: ({ data, meta, list }) => ({ list, items: data, meta }) })
   const authorList = useCachedQuery(() => inventoryService.listAuthors())
-  // A month and the one before, to compare them.
+  // A month and the one before, to compare them. The month shows even if the one before fails.
   const reportQuery = useCachedQuery(async (key) => {
     const [month, previousMonth] = key.split('|')
-    const [current, previous] = await Promise.all([inventoryService.getReport(month), inventoryService.getReport(previousMonth)])
-    return { month, current: current.data, previous: previous.data }
+    const [current, previous] = await Promise.allSettled([inventoryService.getReport(month), inventoryService.getReport(previousMonth)])
+    if (current.status === 'rejected') throw current.reason
+    return { month, current: current.value.data, previous: previous.value?.data ?? null, previousError: previous.reason?.message ?? '' }
   }, { initialValue: () => null, select: (report) => report })
   const lowStockList = useCachedQuery(() => inventoryService.listLowStock())
 

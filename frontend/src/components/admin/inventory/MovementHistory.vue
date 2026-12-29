@@ -116,9 +116,9 @@ onMounted(() => Promise.all([store.loadAuthors(), !props.sku && store.loadProduc
       :data-lenis-prevent="fit || undefined"
       :aria-labelledby="filtersTitleId"
     >
-      <div class="mb-3 flex min-h-11 items-center justify-between gap-2">
+      <div class="mb-3 flex min-h-12 items-center justify-between gap-2">
         <h2 :id="filtersTitleId" class="text-xl">Filtros</h2>
-        <button v-if="filterCount" type="button" class="min-h-11 px-2 font-medium text-primary-hover underline" @click="clear">Quitar filtros</button>
+        <button v-if="filterCount" type="button" class="min-h-12 px-2 font-medium text-primary-hover underline" @click="clear">Quitar filtros</button>
       </div>
       <MovementFilterFields :filters="filters" :with-product="!sku" stacked />
     </aside>
@@ -131,7 +131,7 @@ onMounted(() => Promise.all([store.loadAuthors(), !props.sku && store.loadProduc
           <AppButton v-if="!isWide" variant="outline" class="shrink-0 max-sm:px-4 max-sm:text-base" :aria-label="filterCount ? `Filtros: ${filterCount} en uso` : undefined" @click="choosing = true">
             <PhFunnel :size="20" aria-hidden="true" />
             Filtros
-            <span v-if="filterCount" class="grid h-6 min-w-6 place-items-center rounded-pill bg-primary px-1.5 text-sm text-white" aria-hidden="true">{{ filterCount }}</span>
+            <span v-if="filterCount" class="grid h-6 min-w-6 place-items-center rounded-pill bg-primary px-1.5 text-sm text-surface" aria-hidden="true">{{ filterCount }}</span>
           </AppButton>
         </div>
         <p class="min-h-5 text-sm text-ink-soft" aria-live="polite">

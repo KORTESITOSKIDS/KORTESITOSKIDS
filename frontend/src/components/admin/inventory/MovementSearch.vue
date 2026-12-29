@@ -57,7 +57,7 @@ async function submit() {
     </div>
     <button
       type="submit"
-      class="grid shrink-0 place-items-center rounded-pill bg-primary-soft font-bold text-primary-hover transition-colors hover:bg-border max-sm:absolute max-sm:end-1 max-sm:top-1/2 max-sm:size-11 max-sm:-translate-y-1/2 sm:min-h-[52px] sm:px-6 sm:text-lg"
+      class="grid shrink-0 place-items-center rounded-pill bg-primary-soft font-bold text-primary-hover transition-colors hover:bg-border max-sm:absolute max-sm:end-1 max-sm:top-1/2 max-sm:size-12 max-sm:-translate-y-1/2 sm:min-h-[52px] sm:px-6 sm:text-lg"
     >
       <PhMagnifyingGlass :size="20" aria-hidden="true" class="sm:hidden" />
       <span class="max-sm:sr-only">Buscar</span>
