@@ -16,6 +16,10 @@ class Product extends Model
 {
     use HasUuids;
 
+    private const UNCATEGORIZED = 'Sin categoría';
+
+    private const ACCENTS = ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n'];
+
     protected $attributes = ['version' => 1];
 
     protected function casts(): array
@@ -87,5 +91,51 @@ class Product extends Model
     protected function alphabetical(Builder $query): void
     {
         $query->orderByRaw('LOWER(name)')->orderBy('id');
+    }
+
+    // Products to restock go first, then alphabetical.
+    #[Scope]
+    protected function restockFirst(Builder $query): void
+    {
+        $query->orderByRaw('CASE WHEN active AND stock < min_stock THEN 0 ELSE 1 END')->alphabetical();
+    }
+
+    // $filters: search by name, SKU or category, ignoring accents; filter sale, supply or low.
+    #[Scope]
+    protected function filtered(Builder $query, array $filters): void
+    {
+        $search = self::plain($filters['search'] ?? '');
+        $query
+            ->when($search !== '', function (Builder $query) use ($search) {
+                $term = '%'.addcslashes($search, '\\%_').'%';
+                $query->where(fn (Builder $query) => $query
+                    ->whereRaw(self::plainColumn('products.name')." LIKE ? ESCAPE '\\'", [$term])
+                    ->orWhereRaw("LOWER(products.sku) LIKE ? ESCAPE '\\'", [$term])
+                    ->orWhereHas('category', fn (Builder $category) => $category
+                        ->whereRaw(self::plainColumn('product_categories.name')." LIKE ? ESCAPE '\\'", [$term]))
+                    ->when(str_contains(self::plain(self::UNCATEGORIZED), $search), fn (Builder $query) => $query
+                        ->orWhereNull('products.product_category_id')));
+            })
+            ->when($filters['filter'] ?? null, fn (Builder $query, string $filter) => match ($filter) {
+                'sale' => $query->where('type', ProductType::Sale),
+                'supply' => $query->where('type', ProductType::Supply),
+                'low' => $query->lowStock(),
+            });
+    }
+
+    private static function plain(string $text): string
+    {
+        return strtr(mb_strtolower(trim($text)), self::ACCENTS);
+    }
+
+    // The same as plain(), in SQL that PostgreSQL and SQLite both run.
+    private static function plainColumn(string $column): string
+    {
+        $sql = $column;
+        foreach ([...self::ACCENTS, ...array_combine(array_map(mb_strtoupper(...), array_keys(self::ACCENTS)), self::ACCENTS)] as $from => $to) {
+            $sql = "REPLACE({$sql}, '{$from}', '{$to}')";
+        }
+
+        return "LOWER({$sql})";
     }
 }

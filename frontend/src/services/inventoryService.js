@@ -18,8 +18,18 @@ export async function deleteCategory(slug, moveTo) {
   return apiClient.delete(inventory.category(slug), { data: { move_to: moveTo } })
 }
 
+// Every product, up to the server's cap: the board, the pickers and today's stock value.
 export async function listProducts() {
-  return apiClient.get(inventory.products)
+  return apiClient.get(inventory.allProducts)
+}
+
+// query: { search, filter }, both optional; ten products per page.
+export async function listProductPage(page, { search = '', filter = '' } = {}) {
+  return apiClient.get(inventory.products, { params: { page, search: search || undefined, filter: filter || undefined } })
+}
+
+export async function getProductCounts() {
+  return apiClient.get(inventory.productCounts)
 }
 
 // payload: { category, expected_category, expected_version }

@@ -8,6 +8,8 @@ const byName = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base
 
 // The same list of movements (one product or all, same filters) on any page.
 const movementsListKey = (sku, filters = {}) => `${sku}:${filtersKey(filters)}`
+// The same product list (same search and filter) on any page.
+const productsListKey = ({ search = '', filter = '' } = {}) => JSON.stringify({ search, filter })
 
 // Revalidated like the services panel (RQ-04): asked again on open and on focus, keeping what is shown.
 export const useInventoryStore = defineStore('inventory', () => {
@@ -21,6 +23,14 @@ export const useInventoryStore = defineStore('inventory', () => {
     // A card still moving keeps its new column until the server answers.
     select: ({ data }) => data.map((incoming) => (moving.value.has(incoming.sku) ? productList.data.value.find((item) => item.sku === incoming.sku) ?? incoming : incoming)),
   })
+  const productPageList = useCachedQuery(async (key) => {
+    const { page, search, filter } = JSON.parse(key)
+    const response = await inventoryService.listProductPage(page, { search, filter })
+    return { ...response, list: productsListKey({ search, filter }) }
+  }, { initialValue: () => null, select: ({ data, meta, list }) => ({ list, items: data, meta }) })
+  const productCountList = useCachedQuery(() => inventoryService.getProductCounts(), { initialValue: () => null })
+  // Every list that shows products; they are asked again after a local change.
+  const productLists = [productList, productPageList, productCountList]
   const movementList = useCachedQuery(async (key) => {
     const { sku, page, filters } = JSON.parse(key)
     const response = await (sku ? inventoryService.listMovements(sku, page, filters) : inventoryService.listHistory(page, filters))
@@ -40,6 +50,8 @@ export const useInventoryStore = defineStore('inventory', () => {
   const authors = authorList.data
   // Grows with every new movement: the screens showing movements or reports ask again.
   const movementsVersion = ref(0)
+  // Grows with every local change to a product: the product page asks again.
+  const productsVersion = ref(0)
 
   const productLoading = ref(false)
   const productError = ref('')
@@ -47,6 +59,8 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   const loadCategories = () => categoryList.load()
   const loadProducts = () => productList.load()
+  const loadProductPage = ({ page = 1, search = '', filter = '' } = {}) => productPageList.load(JSON.stringify({ page, search, filter }))
+  const loadProductCounts = () => productCountList.load()
   const loadAuthors = () => authorList.load()
   const loadLowStock = () => lowStockList.load()
   const loadMovements = (sku = '', page = 1, filters = {}) => movementList.load(JSON.stringify({ sku, page, filters }))
@@ -75,6 +89,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   function changed(...lists) {
     edits++
     for (const list of lists) list.invalidate({ refreshPending: true })
+    if (lists.includes(productList)) productsVersion.value++
   }
 
   function keepProduct(product) {
@@ -101,7 +116,7 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function saveCategory(slug, name, active) {
     const { data, message } = await inventoryService.saveCategory(slug, name, active)
-    changed(categoryList, productList)
+    changed(categoryList, ...productLists)
     keepCategory(data)
     if (slug) relabelProducts(slug, data)
     return { category: data, message }
@@ -109,7 +124,7 @@ export const useInventoryStore = defineStore('inventory', () => {
 
   async function deleteCategory(slug, moveTo) {
     const { message } = await inventoryService.deleteCategory(slug, moveTo)
-    changed(categoryList, productList)
+    changed(categoryList, ...productLists)
     const moved = categories.value.find((item) => item.slug === slug)?.products_count ?? 0
     const target = categories.value.find((item) => item.slug === moveTo)
     if (target) {
@@ -145,7 +160,7 @@ export const useInventoryStore = defineStore('inventory', () => {
         expected_category: from,
         expected_version: before.version,
       })
-      changed(productList, categoryList)
+      changed(...productLists, categoryList)
       keepProduct(data)
       return { product: data, from: before.category, message }
     } catch (cause) {
@@ -155,7 +170,7 @@ export const useInventoryStore = defineStore('inventory', () => {
       setMoving(sku, false)
       // Someone changed it meanwhile, or the category is gone: show what the server has.
       if (cause.status === 409 || cause.fields) {
-        changed(productList, categoryList)
+        changed(...productLists, categoryList)
         await Promise.all([loadProducts(), loadCategories()])
       }
       throw cause
@@ -172,13 +187,13 @@ export const useInventoryStore = defineStore('inventory', () => {
     } catch (cause) {
       // Someone changed it meanwhile: show what the server has.
       if (cause.status === 409) {
-        changed(productList, categoryList)
+        changed(...productLists, categoryList)
         await Promise.all([loadProducts(), loadCategories()])
       }
       throw cause
     }
     const { data, message } = response
-    changed(productList, categoryList)
+    changed(...productLists, categoryList)
     keepProduct(data)
     const from = before?.category?.slug ?? null
     const to = data.category?.slug ?? null
@@ -198,7 +213,7 @@ export const useInventoryStore = defineStore('inventory', () => {
   }
 
   function afterMovement({ data, message }) {
-    changed(productList, lowStockList)
+    changed(...productLists, lowStockList)
     keepProduct(data.product)
     // Only sales and internal use count in the report.
     if (['sale', 'internal_use'].includes(data.movement.type)) reportQuery.invalidate({ refreshPending: true })
@@ -217,7 +232,7 @@ export const useInventoryStore = defineStore('inventory', () => {
     } catch (cause) {
       // The sheet already saved a movement whose answer was lost: show what the server has.
       if (cause.status === 409) {
-        changed(productList, lowStockList)
+        changed(...productLists, lowStockList)
         reportQuery.invalidate({ refreshPending: true })
         newMovement()
         await loadProducts()
@@ -233,12 +248,14 @@ export const useInventoryStore = defineStore('inventory', () => {
   return {
     categories, categoriesReady: categoryList.loaded, categoriesLoading: categoryList.loading, categoriesError: categoryList.error,
     products, productsReady: productList.loaded, productsLoading: productList.loading, productsError: productList.error, moving,
+    productPage: productPageList.data, productPageLoading: productPageList.loading, productPageError: productPageList.error, productsVersion,
+    productCounts: productCountList.data, productCountsError: productCountList.error,
     productLoading, productError,
     movements: movementList.data, movementsLoading: movementList.loading, movementsError: movementList.error, movementsVersion,
     authors, authorsLoading: authorList.loading, authorsError: authorList.error,
     report: reportQuery.data, reportLoading: reportQuery.loading, reportError: reportQuery.error,
     lowStock: lowStockList.data, lowStockLoading: lowStockList.loading, lowStockError: lowStockList.error,
-    loadCategories, loadProducts, loadProduct, saveCategory, deleteCategory, saveProduct, moveProduct,
+    loadCategories, loadProducts, loadProductPage, loadProductCounts, productsListKey, loadProduct, saveCategory, deleteCategory, saveProduct, moveProduct,
     movementsListKey, loadMovements, loadAuthors, registerMovement, reverseMovement, loadReport, loadLowStock,
   }
 })

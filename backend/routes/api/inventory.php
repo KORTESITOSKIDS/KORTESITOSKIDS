@@ -13,6 +13,8 @@ Route::prefix('admin/inventory')->middleware(['auth:sanctum', 'role:admin'])->gr
     Route::delete('/categories/{productCategory}', [ProductCategoryController::class, 'destroy']);
 
     Route::get('/products', [ProductController::class, 'index']);
+    Route::get('/products/counts', [ProductController::class, 'counts']);
+    Route::get('/products/all', [ProductController::class, 'all']);
     Route::get('/products/low-stock', [ProductController::class, 'lowStock']);
     Route::post('/products', [ProductController::class, 'store']);
     Route::get('/products/{product}', [ProductController::class, 'show'])->where('product', 'PRD-[0-9]{8}');

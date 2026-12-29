@@ -48,6 +48,8 @@ export const API_ENDPOINTS = {
     categories: '/admin/inventory/categories',
     category: (slug) => `/admin/inventory/categories/${encodeURIComponent(slug)}`,
     products: '/admin/inventory/products',
+    productCounts: '/admin/inventory/products/counts',
+    allProducts: '/admin/inventory/products/all',
     lowStock: '/admin/inventory/products/low-stock',
     product: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}`,
     productCategory: (sku) => `/admin/inventory/products/${encodeURIComponent(sku)}/category`,
