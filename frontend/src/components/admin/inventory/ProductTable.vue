@@ -72,7 +72,7 @@ useFocusRevalidation(() => store.loadProducts())
           :key="item.value"
           type="button"
           class="min-h-12 rounded-pill px-4 font-medium"
-          :class="filter === item.value ? 'bg-primary text-white' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+          :class="filter === item.value ? 'bg-primary text-surface' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-primary-soft text-primary-hover hover:bg-border'"
           :aria-pressed="filter === item.value"
           @click="filter = item.value"
         >
