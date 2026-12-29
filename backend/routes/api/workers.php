@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\Workers\WorkerShiftsController;
 use App\Http\Controllers\Api\Workers\WorkerTypeController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('throttle:10,1')->group(function () {
+Route::middleware('throttle:invitation')->group(function () {
     Route::post('/invitation-check', [InvitationAcceptanceController::class, 'show']);
     Route::put('/invitation', [InvitationAcceptanceController::class, 'accept']);
 });

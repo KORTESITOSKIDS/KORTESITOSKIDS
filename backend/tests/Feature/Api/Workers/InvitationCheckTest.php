@@ -93,6 +93,7 @@ class InvitationCheckTest extends TestCase
             $this->fromFrontend()->postJson(self::CHECK, ['code' => "intento-{$attempt}"])->assertUnprocessable();
         }
 
-        $this->postJson(self::CHECK, ['code' => 'intento-11'])->assertTooManyRequests();
+        $this->postJson(self::CHECK, ['code' => 'intento-11'])->assertTooManyRequests()
+            ->assertJsonPath('message', 'Demasiados intentos. Espera un momento e inténtalo de nuevo.');
     }
 }
