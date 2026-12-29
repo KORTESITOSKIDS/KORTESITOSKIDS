@@ -86,6 +86,7 @@ No incluye:
 - Se ven en un calendario hecho a mano: en el computador, los 7 días en columnas con las horas hacia abajo, desde la apertura más temprana hasta el cierre más tarde de la semana; en el celular, un día a la vez. Las horas cerradas van rayadas y una franja por fuera, en rojo. Al tocar un día o una franja se cambia el día completo, con las horas de la lista, que solo ofrece las del horario del local: en un panel al lado del calendario desde 1280 px y en una ventana en pantallas más chicas. Sin librería ni arrastre (decidido el 2026-12-28; antes, una fila por día).
 - No hay vista de todo el equipo junto por ahora: puede venir en su propio ticket, cuando las reservas la necesiten (decidido el 2026-12-27).
 - El trabajador ve su horario, sin poder cambiarlo, y debajo los próximos días especiales (decidido el 2026-12-23).
+- En la lista de «Equipo», la tarjeta de un trabajador sin franjas dice «Falta horario», y la de uno con alguna franja por fuera del horario del local, «Revisar horario». Al tocarla se abre su pestaña «Horario». Los administradores, las personas desactivadas y las invitaciones vencidas no llevan marca: en una vencida lo urgente es reenviarla (2026-12-28).
 
 ### 3.6 Datos propios
 - Cada persona del equipo cambia su WhatsApp y su contraseña en «Mi cuenta».
@@ -220,6 +221,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Http/Resources/WorkerShiftResource.php`; `TeamMemberDetailResource` trae `shifts` y `shifts_updated_at`
 - Franjas por fuera (2026-12-28): `covers()` en `BusinessHour.php` decide si una franja cabe; cada franja trae `outside_hours`, y `app/Actions/Workers/FindShiftsOutsideHours.php` nombra en el aviso de «Horario guardado.» a las personas activas o pendientes que quedaron por fuera (hasta 3 nombres; si son más, cuántas). Las franjas no se cambian solas y los días especiales no cuentan
 - `tests/Feature/Api/Workers/WorkerShiftsTest.php`
+- Lista del equipo: `TeamMemberResource` trae `schedule` (`missing`, `outside`, `ok` o vacío), que calcula `scheduleState()` en `Worker.php`; `TeamController` carga las franjas en la misma consulta (2026-12-28)
 - `app/Http/Controllers/Api/Workers/OwnScheduleController.php`: `GET /worker/schedule`, con la semana del trabajador, el horario del local y los días especiales del próximo mes; su prueba, `OwnScheduleTest.php`
 
 **Frontend, parte 1**
@@ -243,6 +245,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - El calendario en `components/shared/` (`ShiftWeekBoard.vue`, `ShiftDayColumn.vue` y `ShiftDayPicker.vue`), con sus cuentas en `lib/workerShifts.js`
 - El horario de cada trabajador en `components/admin/workers/`: `TeamMemberSchedule.vue`, el formulario del día en `ShiftDayForm.vue` y `ShiftDayFields.vue`, y dónde se muestra, `ShiftDayPanel.vue` o `ShiftDaySheet.vue`
 - Pestaña «Horario» en la página de cada trabajador, y su vista de solo lectura en el panel del trabajador, con los próximos días especiales
+- La marca de la lista, `TeamScheduleBadge.vue`, en `TeamMemberCard.vue`
 
 **Documentos**
 - `rules.md` 4.4: el correo del trabajador lleva un enlace, no una contraseña temporal
@@ -435,7 +438,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: aviso de franjas fuera del horario del local (2026-12-28: 342 pruebas y curl)
 - [x] Backend: una prueba por endpoint (2026-12-28: `WorkerShiftsTest` y `OwnScheduleTest`)
 - [x] Frontend: pestaña «Horario» en la página del trabajador (calendario con su panel o su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados (2026-12-28: 345 pruebas, curl, build y navegador a 360, 768, 1024, 1280, 1366 y 1920 px)
-- [ ] Frontend: «Falta horario» en la lista del equipo
+- [x] Frontend: «Falta horario» en la lista del equipo (2026-12-28: también «Revisar horario» y abre la pestaña «Horario»; sin marca en invitaciones vencidas; 348 pruebas, curl y navegador a 360 y 1366 px)
 - [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
 
 **Cierre**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Role;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -11,14 +12,19 @@ class TeamMemberResource extends JsonResource
     {
         $invitation = $this->pendingInvitation();
         $type = $this->worker?->workerType;
+        $role = $invitation?->role ?? $this->role;
+        $status = $this->teamStatus();
+        // Only workers who still come in have a schedule to fix.
+        $schedule = $role === Role::Worker && $this->worker && $status !== 'inactive' ? $this->worker->scheduleState() : null;
 
         return [
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
             'avatar' => $this->avatar,
-            'role' => ($invitation?->role ?? $this->role)->value,
-            'status' => $this->teamStatus(),
+            'role' => $role->value,
+            'status' => $status,
+            'schedule' => $schedule,
             'worker_type' => $type ? ['id' => $type->id, 'code' => $type->code, 'name' => $type->name] : null,
             'invitation' => $invitation ? [
                 'id' => $invitation->id,

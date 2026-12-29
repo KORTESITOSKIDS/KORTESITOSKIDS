@@ -24,7 +24,7 @@ class TeamController extends Controller
 
     public function index(): JsonResponse
     {
-        $members = User::query()->team()->with(['staffInvitation', 'worker.workerType'])->get()
+        $members = User::query()->team()->with(['staffInvitation', 'worker.workerType', 'worker.shifts.businessHour'])->get()
             ->sortBy([
                 fn (User $a, User $b) => self::ORDER[$a->teamStatus()] <=> self::ORDER[$b->teamStatus()],
                 fn (User $a, User $b) => strcasecmp($a->name, $b->name),

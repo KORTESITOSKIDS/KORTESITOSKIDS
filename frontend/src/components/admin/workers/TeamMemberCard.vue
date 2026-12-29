@@ -8,6 +8,7 @@ import { useToast } from '@/composables/useToast'
 import { roleLabel } from '@/lib/team'
 import UserAvatar from '@/components/shared/UserAvatar.vue'
 import TeamStatusBadge from '@/components/admin/workers/TeamStatusBadge.vue'
+import TeamScheduleBadge from '@/components/admin/workers/TeamScheduleBadge.vue'
 
 const props = defineProps({
   person: { type: Object, required: true },
@@ -17,6 +18,9 @@ const workerStore = useWorkerStore()
 const toast = useToast()
 const sending = ref(false)
 const inactive = computed(() => props.person.status === 'inactive')
+// A schedule to fix opens the person's «Horario» tab; an expired invitation needs «Reenviar» first.
+const scheduleToFix = computed(() => props.person.status !== 'expired' && ['missing', 'outside'].includes(props.person.schedule))
+const link = computed(() => ({ name: 'admin-worker', params: { id: props.person.id }, query: scheduleToFix.value ? { tab: 'schedule' } : {} }))
 
 async function resend() {
   if (sending.value) return
@@ -37,7 +41,7 @@ async function resend() {
     :class="inactive ? 'md:bg-bg' : 'md:bg-surface'"
   >
     <RouterLink
-      :to="{ name: 'admin-worker', params: { id: person.id } }"
+      :to="link"
       class="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:gap-4"
     >
       <UserAvatar :user="person" size="md" :muted="inactive" />
@@ -47,6 +51,7 @@ async function resend() {
         <span class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft md:font-medium md:text-ink">
           {{ roleLabel(person) }}
           <TeamStatusBadge v-if="person.status !== 'active'" :status="person.status" short />
+          <TeamScheduleBadge v-if="scheduleToFix" :schedule="person.schedule" />
         </span>
       </span>
       <PhCaretRight :size="20" class="shrink-0 text-ink-soft" aria-hidden="true" />

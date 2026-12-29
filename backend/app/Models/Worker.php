@@ -35,6 +35,16 @@ class Worker extends Model
         return $this->hasMany(WorkerShift::class)->orderBy('weekday')->orderBy('starts_at');
     }
 
+    // "missing" without shifts, "outside" if the business hours no longer cover one of them, else "ok".
+    public function scheduleState(): string
+    {
+        if ($this->shifts->isEmpty()) {
+            return 'missing';
+        }
+
+        return $this->shifts->contains(fn (WorkerShift $shift) => $shift->isOutsideHours()) ? 'outside' : 'ok';
+    }
+
     // When the week last changed; a screen sends it back so an older one can't overwrite a newer change.
     public function shiftsVersion(): ?string
     {
