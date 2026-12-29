@@ -2,6 +2,7 @@
 
 namespace App\Actions\Inventory;
 
+use App\Enums\MovementType;
 use App\Exceptions\ApiException;
 use App\Models\InventoryMovement;
 use App\Models\Product;
@@ -34,6 +35,12 @@ class ReverseMovement
                 }
 
                 $product->stock -= $original->quantity;
+                $restored = $original->type === MovementType::Entry ? $this->priceBeforePurchase($original, $product) : null;
+                if ($restored !== null && $restored !== $product->purchase_price) {
+                    $product->purchase_price = $restored;
+                    // Like a purchase: an edit form opened before must reload.
+                    $product->version++;
+                }
                 $product->save();
 
                 return InventoryMovement::record($product, $editor, [
@@ -51,5 +58,41 @@ class ReverseMovement
         } catch (UniqueConstraintViolationException) {
             throw new ApiException(409, 'Este movimiento ya fue anulado.');
         }
+    }
+
+    // The price this purchase replaced, while it still sets the current price; null keeps the price.
+    private function priceBeforePurchase(InventoryMovement $purchase, Product $product): ?int
+    {
+        // The price was edited after this purchase: that edit stands.
+        if ($product->purchase_price !== $purchase->unit_cost) {
+            return null;
+        }
+
+        $purchases = InventoryMovement::query()
+            ->where('product_id', $product->id)
+            ->where('type', MovementType::Entry)
+            ->whereNull('reverses_id')
+            ->withExists('reversal')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get();
+        $position = $purchases->search(fn (InventoryMovement $row) => $row->id === $purchase->id);
+
+        // A later purchase that still stands sets the current price.
+        if ($position === false || $purchases->slice($position + 1)->contains(fn (InventoryMovement $row) => ! $row->reversal_exists)) {
+            return null;
+        }
+
+        $price = $purchase->snapshot['movement']['purchase_price_before'] ?? null;
+        // A reversed purchase right before it does not count either: go back to the price it replaced.
+        foreach ($purchases->take($position)->reverse() as $earlier) {
+            $replaced = $earlier->snapshot['movement']['purchase_price_before'] ?? null;
+            if ($price === null || $replaced === null || ! $earlier->reversal_exists || $earlier->unit_cost !== $price) {
+                break;
+            }
+            $price = $replaced;
+        }
+
+        return $price;
     }
 }

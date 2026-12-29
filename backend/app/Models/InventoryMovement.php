@@ -32,7 +32,7 @@ class InventoryMovement extends Model
     }
 
     // Saves the row with its snapshot: the movement, product, category and author as they were that day.
-    public static function record(Product $product, User $author, array $attributes, ?self $reverses = null): self
+    public static function record(Product $product, User $author, array $attributes, ?self $reverses = null, ?int $purchasePriceBefore = null): self
     {
         $movement = new self([...$attributes, 'product_id' => $product->id, 'created_by' => $author->id, 'reverses_id' => $reverses?->id]);
         $movement->id = $movement->newUniqueId();
@@ -46,6 +46,8 @@ class InventoryMovement extends Model
                 'type' => $movement->type->value,
                 'quantity' => $movement->quantity,
                 'unit_cost' => $movement->unit_cost,
+                // A purchase keeps the price it replaced, so its reversal can bring it back.
+                ...($purchasePriceBefore === null ? [] : ['purchase_price_before' => $purchasePriceBefore]),
                 'unit_price' => $movement->unit_price,
                 'stock_before' => $movement->stock_after - $movement->quantity,
                 'stock_after' => $movement->stock_after,

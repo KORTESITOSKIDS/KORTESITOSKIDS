@@ -69,8 +69,12 @@ class MovementController extends Controller
     public function reverse(ReversalRequest $request, InventoryMovement $movement, ReverseMovement $reverse): JsonResponse
     {
         $reversal = $reverse->handle($request->user(), $movement, $request->validated('reason'));
+        // A reversed purchase can bring back the price it replaced: the notice says so.
+        $message = $reversal->product->wasChanged('purchase_price')
+            ? 'Movimiento anulado. El precio de compra volvió a $ '.number_format($reversal->product->purchase_price, 0, ',', '.').'.'
+            : 'Movimiento anulado.';
 
-        return ApiResponse::success($this->result($reversal), 'Movimiento anulado.', 201);
+        return ApiResponse::success($this->result($reversal), $message, 201);
     }
 
     // The product comes back too, so the screen updates its stock without asking again.

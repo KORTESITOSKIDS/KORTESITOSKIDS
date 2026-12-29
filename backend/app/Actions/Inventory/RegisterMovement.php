@@ -59,8 +59,13 @@ class RegisterMovement
             throw ValidationException::withMessages(['quantity' => "Solo hay {$current->stock} unidades disponibles."]);
         }
 
+        $priceBefore = $current->purchase_price;
         if ($type === MovementType::Entry) {
             $current->purchase_price = (int) $data['unit_cost'];
+        }
+        // A new cost changes what the edit form shows; stock is not in that form.
+        if ($current->isDirty('purchase_price')) {
+            $current->version++;
         }
 
         $current->stock += $delta;
@@ -76,7 +81,7 @@ class RegisterMovement
             'stock_after' => $current->stock,
             'reason' => $data['reason'],
             'moved_on' => $data['moved_on'],
-        ])->setRelation('product', $current);
+        ], purchasePriceBefore: $type === MovementType::Entry ? $priceBefore : null)->setRelation('product', $current);
     }
 
     private function sameMovement(InventoryMovement $saved, Product $product, MovementType $type, array $data): bool

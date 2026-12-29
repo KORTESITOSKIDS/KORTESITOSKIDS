@@ -103,6 +103,24 @@ class ProductTest extends TestCase
             ->assertJsonPath('data.version', 3);
     }
 
+    public function test_a_purchase_with_a_new_cost_stops_an_older_form_from_erasing_it(): void
+    {
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['purchase_price' => 1800, 'initial_stock' => 5]);
+        $url = self::ENDPOINT.'/'.$sku;
+        $opened = $this->getJson($url)->json('data.version');
+
+        $this->move($sku, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 1800])->assertCreated()->assertJsonPath('data.product.version', $opened);
+        $this->move($sku, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 2000])->assertCreated()->assertJsonPath('data.product.version', $opened + 1);
+
+        $this->putJson($url, $this->productPayload(['purchase_price' => 1800, 'min_stock' => 9, 'expected_version' => $opened]))
+            ->assertConflict()
+            ->assertJsonPath('message', 'Alguien más cambió este producto. Revisa los datos actuales y vuelve a guardar.');
+        $this->assertDatabaseHas('products', ['sku' => $sku, 'purchase_price' => 2000, 'min_stock' => 3]);
+
+        $this->editProduct($sku, ['purchase_price' => 2000, 'min_stock' => 9])->assertOk()->assertJsonPath('data.min_stock', 9);
+    }
+
     public function test_names_are_unique_ignoring_case_and_unknown_categories_are_rejected(): void
     {
         $this->actAsAdmin();
