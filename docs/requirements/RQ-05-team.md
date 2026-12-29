@@ -131,7 +131,7 @@ No incluye:
 
 | Caso | Qué hace la app |
 |---|---|
-| El enlace venció | Muestra «Esta invitación venció» y el administrador la reenvía |
+| El enlace venció | Avisa «El enlace venció. Pide al administrador que te lo reenvíe.» y el administrador la reenvía |
 | Se usa un enlace viejo después de reenviar | No sirve |
 | Alguien adivina o comparte un enlace usado | No sirve: es de un solo uso y solo se guarda su huella |
 | La persona tiene otra sesión abierta al abrir el enlace | Al aceptar, entra con su cuenta nueva y la otra sesión se cierra |
@@ -148,7 +148,7 @@ No incluye:
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
 | Se guarda un día y otro tiene una franja que quedó por fuera | Guarda: solo se revisan las franjas nuevas o cambiadas. La que quedó por fuera sigue en rojo hasta que el administrador la cambie (2026-12-28) |
 | Un tipo está en uso | No se puede borrar, solo apagar |
-| Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo |
+| Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo. El aviso a los demás administradores cuando se invita a uno nuevo sale aunque ya se haya llegado al límite, porque es de seguridad; sí cuenta para el límite (2026-12-28) |
 | La foto pesa más de 10 MB o no es JPG, PNG o WebP | No deja subirla |
 | La descripción pasa de 160 caracteres | No deja guardarla |
 | Se sube la foto de alguien que no ha aceptado la invitación | No deja: se sube cuando acepte |
@@ -443,7 +443,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador (2026-12-28: 350 pruebas, migraciones en una base vacía, curl de franjas, permisos y cuenta desactivada, navegador a 320, 360, 390, 768, 1024, 1280 y 1366 px)
 
 **Cierre**
-- [ ] Hallazgos 3, 4 y 5 de la auditoría de la parte 1 (se dejaron para el final, decisión del 2026-12-23)
+- [x] Hallazgos 3, 4 y 5 de la auditoría de la parte 1 (2026-12-28: 3, el límite de la invitación con nombre, `invitation`; 4 se deja así porque el aviso es de seguridad; 5, el documento dice el texto real)
 - [ ] Auditoría propia
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»
