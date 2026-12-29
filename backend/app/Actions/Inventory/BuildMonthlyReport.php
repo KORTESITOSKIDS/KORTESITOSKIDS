@@ -60,8 +60,9 @@ class BuildMonthlyReport
             ->havingRaw('SUM(inventory_movements.quantity) <> 0')
             ->selectRaw('products.sku, products.name, products.type')
             ->selectRaw('-SUM(inventory_movements.quantity) AS units')
-            ->selectRaw('-SUM(inventory_movements.quantity * COALESCE(inventory_movements.unit_price, 0)) AS total')
-            ->selectRaw('-SUM(inventory_movements.quantity * inventory_movements.unit_cost) AS cost')
+            // BIGINT: units × price can exceed the 32-bit integer of PostgreSQL.
+            ->selectRaw('-SUM(CAST(inventory_movements.quantity AS BIGINT) * COALESCE(inventory_movements.unit_price, 0)) AS total')
+            ->selectRaw('-SUM(CAST(inventory_movements.quantity AS BIGINT) * inventory_movements.unit_cost) AS cost')
             ->orderByRaw('LOWER(products.name)')
             ->toBase()
             ->get();

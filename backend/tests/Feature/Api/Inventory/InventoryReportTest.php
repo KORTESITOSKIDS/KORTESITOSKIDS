@@ -63,4 +63,20 @@ class InventoryReportTest extends TestCase
             ->assertJsonPath('data.sales.0.total', 13000)
             ->assertJsonPath('data.sales.0.price', ['first' => 3000, 'last' => 3500, 'since' => '2026-12-12']);
     }
+
+    // Totals above the 32-bit integer: PostgreSQL failed there, SQLite does not.
+    public function test_the_report_adds_up_amounts_beyond_the_32_bit_integer(): void
+    {
+        Carbon::setTestNow('2026-12-20 15:00:00');
+        $this->actAsAdmin();
+        $sku = $this->createProduct(['purchase_price' => 1000000000, 'sale_price' => 1500000000, 'initial_stock' => 10]);
+        $this->move($sku, ['type' => 'sale', 'quantity' => 2])->assertCreated();
+
+        $this->getJson('/api/admin/inventory/report?month=2026-12')
+            ->assertOk()
+            ->assertJsonPath('data.sales.0.total', 3000000000)
+            ->assertJsonPath('data.sales.0.cost', 2000000000)
+            ->assertJsonPath('data.totals.profit', 1000000000)
+            ->assertJsonPath('data.categories.0.total', 3000000000);
+    }
 }
