@@ -64,7 +64,7 @@ async function remove() {
   <section aria-labelledby="special-dates-title" class="space-y-4">
     <div>
       <h2 id="special-dates-title" class="text-xl font-semibold">Días especiales</h2>
-      <p class="text-sm text-ink-soft">Ese día reemplaza a la semana. Los clientes lo ven desde un mes antes.</p>
+      <p class="text-sm text-ink-soft">Ese día reemplaza a la semana. Los clientes lo ven desde 30 días antes.</p>
     </div>
 
     <p v-if="!lists.upcoming.length" class="text-ink-soft">No hay días especiales próximos.</p>

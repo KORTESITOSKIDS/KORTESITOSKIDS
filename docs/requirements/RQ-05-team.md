@@ -65,14 +65,14 @@ No incluye:
 
 ### 3.4 Horario del local (parte 2)
 **El administrador**, en «Negocio» → pestaña nueva «Horario». La pestaña «Ubicación y horario» pasa a llamarse «Ubicación».
-- **Horario semanal:** los 7 días, cada uno «Abierto» o «Cerrado». Si abre, elige la hora de apertura y la de cierre en una lista cada 30 minutos, de 6:00 am a 10:00 pm. Se guarda con su propio botón, «Guardar horario». Puede quedar cerrado los 7 días; la web muestra entonces «Lunes a domingo: Cerrado».
+- **Horario semanal:** los 7 días en un tablero. Al tocar un día se abre su ventana (`BottomSheet`): «Abierto» o «Cerrado» y, si abre, la hora de apertura y la de cierre en una lista cada 30 minutos, de 6:00 am a 10:00 pm. «Usar este horario también el» copia esas horas a otros días, y «Guardar» guarda solo lo de esa ventana (2026-12-24). Puede quedar cerrado los 7 días; la web muestra entonces «Lunes a domingo: Cerrado».
 - **Días especiales:** «Agregar día especial» abre una ventana (`BottomSheet`) con la fecha (desde hoy hasta un año adelante), el motivo (hasta 100 caracteres) y «Cerrado» u horas propias de la misma lista. Cada uno es de un solo día y ese día reemplaza al horario semanal, para todo el equipo. Los marca siempre el administrador: la app nunca marca festivos sola.
-- **La lista:** arriba, los próximos, con «Cambiar» y «Quitar» (pide confirmación). Abajo, la sección plegada «Ya pasaron», solo para mirar: los días que pasaron se guardan, pero no se cambian ni se quitan.
+- **La lista:** arriba, los próximos. Al tocar uno se abre la misma ventana para cambiarlo, con «Quitar este día especial» (pide confirmación). Abajo, la sección plegada «Ya pasaron», solo para mirar: los días que pasaron se guardan, pero no se cambian ni se quitan.
 - **Guardar con una pantalla vieja:** si otra persona cambió el horario o el día especial mientras la pantalla estaba abierta, la app avisa y no guarda hasta mostrar la versión nueva (409, como RQ-04).
 
 **Los clientes**, en el footer y en «Sobre nosotros» → «Cómo llegar»:
 - El horario semanal agrupado, por ejemplo «Lunes a sábado: 9:00 am a 7:00 pm».
-- Debajo, «Días especiales», por ejemplo «Jueves 25 de diciembre: Navidad, cerrado». Cada uno aparece un mes antes y desaparece cuando pasa. Si no hay ninguno cerca, esa parte no se muestra.
+- Debajo, «Días especiales», por ejemplo «Jueves 25 de diciembre: Navidad, cerrado». Cada uno aparece 30 días antes y desaparece cuando pasa. Si no hay ninguno cerca, esa parte no se muestra.
 - Desaparece la línea «Festivos: por confirmar».
 
 **Por dentro:**
@@ -180,7 +180,7 @@ No incluye:
 | Horas | Lista cada 30 minutos, de 6:00 am a 10:00 pm | Cada 15 minutos, o el reloj del celular | Sin errores al escribir, y sirve igual para las franjas |
 | Local cerrado los 7 días | Se permite | Exigir un día abierto | Decisión del usuario |
 | Días especiales | Un día a la vez, marcados a mano | Rangos, o festivos marcados por la app | Simple, sin cambiar el diagrama; el local decide qué días abre |
-| Dónde se ven | Footer, «Cómo llegar» y el horario del trabajador, desde un mes antes | En ninguna parte, o desde que se marcan | Clientes y equipo se enteran con tiempo, sin alargar el footer |
+| Dónde se ven | Footer, «Cómo llegar» y el horario del trabajador, desde 30 días antes | En ninguna parte, o desde que se marcan | Clientes y equipo se enteran con tiempo, sin alargar el footer |
 | Hasta cuándo se marcan | Desde hoy hasta un año adelante | Sin límite | Evita errores con el año |
 | Días que pasaron | Se guardan en «Ya pasaron», solo para mirar | Esconderlos o borrarlos | Responde qué días se cerró y sirve de guía el año siguiente |
 | Pantalla vieja | Aviso 409 | Gana el último que guarda | No se pierde el cambio de otra persona |

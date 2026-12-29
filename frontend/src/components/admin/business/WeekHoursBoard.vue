@@ -31,8 +31,8 @@ function openDay(day) {
       <p class="text-sm text-ink-soft">Toca un día para cambiarlo. Los clientes lo ven en la web.</p>
     </div>
 
-    <div class="grid px-2 lg:grid-cols-[7rem_minmax(0,1fr)_11rem] lg:gap-x-4" aria-hidden="true">
-      <div class="relative h-4 text-xs text-ink-soft lg:col-start-2">
+    <div class="grid px-2 xl:grid-cols-[7rem_minmax(0,1fr)_11rem] xl:gap-x-4" aria-hidden="true">
+      <div class="relative h-4 text-xs text-ink-soft xl:col-start-2">
         <span
           v-for="(mark, index) in BOARD_MARKS"
           :key="mark.time"
