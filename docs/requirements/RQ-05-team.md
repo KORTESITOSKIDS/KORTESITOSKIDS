@@ -93,7 +93,7 @@ No incluye:
 - Nombre, tipo y franjas los cambia el administrador.
 
 ### 3.7 Desactivar y reactivar
-- Desactivar apaga la cuenta: la persona queda fuera en su próxima acción y no aparece en reservas.
+- Desactivar apaga la cuenta: la persona queda fuera en su próxima acción y no aparece en reservas. Esa acción cierra su sesión y la app la lleva a «Iniciar sesión» con «Tu cuenta está desactivada.»; en ese mismo aparato otra persona puede entrar (2026-12-28).
 - La app avisa cuántas citas pendientes tiene y no las cancela (el aviso funciona cuando existan citas, con RQ-09).
 - Nunca se borra a alguien que ya aceptó: se conserva su historial. Si vuelve, se reactiva con sus mismas franjas.
 
@@ -233,6 +233,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - Página de la persona (2026-12-22): `components/shared/ProfilePhoto.vue` (la foto que se toca), `components/ui/overlays/ImageViewer.vue` (el visor), `components/ui/controls/CopyButton.vue` (copiar con aviso)
 - `router/router.js` y, si hace falta, `router/navigation.js`
 - Otras pestañas (2026-12-22): `composables/useSessionSync.js`, que usa `stores/session.js`
+- Cuenta desactivada con la sesión abierta (2026-12-28): `app/Actions/Auth/EndSession.php`, que usan `EnsureUserHasRole` y `RejectIfAuthenticated`; en el frontend, `config/apiClient.js` avisa cada 403 y `stores/session.js` lleva a «Iniciar sesión»
 
 **Frontend, parte 2: horario del local**
 - `config/apiEndpoints.js`, `services/businessService.js`, `stores/business.js`

@@ -38,6 +38,30 @@ class TeamMemberStatusTest extends TestCase
             ->assertJsonPath('message', 'Tu cuenta está desactivada.');
     }
 
+    public function test_a_turned_off_worker_loses_the_session_on_their_next_request(): void
+    {
+        $laura = $this->hiredWorker();
+        $this->changeStatus($laura, false)->assertOk();
+
+        $this->actingAs($laura->fresh())->fromFrontend()->getJson('/api/worker/schedule')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Tu cuenta está desactivada.');
+        $this->assertGuest('web');
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/worker/schedule')->assertUnauthorized();
+    }
+
+    public function test_someone_else_can_sign_in_where_a_turned_off_account_was_open(): void
+    {
+        $andres = $this->hiredWorker(['name' => 'Andrés Ruiz', 'email' => 'andres@correo.com', 'active' => false]);
+        $laura = $this->hiredWorker();
+
+        $this->actingAs($andres)->fromFrontend()->postJson('/api/auth/password-reset', ['email' => $laura->email])->assertOk();
+        $this->actingAs($andres)->postJson('/api/auth/session', ['email' => $laura->email, 'password' => 'password'])->assertOk();
+        $this->assertAuthenticatedAs($laura, 'web');
+    }
+
     public function test_a_person_comes_back_with_the_same_type(): void
     {
         $laura = $this->hiredWorker(['active' => false]);

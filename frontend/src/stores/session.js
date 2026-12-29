@@ -5,6 +5,9 @@ import * as workerService from '@/services/workerService'
 import { useSessionSync } from '@/composables/useSessionSync'
 import { timestampIn } from '@/lib/dateTime'
 
+// Survives the reload to the login page, which shows it once.
+const NOTICE_KEY = 'kortesitos-session-notice'
+
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
   const restoreError = ref('')
@@ -24,13 +27,37 @@ export const useSessionStore = defineStore('session', () => {
       const { data } = await authService.me()
       user.value = data
     } catch (error) {
-      if (error.status !== 401 && error.status !== 403) {
-        restoreError.value = error.message
-      }
+      // 403: the account was turned off; the login page says so.
+      if (error.status !== 401) restoreError.value = error.message
     } finally {
+      restoreError.value ||= takeNotice()
       restored = true
     }
   }
+
+  function takeNotice() {
+    const notice = sessionStorage.getItem(NOTICE_KEY) ?? ''
+    sessionStorage.removeItem(NOTICE_KEY)
+    return notice
+  }
+
+  // A 403 while signed in: if the server already closed the session, reload on the login page.
+  let checking = false
+  authService.onForbidden(async (message) => {
+    if (!user.value || checking) return
+    checking = true
+    try {
+      await authService.me()
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        sessionStorage.setItem(NOTICE_KEY, message ?? '')
+        announce(null)
+        window.location.replace('/login')
+      }
+    } finally {
+      checking = false
+    }
+  })
 
   async function restore() {
     if (restored) return
