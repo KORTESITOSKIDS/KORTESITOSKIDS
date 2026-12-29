@@ -9,6 +9,7 @@ import { movementType, signedUnits } from '@/lib/inventory'
 const props = defineProps({
   movements: { type: Array, required: true },
   showProduct: { type: Boolean, default: false }, // rows of several products; otherwise they show the stock left
+  stickyHeader: { type: Boolean, default: false }, // only inside a box with its own scroll
 })
 defineEmits(['open'])
 
@@ -23,7 +24,7 @@ const column = (movement) => (props.showProduct ? movement.reason : `${movement.
 
 <template>
   <div>
-    <div aria-hidden="true" class="hidden gap-x-4 border-b border-border pb-2 text-sm font-medium text-ink-soft lg:grid" :class="COLUMNS">
+    <div aria-hidden="true" class="hidden gap-x-4 border-b border-border pb-2 text-sm font-medium text-ink-soft lg:grid" :class="[COLUMNS, { 'sticky top-0 z-10 bg-surface': stickyHeader }]">
       <span>Fecha</span>
       <span>Tipo</span>
       <span><span class="xl:hidden">{{ showProduct ? 'Producto y motivo' : 'Motivo y stock' }}</span><span class="max-xl:hidden">{{ showProduct ? 'Producto' : 'Motivo' }}</span></span>

@@ -6,6 +6,7 @@ import LogoutConfirm from '@/components/auth/shared/LogoutConfirm.vue'
 import PanelTopbar from '@/components/layout/header/panel/PanelTopbar.vue'
 import BottomNav from '@/components/layout/navbar/BottomNav.vue'
 import PanelDock from '@/components/layout/navbar/PanelDock.vue'
+import { useFitViewport } from '@/composables/useFitViewport'
 import { useToast } from '@/composables/useToast'
 import { adminNav, workerNav } from '@/router/navigation'
 import { useSessionStore } from '@/stores/session'
@@ -15,7 +16,7 @@ const route = useRoute()
 const toast = useToast()
 const items = computed(() => (session.isAdmin ? adminNav : workerNav))
 const hasTabs = computed(() => items.value.length > 1)
-const fitViewport = computed(() => route.meta.fitViewport === true)
+const fitViewport = useFitViewport()
 const fullWidth = computed(() => route.meta.fullWidth === true)
 const logoutOpen = ref(false)
 

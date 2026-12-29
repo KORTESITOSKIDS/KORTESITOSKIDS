@@ -8,6 +8,7 @@ import ProductSheet from '@/components/admin/inventory/ProductSheet.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PageTitle from '@/components/ui/display/PageTitle.vue'
 import RouteTabs from '@/components/ui/navigation/RouteTabs.vue'
+import { useFitViewport } from '@/composables/useFitViewport'
 
 // Each tab has its own address, so links and the back button keep working.
 const TABS = [
@@ -17,6 +18,7 @@ const TABS = [
   { label: 'Movimientos', to: { name: 'admin-inventory-movements' }, icon: PhArrowsDownUp },
 ]
 const route = useRoute()
+const fit = useFitViewport()
 const creating = ref(false)
 const creatingCategory = ref(false)
 const moving = ref(false)
@@ -37,8 +39,8 @@ function openMovement(kind, sku = '') {
 </script>
 
 <template>
-  <div :class="route.meta.fitViewport ? 'flex min-h-0 flex-1 flex-col gap-3 lg:gap-5' : 'space-y-5'">
-    <PageTitle class="shrink-0" title="Inventario" subtitle="Cuántos productos hay, cuánto se vende y cuándo hay que comprar más.">
+  <div :class="fit ? 'flex min-h-0 flex-1 flex-col gap-3 lg:gap-5' : 'space-y-5'">
+    <PageTitle class="shrink-0" :class="{ 'fit-title': fit }" title="Inventario" subtitle="Cuántos productos hay, cuánto se vende y cuándo hay que comprar más.">
       <div v-if="actions.length" class="flex flex-wrap gap-2">
         <AppButton v-if="actions.includes('product')" variant="outline" class="max-sm:px-4" @click="creating = true"><PhPlus :size="20" aria-hidden="true" /> Nuevo<span class="max-sm:sr-only"> producto</span></AppButton>
         <AppButton v-if="actions.includes('movement')" @click="openMovement('out')"><PhArrowsDownUp :size="20" aria-hidden="true" /> Registrar movimiento</AppButton>
@@ -47,7 +49,7 @@ function openMovement(kind, sku = '') {
     </PageTitle>
 
     <RouteTabs :tabs="TABS" label="Secciones del inventario" />
-    <div :class="route.meta.fitViewport ? 'flex min-h-0 flex-1 flex-col' : 'space-y-5'">
+    <div :class="fit ? 'flex min-h-0 flex-1 flex-col' : 'space-y-5'">
       <RouterView v-slot="{ Component }">
         <component :is="Component" @purchase="openMovement('entry', $event)" />
       </RouterView>
@@ -58,3 +60,12 @@ function openMovement(kind, sku = '') {
     <MovementSheet v-model:open="moving" :kind="movement.kind" :sku="movement.sku" />
   </div>
 </template>
+
+<style scoped>
+/* On short screens the list keeps the room, as in Servicios. */
+@media (max-height: 40rem) {
+  .fit-title :deep(p) {
+    display: none;
+  }
+}
+</style>
