@@ -440,7 +440,7 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Backend: una prueba por endpoint (2026-12-28: `WorkerShiftsTest` y `OwnScheduleTest`)
 - [x] Frontend: pestaña «Horario» en la página del trabajador (calendario con su panel o su ventana) y su vista de solo lectura con los próximos días especiales, con sus tres estados (2026-12-28: 345 pruebas, curl, build y navegador a 360, 768, 1024, 1280, 1366 y 1920 px)
 - [x] Frontend: «Falta horario» en la lista del equipo (2026-12-28: también «Revisar horario» y abre la pestaña «Horario»; sin marca en invitaciones vencidas; 348 pruebas, curl y navegador a 360 y 1366 px)
-- [ ] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador
+- [x] Verificación mínima (AGENTS.md): `php -l`, pruebas, Pint, curl, build y navegador (2026-12-28: 350 pruebas, migraciones en una base vacía, curl de franjas, permisos y cuenta desactivada, navegador a 320, 360, 390, 768, 1024, 1280 y 1366 px)
 
 **Cierre**
 - [ ] Hallazgos 3, 4 y 5 de la auditoría de la parte 1 (se dejaron para el final, decisión del 2026-12-23)
