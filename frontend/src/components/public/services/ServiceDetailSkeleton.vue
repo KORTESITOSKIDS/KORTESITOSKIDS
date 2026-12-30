@@ -7,11 +7,11 @@ const block = 'rounded-pill bg-sand motion-safe:animate-pulse'
   <div role="status">
     <span class="sr-only">Cargando el servicio…</span>
     <div aria-hidden="true">
-      <div class="hidden h-12 items-center lg:flex"><div :class="block" class="h-6 w-28" /></div>
-      <div class="ticket lg:mt-2">
-        <div class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-          <div class="h-[clamp(12rem,calc(100dvh-26rem),28rem)] bg-sand motion-safe:animate-pulse lg:h-120" />
-          <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
+      <div class="hidden h-12 w-32 rounded-pill bg-sand lg:block" />
+      <div class="ticket -mx-4 -mt-8 lg:mx-0 lg:mt-6">
+        <div class="ticket-detail lg:grid lg:grid-cols-[22rem_minmax(0,1fr)_18.75rem] lg:overflow-hidden lg:rounded-lg lg:bg-surface">
+          <div class="h-[clamp(14rem,calc(100dvh-24rem),30rem)] bg-sand motion-safe:animate-pulse lg:h-full lg:min-h-100" />
+          <div class="relative -mt-6 rounded-t-lg bg-bg px-4 pt-7 pb-6 lg:mt-0 lg:self-center lg:rounded-none lg:bg-transparent lg:px-10 lg:py-8">
             <div :class="block" class="h-8.75 w-3/4" />
             <div class="mt-2 flex h-12.5 flex-col justify-around lg:mt-3.5">
               <div :class="block" class="h-4.5 w-full" />

@@ -3,6 +3,7 @@
 import { PhArrowRight, PhScissors, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { useId } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
 import ServiceTicket from '@/components/public/services/ServiceTicket.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
@@ -13,6 +14,7 @@ defineProps({
   fallbackImage: { type: String, default: '' },
   tone: { type: String, default: 'bg-linen' },
   categoryName: { type: String, default: '' }, // for the empty state
+  more: { type: Object, default: null }, // { to, label }: a link beside the title
   loading: { type: Boolean, default: false },
   failed: { type: Boolean, default: false },
 })
@@ -25,7 +27,12 @@ const listClass = 'space-y-3 lg:space-y-4'
 
 <template>
   <section :aria-labelledby="titleId" class="mt-8 lg:mt-10">
-    <h2 :id="titleId" class="mb-4 text-3xl lg:text-4xl">{{ title }}</h2>
+    <div class="mb-4 flex items-end justify-between gap-4">
+      <h2 :id="titleId" class="text-3xl lg:text-4xl">{{ title }}</h2>
+      <RouterLink v-if="more" :to="more.to" class="hidden min-h-12 shrink-0 items-center gap-2 font-bold text-ink underline underline-offset-4 lg:inline-flex">
+        {{ more.label }} <PhArrowRight :size="20" aria-hidden="true" />
+      </RouterLink>
+    </div>
 
     <AppButton v-if="failed" class="mb-3" variant="secondary" @click="emit('retry')">Reintentar</AppButton>
     <div v-if="loading" role="status">

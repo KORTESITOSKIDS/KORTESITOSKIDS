@@ -54,7 +54,6 @@
   .ticket {
     filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-ink) 8%, transparent));
   }
-  .ticket-detail,
   .ticket-stub {
     --notch: calc(var(--spacing) * 3);
     --notch-a: 0 100%;
@@ -70,6 +69,10 @@
   }
   @media (width >= 64rem) {
     .ticket-detail {
+      mask:
+        radial-gradient(circle var(--notch) at var(--notch-a), transparent 97%, #000),
+        radial-gradient(circle var(--notch) at var(--notch-b), transparent 97%, #000);
+      mask-composite: intersect;
       --notch: calc(var(--spacing) * 3.5);
       --notch-a: calc(100% - var(--spacing) * 75) 0;
       --notch-b: calc(100% - var(--spacing) * 75) 100%;

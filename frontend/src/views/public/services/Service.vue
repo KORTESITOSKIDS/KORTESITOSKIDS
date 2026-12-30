@@ -10,7 +10,7 @@ import AppButton from '@/components/ui/controls/AppButton.vue'
 import { useToast } from '@/composables/useToast'
 import { useRouteRequest } from '@/composables/useRouteRequest'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
-import { categoryImage } from '@/lib/images'
+import { categoryTone } from '@/lib/categoryTones'
 import { useCategoryStore } from '@/stores/category'
 import { useServiceStore } from '@/stores/service'
 
@@ -28,7 +28,9 @@ const toast = useToast()
 const runRouteRequest = useRouteRequest()
 
 const service = computed(() => publicServices.value.find((item) => item.slug === props.slug))
-const category = computed(() => categories.value.find((item) => item.slug === service.value?.categorySlug))
+const categoryIndex = computed(() => categories.value.findIndex((item) => item.slug === service.value?.categorySlug))
+const category = computed(() => categories.value[categoryIndex.value])
+const tone = computed(() => categoryTone(categoryIndex.value))
 const others = computed(() =>
   category.value
     ? publicServices.value.filter((item) => item.categorySlug === category.value.slug && item.slug !== service.value.slug).slice(0, 4)
@@ -60,13 +62,17 @@ useFocusRevalidation(open)
 <template>
   <div class="mx-auto max-w-144 px-4 py-8 lg:max-w-6xl lg:px-8">
     <template v-if="service && categoriesLoaded">
-      <ServiceDetail :key="service.slug" :service="service" :back="back" :fallback-image="categoryImage(category)" />
-      <ServiceMenu
-        v-if="others.length"
-        :title="`Más en ${category.name}`"
-        :services="others"
-        :fallback-image="categoryImage(category)"
-      />
+      <ServiceDetail :key="service.slug" :service="service" :back="back" :fallback-image="category?.image ?? ''" :tone="tone" :category-name="category?.name ?? ''" />
+      <template v-if="others.length">
+        <hr class="mt-2 border-t-2 border-dashed border-border lg:hidden" />
+        <ServiceMenu
+          :title="`Más en ${category.name}`"
+          :services="others"
+          :fallback-image="category.image ?? ''"
+          :tone="tone"
+          :more="{ to: back.to, label: 'Ver toda la categoría' }"
+        />
+      </template>
     </template>
     <AppButton v-else-if="failure" variant="secondary" @click="open">Reintentar</AppButton>
     <ServiceDetailSkeleton v-else />
