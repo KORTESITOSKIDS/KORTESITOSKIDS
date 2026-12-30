@@ -23,7 +23,7 @@ class ClaudeClient
         return config('services.anthropic.whatsapp_pilot_enabled') === true;
     }
 
-    public function message(string $system, array $messages, array $tool, string $toolChoice = 'auto'): ?array
+    public function message(string $system, array $messages, array $tools, string $toolChoice = 'auto'): ?array
     {
         $apiKey = config('services.anthropic.key');
         $model = config('services.anthropic.model');
@@ -39,7 +39,7 @@ class ClaudeClient
             'system' => $system,
             'messages' => $messages,
             'thinking' => ['type' => 'disabled'],
-            'tools' => [$tool],
+            'tools' => $tools,
             'tool_choice' => ['type' => $toolChoice],
         ];
         $countResponse = $this->request('messages/count_tokens', $apiKey, $prompt, 3);
