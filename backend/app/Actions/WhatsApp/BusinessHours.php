@@ -2,78 +2,64 @@
 
 namespace App\Actions\WhatsApp;
 
-use Illuminate\Support\Str;
+use App\Enums\Weekday;
+use App\Models\Business;
+use App\Models\BusinessHour;
+use App\Models\BusinessSpecialDate;
+use App\Support\BusinessTime;
+use Carbon\CarbonImmutable;
 
 class BusinessHours
 {
-    private const WEEKDAYS = [
-        'lunes' => 1,
-        'martes' => 2,
-        'miercoles' => 3,
-        'jueves' => 4,
-        'viernes' => 5,
-        'sabado' => 6,
-        'domingo' => 7,
-    ];
-
-    public static function today(string $hours): array
+    public static function week(Business $business): array
     {
-        $today = now(config('app.business_timezone'))->locale('es');
-        $hours = trim($hours);
-        $matches = [];
-        $specialHours = [];
-        $recognized = true;
-
-        foreach (preg_split('/\R/', $hours, -1, PREG_SPLIT_NO_EMPTY) as $line) {
-            [$label, $schedule] = array_pad(explode(':', $line, 2), 2, '');
-            $label = Str::ascii(mb_strtolower(trim($label)));
-            $schedule = trim($schedule);
-            if (in_array($label, ['festivos', 'dias festivos'], true) && $schedule !== '') {
-                $specialHours[] = trim($line);
-
-                continue;
-            }
-
-            $days = self::days($label);
-            if ($days === [] || $schedule === '') {
-                $recognized = false;
-            } elseif (in_array($today->isoWeekday(), $days, true)) {
-                $matches[] = $schedule;
-            }
-        }
+        $business->loadSchedule(upcomingOnly: true);
 
         return [
-            'today' => $today->dayName,
-            'today_hours' => $recognized && count($matches) === 1 ? $matches[0] : null,
-            'hours' => $hours,
-            'special_hours' => implode("\n", $specialHours),
+            'hours' => $business->hours->map(fn (BusinessHour $hour): array => [
+                'day' => ucfirst(Weekday::from($hour->weekday)->label()),
+                'period' => self::period($hour->opensAt(), $hour->closesAt()),
+            ])->all(),
+            'special_dates' => $business->specialDates->map(fn (BusinessSpecialDate $date): array => [
+                'date' => CarbonImmutable::createFromFormat('!Y-m-d', substr($date->date, 0, 10))
+                    ->locale('es')->translatedFormat('l j \\d\\e F'),
+                'reason' => $date->reason,
+                'period' => self::period($date->opens_at, $date->closes_at),
+            ])->all(),
         ];
     }
 
-    private static function days(string $label): array
+    public static function today(Business $business): array
     {
-        if (preg_match('/\A(\w+)(?:\s+a\s+|\s*-\s*)(\w+)\z/', $label, $range)) {
-            $first = self::weekday($range[1]);
-            $last = self::weekday($range[2]);
+        $today = BusinessTime::today();
+        $weekday = Weekday::from($today->isoWeekday());
+        $specialDate = $business->specialDates()->where('date', $today->toDateString())->first();
+        $schedule = $specialDate ?? $business->hours()->where('weekday', $weekday->value)->first();
 
-            return $first !== null && $last !== null && $first <= $last ? range($first, $last) : [];
+        if ($schedule === null) {
+            return [];
         }
 
-        $days = [];
-        foreach (preg_split('/\s*(?:,|\by\b)\s*/', $label) as $day) {
-            $weekday = self::weekday($day);
-            if ($weekday === null) {
-                return [];
-            }
-
-            $days[] = $weekday;
-        }
-
-        return $days;
+        return [
+            'day' => $weekday->label(),
+            'period' => self::period($schedule->opens_at, $schedule->closes_at),
+            'reason' => $specialDate?->reason,
+        ];
     }
 
-    private static function weekday(string $day): ?int
+    private static function period(?string $opensAt, ?string $closesAt): ?string
     {
-        return self::WEEKDAYS[$day] ?? self::WEEKDAYS[rtrim($day, 's')] ?? null;
+        if ($opensAt === null || $closesAt === null) {
+            return null;
+        }
+
+        return self::time($opensAt).' a '.self::time($closesAt);
+    }
+
+    private static function time(string $time): string
+    {
+        $formatted = CarbonImmutable::createFromFormat('!H:i', substr($time, 0, 5))->format('g:i a');
+
+        return strtr($formatted, ['am' => 'a. m.', 'pm' => 'p. m.']);
     }
 }

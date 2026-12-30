@@ -95,8 +95,8 @@ class RunBotTool
 
         return match ($topic) {
             'location' => $this->location($business),
-            'today_hours' => BusinessHours::today((string) $business->hours),
-            'hours' => ['hours' => trim((string) $business->hours)],
+            'today_hours' => BusinessHours::today($business),
+            'hours' => BusinessHours::week($business),
         };
     }
 

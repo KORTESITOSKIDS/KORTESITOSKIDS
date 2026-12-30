@@ -145,23 +145,39 @@ class GenerateWhatsAppReply
 
     private function businessReply(string $topic, array $data): string
     {
-        if (trim($topic) === 'location') {
+        $topic = trim($topic);
+
+        if ($topic === 'location') {
             $address = $data['address'] ?? '';
             $reply = $address === '' ? 'Por ahora no tengo una dirección publicada.' : "Estamos en {$address}.";
 
             return empty($data['maps_url']) ? $reply : $reply."\nCómo llegar: {$data['maps_url']}";
         }
 
-        if (empty($data['hours'])) {
-            return 'Por ahora no tengo un horario publicado.';
+        if ($topic === 'today_hours') {
+            if ($data === []) {
+                return 'Por ahora no tengo un horario publicado para hoy.';
+            }
+
+            $reply = $data['period'] === null
+                ? "Hoy ({$data['day']}) estamos cerrados."
+                : "Hoy ({$data['day']}) atendemos de {$data['period']}";
+
+            return $data['reason'] === null ? $reply : $reply." Motivo del horario especial: {$data['reason']}.";
         }
 
-        if (! empty($data['today_hours'])) {
-            $reply = "Horario habitual de hoy ({$data['today']}): {$data['today_hours']}";
-
-            return $data['special_hours'] === '' ? $reply : $reply."\n{$data['special_hours']}";
+        $sections = [];
+        if (! empty($data['hours'])) {
+            $days = array_map(fn (array $day): string => $day['day'].': '.($day['period'] ?? 'Cerrado'), $data['hours']);
+            $sections[] = "Nuestro horario semanal:\n".implode("\n", $days);
         }
 
-        return "Nuestro horario publicado es:\n{$data['hours']}";
+        if (! empty($data['special_dates'])) {
+            $dates = array_map(fn (array $date): string => ucfirst($date['date']).': '.($date['period'] ?? 'Cerrado')
+                ." ({$date['reason']})", $data['special_dates']);
+            $sections[] = "Próximos días especiales:\n".implode("\n", $dates);
+        }
+
+        return $sections === [] ? 'Por ahora no tengo un horario publicado.' : implode("\n\n", $sections);
     }
 }

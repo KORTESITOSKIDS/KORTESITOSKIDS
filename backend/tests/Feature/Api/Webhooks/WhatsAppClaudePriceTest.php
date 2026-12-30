@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class WhatsAppClaudePriceTest extends TestCase
@@ -107,10 +108,10 @@ class WhatsAppClaudePriceTest extends TestCase
         $this->assertSentBody("Corte infantil cuesta \$35.000 COP.\n\nEstamos en Dirección de prueba.\nCómo llegar: https://www.google.com/maps/dir/?api=1&destination=3.4%2C-76.5");
     }
 
-    public function test_today_uses_the_current_weekday_in_bogota_and_preserves_the_holiday_note(): void
+    #[DataProvider('schedulesForToday')]
+    public function test_today_uses_the_published_schedule_in_bogota(?array $specialHours, string $expected): void
     {
         $this->travelTo(Carbon::parse('2026-12-28 02:00:00', 'UTC'));
-        Business::current()->update(['hours' => "Lunes: cerrado\nMartes: 10:00 am a 7:00 pm\nMiércoles a viernes: 9:00 am a 7:00 pm\nSábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar"]);
         $call = $this->toolCall();
         $call['content'] = [$this->businessToolCall('today_hours')];
         Http::fake([
@@ -120,10 +121,22 @@ class WhatsAppClaudePriceTest extends TestCase
         ]);
 
         $this->customer(body: '¿Abren hoy?')->assertNoContent(200);
+        if ($specialHours !== null) {
+            Business::current()->specialDates()->create($specialHours + ['date' => '2026-12-27', 'reason' => 'Mantenimiento']);
+        }
         $this->work();
 
         Http::assertSentCount(3);
-        $this->assertSentBody("Horario habitual de hoy (domingo): 9:00 am a 5:00 pm\nFestivos: por confirmar");
+        $this->assertSentBody($expected);
+    }
+
+    public static function schedulesForToday(): array
+    {
+        return [
+            'weekly hours' => [null, 'Hoy (domingo) atendemos de 9:00 a. m. a 5:00 p. m.'],
+            'special closure' => [['opens_at' => null, 'closes_at' => null], 'Hoy (domingo) estamos cerrados. Motivo del horario especial: Mantenimiento.'],
+            'special hours' => [['opens_at' => '10:00', 'closes_at' => '14:00'], 'Hoy (domingo) atendemos de 10:00 a. m. a 2:00 p. m. Motivo del horario especial: Mantenimiento.'],
+        ];
     }
 
     public function test_the_business_tool_limits_inputs_and_only_reads_a_visible_profile(): void
@@ -132,11 +145,14 @@ class WhatsAppClaudePriceTest extends TestCase
 
         $this->assertNull($tool->handle('get_business_info', ['topic' => 'phone']));
         $this->assertNull($tool->handle('get_business_info', ['topic' => 'location', 'include' => 'all']));
-        $this->assertSame(['hours' => Business::current()->hours], $tool->handle('get_business_info', ['topic' => 'hours']));
+        $schedule = $tool->handle('get_business_info', ['topic' => 'hours']);
+        $this->assertCount(7, $schedule['hours']);
+        $this->assertSame(['day' => 'Domingo', 'period' => '9:00 a. m. a 5:00 p. m.'], $schedule['hours'][6]);
 
         Business::current()->update(['is_visible' => false]);
 
         $this->assertSame([], $tool->handle('get_business_info', ['topic' => 'location']));
+        $this->assertSame([], $tool->handle('get_business_info', ['topic' => 'hours']));
     }
 
     public function test_multiple_public_matches_require_clarification_without_quoting_a_price(): void
