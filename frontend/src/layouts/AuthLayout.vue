@@ -1,7 +1,6 @@
 <script setup>
 import { PhArrowLeft } from '@phosphor-icons/vue'
 import BrandMark from '@/components/layout/brand/BrandMark.vue'
-import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 </script>
 
 <template>
@@ -19,7 +18,6 @@ import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 
         <img src="@/assets/image/about/LogoK.png" alt="" class="mx-auto w-full max-w-xs rounded-lg" />
       </div>
-      <StripeDivider />
     </aside>
 
     <div class="flex min-h-dvh flex-col">
@@ -29,7 +27,6 @@ import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
             <BrandMark />
           </RouterLink>
         </div>
-        <StripeDivider />
       </header>
 
       <div class="px-4 pt-4 md:px-6 lg:px-12 lg:pt-10">

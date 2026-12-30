@@ -107,10 +107,6 @@ Each category takes its color from its position in "Ordenar categorías": lavend
 
 Errors and warnings ALWAYS include an icon and a message, never color alone.
 
-### 2.4 Awning stripe (decoration only)
-
-Divider from the first design, built with the logo colors. The Pasarela pages do not use it; it stays where it is until each screen is redesigned. Never for text, buttons or icons.
-
 ---
 
 ## 3. Allowed combinations (minimum contrast 4.5:1)
@@ -133,7 +129,7 @@ Divider from the first design, built with the logo colors. The Pasarela pages do
 - Pastel text on cream or white: below 4.5:1.
 - `border` as a field border (1.36:1). Fields use `field-border`.
 - The WhatsApp green outside its logo.
-- `magenta` or the other logo colors for text, buttons or states. Only exception: the logo letters (`BrandLogo`).
+- `magenta` or the other logo colors for text, buttons, states or decorative stripes. Only exception: the logo letters (`BrandLogo`).
 - Text under 13 px. The tab bar labels use 12 px, always in `ink`.
 - Grey icons or labels in the tab bar: they go in `ink` on white glass, and the active one on the `primary-soft` pill.
 - Two primary buttons on the same screen.
@@ -182,7 +178,7 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 - **Bottom tab bar** (`ui/navigation/TabBar`, filled by `layout/navbar/BottomNav`): a floating glass pill, 12 px from the sides and above the safe area, with up to 5 items. Public, in this order: Services, About, Home (in the middle), Book and Account ("Mi cuenta" signed in, "Ingresar" signed out, "Mi panel" for staff); on mobile the account link lives only here, not in the header. Admin: 5 items. Worker: Agenda, Schedule ("Horario"), History, Register, Profile.
 - **Tab bar glass:** `surface` at 72% with a strong blur, a light top edge, the standard shadow and a soft `primary` glow. It turns solid `surface` when the phone asks to reduce transparency or the browser can't blur. The active item has `primary-hover` text, the `fill` icon and a `primary-soft` pill that slides to it with the `sheet` easing and stretches a little while it travels (no slide with reduced motion).
 - **Header and footer** are UI components (`layout/header/public/PublicHeader`, `layout/footer/AppFooter`) shared by every public page through `PublicLayout`. On mobile, `PublicHeader` floats as Liquid Glass pills (`HeaderBrandPill` on the left + quick "Book" glass pill on the right, without repeating the account link from `BottomNav`).
-- **Login and register** use `AuthLayout`: no header, footer or tab bar. Mobile: logo and awning stripe on top, form below. Desktop: magenta brand panel on the left (white logo, short message, illustration, awning stripe) and the form on the right.
+- **Login and register** use `AuthLayout`: no header, footer or tab bar. Mobile: logo on top, form below. Desktop: `dark` brand panel on the left (logo with cream «Kids», short message and the Ko) and the form on the right.
 - **Auth & zone transition screen** (`layout/brand/AppLoadingScreen`, driven by `useLoadingScreen`): full `dark` background with only the Ko on a `dark-border` ring, an `on-dark` pill progress bar on a `dark-border` track, and a short contextual message (the installed app shows the same screen while it starts) on sign-in, verification, sign-out, initial protected-route restore, and `PanelLayout` ↔ `PublicLayout` transitions (never shown on normal intra-zone tab navigation or lists with skeletons; fades out immediately when ready and respects `prefers-reduced-motion`).
 - **Toasts** appear at the bottom right on desktop and at the top center on mobile, where the on-screen keyboard never covers them. They are the only way the app shows a message: results, validation errors and loading errors. A field with an error only gets an `error` border, with no text box. Each type has its own style: success (`success` on `success-bg`), error (`error` on `error-bg`, always with an icon), info (`sky` accent), warning (`orange` accent) and loading (`primary` spinner).
 - **Modals** use `BottomSheet`: on mobile a floating sheet that slides up from the bottom (8 px margin, `radius-lg`, up to 3/4 of the screen, grab handle, drag down to close) over an `ink` overlay at 40% with a light blur; on desktop the same content in a centered dialog. The slide uses the `sheet` easing.

@@ -11,7 +11,6 @@ import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
 import BrandMark from '@/components/layout/brand/BrandMark.vue'
-import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 
 const businessStore = useBusinessStore()
 const { business, error } = storeToRefs(businessStore)
@@ -46,7 +45,6 @@ onMounted(businessStore.load)
 
 <template>
   <footer class="bg-surface text-ink">
-    <StripeDivider />
 
     <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 lg:px-8 lg:py-12">
       <!-- Mobile: centered column. Tablet: logo and socials, links centered below. Desktop: one row. -->
