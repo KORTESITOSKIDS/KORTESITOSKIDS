@@ -7,15 +7,16 @@ import StatTile from '@/components/admin/inventory/StatTile.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import MonthPicker from '@/components/ui/navigation/MonthPicker.vue'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
-import { useToast } from '@/composables/useToast'
-import { downloadCsv } from '@/lib/csv'
-import { currentMonth, formatMonthName, shiftMonth } from '@/lib/dateTime'
+import { SPREADSHEET_FAILED, SPREADSHEET_WITHOUT_STOCK, useToast } from '@/composables/useToast'
+import { currentMonth, formatMonthName, shiftMonth, todayISO } from '@/lib/dateTime'
 import { formatCOP } from '@/lib/format'
-import { formatPercent, margin, reportSheet, trend } from '@/lib/inventoryReport'
+import { formatPercent, margin, trend } from '@/lib/inventoryReport'
+import { inventoryWorkbook, workbookInput } from '@/lib/inventoryWorkbook'
+import { downloadSpreadsheet } from '@/lib/spreadsheet'
 import { useInventoryStore } from '@/stores/inventory'
 
 const store = useInventoryStore()
-const { report: loaded, reportError: error, movementsVersion } = storeToRefs(store)
+const { report: loaded, reportError: error, movementsVersion, products, productsError } = storeToRefs(store)
 const toast = useToast()
 const month = ref(currentMonth())
 // The figures of another month never show under this one.
@@ -43,7 +44,23 @@ const trends = computed(() => {
 })
 
 const load = () => store.loadReport(month.value, previousMonth.value)
-const download = () => downloadCsv(`inventario-${month.value}.csv`, reportSheet(report.value))
+const downloading = ref(false)
+
+// Today's products bring the two stock sheets; without them the file keeps the month.
+async function download() {
+  downloading.value = true
+  try {
+    await store.loadProducts()
+    const withStock = !productsError.value
+    const input = workbookInput({ report: report.value, previousTotals: previous.value, products: withStock ? products.value : null, today: todayISO() })
+    await downloadSpreadsheet(inventoryWorkbook(input))
+    if (!withStock) toast.warning(SPREADSHEET_WITHOUT_STOCK)
+  } catch {
+    toast.error(SPREADSHEET_FAILED)
+  } finally {
+    downloading.value = false
+  }
+}
 
 watch([month, movementsVersion], () => load(), { immediate: true })
 useFocusRevalidation(load)
@@ -65,7 +82,7 @@ watch(shown, (value) => {
       </div>
       <div class="flex flex-wrap gap-2">
         <MonthPicker v-model="month" label="Mes del reporte" />
-        <AppButton variant="outline" class="disabled:opacity-60" :disabled="!report" @click="download"><PhDownloadSimple :size="20" aria-hidden="true" /> Descargar</AppButton>
+        <AppButton variant="outline" class="disabled:opacity-60" :disabled="!report || downloading" @click="download"><PhDownloadSimple :size="20" aria-hidden="true" /> Descargar Excel</AppButton>
       </div>
     </div>
 

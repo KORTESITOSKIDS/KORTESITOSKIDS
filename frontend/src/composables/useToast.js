@@ -7,6 +7,8 @@ export const SERVICE_MOVE_CONFIRMED = 'Categoría del servicio actualizada.'
 export const SERVICE_MOVE_UNCONFIRMED = 'No pudimos confirmar si el servicio se movió. Recarga el tablero para ver dónde quedó.'
 export const REFERENCE_COPIED = 'Referencia copiada.'
 export const REFERENCE_COPY_FAILED = 'No se pudo copiar la referencia. Cópiala a mano.'
+export const SPREADSHEET_FAILED = 'No se pudo crear el archivo de Excel. Inténtalo de nuevo.'
+export const SPREADSHEET_WITHOUT_STOCK = 'El Excel se descargó sin las hojas del inventario de hoy porque no se pudieron cargar los productos.'
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 

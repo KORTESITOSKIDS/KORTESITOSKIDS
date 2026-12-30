@@ -131,6 +131,24 @@ export const formatMonth = (month) => monthYear.format(calendarDate(`${month}-01
 // "2026-12" -> "diciembre"
 export const formatMonthName = (month) => monthName.format(calendarDate(`${month}-01`))
 
+const monthShort = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short' })
+const fullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })
+
+// "2026-11" -> "nov."
+export const formatMonthShort = (month) => `${monthShort.format(calendarDate(`${month}-01`)).replace('.', '')}.`
+
+// "2027-01-02" -> "2 de enero de 2027"
+export const formatFullDate = (iso) => fullDate.format(calendarDate(iso))
+
+// "2026-02" -> 28
+export function daysInMonth(month) {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).getUTCDate()
+}
+
+// Days of the month already lived on that day: all of them once the month has ended.
+export const daysElapsed = (month, iso) => (iso.slice(0, 7) === month ? dayOfMonth(iso) : daysInMonth(month))
+
 // "2026-12-16T16:31:00Z" -> "16 dic 2026 · 11:31 am", in Bogotá time
 export function formatStamp(timestamp) {
   const ms = toMs(timestamp)
