@@ -1,4 +1,4 @@
-import apiClient from '@/config/apiClient'
+import apiClient, { FORBIDDEN_EVENT } from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
 export async function login(email, password) {
@@ -51,6 +51,16 @@ export async function changePassword(details) {
   return apiClient.put(API_ENDPOINTS.auth.accountPassword, details)
 }
 
+export async function saveAccountPhoto(image, onUploadProgress) {
+  const payload = new FormData()
+  payload.set('image', image)
+  return apiClient.post(API_ENDPOINTS.auth.accountPhoto, payload, { onUploadProgress })
+}
+
+export async function removeAccountPhoto() {
+  return apiClient.delete(API_ENDPOINTS.auth.accountPhoto)
+}
+
 export async function logout() {
   return apiClient.delete(API_ENDPOINTS.auth.logout)
 }
@@ -65,4 +75,9 @@ export async function verifyEmail(code) {
 
 export async function resendVerificationCode() {
   return apiClient.post(API_ENDPOINTS.auth.verificationCode)
+}
+
+// The callback gets the message of every 403 the server answers.
+export function onForbidden(callback) {
+  window.addEventListener(FORBIDDEN_EVENT, (event) => callback(event.detail))
 }

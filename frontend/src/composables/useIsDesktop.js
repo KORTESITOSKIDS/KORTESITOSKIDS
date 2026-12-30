@@ -1,10 +1,8 @@
 import { onScopeDispose, ref } from 'vue'
 
-// Same width as Tailwind's lg breakpoint.
-const DESKTOP_QUERY = '(min-width: 64rem)'
-
-export function useIsDesktop() {
-  const query = window.matchMedia(DESKTOP_QUERY)
+// Same width as Tailwind's lg breakpoint; "80rem" is xl.
+export function useIsDesktop(minWidth = '64rem') {
+  const query = window.matchMedia(`(min-width: ${minWidth})`)
   const isDesktop = ref(query.matches)
   const update = (event) => (isDesktop.value = event.matches)
 

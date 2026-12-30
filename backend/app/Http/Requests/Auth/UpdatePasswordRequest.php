@@ -12,7 +12,7 @@ class UpdatePasswordRequest extends FormRequest
             'current_password' => $this->user()->password === null
                 ? ['exclude']
                 : ['required', 'string', 'current_password:web'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'max:64', 'confirmed'],
         ];
     }
 

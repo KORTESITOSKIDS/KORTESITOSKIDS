@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Api\Auth;
 
+use App\Actions\Workers\InviteStaff;
 use App\Integrations\Google\GoogleIdentity;
 use App\Integrations\Google\GoogleIdTokenVerifier;
 use App\Models\User;
+use App\Models\WorkerType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class GoogleLoginTest extends TestCase
@@ -61,10 +64,10 @@ class GoogleLoginTest extends TestCase
 
     public function test_workspace_account_is_linked(): void
     {
-        $user = User::factory()->worker()->create(['email' => 'ana@kortesitoskids.com']);
-        $this->googleReturns($this->identity('ana@kortesitoskids.com', 'kortesitoskids.com'));
+        $user = User::factory()->create(['email' => 'ana@empresa.com']);
+        $this->googleReturns($this->identity('ana@empresa.com', 'empresa.com'));
 
-        $this->signIn()->assertOk()->assertJsonPath('data.role', 'worker');
+        $this->signIn()->assertOk()->assertJsonPath('data.role', 'client');
 
         $this->assertAuthenticatedAs($user);
     }
@@ -170,5 +173,60 @@ class GoogleLoginTest extends TestCase
             ->assertJsonPath('data.avatar', $picture);
 
         $this->assertSame($picture, $user->fresh()->avatar);
+    }
+
+    public function test_team_accounts_sign_in_with_email_and_password(): void
+    {
+        $laura = User::factory()->worker()->create(['email' => 'ana@gmail.com', 'google_id' => 'google-ana', 'avatar' => 'team/laura.webp']);
+        $this->googleReturns(new GoogleIdentity('google-ana', 'ana@gmail.com', 'Ana Pérez', null, 'https://lh3.googleusercontent.com/a/ana'));
+
+        $this->signIn()
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Las cuentas del equipo entran con correo y contraseña.');
+
+        $this->assertSame('team/laura.webp', $laura->fresh()->storedAvatarPath());
+        $this->assertGuest();
+    }
+
+    public function test_an_admin_is_not_linked_to_google(): void
+    {
+        $admin = User::factory()->admin()->create(['email' => 'ana@gmail.com']);
+        $this->googleReturns($this->identity());
+
+        $this->signIn()
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Las cuentas del equipo entran con correo y contraseña.');
+
+        $this->assertNull($admin->fresh()->google_id);
+        $this->assertGuest();
+    }
+
+    public function test_any_team_account_gets_the_same_answer(): void
+    {
+        User::factory()->worker()->create(['email' => 'ana@hotmail.com', 'active' => false]);
+        $this->googleReturns($this->identity('ana@hotmail.com'));
+
+        $this->signIn()
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Las cuentas del equipo entran con correo y contraseña.');
+
+        $this->assertGuest();
+    }
+
+    public function test_a_client_with_a_pending_invitation_still_signs_in_with_google(): void
+    {
+        Mail::fake();
+        $client = User::factory()->create(['email' => 'ana@gmail.com', 'google_id' => 'google-ana']);
+        app(InviteStaff::class)->handle([
+            'name' => 'Ana Pérez',
+            'email' => 'ana@gmail.com',
+            'role' => 'worker',
+            'worker_type_id' => WorkerType::query()->where('code', 'hairdresser')->value('id'),
+        ], User::factory()->admin()->create());
+        $this->googleReturns($this->identity());
+
+        $this->signIn()->assertOk()->assertJsonPath('data.role', 'client');
+
+        $this->assertAuthenticatedAs($client);
     }
 }

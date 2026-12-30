@@ -2,6 +2,11 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import * as businessService from '@/services/businessService'
 
+// Another admin changed or removed it, or the day passed: the screen needs the current data.
+export const isStaleChange = (cause) => [404, 409].includes(cause?.status) || (cause?.status === 422 && !cause.fields)
+
+const byDate = (a, b) => a.date.localeCompare(b.date)
+
 export const useBusinessStore = defineStore('business', () => {
   const business = ref(null)
   const hidden = ref(false)
@@ -13,6 +18,7 @@ export const useBusinessStore = defineStore('business', () => {
   const testimonials = ref([])
   let request = null
   let editRequest = null
+  let localChanges = 0
 
   async function fetchBusiness() {
     loading.value = true
@@ -59,6 +65,17 @@ export const useBusinessStore = defineStore('business', () => {
     await editRequest
   }
 
+  // Asks again keeping the screen; an answer older than a local change is dropped.
+  async function refreshEditable() {
+    const before = localChanges
+    try {
+      const { data } = await businessService.getManagedBusiness()
+      if (before === localChanges) editable.value = data
+    } catch {
+      // Keeps what is on screen; the next save warns again.
+    }
+  }
+
   // Placeholder until RQ-19 brings the Google reviews.
   async function loadTestimonials() {
     testimonials.value = await businessService.getTestimonials()
@@ -66,14 +83,50 @@ export const useBusinessStore = defineStore('business', () => {
 
   async function save(payload) {
     const { data, message } = await businessService.updateBusiness(payload)
+    localChanges += 1
     editable.value = data
     business.value = data.is_visible ? data : null
     hidden.value = !data.is_visible
     return message
   }
 
+  // RQ-05: after a schedule change the web asks for its own data again, so it never shows what only the panel sees.
+  async function changeSchedule(send, apply) {
+    try {
+      const { data, message } = await send()
+      localChanges += 1
+      apply(data)
+      business.value = null
+      hidden.value = false
+      return message
+    } catch (cause) {
+      if (isStaleChange(cause)) await refreshEditable()
+      throw cause
+    }
+  }
+
+  function putSpecialDate(day) {
+    const others = editable.value.special_dates.filter((entry) => entry.id !== day.id)
+    editable.value.special_dates = [...others, day].sort(byDate)
+  }
+
+  const saveHours = (hours, expectedUpdatedAt) =>
+    changeSchedule(() => businessService.saveHours(hours, expectedUpdatedAt), (data) => (editable.value = data))
+
+  const saveSpecialDate = (day, current = null) =>
+    changeSchedule(
+      () => (current ? businessService.updateSpecialDate(current.id, day, current.updated_at) : businessService.createSpecialDate(day)),
+      putSpecialDate,
+    )
+
+  const removeSpecialDate = (id) =>
+    changeSchedule(
+      () => businessService.deleteSpecialDate(id),
+      () => (editable.value.special_dates = editable.value.special_dates.filter((entry) => entry.id !== id)),
+    )
+
   return {
     business, hidden, loading, error, editable, editLoading, editError, testimonials,
-    load, loadEditable, loadTestimonials, save,
+    load, loadEditable, loadTestimonials, save, saveHours, saveSpecialDate, removeSpecialDate,
   }
 })

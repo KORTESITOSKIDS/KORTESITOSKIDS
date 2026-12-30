@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\Country;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class ManageBusinessTest extends TestCase
@@ -30,7 +31,7 @@ class ManageBusinessTest extends TestCase
             'latitude' => 3.45,
             'longitude' => -76.53,
             'google_place_id' => '',
-            'hours' => 'Lunes a domingo, 8:00 am a 8:00 pm',
+            'phone_country_id' => $this->countryId('CO'),
             'phone' => '602 555 1234',
             'whatsapp_country_id' => $this->countryId('CO'),
             'whatsapp' => '300 123 4567',
@@ -61,7 +62,10 @@ class ManageBusinessTest extends TestCase
         $this->actingAs($admin)->putJson('/api/admin/business', $this->payload())
             ->assertOk()
             ->assertJsonPath('message', 'Datos del negocio guardados.')
-            ->assertJsonPath('data.hours', 'Lunes a domingo, 8:00 am a 8:00 pm')
+            ->assertJsonCount(7, 'data.hours')
+            ->assertJsonPath('data.phone.number', '6025551234')
+            ->assertJsonPath('data.phone.dial_code', '+57')
+            ->assertJsonPath('data.phone_url', 'tel:+576025551234')
             ->assertJsonPath('data.whatsapp.number', '3001234567')
             ->assertJsonPath('data.whatsapp.dial_code', '+57')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/573001234567')
@@ -94,13 +98,38 @@ class ManageBusinessTest extends TestCase
     public function test_invalid_data_is_rejected_by_field(): void
     {
         $this->actingAs(User::factory()->admin()->create())
-            ->putJson('/api/admin/business', $this->payload(['hours' => '', 'whatsapp' => '123', 'latitude' => 200]))
+            ->putJson('/api/admin/business', $this->payload(['address' => '', 'whatsapp' => '123', 'latitude' => 200]))
             ->assertUnprocessable()
             ->assertJsonPath('code', 422)
-            ->assertJsonPath('message', 'La latitud debe estar entre -90 y 90.')
-            ->assertJsonPath('errors.hours.0', 'Escribe el horario.')
+            ->assertJsonPath('message', 'Escribe la dirección.')
+            ->assertJsonPath('errors.latitude.0', 'La latitud debe estar entre -90 y 90.')
             ->assertJsonPath('errors.whatsapp.0', 'El número de Colombia tiene 10 dígitos.')
-            ->assertJsonValidationErrors(['hours', 'whatsapp', 'latitude']);
+            ->assertJsonValidationErrors(['address', 'whatsapp', 'latitude']);
+    }
+
+    public function test_the_old_hours_text_is_ignored(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->putJson('/api/admin/business', $this->payload(['hours' => 'Lunes a domingo, 8:00 am a 8:00 pm']))
+            ->assertOk()
+            ->assertJsonPath('data.hours.0.opens_at', '09:00');
+
+        $this->assertSame(7, Business::current()->hours()->count());
+    }
+
+    public function test_admin_sees_every_special_date_including_past_ones(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01 15:00:00', 'UTC'));
+        $business = Business::current();
+        $business->specialDates()->create(['date' => '2027-03-21', 'reason' => 'Lejano']);
+        $business->specialDates()->create(['date' => '2026-11-20', 'reason' => 'Pasado']);
+
+        $response = $this->actingAs(User::factory()->admin()->create())->getJson('/api/admin/business')
+            ->assertOk()
+            ->assertJsonPath('data.special_dates.0.date', '2026-11-20');
+
+        $this->assertSame(['Pasado', 'Lejano'], $response->json('data.special_dates.*.reason'));
+        $this->assertNotNull($response->json('data.hours_updated_at'));
     }
 
     public function test_whatsapp_uses_an_available_country_like_the_clients(): void
@@ -128,6 +157,33 @@ class ManageBusinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.whatsapp.iso_code', 'EC')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/593991234567');
+    }
+
+    public function test_the_phone_has_a_country_and_its_digits_like_the_whatsapp(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone_country_id' => null]))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Elige el país del teléfono.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone' => 'llámanos']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'Escribe solo los números del teléfono.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone' => '602 555 123']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'El número de Colombia tiene 10 dígitos.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone_country_id' => $this->countryId('EC'), 'phone' => '(2) 123-4567']))
+            ->assertOk()
+            ->assertJsonPath('data.phone.iso_code', 'EC')
+            ->assertJsonPath('data.phone.number', '21234567')
+            ->assertJsonPath('data.phone_url', 'tel:+59321234567');
     }
 
     public function test_each_social_field_only_accepts_its_own_network(): void

@@ -12,6 +12,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 
 - Requerimientos y tickets: Jira, proyecto KortesitosKids, clave `KOR2004` (https://abrahamstavebenitez-1790191020447.atlassian.net). Es la fuente de verdad de lo que falta por hacer.
 - `styles.md`: guía visual (tipografía, colores, formas y diseño responsive).
+- `docs/requirements/`: la definición y el checklist de cada requerimiento y arreglo (sección 3.2).
 - `LOCAL.md`: contexto del equipo de cada trabajador (sistema operativo, terminal, carpeta, cómo se activa PHP y qué herramientas tiene). No se sube a git: cada uno lo crea copiando `LOCAL.example.md`. Es solo información y no cambia ninguna regla.
 - PHP 8.5 en todos los equipos y en producción. Antes de cualquier comando de PHP o Composer, comprobar con `php -v`. Cómo se activa en cada equipo está en su `LOCAL.md`.
 
@@ -33,6 +34,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
 - Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
+- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela, la misma que tendrán `styles.md` y `variables.css` con RQ-07.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.
@@ -50,11 +52,12 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
-| Arrastre de servicios en el tablero de categorías en escritorio (RQ-04) | `vue-draggable-plus` |
+| Arrastre en el tablero compartido de categorías en escritorio (RQ-04 y RQ-18) | `vue-draggable-plus` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
 | Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
+| Reporte del inventario en Excel (RQ-18) | `write-excel-file` (solo dentro de `lib/spreadsheet.js`, que la carga al pulsar «Descargar Excel») |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
@@ -75,6 +78,7 @@ Componentes de Vue Bits:
 - La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
+- El parámetro de una ruta va siempre al final: `/admin/workers/photo/{member}`, nunca `/admin/workers/{member}/photo`.
 - Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
 - Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error. Las secciones independientes de una vista (4.1) no se agrupan así: cada una pide lo suyo y, como se montan a la vez, sus consultas también salen en paralelo.
 - Una consulta que necesita el resultado de otra lleva su propio `await` después de esa.
@@ -131,6 +135,8 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - En el frontend, todo lo de fechas y horas vive en un solo archivo: `src/lib/dateTime.js`. Ningún otro archivo arma, convierte ni formatea una fecha, una hora o una duración, ni usa `new Date()`, `Date.now()` o `Intl.DateTimeFormat`.
 - La app usa la hora de Bogotá (`America/Bogota`): "hoy", "ahora" y cada hora en pantalla se calculan en esa zona, sin importar la zona del dispositivo.
 - El backend guarda y envía las fechas en UTC. La zona del negocio sale solo de `config('app.business_timezone')`; ningún otro archivo escribe `America/Bogota`.
+- El horario del local y las franjas de los trabajadores se guardan en hora de Bogotá, porque se repiten cada semana y no son momentos exactos. Los días especiales se guardan como día del calendario, sin hora.
+- En el backend, la hora del negocio sale solo de `app/Support/BusinessTime.php`: ningún otro archivo lee `config('app.business_timezone')`.
 - Un formato nuevo se agrega a `dateTime.js` y se reutiliza; nunca se crea dentro de un componente.
 - No aplica a la duración de las animaciones ni de los avisos.
 
@@ -176,11 +182,12 @@ FIX-01-remove-footer-wordmark
 - Si depende de una rama que todavía no está en `main`, sale de esa rama y se une a `main` después de ella.
 
 ### 2.3 Flujo de un requerimiento
-1. Se crea `RQ-<número>-<nombre>` y el requerimiento se implementa ahí.
-2. **No se abre un pull request hasta que la rama y su implementación estén auditadas.**
-3. La auditoría se hace **en esa misma rama**: lo que se encuentre se corrige ahí.
-4. Una vez auditada y corregida, la rama se une a `main` (pull request).
-5. `main` tiene todo el código actualizado. Las versiones pasan de `main` a `production`.
+1. Se crea `RQ-<número>-<nombre>`. Su primer commit es la definición del requerimiento (sección 3.2): **no se escribe código hasta que el humano y la IA la aprueban.**
+2. El requerimiento se implementa en esa rama, marcando el checklist de la definición paso a paso.
+3. **No se abre un pull request hasta que la rama y su implementación estén auditadas.**
+4. La auditoría se hace **en esa misma rama**: lo que se encuentre se corrige ahí.
+5. Una vez auditada y corregida, la rama se une a `main` (pull request).
+6. `main` tiene todo el código actualizado. Las versiones pasan de `main` a `production`.
 
 ```
 RQ-02-login  --(auditoría + correcciones en la rama)-->  main  -->  production
@@ -212,7 +219,7 @@ FIX-01: Quita las letras de colores grandes del pie de página
 - Un commit, un cambio lógico. No se mezclan requerimientos en un commit.
 
 ### 2.6 Resumen
-- Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
+- Requerimiento → su propia rama (`RQ-N-nombre`) → definición aprobada → implementación → auditoría y correcciones en la rama → `main` → `production`.
 - Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
 - Ampliación → su propia rama (`RQ-N.M-nombre`) → el mismo camino.
 - Cada commit empieza con `RQ-N:`, `RQ-N.M:` o `FIX-N:`.
@@ -250,6 +257,39 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 ### 9. Decisiones tomadas
 ```
 
+### 3.2 Definición del requerimiento
+Ningún requerimiento ni arreglo se programa sin una definición escrita que el humano y la IA entiendan igual.
+
+- El checklist es obligatorio en todo requerimiento y arreglo: sin checklist aprobado no se escribe código.
+- Vive en `docs/requirements/<rama>.md` (por ejemplo `docs/requirements/RQ-04-service-catalog.md`) y es el primer commit de la rama.
+- Se arma conversando: el humano dice qué quiere y la IA lo escribe, pregunta, propone y corrige hasta que los dos están de acuerdo.
+- Se escribe en `.md` para que las casillas del checklist se vean en VS Code y en GitHub.
+- Cada paso del checklist se marca (`- [x]`) en el commit que lo completa. Un paso que no aplica se marca con «no aplica».
+- Si la definición cambia el alcance del ticket, el ticket de Jira se actualiza.
+- Un arreglo usa la versión corta: secciones 1, 2, 7 y 9, más las que necesite.
+- Aplica a lo que empieza después de esta regla: lo que ya está en curso no necesita definición.
+
+```markdown
+# RQ-NN — <nombre>
+
+## 1. Qué es y para qué
+## 2. Alcance: qué incluye y qué no
+## 3. Cómo funciona
+## 4. Casos de uso
+## 5. Casos reales y validaciones
+## 6. Opciones: cuál elegimos y por qué
+## 7. Organización en `frontend/src/` y `backend/`
+## 8. Preguntas abiertas
+## 9. Checklist
+- [ ] Definición aprobada por el humano y la IA
+- [ ] Diagrama DBML revisado (o «no aplica»)
+- [ ] Backend: migración, rutas, validación, acciones y pruebas
+- [ ] Frontend: servicio, store, componentes, vista y sus tres estados
+- [ ] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador
+- [ ] Auditoría cruzada
+- [ ] Ticket en «En revisión»
+```
+
 ---
 
 ## 4. Estructura del proyecto
@@ -274,9 +314,9 @@ Carpetas de `components/` por zona y sección:
 
 | Carpeta | Contenido y ticket |
 |---|---|
-| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-06) |
+| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06), `inventory/` (RQ-18) |
 | `worker/` | `agenda/` (RQ-11) |
-| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
+| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
@@ -289,7 +329,7 @@ Carpetas de `components/` por zona y sección:
 - Dentro de `auth/`, los componentes mantienen sus subcarpetas por funcionalidad y su propia carpeta `shared/`.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
-- Los datos que cambian poco se conservan en Pinia. Los módulos que usan revalidación (servicios y categorías) vuelven a consultar al abrir su pantalla y al recuperar el foco de una pantalla de consulta activa mediante `useFocusRevalidation`. Los datos disponibles se conservan durante la actualización. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Una consulta anterior a un cambio local no puede sobrescribir ese cambio. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
+- Los datos que cambian poco se conservan en Pinia. Los módulos que usan revalidación (servicios, categorías e inventario) vuelven a consultar al abrir su pantalla y al recuperar el foco de una pantalla de consulta activa mediante `useFocusRevalidation`. Los datos disponibles se conservan durante la actualización. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Una consulta anterior a un cambio local no puede sobrescribir ese cambio. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
 - Al cerrar sesión se vacían todos los stores.
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.
@@ -318,6 +358,7 @@ app/Mail/Layout/                el marco común de los correos: encabezado, pie,
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
+app/Support/                    piezas reutilizables sin tabla: la hora del negocio (BusinessTime) y la caché de consultas (Cache/)
 routes/api.php                  carga un archivo de rutas por tema
 routes/api/<tema>.php           las rutas de un tema (auth.php)
 lang/es/                        textos en español de validación
@@ -358,14 +399,16 @@ app/Mail/
 - La plantilla usa el marco `<x-mail::message>` y sus piezas: `button` (la acción principal), `code` (un código o una contraseña temporal), `panel` (un dato destacado), `table` y `subcopy` (la nota final). No lleva HTML propio ni colores: el aspecto vive en `app/Mail/Layout/`.
 - El asunto y los textos van en español. Cada correo dice una sola cosa y tiene una sola acción principal.
 - Los correos de seguridad (códigos y contraseñas) dicen cuánto dura lo que envían y terminan con «Si no pediste esto, puedes ignorar este correo».
+- Las invitaciones al equipo también dicen cuánto dura su enlace, pero terminan con «Si no esperabas este correo, puedes ignorarlo», porque la persona no las pidió.
 - El plan gratuito de Brevo envía 300 correos al día. Antes de agregar un correo, se calcula cuántos enviará al día.
 
 | Correo | Carpeta | Ticket |
 |---|---|---|
 | Código de verificación | `app/Mail/Auth/VerificationCode/` | RQ-02 |
 | Recuperar la contraseña | `app/Mail/Auth/PasswordReset/` | RQ-02 |
-| Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
-| Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Invitación al equipo, con un enlace para crear la contraseña | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
+| Invitación al equipo para alguien que ya tenía cuenta | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Aviso a los demás administradores cuando se invita a un administrador | `app/Mail/Workers/AdminInvited/` | RQ-05 |
 
 ### 4.5 Imágenes y videos
 

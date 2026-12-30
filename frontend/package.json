@@ -26,7 +26,8 @@
     "vue-draggable-plus": "0.6.1",
     "vue-konva": "^4.0.1",
     "vue-router": "^5.5.3",
-    "vue-sonner": "^2.0.9"
+    "vue-sonner": "^2.0.9",
+    "write-excel-file": "4.1.24"
   },
   "devDependencies": {
     "@vitejs/devtools": "^0.8.3",
