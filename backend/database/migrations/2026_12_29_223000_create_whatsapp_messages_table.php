@@ -12,7 +12,7 @@ return new class extends Migration
         Schema::create('whatsapp_messages', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('conversation_id')->constrained('whatsapp_conversations')->restrictOnDelete();
-            $table->foreignUuid('reply_to_message_id')->nullable()->constrained('whatsapp_messages')->restrictOnDelete();
+            $table->uuid('reply_to_message_id')->nullable();
             $table->enum('author_type', ['customer', 'bot', 'staff']);
             $table->string('meta_message_id', 255)->nullable()->unique();
             $table->text('body')->nullable();
@@ -24,6 +24,10 @@ return new class extends Migration
             $table->timestamp('updated_at');
             $table->index('conversation_id');
             $table->index(['conversation_id', 'created_at']);
+        });
+
+        Schema::table('whatsapp_messages', function (Blueprint $table): void {
+            $table->foreign('reply_to_message_id')->references('id')->on('whatsapp_messages')->restrictOnDelete();
         });
 
         DB::statement(<<<'SQL'
