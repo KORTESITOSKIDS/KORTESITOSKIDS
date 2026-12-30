@@ -34,7 +34,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
 - Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
-- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela, la misma que tendrán `styles.md` y `variables.css` con RQ-07.
+- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela de `styles.md`.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.

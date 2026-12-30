@@ -54,45 +54,62 @@ Line height: 1.5 for paragraphs, 1.2 for titles. Titles and text use a **solid c
 
 ## 2. Colors
 
-Direction: **magenta** as the primary color (the pink of the "K" and "Kids" on the storefront sign), with bright accents taken from the awning and the sign letters. Text is always dark (ink) or white on the primary magenta.
+Direction: the **Pasarela** palette (2026-12-30), for the whole app and the emails. A cream background, black for the primary button and dark sections, pastels as soft backgrounds, and text always in dark ink (or cream on black). The bright sign colors stay only in the logo letters.
 
 ### 2.1 Brand
 
 | Variable | Value | Use |
 |---|---|---|
-| `--color-primary` | `#CF1A6E` | **Primary button**, header, active tab |
-| `--color-primary-hover` | `#B3135C` | Primary button pressed; primary-colored text on soft backgrounds |
-| `--color-primary-soft` | `#FFE3F0` | Soft background: chips, icon circles, cards |
-| `--color-yellow` | `#FFD500` | Selected time slot, badges, highlights |
-| `--color-aqua` | `#19D3C5` | "Available" tags, duration tags |
-| `--color-sky` | `#3DA9FC` | Info tags, secondary highlights |
-| `--color-lime` | `#7ED321` | Fun accents, progress |
-| `--color-orange` | `#FF8A1F` | Promotions, attention-grabbing tags |
+| `--color-primary` | `#141414` | **Primary button** ("Nuevo servicio", "Reservar"), active tab, active pagination, switch on |
+| `--color-primary-hover` | `#34302C` | Primary button pressed |
+| `--color-primary-soft` | `#F1E4B3` | Active menu, dock or tab bar item (pale yellow pill with ink text) |
+| `--color-accent` | `#F1E4B3` | "Reservar cita" on dark sections, with `ink` text; the highlighted word of a title on dark |
+| `--color-highlight` | `#5E4E8C` | One highlighted word inside a title on light backgrounds ("antes de reservar", "alegre"). Titles only |
+| `--color-magenta` | `#CF1A6E` | **Logo letters only** ("K", "i" and "Kids") |
+| `--color-yellow` · `--color-aqua` · `--color-sky` · `--color-lime` · `--color-orange` | `#FFD500` · `#19D3C5` · `#3DA9FC` · `#7ED321` · `#FF8A1F` | Logo letters. Existing badges keep them until each screen is redesigned |
+| `--color-star` | `#F2B705` | Rating stars, always next to the number |
 | `--color-whatsapp` | `#25D366` | WhatsApp logo only (its official color). Never for text, buttons or states |
 
 ### 2.2 Base
 
 | Variable | Value | Use |
 |---|---|---|
-| `--color-bg` | `#FFF6FA` | App background (very light pink) |
-| `--color-surface` | `#FFFFFF` | Cards, forms |
-| `--color-ink` | `#1E1033` | Primary text |
-| `--color-ink-soft` | `#5A4B78` | Secondary text |
-| `--color-border` | `#F3D3E2` | Borders and dividers |
+| `--color-bg` | `#F4F1EC` | App background (cream) |
+| `--color-surface` | `#FFFFFF` | Cards, tables, forms |
+| `--color-surface-alt` | `#FAF7F2` | Table headers, card and sheet footers |
+| `--color-sand` | `#ECE6DA` | Duration tag, soft secondary button, inactive counter, loading skeletons |
+| `--color-ink` | `#141414` | Primary text and titles |
+| `--color-ink-soft` | `#4D4842` | Secondary text and placeholders |
+| `--color-border` | `#E2DCD2` | Card borders and dividers (decorative) |
+| `--color-field-border` | `#8A8276` | Form field borders (3.8:1 on white) |
+
+**Dark sections** (known faces, team, "Tu cita, en cuatro pasos", footer, loading screen):
+
+| Variable | Value | Use |
+|---|---|---|
+| `--color-dark` | `#141414` | Background of the black sections |
+| `--color-dark-surface` | `#1E1C1A` | Cards inside black sections |
+| `--color-on-dark` | `#F4F1EC` | Text on black |
+| `--color-on-dark-soft` | `#C9C2B6` | Secondary text on black |
+| `--color-dark-border` | `#34302C` | Borders on black |
+
+**Pastels**, backgrounds only and always with `ink` text: `--color-lavender` `#D8CFF0`, `--color-sage` `#CADBC8`, `--color-butter` `#F1E4B3`, `--color-peach` `#F3D3C3`, `--color-mist` `#CBDDE6` and `--color-linen` `#E6DCCF`.
+
+Each category takes its color from its position in "Ordenar categorías": lavender, sage, butter, peach, mist, linen, and again lavender. "Sin categoría" always uses linen.
 
 ### 2.3 States
 
 | Variable | Value | Background | Use |
 |---|---|---|---|
-| `--color-success` | `#0E7A4F` | `--color-success-bg` `#DDF8EC` | Confirmed booking, completed service |
-| `--color-error` | `#C62828` | `--color-error-bg` `#FFECEC` | Errors, invalid fields, cancelled |
+| `--color-success` | `#0E7A4F` | `--color-success-bg` `#DDF3E6` | Confirmed booking, completed service |
+| `--color-error` | `#B42318` | `--color-error-bg` `#FDECEA` | Errors, invalid fields, cancelled |
+| — | — | `--color-warning-bg` `#FFF7E0` with `--color-warning-border` `#EBCB7A` | Warnings, with `ink` text |
 
-The error red is close to the primary magenta. Errors must ALWAYS include an icon and a message, never color alone.
+Errors and warnings ALWAYS include an icon and a message, never color alone.
 
 ### 2.4 Awning stripe (decoration only)
 
-Divider under the header and between sections. Never for text, buttons or icons.
-Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `--color-sky`, `--color-lime`, `--color-orange`, repeated.
+Divider from the first design, built with the logo colors. The Pasarela pages do not use it; it stays where it is until each screen is redesigned. Never for text, buttons or icons.
 
 ---
 
@@ -100,27 +117,26 @@ Pattern: color, white, color, white… using `--color-yellow`, `--color-aqua`, `
 
 | Text | Background | Contrast | Use |
 |---|---|---|---|
-| White | `primary` | 5.2 | Primary button, header |
-| White | `primary-hover` | 6.6 | Primary button pressed |
-| `ink` | `bg` | 16.8 | Normal text |
-| `ink` | `primary-soft` | 14.9 | Chips, soft cards |
-| `ink-soft` | `bg` / white | 7.3 / 7.7 | Secondary text |
-| `primary` | `bg` | 4.9 | Titles, links (large text preferred) |
-| `primary-hover` | `primary-soft` | 5.5 | Active chip text |
-| `ink` | `yellow` | 12.6 | Selected slot, badges |
-| `ink` | `aqua` | 9.5 | Availability tags |
-| `ink` | `sky` | 7.0 | Info tags |
-| `ink` | `lime` | 9.5 | Accents |
-| `ink` | `orange` | 7.6 | Promotions |
-| `success` | `success-bg` | 4.8 | Success state |
-| `error` | white / `error-bg` | 5.6 / 4.9 | Error state |
+| `ink` | `bg` (cream) | 16.35 | Normal text |
+| White | `primary` | 18.42 | Primary button |
+| `ink` | `primary-soft` / `accent` / any pastel | 12.37 or more | Active item, soft backgrounds |
+| `ink` | `sand` | 14.82 | Duration tag, soft button |
+| `ink-soft` | `bg` / white / `sand` | 8.03 / 9.05 / 7.28 | Secondary text |
+| `highlight` | `bg` / white | 6.33 / 7.13 | Highlighted word in a title |
+| `on-dark` / white | `dark` | 16.35 / 18.42 | Text on black sections |
+| `on-dark-soft` | `dark` / `dark-surface` | 10.42 / 9.61 | Secondary text on black |
+| `accent` | `dark` | 14.46 | Button or highlighted word on black |
+| `success` | `success-bg` | 4.61 | Success state |
+| `error` | `error-bg` | 5.75 | Error state |
 
 ### Forbidden
-- White text on yellow, aqua, sky, lime or orange.
-- `primary` text on `primary-soft` (4.35, fails). Use `primary-hover` there.
-- Any color other than `primary` as the primary button.
-- Awning stripe colors used for text or buttons. Only exception: the multicolor letters of the logo (`BrandLogo`), which mimic the storefront sign.
-- Two primary buttons on the same screen (the floating Liquid Glass account pill in `PublicHeader` uses `.glass-liquid-primary` as navigation chrome, separate from page content CTAs).
+- Pastel text on cream or white: below 4.5:1.
+- `border` as a field border (1.36:1). Fields use `field-border`.
+- The WhatsApp green outside its logo.
+- `magenta` or the other logo colors for text, buttons or states. Only exception: the logo letters (`BrandLogo`).
+- Text under 13 px. The tab bar labels use 12 px, always in `ink`.
+- Grey icons or labels in the tab bar: they go in `ink` on white glass, and the active one on the `primary-soft` pill.
+- Two primary buttons on the same screen.
 
 ---
 
@@ -192,28 +208,52 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 ```css
 :root {
   /* Brand */
-  --color-primary: #CF1A6E;
-  --color-primary-hover: #B3135C;
-  --color-primary-soft: #FFE3F0;
+  --color-primary: #141414;
+  --color-primary-hover: #34302C;
+  --color-primary-soft: #F1E4B3;
+  --color-accent: #F1E4B3;
+  --color-highlight: #5E4E8C;
+  --color-magenta: #CF1A6E;
   --color-yellow: #FFD500;
   --color-aqua: #19D3C5;
   --color-sky: #3DA9FC;
   --color-lime: #7ED321;
   --color-orange: #FF8A1F;
+  --color-star: #F2B705;
   --color-whatsapp: #25D366;
 
   /* Base */
-  --color-bg: #FFF6FA;
+  --color-bg: #F4F1EC;
   --color-surface: #FFFFFF;
-  --color-ink: #1E1033;
-  --color-ink-soft: #5A4B78;
-  --color-border: #F3D3E2;
+  --color-surface-alt: #FAF7F2;
+  --color-sand: #ECE6DA;
+  --color-ink: #141414;
+  --color-ink-soft: #4D4842;
+  --color-border: #E2DCD2;
+  --color-field-border: #8A8276;
+
+  /* Dark sections */
+  --color-dark: #141414;
+  --color-dark-surface: #1E1C1A;
+  --color-on-dark: #F4F1EC;
+  --color-on-dark-soft: #C9C2B6;
+  --color-dark-border: #34302C;
+
+  /* Pastels */
+  --color-lavender: #D8CFF0;
+  --color-sage: #CADBC8;
+  --color-butter: #F1E4B3;
+  --color-peach: #F3D3C3;
+  --color-mist: #CBDDE6;
+  --color-linen: #E6DCCF;
 
   /* States */
   --color-success: #0E7A4F;
-  --color-success-bg: #DDF8EC;
-  --color-error: #C62828;
-  --color-error-bg: #FFECEC;
+  --color-success-bg: #DDF3E6;
+  --color-error: #B42318;
+  --color-error-bg: #FDECEA;
+  --color-warning-bg: #FFF7E0;
+  --color-warning-border: #EBCB7A;
 
   /* Typography */
   --font-main: 'Fredoka', sans-serif;
