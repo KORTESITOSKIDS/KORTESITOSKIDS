@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Actions\WhatsApp\ReplyToPilotMessage;
+use App\Actions\WhatsApp\HandleWhatsAppEvent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -34,7 +34,7 @@ class WhatsAppWebhookController
         return response($challenge, 200, ['Content-Type' => 'text/plain']);
     }
 
-    public function receive(Request $request, ReplyToPilotMessage $reply): Response
+    public function receive(Request $request, HandleWhatsAppEvent $event): Response
     {
         $payload = json_decode($request->getContent(), associative: true);
 
@@ -42,6 +42,6 @@ class WhatsAppWebhookController
             return response('', 422);
         }
 
-        return response('', $reply->handle($payload) ? 200 : 503);
+        return response('', $event->handle($payload) ? 200 : 503);
     }
 }

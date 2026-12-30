@@ -2,13 +2,15 @@
 
 namespace App\Integrations\WhatsApp;
 
+use App\Enums\WhatsAppReplyStatus;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class WhatsAppClient
 {
-    public function sendText(string $phoneNumberId, string $recipient, string $text): bool
+    /** @return array{WhatsAppReplyStatus, ?string} */
+    public function sendText(string $phoneNumberId, string $recipient, string $text): array
     {
         $token = config('services.whatsapp.access_token');
         $version = config('services.whatsapp.graph_version');
@@ -17,7 +19,7 @@ class WhatsAppClient
             || ! is_string($version) || ! preg_match('/\Av[0-9]+\.[0-9]+\z/', $version)) {
             Log::warning('WhatsApp pilot configuration is incomplete.');
 
-            return false;
+            return [WhatsAppReplyStatus::Pending, null];
         }
 
         try {
@@ -33,15 +35,20 @@ class WhatsAppClient
         } catch (ConnectionException) {
             Log::warning('WhatsApp pilot could not reach Meta.');
 
-            return false;
+            return [WhatsAppReplyStatus::DeliveryUnknown, null];
         }
 
-        if (! $response->successful() || ! is_string($response->json('messages.0.id'))) {
-            Log::warning('WhatsApp pilot message was not confirmed by Meta.', ['status' => $response->status()]);
-
-            return false;
+        $messageId = $response->json('messages.0.id');
+        if ($response->successful() && is_string($messageId) && $messageId !== '' && strlen($messageId) <= 255) {
+            return [WhatsAppReplyStatus::Sent, $messageId];
         }
 
-        return true;
+        Log::warning('WhatsApp pilot message was not confirmed by Meta.', ['status' => $response->status()]);
+
+        return match (true) {
+            $response->status() === 429 => [WhatsAppReplyStatus::Pending, null],
+            $response->clientError() && $response->status() !== 408 => [WhatsAppReplyStatus::Failed, null],
+            default => [WhatsAppReplyStatus::DeliveryUnknown, null],
+        };
     }
 }
