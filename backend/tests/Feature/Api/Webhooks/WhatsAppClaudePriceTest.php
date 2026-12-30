@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Api\Webhooks;
 
+use App\Actions\WhatsApp\RunBotTool;
+use App\Models\Business;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
@@ -65,7 +68,7 @@ class WhatsAppClaudePriceTest extends TestCase
             && $request->hasHeader('x-api-key', 'pilot-test-claude-key')
             && $request['model'] === 'claude-haiku-5-5'
             && data_get($request->data(), 'messages.0.content') === '¿Cuánto vale el corte infantil?'
-            && data_get($request->data(), 'tools.0.name') === 'search_service_price');
+            && array_column($request['tools'], 'name') === ['search_service_price', 'get_business_info']);
         Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
             && data_get($request->data(), 'messages.2.content.0.tool_use_id') === 'toolu_price'
             && json_decode(data_get($request->data(), 'messages.2.content.0.content', ''), true) === [
@@ -81,6 +84,59 @@ class WhatsAppClaudePriceTest extends TestCase
             'body' => 'El servicio Corte infantil está a $42.000 COP.',
         ]);
         $this->assertDatabaseHas('whatsapp_ai_budgets', ['spent_microusd' => 280, 'reserved_microusd' => 0]);
+    }
+
+    public function test_a_price_and_location_question_sends_one_reply_using_both_tool_results(): void
+    {
+        $this->service('Corte infantil', 35000);
+        Business::current()->update(['address' => 'Dirección de prueba', 'latitude' => 3.4, 'longitude' => -76.5, 'google_place_id' => null]);
+        $call = $this->toolCall();
+        $call['content'][] = $this->businessToolCall('location');
+        Http::fake([
+            self::COUNT_URL => Http::response(['input_tokens' => 1000]),
+            self::CLAUDE_URL => Http::sequence()->push($call)->push($this->claudeText('{{service}} cuesta {{price}}.')),
+            self::META_URL => Http::response(['messages' => [['id' => 'wamid.combined']]]),
+        ]);
+
+        $this->customer(body: '¿Cuánto cuesta el corte infantil y dónde están?')->assertNoContent(200);
+        $this->work();
+
+        Http::assertSentCount(5);
+        Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
+            && array_column(data_get($request->data(), 'messages.2.content', []), 'tool_use_id') === ['toolu_price', 'toolu_business']);
+        $this->assertSentBody("Corte infantil cuesta \$35.000 COP.\n\nEstamos en Dirección de prueba.\nCómo llegar: https://www.google.com/maps/dir/?api=1&destination=3.4%2C-76.5");
+    }
+
+    public function test_today_uses_the_current_weekday_in_bogota_and_preserves_the_holiday_note(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-28 02:00:00', 'UTC'));
+        Business::current()->update(['hours' => "Lunes: cerrado\nMartes: 10:00 am a 7:00 pm\nMiércoles a viernes: 9:00 am a 7:00 pm\nSábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar"]);
+        $call = $this->toolCall();
+        $call['content'] = [$this->businessToolCall('today_hours')];
+        Http::fake([
+            self::COUNT_URL => Http::response(['input_tokens' => 1000]),
+            self::CLAUDE_URL => Http::response($call),
+            self::META_URL => Http::response(['messages' => [['id' => 'wamid.hours']]]),
+        ]);
+
+        $this->customer(body: '¿Abren hoy?')->assertNoContent(200);
+        $this->work();
+
+        Http::assertSentCount(3);
+        $this->assertSentBody("Horario habitual de hoy (domingo): 9:00 am a 5:00 pm\nFestivos: por confirmar");
+    }
+
+    public function test_the_business_tool_limits_inputs_and_only_reads_a_visible_profile(): void
+    {
+        $tool = app(RunBotTool::class);
+
+        $this->assertNull($tool->handle('get_business_info', ['topic' => 'phone']));
+        $this->assertNull($tool->handle('get_business_info', ['topic' => 'location', 'include' => 'all']));
+        $this->assertSame(['hours' => Business::current()->hours], $tool->handle('get_business_info', ['topic' => 'hours']));
+
+        Business::current()->update(['is_visible' => false]);
+
+        $this->assertSame([], $tool->handle('get_business_info', ['topic' => 'location']));
     }
 
     public function test_multiple_public_matches_require_clarification_without_quoting_a_price(): void
@@ -290,14 +346,19 @@ class WhatsAppClaudePriceTest extends TestCase
         ];
     }
 
-    private function customer(string $messageId = 'wamid.question'): TestResponse
+    private function businessToolCall(string $topic): array
+    {
+        return ['type' => 'tool_use', 'id' => 'toolu_business', 'name' => 'get_business_info', 'input' => ['topic' => $topic]];
+    }
+
+    private function customer(string $messageId = 'wamid.question', string $body = '¿Cuánto vale el corte infantil?'): TestResponse
     {
         return $this->postChange('messages', 'messages', [
             'from' => '573000000001',
             'id' => $messageId,
             'timestamp' => '1798502400',
             'type' => 'text',
-            'text' => ['body' => '¿Cuánto vale el corte infantil?'],
+            'text' => ['body' => $body],
         ]);
     }
 
