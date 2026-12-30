@@ -52,7 +52,7 @@ class BusinessHours
 
     private static function days(string $label): array
     {
-        if (preg_match('/\A(\w+)\s*(?:a|-)\s*(\w+)\z/', $label, $range)) {
+        if (preg_match('/\A(\w+)(?:\s+a\s+|\s*-\s*)(\w+)\z/', $label, $range)) {
             $first = self::weekday($range[1]);
             $last = self::weekday($range[2]);
 

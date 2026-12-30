@@ -110,7 +110,7 @@ class WhatsAppClaudePriceTest extends TestCase
     public function test_today_uses_the_current_weekday_in_bogota_and_preserves_the_holiday_note(): void
     {
         $this->travelTo(Carbon::parse('2026-12-28 02:00:00', 'UTC'));
-        Business::current()->update(['hours' => "Lunes a sábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar"]);
+        Business::current()->update(['hours' => "Lunes: cerrado\nMartes: 10:00 am a 7:00 pm\nMiércoles a viernes: 9:00 am a 7:00 pm\nSábado: 9:00 am a 7:00 pm\nDomingos: 9:00 am a 5:00 pm\nFestivos: por confirmar"]);
         $call = $this->toolCall();
         $call['content'] = [$this->businessToolCall('today_hours')];
         Http::fake([
