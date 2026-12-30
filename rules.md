@@ -76,6 +76,7 @@ Componentes de Vue Bits:
 - La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
+- El parámetro de una ruta va siempre al final: `/admin/workers/photo/{member}`, nunca `/admin/workers/{member}/photo`.
 - Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
 - Varias consultas que no dependen entre sí se lanzan juntas y se esperan con un solo `await Promise.all([...])`, para que salgan en paralelo. Si la pantalla puede mostrar lo que sí cargó, se usa `Promise.allSettled` y cada parte muestra su propio error. Las secciones independientes de una vista (4.1) no se agrupan así: cada una pide lo suyo y, como se montan a la vez, sus consultas también salen en paralelo.
 - Una consulta que necesita el resultado de otra lleva su propio `await` después de esa.
@@ -132,6 +133,8 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - En el frontend, todo lo de fechas y horas vive en un solo archivo: `src/lib/dateTime.js`. Ningún otro archivo arma, convierte ni formatea una fecha, una hora o una duración, ni usa `new Date()`, `Date.now()` o `Intl.DateTimeFormat`.
 - La app usa la hora de Bogotá (`America/Bogota`): "hoy", "ahora" y cada hora en pantalla se calculan en esa zona, sin importar la zona del dispositivo.
 - El backend guarda y envía las fechas en UTC. La zona del negocio sale solo de `config('app.business_timezone')`; ningún otro archivo escribe `America/Bogota`.
+- El horario del local y las franjas de los trabajadores se guardan en hora de Bogotá, porque se repiten cada semana y no son momentos exactos. Los días especiales se guardan como día del calendario, sin hora.
+- En el backend, la hora del negocio sale solo de `app/Support/BusinessTime.php`: ningún otro archivo lee `config('app.business_timezone')`.
 - Un formato nuevo se agrega a `dateTime.js` y se reutiliza; nunca se crea dentro de un componente.
 - No aplica a la duración de las animaciones ni de los avisos.
 
@@ -301,9 +304,9 @@ Carpetas de `components/` por zona y sección:
 
 | Carpeta | Contenido y ticket |
 |---|---|
-| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-06) |
+| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06) |
 | `worker/` | `agenda/` (RQ-11) |
-| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-06) |
+| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
 | `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
@@ -345,6 +348,7 @@ app/Mail/Layout/                el marco común de los correos: encabezado, pie,
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
+app/Support/                    piezas reutilizables sin tabla: la hora del negocio (BusinessTime) y la caché de consultas (Cache/)
 routes/api.php                  carga un archivo de rutas por tema
 routes/api/<tema>.php           las rutas de un tema (auth.php)
 lang/es/                        textos en español de validación
@@ -385,14 +389,16 @@ app/Mail/
 - La plantilla usa el marco `<x-mail::message>` y sus piezas: `button` (la acción principal), `code` (un código o una contraseña temporal), `panel` (un dato destacado), `table` y `subcopy` (la nota final). No lleva HTML propio ni colores: el aspecto vive en `app/Mail/Layout/`.
 - El asunto y los textos van en español. Cada correo dice una sola cosa y tiene una sola acción principal.
 - Los correos de seguridad (códigos y contraseñas) dicen cuánto dura lo que envían y terminan con «Si no pediste esto, puedes ignorar este correo».
+- Las invitaciones al equipo también dicen cuánto dura su enlace, pero terminan con «Si no esperabas este correo, puedes ignorarlo», porque la persona no las pidió.
 - El plan gratuito de Brevo envía 300 correos al día. Antes de agregar un correo, se calcula cuántos enviará al día.
 
 | Correo | Carpeta | Ticket |
 |---|---|---|
 | Código de verificación | `app/Mail/Auth/VerificationCode/` | RQ-02 |
 | Recuperar la contraseña | `app/Mail/Auth/PasswordReset/` | RQ-02 |
-| Bienvenida del trabajador, con contraseña temporal | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
-| Acceso como trabajador para una cuenta que ya existía | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Invitación al equipo, con un enlace para crear la contraseña | `app/Mail/Workers/WorkerInvitation/` | RQ-05 |
+| Invitación al equipo para alguien que ya tenía cuenta | `app/Mail/Workers/WorkerAccessGranted/` | RQ-05 |
+| Aviso a los demás administradores cuando se invita a un administrador | `app/Mail/Workers/AdminInvited/` | RQ-05 |
 
 ### 4.5 Imágenes y videos
 

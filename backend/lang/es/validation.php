@@ -5,6 +5,7 @@ return [
     'between' => ['numeric' => ':Attribute debe estar entre :min y :max.'],
     'boolean' => ':Attribute debe ser sí o no.',
     'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña no es correcta.',
     'email' => ':Attribute no es válido.',
     'max' => ['string' => ':Attribute no puede tener más de :max caracteres.'],
     'min' => ['string' => ':Attribute debe tener al menos :min caracteres.'],

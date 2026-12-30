@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Auth\EndSession;
 use App\Http\Responses\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
@@ -18,6 +19,9 @@ class EnsureUserHasRole
         }
 
         if (! $user->active) {
+            // A turned-off account loses its session at once, so this browser is free for someone else.
+            app(EndSession::class)->handle($request);
+
             return ApiResponse::error('Tu cuenta está desactivada.', 403);
         }
 

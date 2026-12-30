@@ -6,7 +6,7 @@ use App\Exceptions\ApiException;
 use App\Mail\Auth\VerificationCode\VerificationCodeMail;
 use App\Models\EmailVerificationCode;
 use App\Models\User;
-use Illuminate\Support\Carbon;
+use App\Support\BusinessTime;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -74,7 +74,7 @@ class SendVerificationCode
 
     private function dailyLimitReason(User $user): ?string
     {
-        $startOfDay = $this->startOfDay();
+        $startOfDay = BusinessTime::toUtc(BusinessTime::today()->toDateString());
 
         if ($user->emailVerificationCodes()->where('created_at', '>=', $startOfDay)->count() >= self::DAILY_LIMIT_PER_USER) {
             return 'Llegaste al límite de códigos por hoy. Inténtalo mañana.';
@@ -97,10 +97,5 @@ class SendVerificationCode
         $availableAt = $last->created_at->copy()->addMinutes(self::COOLDOWN_MINUTES);
 
         return max(0, (int) ceil(now()->diffInSeconds($availableAt, false)));
-    }
-
-    private function startOfDay(): Carbon
-    {
-        return now(config('app.business_timezone'))->startOfDay()->utc();
     }
 }

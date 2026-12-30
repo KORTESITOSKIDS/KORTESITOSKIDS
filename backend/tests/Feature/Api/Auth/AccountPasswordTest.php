@@ -85,6 +85,12 @@ class AccountPasswordTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonPath('errors.password.0', 'La contraseña debe tener al menos 8 caracteres.');
 
+        $long = str_repeat('a', 65);
+        $this->actingAs($user)
+            ->putJson('/api/auth/account/password', $this->validData(['password' => $long, 'password_confirmation' => $long]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.password.0', 'La contraseña no puede tener más de 64 caracteres.');
+
         $this->actingAs($user)
             ->putJson('/api/auth/account/password', $this->validData(['password_confirmation' => 'otra-clave']))
             ->assertUnprocessable()
@@ -104,13 +110,29 @@ class AccountPasswordTest extends TestCase
         $this->assertTrue(Hash::check('nueva-clave', $user->fresh()->password));
     }
 
-    public function test_only_clients_can_change_the_password_here(): void
+    public function test_a_worker_changes_the_password_too(): void
+    {
+        $this->assertTeamChangesThePassword(User::factory()->worker()->create());
+    }
+
+    public function test_an_admin_changes_the_password_too(): void
+    {
+        $this->assertTeamChangesThePassword(User::factory()->admin()->create());
+    }
+
+    public function test_a_guest_cannot_change_a_password(): void
     {
         $this->putJson('/api/auth/account/password', $this->validData())->assertUnauthorized();
+    }
 
-        $this->actingAs(User::factory()->admin()->create())
+    private function assertTeamChangesThePassword(User $member): void
+    {
+        $this->actingAs($member)
             ->putJson('/api/auth/account/password', $this->validData())
-            ->assertForbidden();
+            ->assertOk()
+            ->assertJsonPath('message', 'Cambiamos tu contraseña.');
+
+        $this->assertTrue(Hash::check('nueva-clave', $member->fresh()->password));
     }
 
     public function test_too_many_attempts_are_blocked(): void

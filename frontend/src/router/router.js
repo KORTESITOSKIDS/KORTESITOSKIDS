@@ -38,11 +38,21 @@ const routes = [
       { path: 'reset-password', name: 'reset-password', component: () => import('@/views/auth/password/ResetPassword.vue') },
     ],
   },
+  // Not guest-only: a client with an open session can accept its invitation too.
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [{ path: 'invitation', name: 'invitation', component: () => import('@/views/auth/invitation/Invitation.vue') }],
+  },
   {
     path: '/worker',
     component: () => import('@/layouts/PanelLayout.vue'),
     meta: { role: 'worker' },
-    children: [{ path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') }],
+    children: [
+      { path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') },
+      { path: 'schedule', name: 'worker-schedule', component: () => import('@/views/worker/schedule/Schedule.vue') },
+      { path: 'account', name: 'worker-account', component: () => import('@/views/auth/account/Account.vue') },
+    ],
   },
   {
     path: '/admin',
@@ -71,8 +81,10 @@ const routes = [
       },
       { path: 'categories/:rest(.*)*', redirect: { name: 'admin-categories' } },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
+      { path: 'workers/:id', name: 'admin-worker', component: () => import('@/views/admin/workers/TeamMember.vue'), props: true },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
+      { path: 'account', name: 'admin-account', component: () => import('@/views/auth/account/Account.vue') },
     ],
   },
   {

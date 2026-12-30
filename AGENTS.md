@@ -25,6 +25,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 
 - En español, paso a paso y en lenguaje simple.
 - Directo y al grano; explicar el porqué de cada decisión técnica, sin tecnicismos innecesarios.
+- Cada hallazgo (de una auditoría, una revisión o un error) se explica con una historia de usuario del salón: quién hace qué, qué pasa hoy, qué pasa con la corrección y qué tan grave o raro es. Antes de contarla, se confirma en el código. El detalle técnico va después, solo el necesario.
 - Al terminar, decir qué quedó sin commit y sin push.
 
 ## Cómo trabajar

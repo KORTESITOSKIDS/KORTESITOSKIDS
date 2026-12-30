@@ -87,17 +87,30 @@ class AccountTest extends TestCase
             ->assertJsonPath('errors.phone_country_id.0', 'Ese país no está disponible.');
     }
 
-    public function test_only_clients_can_update_the_account(): void
+    public function test_the_team_updates_its_whatsapp_but_not_its_name(): void
+    {
+        foreach ([User::factory()->worker(), User::factory()->admin()] as $factory) {
+            $member = $factory->create(['name' => 'Laura Gómez']);
+
+            $this->actingAs($member)
+                ->putJson('/api/auth/account', $this->validData(['name' => 'Otro nombre', 'phone' => '310 555 0000']))
+                ->assertOk()
+                ->assertJsonPath('message', 'Guardamos tus datos.')
+                ->assertJsonPath('data.name', 'Laura Gómez')
+                ->assertJsonPath('data.phone.number', '3105550000');
+
+            $this->assertSame('Laura Gómez', $member->fresh()->name);
+        }
+    }
+
+    public function test_only_signed_in_active_accounts_update_the_account(): void
     {
         $this->putJson('/api/auth/account', $this->validData())->assertUnauthorized();
 
-        $this->actingAs(User::factory()->admin()->create())
+        $this->actingAs(User::factory()->worker()->create(['active' => false]))
             ->putJson('/api/auth/account', $this->validData())
-            ->assertForbidden();
-
-        $this->actingAs(User::factory()->worker()->create())
-            ->putJson('/api/auth/account', $this->validData())
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Tu cuenta está desactivada.');
     }
 
     public function test_session_tells_if_the_account_has_a_password(): void

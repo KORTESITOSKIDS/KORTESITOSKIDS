@@ -7,6 +7,8 @@ export const SERVICE_MOVE_CONFIRMED = 'Categoría del servicio actualizada.'
 export const SERVICE_MOVE_UNCONFIRMED = 'No pudimos confirmar si el servicio se movió. Recarga el tablero para ver dónde quedó.'
 export const REFERENCE_COPIED = 'Referencia copiada.'
 export const REFERENCE_COPY_FAILED = 'No se pudo copiar la referencia. Cópiala a mano.'
+export const COPY_FAILED = 'No pudimos copiar. Selecciónalo y cópialo a mano.'
+export const COPIED = { email: 'Copiamos el correo.', whatsapp: 'Copiamos el WhatsApp.', id: 'Copiamos el ID.' }
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 
