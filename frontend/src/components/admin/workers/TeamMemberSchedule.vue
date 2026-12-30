@@ -66,7 +66,7 @@ onMounted(() => businessStore.loadEditable())
       </div>
 
       <div v-if="editLoading && !editable" role="status">
-        <div class="h-[33rem] rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+        <div class="h-[33rem] rounded-sm bg-sand motion-safe:animate-pulse" />
         <span class="sr-only">Cargando el horario</span>
       </div>
 

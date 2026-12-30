@@ -10,14 +10,14 @@ defineProps({
   skeletonRows: { type: Number, default: 0 },
 })
 
-const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
+const bar = 'block rounded-pill bg-sand motion-safe:animate-pulse'
 </script>
 
 <template>
   <ul v-if="skeletonRows" class="flex flex-col gap-2" aria-hidden="true">
     <li v-for="row in skeletonRows" :key="row" class="flex flex-col gap-2 rounded-md border border-border bg-surface px-3 py-2.5">
       <div class="flex items-center gap-2.5">
-        <span class="size-11 shrink-0 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+        <span class="size-11 shrink-0 rounded-sm bg-sand motion-safe:animate-pulse" />
         <div class="flex h-11 flex-1 flex-col justify-center gap-2">
           <span :class="bar" class="h-4 w-3/5" />
           <span :class="bar" class="h-3 w-4/5" />

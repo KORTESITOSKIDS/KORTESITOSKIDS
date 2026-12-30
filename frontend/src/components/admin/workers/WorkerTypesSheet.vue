@@ -69,7 +69,7 @@ async function add() {
     </p>
 
     <ul v-if="firstLoad" class="space-y-2" role="status">
-      <li v-for="row in 3" :key="row" class="h-30 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+      <li v-for="row in 3" :key="row" class="h-30 rounded-md bg-sand motion-safe:animate-pulse" />
       <li class="sr-only">Cargando los tipos</li>
     </ul>
 

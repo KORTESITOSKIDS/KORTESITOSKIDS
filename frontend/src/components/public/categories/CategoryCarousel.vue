@@ -40,12 +40,12 @@ useFocusRevalidation(() => store.load())
       <span class="sr-only">Cargando categorías…</span>
       <div class="-ml-4 flex overflow-hidden" aria-hidden="true">
         <div v-for="n in 4" :key="n" class="shrink-0 basis-[78%] pl-4 sm:basis-1/2 lg:basis-1/4">
-          <div class="aspect-[4/3] rounded-md bg-primary-soft motion-safe:animate-pulse" />
+          <div class="aspect-[4/3] rounded-md bg-sand motion-safe:animate-pulse" />
         </div>
       </div>
       <div class="mt-4 flex items-center justify-between" aria-hidden="true">
         <div class="flex gap-2">
-          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-primary-soft motion-safe:animate-pulse" />
+          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-sand motion-safe:animate-pulse" />
         </div>
         <div class="h-2 w-24 rounded-pill bg-primary-soft" />
       </div>

@@ -73,16 +73,16 @@ watch(error, (message) => {
     <div v-else-if="loading || !checked" role="status" class="space-y-6 *:motion-safe:animate-pulse">
       <span class="sr-only">Cargando producto…</span>
       <div class="flex flex-wrap items-end justify-between gap-4" aria-hidden="true">
-        <div class="w-64 max-w-full space-y-2"><span class="block h-9 rounded-pill bg-primary-soft" /><span class="block h-5 w-4/5 rounded-pill bg-primary-soft" /></div>
-        <div class="flex flex-wrap gap-2"><span class="block h-12 w-32 rounded-pill bg-primary-soft" /><span class="block h-12 w-62 rounded-pill bg-primary-soft" /></div>
+        <div class="w-64 max-w-full space-y-2"><span class="block h-9 rounded-pill bg-sand" /><span class="block h-5 w-4/5 rounded-pill bg-sand" /></div>
+        <div class="flex flex-wrap gap-2"><span class="block h-12 w-32 rounded-pill bg-sand" /><span class="block h-12 w-62 rounded-pill bg-sand" /></div>
       </div>
       <div class="flex flex-wrap gap-2" aria-hidden="true">
-        <span class="block h-8 w-16 rounded-pill bg-primary-soft" /><span class="block h-8 w-28 rounded-pill bg-primary-soft" /><span class="block h-8 w-72 max-w-full rounded-pill bg-primary-soft" />
+        <span class="block h-8 w-16 rounded-pill bg-sand" /><span class="block h-8 w-28 rounded-pill bg-sand" /><span class="block h-8 w-72 max-w-full rounded-pill bg-sand" />
       </div>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
-        <span v-for="tile in 4" :key="tile" class="block h-30 rounded-md bg-primary-soft max-sm:h-33" />
+        <span v-for="tile in 4" :key="tile" class="block h-30 rounded-md bg-sand max-sm:h-33" />
       </div>
-      <span class="block h-96 rounded-md bg-primary-soft" aria-hidden="true" />
+      <span class="block h-96 rounded-md bg-sand" aria-hidden="true" />
     </div>
     <AppButton v-else-if="error" variant="secondary" @click="load">Reintentar</AppButton>
     <p v-else class="rounded-md border border-border bg-surface p-6 text-center text-ink-soft">No encontramos ese producto.</p>

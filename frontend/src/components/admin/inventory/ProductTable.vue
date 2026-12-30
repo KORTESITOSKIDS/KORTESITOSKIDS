@@ -118,7 +118,7 @@ useFocusRevalidation(loadAll)
 
     <div v-if="!current && !error" role="status" class="space-y-2 p-4 pt-0">
       <span class="sr-only">Cargando productos…</span>
-      <span v-for="row in 5" :key="row" aria-hidden="true" class="block h-12 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+      <span v-for="row in 5" :key="row" aria-hidden="true" class="block h-12 rounded-sm bg-sand motion-safe:animate-pulse" />
     </div>
     <div v-else-if="!current" class="p-4 pt-0"><AppButton variant="secondary" @click="loadAll">Reintentar</AppButton></div>
     <p v-else-if="!items.length" class="border-t border-border p-8 text-center text-ink-soft">

@@ -7,7 +7,7 @@ const TONES = {
   error: ['bg-error-bg', 'text-error', 'bg-surface/70'],
   yellow: ['bg-yellow', 'text-ink', 'bg-surface/70'],
   aqua: ['bg-aqua', 'text-ink', 'bg-surface/70'],
-  plain: ['border border-border bg-surface', 'text-ink-soft', 'bg-primary-soft'],
+  plain: ['border border-border bg-surface', 'text-ink-soft', 'bg-sand'],
 }
 
 defineProps({

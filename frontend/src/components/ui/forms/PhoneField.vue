@@ -37,7 +37,7 @@ function updateNumber(event) {
   <div>
     <label :for="id" class="field-label">{{ label }}</label>
 
-    <div v-if="loading" role="status" class="min-h-13 rounded-sm bg-primary-soft motion-safe:animate-pulse">
+    <div v-if="loading" role="status" class="min-h-13 rounded-sm bg-sand motion-safe:animate-pulse">
       <span class="sr-only">Cargando países…</span>
     </div>
 

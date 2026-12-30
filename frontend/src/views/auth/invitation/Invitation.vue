@@ -61,11 +61,11 @@ onBeforeUnmount(() => invitationStore.reset())
 
     <div v-else role="status" class="space-y-6">
       <div class="space-y-3 rounded-md bg-surface p-4">
-        <div v-for="n in 4" :key="n" class="h-6 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+        <div v-for="n in 4" :key="n" class="h-6 rounded-pill bg-sand motion-safe:animate-pulse" />
       </div>
       <div class="space-y-4">
-        <div v-for="n in 3" :key="n" class="h-13 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
-        <div class="h-13 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+        <div v-for="n in 3" :key="n" class="h-13 rounded-sm bg-sand motion-safe:animate-pulse" />
+        <div class="h-13 rounded-pill bg-sand motion-safe:animate-pulse" />
       </div>
       <span class="sr-only">Cargando la invitación</span>
     </div>

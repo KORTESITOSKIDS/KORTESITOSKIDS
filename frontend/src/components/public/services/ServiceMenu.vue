@@ -27,13 +27,13 @@ const listClass = 'space-y-3 lg:space-y-4'
       <div :class="listClass" aria-hidden="true">
         <div v-for="n in 3" :key="n" class="ticket">
           <div class="ticket-paper">
-            <div class="row-span-2 mb-3 size-28 rounded-sm bg-primary-soft motion-safe:animate-pulse lg:absolute lg:inset-y-0 lg:mb-0 lg:left-0 lg:h-full lg:w-55 lg:rounded-none" />
+            <div class="row-span-2 mb-3 size-28 rounded-sm bg-sand motion-safe:animate-pulse lg:absolute lg:inset-y-0 lg:mb-0 lg:left-0 lg:h-full lg:w-55 lg:rounded-none" />
             <div class="col-span-2 row-span-2 space-y-2 lg:col-span-1 lg:row-span-1">
-              <div class="h-6 w-2/3 rounded-pill bg-primary-soft motion-safe:animate-pulse lg:w-1/3" />
-              <div class="h-4 rounded-pill bg-primary-soft motion-safe:animate-pulse lg:w-2/3" />
-              <div class="h-6 w-1/2 rounded-pill bg-primary-soft motion-safe:animate-pulse lg:w-1/4" />
+              <div class="h-6 w-2/3 rounded-pill bg-sand motion-safe:animate-pulse lg:w-1/3" />
+              <div class="h-4 rounded-pill bg-sand motion-safe:animate-pulse lg:w-2/3" />
+              <div class="h-6 w-1/2 rounded-pill bg-sand motion-safe:animate-pulse lg:w-1/4" />
             </div>
-            <div class="col-span-3 h-12 w-32 self-center justify-self-end rounded-pill bg-primary-soft motion-safe:animate-pulse lg:col-span-1 lg:w-full" />
+            <div class="col-span-3 h-12 w-32 self-center justify-self-end rounded-pill bg-sand motion-safe:animate-pulse lg:col-span-1 lg:w-full" />
           </div>
         </div>
       </div>

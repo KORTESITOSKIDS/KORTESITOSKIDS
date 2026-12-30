@@ -1,6 +1,6 @@
 <script setup>
 // Gray version of the service ticket and its stub, the same size, while the data loads.
-const block = 'rounded-pill bg-primary-soft motion-safe:animate-pulse'
+const block = 'rounded-pill bg-sand motion-safe:animate-pulse'
 </script>
 
 <template>
@@ -10,7 +10,7 @@ const block = 'rounded-pill bg-primary-soft motion-safe:animate-pulse'
       <div class="hidden h-12 items-center lg:flex"><div :class="block" class="h-6 w-28" /></div>
       <div class="ticket lg:mt-2">
         <div class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-          <div class="h-[clamp(12rem,calc(100dvh-26rem),28rem)] bg-primary-soft motion-safe:animate-pulse lg:h-120" />
+          <div class="h-[clamp(12rem,calc(100dvh-26rem),28rem)] bg-sand motion-safe:animate-pulse lg:h-120" />
           <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
             <div :class="block" class="h-8.75 w-3/4" />
             <div class="mt-2 flex h-12.5 flex-col justify-around lg:mt-3.5">

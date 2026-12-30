@@ -43,7 +43,7 @@ watch(date, load)
     </div>
 
     <div v-if="loading" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
-      <div v-for="n in 8" :key="n" class="h-12 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+      <div v-for="n in 8" :key="n" class="h-12 rounded-sm bg-sand motion-safe:animate-pulse" />
     </div>
     <p v-else-if="!slots.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
       No hay horarios libres este día. Prueba con otro día.

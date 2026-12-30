@@ -47,6 +47,6 @@ onMounted(() => store.loadLowStock())
     </ul>
   </section>
   <AppButton v-else-if="error" variant="secondary" @click="store.loadLowStock()">Reintentar</AppButton>
-  <p v-else-if="loading" class="h-5 w-96 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" role="status"><span class="sr-only">Revisando el inventario…</span></p>
+  <p v-else-if="loading" class="h-5 w-96 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" role="status"><span class="sr-only">Revisando el inventario…</span></p>
   <p v-else class="text-sm text-ink-soft" role="status">Inventario al día: ningún producto está por debajo de su mínimo.</p>
 </template>

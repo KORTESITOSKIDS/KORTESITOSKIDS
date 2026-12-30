@@ -53,7 +53,7 @@ onMounted(() => {
           <PhTag :size="16" class="shrink-0" aria-hidden="true" />
           <span class="truncate">{{ categoryName }}</span>
         </span>
-        <span v-else aria-hidden="true" class="h-9 w-28 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+        <span v-else aria-hidden="true" class="h-9 w-28 rounded-pill bg-sand motion-safe:animate-pulse" />
         <RouterLink
           v-if="!isNew"
           :to="{ name: 'admin-categories' }"

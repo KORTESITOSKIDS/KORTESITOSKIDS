@@ -152,7 +152,7 @@ onMounted(() => Promise.all([store.loadAuthors(), !props.sku && store.loadProduc
         <div v-if="!current && !error" role="status" class="divide-y divide-border">
           <span class="sr-only">Cargando movimientos…</span>
           <span aria-hidden="true" class="hidden h-7 lg:block" />
-          <span v-for="row in 10" :key="row" aria-hidden="true" class="block py-2.5 lg:py-2"><span class="block h-14.5 rounded-sm bg-primary-soft motion-safe:animate-pulse lg:h-9" /></span>
+          <span v-for="row in 10" :key="row" aria-hidden="true" class="block py-2.5 lg:py-2"><span class="block h-14.5 rounded-sm bg-sand motion-safe:animate-pulse lg:h-9" /></span>
         </div>
         <AppButton v-else-if="error && !items.length" variant="secondary" class="mt-1" @click="load()">Reintentar</AppButton>
         <p v-else-if="!items.length" class="pt-3 pb-6 text-center text-ink-soft">{{ empty }}</p>

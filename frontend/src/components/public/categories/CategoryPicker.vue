@@ -24,12 +24,12 @@ const titleClass = 'text-xl lg:text-2xl'
       <div class="mb-4 flex items-center justify-between gap-4">
         <h2 :id="titleId" :class="titleClass">¿Qué le hacemos hoy?</h2>
         <div class="flex shrink-0 gap-2" aria-hidden="true">
-          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-primary-soft motion-safe:animate-pulse" />
+          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-sand motion-safe:animate-pulse" />
         </div>
       </div>
       <div class="-ml-4 flex overflow-hidden" aria-hidden="true">
         <div v-for="n in 8" :key="n" :class="slideClass" class="shrink-0 pl-4">
-          <div class="h-38 rounded-md bg-primary-soft motion-safe:animate-pulse lg:h-40" />
+          <div class="h-38 rounded-md bg-sand motion-safe:animate-pulse lg:h-40" />
         </div>
       </div>
     </div>
