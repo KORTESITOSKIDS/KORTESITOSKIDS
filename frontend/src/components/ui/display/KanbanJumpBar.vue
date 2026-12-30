@@ -6,6 +6,7 @@ const props = defineProps({
   columns: { type: Array, required: true },
   scroller: { type: Object, default: null },
   reduceMotion: Boolean,
+  itemLabels: { type: Array, required: true },
 })
 
 const strip = ref(null)
@@ -107,8 +108,8 @@ onBeforeUnmount(() => {
         @click="goTo(column.key)"
       >
         <span class="truncate">{{ column.name }}</span>
-        <span v-if="column.count !== null" class="font-semibold" :class="inView.has(column.key) ? 'text-primary-hover' : 'text-ink-soft'">
-          {{ column.count }}<span class="sr-only"> {{ column.count === 1 ? 'servicio' : 'servicios' }}</span>
+        <span v-if="column.count != null" class="font-semibold" :class="inView.has(column.key) ? 'text-primary-hover' : 'text-ink-soft'">
+          {{ column.count }}<span class="sr-only"> {{ itemLabels[column.count === 1 ? 0 : 1] }}</span>
         </span>
       </button>
     </nav>

@@ -45,3 +45,8 @@
   /* Motion */
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* BottomSheet slide, like native iOS sheets */
 }
+
+:root {
+  --kanban-column-min: 20rem;
+  --kanban-column-gap: 1rem;
+}

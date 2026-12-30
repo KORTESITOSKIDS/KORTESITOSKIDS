@@ -34,6 +34,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
 - Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
+- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela, la misma que tendrán `styles.md` y `variables.css` con RQ-07.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.
@@ -51,11 +52,12 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Mapa del local en el panel del administrador (canvas) | `konva` + `vue-konva` (versión core, solo las figuras que se usan) |
 | Secciones fijas con scroll (más adelante, solo en la portada) | GSAP + ScrollTrigger |
 | PWA (al final) | `vite-plugin-pwa` |
-| Arrastre de servicios en el tablero de categorías en escritorio (RQ-04) | `vue-draggable-plus` |
+| Arrastre en el tablero compartido de categorías en escritorio (RQ-04 y RQ-18) | `vue-draggable-plus` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
 | Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
+| Reporte del inventario en Excel (RQ-18) | `write-excel-file` (solo dentro de `lib/spreadsheet.js`, que la carga al pulsar «Descargar Excel») |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
@@ -304,7 +306,7 @@ Carpetas de `components/` por zona y sección:
 
 | Carpeta | Contenido y ticket |
 |---|---|
-| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06) |
+| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06), `inventory/` (RQ-18) |
 | `worker/` | `agenda/` (RQ-11) |
 | `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
@@ -319,7 +321,7 @@ Carpetas de `components/` por zona y sección:
 - Dentro de `auth/`, los componentes mantienen sus subcarpetas por funcionalidad y su propia carpeta `shared/`.
 - Los datos del servidor viven en Pinia, con un store por tema (`stores/category.js` → `useCategoryStore`). Cada store se crea con el ticket de su tema; no hay un store único para todo.
 - El store llama a `services/`, guarda el resultado y lleva su estado de carga (`loading`) y de error (`error`). Las vistas y los componentes leen del store con `storeToRefs` y llaman a sus acciones.
-- Los datos que cambian poco se conservan en Pinia. Los módulos que usan revalidación (servicios y categorías) vuelven a consultar al abrir su pantalla y al recuperar el foco de una pantalla de consulta activa mediante `useFocusRevalidation`. Los datos disponibles se conservan durante la actualización. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Una consulta anterior a un cambio local no puede sobrescribir ese cambio. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
+- Los datos que cambian poco se conservan en Pinia. Los módulos que usan revalidación (servicios, categorías e inventario) vuelven a consultar al abrir su pantalla y al recuperar el foco de una pantalla de consulta activa mediante `useFocusRevalidation`. Los datos disponibles se conservan durante la actualización. Si dos secciones piden lo mismo a la vez, el store hace una sola petición. Una consulta anterior a un cambio local no puede sobrescribir ese cambio. Lo que cambia en vivo (agenda, resumen, mapa) se vuelve a pedir cada vez que se abre la pantalla.
 - Al cerrar sesión se vacían todos los stores.
 - Lo que solo le importa a un componente (un modal abierto, lo que se escribe en un formulario) se queda en el componente, no en el store.
 - Un error al cargar se guarda en el store, se avisa con `useToast()` y la pantalla muestra un botón para reintentar. Un error al guardar también se avisa con `useToast()` y marca los campos con error.

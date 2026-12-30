@@ -85,6 +85,27 @@ const routes = [
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
       { path: 'account', name: 'admin-account', component: () => import('@/views/auth/account/Account.vue') },
+      {
+        path: 'inventory',
+        component: () => import('@/views/admin/inventory/Inventory.vue'),
+        meta: { fullWidth: true },
+        children: [
+          { path: '', redirect: { name: 'admin-inventory-stats' } },
+          { path: 'products', name: 'admin-inventory', component: () => import('@/views/admin/inventory/InventoryProducts.vue') },
+          { path: 'movements', name: 'admin-inventory-movements', component: () => import('@/views/admin/inventory/InventoryMovements.vue'), meta: { fitViewport: 'desktop' } },
+          { path: 'categories', name: 'admin-inventory-categories', component: () => import('@/views/admin/inventory/InventoryCategories.vue'), meta: { fitViewport: true } },
+          { path: 'stats', name: 'admin-inventory-stats', component: () => import('@/views/admin/inventory/InventoryStats.vue') },
+          { path: 'history', redirect: { name: 'admin-inventory-movements' } },
+          { path: 'report', redirect: { name: 'admin-inventory-stats' } },
+        ],
+      },
+      {
+        path: 'inventory/:sku(PRD-\\d{8})',
+        name: 'admin-inventory-product',
+        component: () => import('@/views/admin/inventory/InventoryProduct.vue'),
+        meta: { fullWidth: true },
+        props: true,
+      },
     ],
   },
   {

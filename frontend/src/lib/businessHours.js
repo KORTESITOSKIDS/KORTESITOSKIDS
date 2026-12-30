@@ -1,5 +1,5 @@
 // Business hours (RQ-05): the week grouped to read, the hour lists of the panel and the special dates.
-import { formatDayMonth, formatHourShort, formatTime, formatTimeRange, timeSlots, timeToMin, todayISO, weekdayName } from '@/lib/dateTime'
+import { formatHourShort, formatTime, formatTimeRange, formatWeekdayDayMonth, timeSlots, timeToMin, todayISO, weekdayName } from '@/lib/dateTime'
 
 const DAY_START = '06:00'
 const DAY_END = '22:00'
@@ -104,7 +104,7 @@ export function upcomingSpecialDates(dates = [], today = todayISO(), last = toda
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((day) => ({
       date: day.date,
-      day: capitalize(formatDayMonth(day.date)),
+      day: capitalize(formatWeekdayDayMonth(day.date)),
       reason: day.reason,
       time: day.opens_at ? formatTimeRange(day.opens_at, day.closes_at) : 'cerrado',
     }))

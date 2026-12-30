@@ -1,0 +1,54 @@
+<script setup>
+// A product of the board, laid out like the service cards of the catalog.
+import { PhArrowsLeftRight, PhCheckCircle, PhDotsSixVertical, PhPencilSimple, PhProhibit } from '@phosphor-icons/vue'
+import { RouterLink } from 'vue-router'
+import CopyValue from '@/components/ui/display/CopyValue.vue'
+import { formatStamp } from '@/lib/dateTime'
+import { productTypeLabel } from '@/lib/inventory'
+
+defineProps({
+  product: { type: Object, required: true },
+  draggable: { type: Boolean, default: false }, // desktop with a mouse; elsewhere the "Mover" button
+  busy: { type: Boolean, default: false },
+})
+const emit = defineEmits(['move', 'edit'])
+const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover hover:bg-primary-soft disabled:opacity-40'
+</script>
+
+<template>
+  <article
+    class="min-w-0 rounded-sm border border-border bg-surface"
+    :class="{ 'opacity-65': busy }"
+    :aria-busy="busy || undefined"
+  >
+    <div class="flex min-w-0 items-center gap-2.5 py-2.5 pr-3" :class="draggable ? 'pl-1.5' : 'pl-3'">
+      <span v-if="draggable" aria-hidden="true" class="kanban-handle grid w-5 shrink-0 cursor-grab place-items-center self-stretch text-field-border active:cursor-grabbing" :class="{ invisible: busy }">
+        <PhDotsSixVertical :size="20" weight="bold" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" draggable="false" class="block truncate leading-tight font-semibold hover:text-primary-hover hover:underline" :title="product.name">
+          {{ product.name }}
+        </RouterLink>
+        <CopyValue class="mt-1" label="SKU" :value="product.sku" />
+      </div>
+    </div>
+    <p v-if="product.created_at" class="truncate px-3 pb-2.5 text-xs text-ink-soft">Creado {{ formatStamp(product.created_at) }}</p>
+    <div class="flex min-h-12 items-center gap-0.5 border-t border-border pr-1 pl-3">
+      <span
+        class="inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-medium"
+        :class="product.active ? 'bg-success-bg text-success' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'"
+      >
+        <component :is="product.active ? PhCheckCircle : PhProhibit" :size="14" aria-hidden="true" />
+        {{ product.active ? 'Activo' : 'Retirado' }}
+      </span>
+      <span v-if="product.type === 'supply'" class="ms-1 rounded-pill bg-sky/15 px-2 py-0.5 text-xs font-medium text-ink">{{ productTypeLabel(product.type) }}</span>
+      <span class="flex-1" />
+      <button type="button" :class="action" :aria-label="`Editar ${product.name}`" @click="emit('edit', product)">
+        <PhPencilSimple :size="16" aria-hidden="true" /> Editar
+      </button>
+      <button type="button" data-kanban-move :class="action" :disabled="busy" :aria-label="`Mover ${product.name} a otra categoría`" @click="emit('move', product)">
+        <PhArrowsLeftRight :size="16" aria-hidden="true" /> Mover
+      </button>
+    </div>
+  </article>
+</template>

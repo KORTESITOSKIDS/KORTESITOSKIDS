@@ -7,6 +7,9 @@ export function formatCOP(value) {
   }).format(value)
 }
 
+// 1200 -> "1.200"
+export const formatNumber = (value) => new Intl.NumberFormat('es-CO').format(value)
+
 export function parseCOP(value) {
   const text = String(value ?? '').trim().replace(/^\$\s*/, '')
   if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text)) return null
