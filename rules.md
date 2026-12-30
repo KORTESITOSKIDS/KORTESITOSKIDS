@@ -159,6 +159,13 @@ RQ-09-booking-flow
 
 Un requerimiento = una rama. No se mezclan requerimientos en la misma rama.
 
+**Ampliaciones.** Lo que se agrega a un requerimiento ya pactado, sin ser un arreglo, lleva el número de ese requerimiento y un subnúmero: `RQ-07.1`, `RQ-18.1`. Tiene su propio ticket en Jira, con la plantilla de la sección 3.1, y su propia rama y commits con la misma forma:
+
+```
+RQ-07.1-site-content
+RQ-07.1: Agrega los trabajos destacados editables desde el panel
+```
+
 **Arreglos.** Un cambio pedido sobre algo ya hecho, que no es un requerimiento nuevo, es un arreglo. Lleva su propio ticket `[FIX-NN]` en Jira, con la plantilla de la sección 3.1 (encabezado "Arreglo FIX-NN"), y su propia rama, nombrada igual que la de un requerimiento:
 
 ```
@@ -207,7 +214,8 @@ FIX-01: Quita las letras de colores grandes del pie de página
 ### 2.6 Resumen
 - Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
 - Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
-- Cada commit empieza con `RQ-N:` o `FIX-N:`.
+- Ampliación → su propia rama (`RQ-N.M-nombre`) → el mismo camino.
+- Cada commit empieza con `RQ-N:`, `RQ-N.M:` o `FIX-N:`.
 - No se trabaja directamente en `main` ni en `production`.
 - No hay PR antes de la auditoría.
 
