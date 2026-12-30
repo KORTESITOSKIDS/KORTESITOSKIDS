@@ -39,4 +39,10 @@ return [
         ],
     ],
 
+    // Google reviews (RQ-19): the server's own daily cap, under the one set in Google Cloud.
+    'google_places' => [
+        'key' => env('GOOGLE_PLACES_API_KEY'),
+        'daily_limit' => (int) env('GOOGLE_PLACES_DAILY_LIMIT', 30),
+    ],
+
 ];
