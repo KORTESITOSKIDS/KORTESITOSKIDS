@@ -21,7 +21,7 @@ const chips = computed(() => [{ slug: null, name: 'Todos' }, ...props.categories
       :key="chip.slug ?? 'all'"
       type="button"
       class="min-h-12 shrink-0 rounded-pill px-5 font-medium transition-colors"
-      :class="selected === chip.slug ? 'bg-primary text-white' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+      :class="selected === chip.slug ? 'border border-primary bg-primary text-surface' : 'border border-border bg-surface text-ink hover:bg-sand'"
       :aria-pressed="selected === chip.slug"
       @click="selected = chip.slug"
     >

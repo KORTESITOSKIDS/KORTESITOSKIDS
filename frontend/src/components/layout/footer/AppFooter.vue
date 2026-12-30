@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { currentYear } from '@/lib/dateTime'
-import { fullPhone } from '@/lib/phone'
+import { formatPhone } from '@/lib/format'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
@@ -45,13 +45,24 @@ onMounted(businessStore.load)
 
 <template>
   <footer class="bg-dark text-on-dark">
-    <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 lg:px-8 lg:py-14">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <RouterLink to="/" aria-label="Kortesitos Kids, ir al inicio" class="inline-flex min-h-12 items-center">
+    <div class="mx-auto max-w-6xl px-4 py-10 lg:px-8 lg:py-14">
+      <!-- Phones: logo and socials, then the links in two columns. Desktop: logo, links and socials in one row. -->
+      <div class="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-6 lg:grid-cols-[1fr_auto_1fr]">
+        <RouterLink to="/" aria-label="Kortesitos Kids, ir al inicio" class="inline-flex min-h-12 w-fit items-center">
           <BrandMark size="md" on-dark />
         </RouterLink>
 
-        <ul v-if="socials.length" class="flex gap-1.5">
+        <nav aria-label="Enlaces del pie de página" class="col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+          <ul class="grid grid-cols-2 gap-x-6 lg:flex lg:gap-x-8">
+            <li v-for="link in links" :key="link.to">
+              <RouterLink :to="link.to" class="inline-flex min-h-12 items-center text-lg hover:text-accent lg:text-base">
+                {{ link.label }}
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
+
+        <ul v-if="socials.length" class="flex gap-1.5 justify-self-end lg:col-start-3 lg:row-start-1">
           <li v-for="social in socials" :key="social.label">
             <a
               :href="social.url"
@@ -67,56 +78,43 @@ onMounted(businessStore.load)
         </ul>
       </div>
 
-      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
-        <nav aria-label="Enlaces del pie de página">
-          <ul class="grid grid-cols-2 gap-x-6">
-            <li v-for="link in links" :key="link.to">
-              <RouterLink :to="link.to" class="inline-flex min-h-12 items-center text-lg hover:text-accent">
-                {{ link.label }}
-              </RouterLink>
-            </li>
-          </ul>
-        </nav>
+      <AppButton v-if="error" variant="secondary" class="mt-8 w-fit" @click="businessStore.load()">Reintentar</AppButton>
 
-        <AppButton v-if="error" variant="secondary" class="w-fit" @click="businessStore.load()">Reintentar</AppButton>
-
-        <ul v-else-if="business" class="grid gap-6 border-t border-dark-border pt-8 sm:grid-cols-2 lg:border-t-0 lg:pt-0">
-          <li class="flex gap-4">
-            <PhMapPin :size="24" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
-            <div>
-              <p class="font-bold">Dirección</p>
-              <p class="text-on-dark-soft">{{ business.address }}</p>
-            </div>
-          </li>
-          <li class="flex gap-4">
-            <PhClock :size="24" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
-            <div>
-              <p class="font-bold">Horario</p>
-              <BusinessHours inline :hours="business.hours" :special-dates="business.special_dates" class="text-on-dark-soft" />
-            </div>
-          </li>
-          <li class="flex gap-4">
-            <PhPhone :size="24" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
+      <ul v-else-if="business" class="mt-8 grid gap-6 border-t border-dark-border pt-8 sm:grid-cols-2 lg:grid-cols-3">
+        <li class="flex gap-3">
+          <PhMapPin :size="22" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
+          <div>
+            <p class="font-bold">Dirección</p>
+            <p class="text-on-dark-soft">{{ business.address }}</p>
+          </div>
+        </li>
+        <li class="flex gap-3">
+          <PhClock :size="22" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
+          <div>
+            <p class="font-bold">Horario</p>
+            <BusinessHours inline :hours="business.hours" :special-dates="business.special_dates" class="text-on-dark-soft" />
+          </div>
+        </li>
+        <li class="flex gap-3">
+          <PhPhone :size="22" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
+          <div class="space-y-3">
             <div>
               <p class="font-bold">Teléfono</p>
               <a :href="business.phone_url" class="text-on-dark-soft hover:text-on-dark">
-                <span class="sr-only">Llamar al </span>{{ fullPhone(business.phone) }}
+                <span class="sr-only">Llamar al </span>{{ formatPhone(business.phone.number) }}
               </a>
             </div>
-          </li>
-          <li v-if="business.whatsapp_url" class="flex gap-4">
-            <PhWhatsappLogo :size="24" class="mt-0.5 shrink-0 text-on-dark-soft" aria-hidden="true" />
-            <div>
+            <div v-if="business.whatsapp_url">
               <p class="font-bold">WhatsApp</p>
               <a :href="business.whatsapp_url" target="_blank" rel="noopener noreferrer" class="text-on-dark-soft hover:text-on-dark">
-                <span class="sr-only">Escribir por WhatsApp al </span>{{ fullPhone(business.whatsapp) }}
+                <span class="sr-only">Escribir por WhatsApp al </span>{{ formatPhone(business.whatsapp.number) }}
               </a>
             </div>
-          </li>
-        </ul>
-      </div>
+          </div>
+        </li>
+      </ul>
 
-      <p class="text-sm text-on-dark-soft">© {{ year }} Kortesitos Kids. Todos los derechos reservados.</p>
+      <p class="mt-8 border-t border-dark-border pt-6 text-sm text-on-dark-soft">© {{ year }} Kortesitos Kids. Todos los derechos reservados.</p>
     </div>
   </footer>
 </template>

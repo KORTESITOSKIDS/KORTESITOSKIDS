@@ -13,7 +13,7 @@ function showWork() {
 </script>
 
 <template>
-  <section class="relative -mt-24 overflow-hidden bg-dark pt-24 text-on-dark" aria-labelledby="home-title">
+  <section class="relative -mt-32 overflow-hidden bg-dark pt-32 text-on-dark" aria-labelledby="home-title">
     <!-- Space kept for the cover illustration of the design, until its file arrives. -->
     <div class="absolute inset-0 bg-linear-to-b from-dark-surface via-dark-surface to-dark" aria-hidden="true" />
 
