@@ -2,15 +2,15 @@
 
 @php
     $designAssets = $design ? config('mail.assets.designs.'.$design, []) : [];
-    $mediaUrl = rtrim((string) config(($designAssets['use_frontend_assets'] ?? false)
-        ? 'app.frontend_url'
-        : 'filesystems.disks.s3.url'), '/');
-    $assetUrl = static fn (?string $path): ?string => $path && str_starts_with($mediaUrl, 'https://')
-        ? $mediaUrl.'/'.ltrim($path, '/')
+    $frontendUrl = rtrim((string) config('app.frontend_url'), '/');
+    $mediaUrl = ($designAssets['use_frontend_assets'] ?? false) ? $frontendUrl : rtrim((string) config('filesystems.disks.s3.url'), '/');
+    $urlFrom = static fn (string $base, ?string $path): ?string => $path && str_starts_with($base, 'https://')
+        ? $base.'/'.ltrim($path, '/')
         : null;
-    $logoUrl = $assetUrl($designAssets['logo'] ?? config('mail.assets.brand_logo'));
-    $bannerUrl = !isset($header) ? $assetUrl($designAssets['banner'] ?? null) : null;
-    $coverUrl = $assetUrl($designAssets['cover'] ?? null);
+    // The logo lives with the frontend (frontend/public/mail), the same for every email.
+    $logoUrl = $urlFrom($frontendUrl, config('mail.assets.brand_logo'));
+    $bannerUrl = !isset($header) ? $urlFrom($mediaUrl, $designAssets['banner'] ?? null) : null;
+    $coverUrl = $urlFrom($mediaUrl, $designAssets['cover'] ?? null);
 @endphp
 
 <x-mail::layout>
@@ -53,7 +53,7 @@
 <td class="mail-brand">
 <a href="{{ config('app.frontend_url') }}">
 @if ($logoUrl)
-<img src="{{ $logoUrl }}" width="188" height="44" alt="{{ config('app.name') }}" class="mail-logo">
+<img src="{{ $logoUrl }}" width="150" height="110" alt="{{ config('app.name') }}" class="mail-logo">
 @else
 {{ config('app.name') }}
 @endif
