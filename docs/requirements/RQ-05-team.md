@@ -458,4 +458,4 @@ Ref: worker_shifts.updated_by > users.id [delete: set null]
 - [x] Hallazgos 3, 4 y 5 de la auditoría de la parte 1 (2026-12-28: 3, el límite de la invitación con nombre, `invitation`; 4 se deja así porque el aviso es de seguridad; 5, el documento dice el texto real)
 - [ ] Auditoría propia
 - [ ] Auditoría cruzada
-- [ ] Ticket en «En revisión»
+- [x] Ticket en «En revisión» (2026-12-30: con 11 hallazgos pendientes, anotados en Jira; el PR a `main` los espera)
