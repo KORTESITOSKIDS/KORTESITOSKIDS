@@ -17,7 +17,7 @@ const route = useRoute()
       :key="item.to"
       :to="item.to"
       class="relative inline-flex min-h-12 items-center rounded-pill px-5 font-medium transition-colors"
-      :class="isActive(route.path, item) ? 'bg-primary-soft font-semibold text-primary-hover' : 'text-ink hover:bg-primary-soft/60'"
+      :class="isActive(route.path, item) ? 'bg-primary-soft font-semibold text-ink' : 'text-ink hover:bg-sand'"
       :aria-current="isActive(route.path, item) ? 'page' : undefined"
     >
       {{ item.label }}

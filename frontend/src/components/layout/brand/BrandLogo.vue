@@ -9,7 +9,7 @@ defineProps({
 
 const SIZES = {
   sm: { letters: 'text-sm', kids: 'text-xs', gap: 'gap-1' },
-  md: { letters: 'text-2xl', kids: 'text-xl', gap: 'gap-1.5' },
+  md: { letters: 'text-base', kids: 'text-sm', gap: 'gap-1' },
 }
 </script>
 

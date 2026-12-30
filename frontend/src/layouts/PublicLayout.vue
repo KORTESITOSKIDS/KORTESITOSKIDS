@@ -23,7 +23,7 @@ const tabs = computed(() => [...publicTabs, account.value])
     <AppFooter />
     <!-- Keeps the end of the footer visible above the floating bar. -->
     <div
-      class="bg-surface lg:hidden"
+      class="bg-dark lg:hidden"
       :class="ownBar ? 'h-[calc(11rem+env(safe-area-inset-bottom))]' : 'h-[calc(6rem+env(safe-area-inset-bottom))]'"
       aria-hidden="true"
     />
