@@ -19,10 +19,14 @@ const week = computed(() => toShiftWeek(schedule.value?.shifts))
 const businessWeek = computed(() => toWeek(schedule.value?.hours))
 const hasShifts = computed(() => Boolean(schedule.value?.shifts.length))
 
+function load() {
+  workerStore.loadSchedule()
+}
+
 watch(scheduleError, (message) => {
-  if (message) toast.error(message)
+  if (message) toast.error(message, { action: { label: 'Reintentar', onClick: load } })
 })
-onMounted(() => workerStore.loadSchedule())
+onMounted(load)
 </script>
 
 <template>
@@ -42,11 +46,12 @@ onMounted(() => workerStore.loadSchedule())
         <span class="sr-only">Cargando tu horario</span>
       </div>
 
-      <AppButton v-else-if="!schedule" @click="workerStore.loadSchedule()">Reintentar</AppButton>
-
       <template v-else>
-        <ShiftWeekBoard :week="week" :business-week="businessWeek" label="Tu semana" />
-        <UpcomingSpecialDates :dates="schedule.special_dates" />
+        <AppButton v-if="scheduleError" variant="secondary" @click="load">Reintentar</AppButton>
+        <template v-if="schedule">
+          <ShiftWeekBoard :week="week" :business-week="businessWeek" label="Tu semana" />
+          <UpcomingSpecialDates :dates="schedule.special_dates" />
+        </template>
       </template>
     </section>
   </div>

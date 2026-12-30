@@ -151,6 +151,7 @@ Cada administrador puede invitar hasta 5 veces por minuto. Ese contador es el mi
 | La lista del equipo se está actualizando cuando se edita, se desactiva o se reactiva a alguien, o se reenvía o se cancela una invitación | La respuesta que llega tarde no deshace el cambio: se descarta y la lista se pide otra vez (2026-12-29) |
 | Una franja se sale del horario del local, se cruza con otra o queda pegada a otra | No deja guardarla |
 | El administrador intenta marcar una séptima franja el mismo día | No deja: «Puedes marcar hasta 6 franjas por día.» |
+| «Mi horario» no se pudo actualizar y ya había un horario en pantalla | Lo deja a la vista, avisa con «Reintentar» y deja un botón «Reintentar» en la pantalla hasta que cargue (2026-12-30) |
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
 | Se guarda un día y otro tiene una franja que quedó por fuera | Guarda: solo se revisan las franjas nuevas o cambiadas. La que quedó por fuera sigue en rojo hasta que el administrador la cambie (2026-12-28) |
 | Un tipo está en uso | No se puede borrar, solo apagar |
