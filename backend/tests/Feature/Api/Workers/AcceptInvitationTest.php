@@ -144,4 +144,40 @@ class AcceptInvitationTest extends TestCase
 
         $this->assertAuthenticatedAs(User::query()->where('email', 'laura@correo.com')->firstOrFail(), 'web');
     }
+
+    public function test_a_client_who_joins_the_team_loses_the_sessions_left_open_elsewhere(): void
+    {
+        $camila = User::factory()->create(['email' => 'camila@correo.com']);
+        $code = $this->invitationCode(['email' => 'camila@correo.com', 'role' => 'admin', 'worker_type_id' => null], WorkerAccessGrantedMail::class);
+
+        $this->fromFrontend()->putJson(self::ACCEPT, ['code' => $code, 'terms' => true])->assertOk();
+        $this->getJson('/api/admin/workers')->assertOk();
+        $this->assertSame('admin', session('role_web'));
+
+        $this->flushSession();
+        $this->withSession(['role_web' => 'client'])->actingAs($camila->fresh())
+            ->getJson('/api/admin/workers')
+            ->assertUnauthorized()
+            ->assertJsonPath('message', 'Inicia sesión para continuar.');
+        $this->assertGuest('web');
+    }
+
+    public function test_the_sessions_of_other_people_keep_working(): void
+    {
+        $this->accept($this->invitationCode())->assertOk();
+        $marcela = User::factory()->admin()->create();
+
+        $this->flushSession();
+        $this->withSession(['role_web' => 'admin'])->actingAs($marcela)->getJson('/api/admin/workers')->assertOk();
+        $this->assertAuthenticatedAs($marcela, 'web');
+    }
+
+    public function test_a_session_opened_before_this_check_keeps_working_and_is_marked(): void
+    {
+        $andres = User::factory()->worker()->create();
+
+        $this->fromFrontend()->actingAs($andres)->getJson('/api/auth/session')->assertOk();
+
+        $this->assertSame('worker', session('role_web'));
+    }
 }

@@ -135,6 +135,7 @@ No incluye:
 | Se usa un enlace viejo después de reenviar | No sirve |
 | Alguien adivina o comparte un enlace usado | No sirve: es de un solo uso y solo se guarda su huella |
 | La persona tiene otra sesión abierta al abrir el enlace | Al aceptar, entra con su cuenta nueva y la otra sesión se cierra |
+| Un cliente que pasa al equipo tenía su sesión abierta en otro aparato | Esa sesión se cierra en su siguiente acción y lleva a «Iniciar sesión»; el aparato donde aceptó sigue dentro y las sesiones de otras personas no cambian (2026-12-29) |
 | Una cuenta pendiente intenta entrar con Google, con «Olvidé mi contraseña» o con el comando para activar cuentas | No puede: está apagada hasta aceptar, y el comando no la activa (probado el 2026-12-21) |
 | Alguien del equipo intenta entrar con Google | «Las cuentas del equipo entran con correo y contraseña»; Google no une la cuenta ni cambia su foto |
 | Se intenta crear un trabajador con el comando | El comando solo crea administradores; los trabajadores se invitan desde «Equipo» |
@@ -201,6 +202,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Mail/Workers/WorkerInvitation/` (cuenta nueva) y `app/Mail/Workers/WorkerAccessGranted/` (cliente que pasa al equipo)
 - Cambios en RQ-02: `SignInWithGoogle.php`, rutas de «Mi cuenta» para el equipo, `CreateUser`, `ActivateUser` y `DeactivateUser`
 - `tests/Feature/Api/Workers/`: una prueba por endpoint
+- Sesiones abiertas en otros aparatos (2026-12-29): `app/Http/Middleware/AuthenticateSession.php`, que reemplaza al de Sanctum en `config/sanctum.php`. Cada sesión guarda el rol con el que entró y se cierra si la cuenta cambia de rol
 
 **Backend, parte 2: horario del local**
 - Una migración que crea `business_hours` y `business_special_dates`, pasa el horario de hoy y quita `businesses.hours`
