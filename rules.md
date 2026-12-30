@@ -12,6 +12,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 
 - Requerimientos y tickets: Jira, proyecto KortesitosKids, clave `KOR2004` (https://abrahamstavebenitez-1790191020447.atlassian.net). Es la fuente de verdad de lo que falta por hacer.
 - `styles.md`: guía visual (tipografía, colores, formas y diseño responsive).
+- `docs/requirements/`: la definición y el checklist de cada requerimiento y arreglo (sección 3.2).
 - `LOCAL.md`: contexto del equipo de cada trabajador (sistema operativo, terminal, carpeta, cómo se activa PHP y qué herramientas tiene). No se sube a git: cada uno lo crea copiando `LOCAL.example.md`. Es solo información y no cambia ninguna regla.
 - PHP 8.5 en todos los equipos y en producción. Antes de cualquier comando de PHP o Composer, comprobar con `php -v`. Cómo se activa en cada equipo está en su `LOCAL.md`.
 
@@ -169,11 +170,12 @@ FIX-01-remove-footer-wordmark
 - Si depende de una rama que todavía no está en `main`, sale de esa rama y se une a `main` después de ella.
 
 ### 2.3 Flujo de un requerimiento
-1. Se crea `RQ-<número>-<nombre>` y el requerimiento se implementa ahí.
-2. **No se abre un pull request hasta que la rama y su implementación estén auditadas.**
-3. La auditoría se hace **en esa misma rama**: lo que se encuentre se corrige ahí.
-4. Una vez auditada y corregida, la rama se une a `main` (pull request).
-5. `main` tiene todo el código actualizado. Las versiones pasan de `main` a `production`.
+1. Se crea `RQ-<número>-<nombre>`. Su primer commit es la definición del requerimiento (sección 3.2): **no se escribe código hasta que el humano y la IA la aprueban.**
+2. El requerimiento se implementa en esa rama, marcando el checklist de la definición paso a paso.
+3. **No se abre un pull request hasta que la rama y su implementación estén auditadas.**
+4. La auditoría se hace **en esa misma rama**: lo que se encuentre se corrige ahí.
+5. Una vez auditada y corregida, la rama se une a `main` (pull request).
+6. `main` tiene todo el código actualizado. Las versiones pasan de `main` a `production`.
 
 ```
 RQ-02-login  --(auditoría + correcciones en la rama)-->  main  -->  production
@@ -205,7 +207,7 @@ FIX-01: Quita las letras de colores grandes del pie de página
 - Un commit, un cambio lógico. No se mezclan requerimientos en un commit.
 
 ### 2.6 Resumen
-- Requerimiento → su propia rama (`RQ-N-nombre`) → auditoría y correcciones en la rama → `main` → `production`.
+- Requerimiento → su propia rama (`RQ-N-nombre`) → definición aprobada → implementación → auditoría y correcciones en la rama → `main` → `production`.
 - Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
 - Cada commit empieza con `RQ-N:` o `FIX-N:`.
 - No se trabaja directamente en `main` ni en `production`.
@@ -240,6 +242,39 @@ Todo ticket de requerimiento en Jira tiene exactamente esta estructura:
 ### 7. Cómo se prueba
 ### 8. Tamaño y riesgo
 ### 9. Decisiones tomadas
+```
+
+### 3.2 Definición del requerimiento
+Ningún requerimiento ni arreglo se programa sin una definición escrita que el humano y la IA entiendan igual.
+
+- El checklist es obligatorio en todo requerimiento y arreglo: sin checklist aprobado no se escribe código.
+- Vive en `docs/requirements/<rama>.md` (por ejemplo `docs/requirements/RQ-04-service-catalog.md`) y es el primer commit de la rama.
+- Se arma conversando: el humano dice qué quiere y la IA lo escribe, pregunta, propone y corrige hasta que los dos están de acuerdo.
+- Se escribe en `.md` para que las casillas del checklist se vean en VS Code y en GitHub.
+- Cada paso del checklist se marca (`- [x]`) en el commit que lo completa. Un paso que no aplica se marca con «no aplica».
+- Si la definición cambia el alcance del ticket, el ticket de Jira se actualiza.
+- Un arreglo usa la versión corta: secciones 1, 2, 7 y 9, más las que necesite.
+- Aplica a lo que empieza después de esta regla: lo que ya está en curso no necesita definición.
+
+```markdown
+# RQ-NN — <nombre>
+
+## 1. Qué es y para qué
+## 2. Alcance: qué incluye y qué no
+## 3. Cómo funciona
+## 4. Casos de uso
+## 5. Casos reales y validaciones
+## 6. Opciones: cuál elegimos y por qué
+## 7. Organización en `frontend/src/` y `backend/`
+## 8. Preguntas abiertas
+## 9. Checklist
+- [ ] Definición aprobada por el humano y la IA
+- [ ] Diagrama DBML revisado (o «no aplica»)
+- [ ] Backend: migración, rutas, validación, acciones y pruebas
+- [ ] Frontend: servicio, store, componentes, vista y sus tres estados
+- [ ] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador
+- [ ] Auditoría cruzada
+- [ ] Ticket en «En revisión»
 ```
 
 ---
