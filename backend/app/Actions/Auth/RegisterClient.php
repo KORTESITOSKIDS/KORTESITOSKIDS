@@ -45,7 +45,6 @@ class RegisterClient
         });
     }
 
-    // The data this session left for this account, if any.
     public function pending(Request $request, User $user): array
     {
         $pending = $request->session()->get(self::SESSION_KEY);

@@ -34,9 +34,9 @@ Con este arreglo, un segundo registro no cambia nada en la cuenta. Sus datos esp
 | Registro con un correo nuevo | Crea la cuenta | Igual |
 | Registro con el correo de una cuenta de cliente sin verificar | Sobrescribe nombre, teléfono y contraseña | No toca la cuenta: los datos esperan en la sesión |
 | Código correcto, en la sesión que se registró | Verifica el correo | Verifica el correo y aplica los datos de esa sesión, en la misma operación |
-| Código correcto, en una sesión que entró por «Iniciar sesión» | Verifica el correo | Igual: no hay datos guardados que aplicar |
+| Código correcto, en una sesión que entró por «Iniciar sesión» | Verifica el correo | Iniciar sesión con la contraseña correcta borra los datos que otro registro dejó en ese navegador. El código solo verifica el correo |
 
-Los datos guardados viven lo mismo que la sesión (120 minutos desde el último uso). Un código dura 15 minutos, así que los datos nunca vencen antes que el código. Si vencieran antes, la mamá podría verificar tarde y la cuenta quedaría con la contraseña de la otra persona.
+Los datos guardados duran lo mismo que la sesión: 120 minutos desde el último uso, el valor por defecto de `SESSION_LIFETIME`, que se puede cambiar. Cerrar el navegador no borra la sesión. Un código dura 15 minutos, así que con ese valor los datos nunca vencen antes que el código. Si vencieran antes, la mamá podría verificar tarde y la cuenta quedaría con la contraseña de la otra persona.
 
 ## 5. Casos reales y validaciones
 
@@ -46,7 +46,10 @@ Los datos guardados viven lo mismo que la sesión (120 minutos desde el último 
 | Otra persona registró el correo hace días y nunca lo verificó, y la mamá se registra hoy | Al escribir su código, la cuenta queda con los datos de la mamá y la contraseña de la otra persona deja de servir |
 | La mamá se equivoca en el teléfono y se registra otra vez desde el mismo celular | Vale el último registro |
 | El código vence y la mamá pide otro | Los datos siguen en la sesión y se aplican con el código nuevo |
-| La mamá cierra el navegador antes de escribir el código | La sesión se pierde con sus datos: vuelve a registrarse |
+| La mamá cierra el navegador y vuelve antes de 120 minutos | La sesión sigue con sus datos: escribe su código y se aplican |
+| Pasan más de 120 minutos o se borran las cookies del navegador | La sesión se pierde con sus datos: vuelve a registrarse |
+| Otra persona registra el correo en la tableta del salón y se va. Después la mamá inicia sesión en esa tableta con su contraseña | Al iniciar sesión se borran los datos de la otra persona. El código solo verifica el correo y la contraseña de la mamá sigue sirviendo |
+| La mamá se equivoca de contraseña al iniciar sesión | Sus datos siguen esperando en la sesión |
 | La mamá se registró en el celular, pero otra persona había registrado primero, y ella quiere escribir el código en el computador | No puede, porque sus datos están en la sesión del celular. Hoy tampoco puede: el código se escribe donde se hizo el registro |
 | La otra persona intenta entrar con «Iniciar sesión» | Le pide el código, pero el código llega al correo de la mamá |
 | Una cuenta de administrador o de trabajador sin verificar | No se puede registrar encima, como hoy |
@@ -62,11 +65,12 @@ Los datos guardados viven lo mismo que la sesión (120 minutos desde el último 
 - `app/Actions/Auth/RegisterClient.php`: el correo nuevo crea la cuenta como hoy. Con una cuenta de cliente sin verificar, guarda los datos en la sesión en vez de escribirlos.
 - `app/Actions/Auth/VerifyEmailCode.php` y `app/Http/Controllers/Api/Auth/EmailVerificationController.php`: con el código correcto, aplican los datos de la sesión en la misma transacción que verifica el correo, y después los borran.
 - `tests/Feature/Api/Auth/RegisterTest.php`: cambia la prueba de las líneas 131-144 y agrega los casos de la sección 5.
+- `app/Http/Controllers/Api/Auth/LoginController.php` (auditoría de Codex): iniciar sesión con la contraseña correcta de una cuenta sin verificar borra los datos que otro registro dejó en ese navegador.
 
 No hay cambios en el frontend ni en la base de datos.
 
 ## 8. Preguntas abiertas
-- ¿Se prueba en testting antes de unirlo a `production`?
+- Ninguna. Sí se prueba en testting antes de unirlo a `production` (decidido el 2026-12-30).
 
 ## 9. Checklist
 
@@ -85,9 +89,11 @@ No hay cambios en el frontend ni en la base de datos.
 **Paso 2: verificación**
 - [x] `php -l`, `php artisan test` y Pint (2026-12-29: 66 pruebas pasan)
 - [x] curl con los 5 pasos del hallazgo: antes del arreglo la toma de la cuenta funciona, y después no (2026-12-29)
+- [x] Unido a una copia de `testting`, que ya tiene `main` y el RQ-05: sin choques, pasan las 116 pruebas de cuentas, y el ingreso con Google y la recuperación de la contraseña no aplican los datos guardados (2026-12-30)
 
 **Paso 3: cierre**
-- [ ] Auditoría cruzada (Codex)
+- [x] Auditoría cruzada (Codex) (2026-12-30: 2 hallazgos corregidos. El inicio de sesión borra los datos de otro registro en el mismo navegador, y la definición dice cuánto dura la sesión. 68 pruebas pasan; con el código anterior falla la de la tableta. curl con 6 casos)
+- [ ] Probado en testting por el usuario
 - [ ] Ticket en «En revisión»
 - [ ] Pull request a `production` y después a `main` (los une el usuario)
 - [ ] Probado y aprobado por el usuario: ticket en «Listo»

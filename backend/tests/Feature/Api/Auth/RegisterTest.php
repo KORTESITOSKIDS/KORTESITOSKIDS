@@ -254,6 +254,40 @@ class RegisterTest extends TestCase
             ->assertUnprocessable();
     }
 
+    public function test_a_valid_login_on_the_same_device_drops_the_data_of_an_earlier_registration(): void
+    {
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $this->switchBrowser();
+        $this->travel(1)->days();
+
+        $this->postJson('/api/auth/account', $this->otherPerson())->assertCreated();
+        $this->travel(30)->minutes();
+        $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'secret-password'])
+            ->assertOk()
+            ->assertJsonPath('data.verification.email', 'ana@example.com');
+
+        $this->verify($this->latestCode())->assertOk()->assertJsonPath('data.name', 'Ana Pérez');
+
+        $user = User::query()->sole();
+        $this->assertSame('3001234567', $user->phone);
+        $this->assertTrue(Hash::check('secret-password', $user->password));
+        $this->assertFalse(Hash::check('other-password', $user->password));
+    }
+
+    public function test_a_failed_login_keeps_the_data_of_the_registration(): void
+    {
+        $this->postJson('/api/auth/account', $this->otherPerson())->assertCreated();
+        $this->switchBrowser();
+        $this->travel(3)->days();
+
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'wrong-password'])
+            ->assertUnprocessable();
+
+        $this->verify($this->latestCode())->assertOk()->assertJsonPath('data.name', 'Ana Pérez');
+        $this->assertTrue(Hash::check('secret-password', User::query()->sole()->password));
+    }
+
     public function test_an_unverified_staff_account_cannot_be_taken_over(): void
     {
         User::factory()->admin()->unverified()->create(['email' => 'ana@example.com']);

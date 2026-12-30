@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Actions\Auth\RegisterClient;
 use App\Actions\Auth\StartEmailVerification;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -30,6 +31,7 @@ class LoginController extends Controller
 
         if (! $user->hasVerifiedEmail()) {
             $result = $verification->handle($request, $user);
+            $request->session()->forget(RegisterClient::SESSION_KEY);
 
             return ApiResponse::success(
                 ['verification' => $result['verification']],
