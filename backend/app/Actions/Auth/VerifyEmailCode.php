@@ -16,9 +16,9 @@ class VerifyEmailCode
 
     private const VERIFIED = 'verified';
 
-    public function handle(User $user, string $code): void
+    public function handle(User $user, string $code, array $registration = []): void
     {
-        $result = DB::transaction(function () use ($user, $code) {
+        $result = DB::transaction(function () use ($user, $code, $registration) {
             $record = $user->emailVerificationCodes()
                 ->orderByDesc('created_at')
                 ->orderByDesc('id')
@@ -40,7 +40,7 @@ class VerifyEmailCode
             }
 
             $record->forceFill(['used_at' => now()])->save();
-            $user->forceFill(['email_verified_at' => now()])->save();
+            $user->forceFill([...$registration, 'email_verified_at' => now()])->save();
 
             return self::VERIFIED;
         });

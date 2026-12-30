@@ -18,9 +18,10 @@ Con este arreglo, un segundo registro no cambia nada en la cuenta. Sus datos esp
 - Un correo nuevo crea la cuenta como hoy.
 - Si el correo ya tiene una cuenta de cliente sin verificar, el registro no la toca. El nombre, el teléfono, la contraseña (ya cifrada) y la aceptación de los términos esperan en la sesión.
 - Con el código correcto se verifica el correo y se aplican esos datos, en la misma operación. Después se borran de la sesión.
-- Las respuestas no cambian, así que no revelan si el correo ya tenía cuenta.
+- Las respuestas del registro no cambian.
 
 **No incluye**
+- Ocultar si un correo ya tiene cuenta. Hoy se nota por el mensaje «El correo ya está registrado» y por el tiempo para pedir otro código. Es un riesgo bajo: no da acceso a la cuenta.
 - Que alguien gaste los 5 códigos del día de una cuenta (M4, pendiente de la decisión del CAPTCHA).
 - Anular los códigos al repetir el registro.
 - Los otros hallazgos del inicio de sesión (M5, B1, B3, B4 y B14).
@@ -77,13 +78,13 @@ No hay cambios en el frontend ni en la base de datos.
 - [x] Revisar que no choca con otro agente (2026-12-29: RQ-05 y FIX-08 cambian `User.php`, las rutas y la cuenta, no estos archivos)
 
 **Paso 1: arreglo y pruebas**
-- [ ] Un segundo registro no toca la cuenta y guarda sus datos en la sesión
-- [ ] El código correcto aplica los datos de esa sesión en la misma operación
-- [ ] Pruebas: la mamá primero, la otra persona primero, un segundo registro sin código, un código nuevo después de vencer y la entrada por «Iniciar sesión»
+- [x] Un segundo registro no toca la cuenta y guarda sus datos en la sesión (2026-12-29)
+- [x] El código correcto aplica los datos de esa sesión en la misma operación (2026-12-29)
+- [x] Pruebas: la mamá primero, la otra persona primero, un segundo registro sin código, un código nuevo después de vencer y la entrada por «Iniciar sesión» (2026-12-29: 5 pruebas nuevas; con el código viejo fallan las 3 del robo)
 
 **Paso 2: verificación**
-- [ ] `php -l`, `php artisan test` y Pint
-- [ ] curl con los 5 pasos del hallazgo: antes del arreglo la toma de la cuenta funciona, y después no
+- [x] `php -l`, `php artisan test` y Pint (2026-12-29: 66 pruebas pasan)
+- [x] curl con los 5 pasos del hallazgo: antes del arreglo la toma de la cuenta funciona, y después no (2026-12-29)
 
 **Paso 3: cierre**
 - [ ] Auditoría cruzada (Codex)

@@ -44,6 +44,43 @@ class RegisterTest extends TestCase
         ];
     }
 
+    private function otherPerson(): array
+    {
+        return $this->validData([
+            'name' => 'Otra persona',
+            'phone' => '300 999 8877',
+            'password' => 'other-password',
+            'password_confirmation' => 'other-password',
+        ]);
+    }
+
+    // Each person uses their own browser: keeps the current session and opens another one.
+    private function switchBrowser(array $session = []): array
+    {
+        $current = $this->app['session']->all();
+        $this->flushSession();
+        $this->withSession($session);
+
+        return $current;
+    }
+
+    private function latestCode(): string
+    {
+        $code = null;
+        Mail::assertSent(VerificationCodeMail::class, function (VerificationCodeMail $mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+
+        return $code;
+    }
+
+    private function verify(string $code)
+    {
+        return $this->postJson('/api/auth/verification', ['code' => $code]);
+    }
+
     public function test_client_registers_and_receives_a_code_without_a_session(): void
     {
         $this->postJson('/api/auth/account', $this->validData())
@@ -128,19 +165,93 @@ class RegisterTest extends TestCase
             ->assertJsonPath('errors.email.0', 'El correo ya está registrado.');
     }
 
-    public function test_an_unverified_client_account_can_be_registered_again(): void
+    public function test_a_later_registration_of_the_same_email_does_not_change_the_account(): void
     {
-        $squatter = User::factory()->unverified()->create(['email' => 'ana@example.com', 'name' => 'Otra persona']);
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $owner = $this->switchBrowser();
 
-        $this->postJson('/api/auth/account', $this->validData())
+        $this->postJson('/api/auth/account', $this->otherPerson())
             ->assertCreated()
             ->assertJsonPath('data.verification.email', 'ana@example.com');
 
         $user = User::query()->sole();
-        $this->assertSame($squatter->id, $user->id);
         $this->assertSame('Ana Pérez', $user->name);
         $this->assertTrue(Hash::check('secret-password', $user->password));
+
+        $this->switchBrowser($owner);
+        $this->verify($this->latestCode())->assertOk()->assertJsonPath('data.name', 'Ana Pérez');
+
+        $user->refresh();
+        $this->assertSame('3001234567', $user->phone);
+        $this->assertTrue(Hash::check('secret-password', $user->password));
+        $this->assertNotNull($user->email_verified_at);
         Mail::assertSent(VerificationCodeMail::class, 1);
+    }
+
+    public function test_the_owner_takes_back_an_account_someone_else_registered_first(): void
+    {
+        $this->postJson('/api/auth/account', $this->otherPerson())->assertCreated();
+        $this->switchBrowser();
+        $this->travel(3)->days();
+
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $this->assertSame('Otra persona', User::query()->sole()->name);
+
+        $this->verify($this->latestCode())->assertOk()->assertJsonPath('data.name', 'Ana Pérez');
+
+        $user = User::query()->sole();
+        $this->assertSame('3001234567', $user->phone);
+        $this->assertTrue(Hash::check('secret-password', $user->password));
+        $this->assertFalse(Hash::check('other-password', $user->password));
+        $this->assertTrue($user->terms_accepted_at->isToday());
+    }
+
+    public function test_the_last_registration_of_the_same_browser_counts(): void
+    {
+        User::factory()->unverified()->create(['email' => 'ana@example.com', 'name' => 'Otra persona']);
+
+        $this->postJson('/api/auth/account', $this->validData(['phone' => '311 222 3344']))->assertCreated();
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+
+        $this->verify($this->latestCode())->assertOk();
+        $this->assertSame('3001234567', User::query()->sole()->phone);
+    }
+
+    public function test_the_data_waits_for_a_new_code_when_the_first_one_expires(): void
+    {
+        User::factory()->unverified()->create(['email' => 'ana@example.com', 'name' => 'Otra persona']);
+
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $this->travel(16)->minutes();
+        $this->verify($this->latestCode())->assertUnprocessable();
+
+        $this->postJson('/api/auth/verification/code')->assertOk();
+        $this->verify($this->latestCode())->assertOk();
+
+        $this->assertSame('Ana Pérez', User::query()->sole()->name);
+    }
+
+    public function test_the_other_person_logging_in_only_reaches_the_code_screen(): void
+    {
+        $this->postJson('/api/auth/account', $this->otherPerson())->assertCreated();
+        $this->switchBrowser();
+        $this->travel(10)->minutes();
+        $this->postJson('/api/auth/account', $this->validData())->assertCreated();
+        $owner = $this->switchBrowser();
+
+        $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'other-password'])
+            ->assertOk()
+            ->assertJsonPath('data.verification.email', 'ana@example.com');
+        $this->assertGuest();
+        $other = $this->switchBrowser($owner);
+
+        $this->verify($this->latestCode())->assertOk();
+
+        $this->switchBrowser($other);
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/auth/verification')->assertNotFound();
+        $this->postJson('/api/auth/session', ['email' => 'ana@example.com', 'password' => 'other-password'])
+            ->assertUnprocessable();
     }
 
     public function test_an_unverified_staff_account_cannot_be_taken_over(): void
