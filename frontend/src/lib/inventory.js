@@ -6,6 +6,9 @@ export const PRODUCT_TYPES = [
   { value: 'supply', label: 'Insumo del local', short: 'Insumo', hint: 'Champú, gel, talco' },
 ]
 
+// A movement can be dated up to a week back, as the server allows (MovementRequest::DAYS_BACK).
+export const MOVEMENT_DAYS_BACK = 7
+
 // What the admin picks first; "out" is then a sale or an internal use.
 export const MOVEMENT_KINDS = [
   { value: 'entry', label: 'Entrada', hint: 'Compra' },

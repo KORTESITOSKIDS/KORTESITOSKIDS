@@ -19,12 +19,12 @@ class InventoryReportTest extends TestCase
         $chips = $this->createProduct(['name' => 'Papitas', 'purchase_price' => 1500, 'sale_price' => 3000, 'initial_stock' => 10]);
         $gel = $this->createProduct(['name' => 'Gel', 'type' => 'supply', 'purchase_price' => 8000, 'initial_stock' => 4]);
 
-        $this->move($soda, ['type' => 'sale', 'quantity' => 3, 'moved_on' => '2026-12-02']);
-        $this->move($chips, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-12-05']);
-        $wrong = $this->move($chips, ['type' => 'sale', 'quantity' => 5, 'moved_on' => '2026-12-06'])->json('data.movement.id');
+        $this->moveOn('2026-12-02', $soda, ['type' => 'sale', 'quantity' => 3]);
+        $this->moveOn('2026-12-05', $chips, ['type' => 'sale', 'quantity' => 2]);
+        $wrong = $this->moveOn('2026-12-06', $chips, ['type' => 'sale', 'quantity' => 5])->json('data.movement.id');
         $this->postJson("/api/admin/inventory/movements/{$wrong}/reversal", ['reason' => 'Error'])->assertCreated();
-        $this->move($gel, ['type' => 'internal_use', 'quantity' => 1, 'moved_on' => '2026-12-07']);
-        $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-11-30']);
+        $this->moveOn('2026-12-07', $gel, ['type' => 'internal_use', 'quantity' => 1]);
+        $this->moveOn('2026-11-30', $soda, ['type' => 'sale', 'quantity' => 1]);
 
         $this->editProduct($soda, ['sale_price' => 9000])->assertOk();
 
@@ -49,11 +49,11 @@ class InventoryReportTest extends TestCase
         Carbon::setTestNow('2026-12-20 15:00:00');
         $this->actAsAdmin();
         $soda = $this->createProduct(['sale_price' => 3000, 'initial_stock' => 20]);
-        $this->move($soda, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-12-08']);
+        $this->moveOn('2026-12-08', $soda, ['type' => 'sale', 'quantity' => 2]);
 
         $this->editProduct($soda, ['sale_price' => 3500])->assertOk();
-        $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-12']);
-        $this->move($soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-14']);
+        $this->moveOn('2026-12-12', $soda, ['type' => 'sale', 'quantity' => 1]);
+        $this->moveOn('2026-12-14', $soda, ['type' => 'sale', 'quantity' => 1]);
 
         $this->editProduct($soda, ['sale_price' => 9000])->assertOk();
         $wrong = $this->move($soda, ['type' => 'sale', 'quantity' => 1])->json('data.movement.id');

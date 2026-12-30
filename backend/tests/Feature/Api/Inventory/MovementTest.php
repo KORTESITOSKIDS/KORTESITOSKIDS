@@ -4,6 +4,7 @@ namespace Tests\Feature\Api\Inventory;
 
 use App\Models\InventoryMovement;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -82,6 +83,22 @@ class MovementTest extends TestCase
         $this->getJson("/api/admin/inventory/products/{$sku}")->assertJsonPath('data.stock', 2);
     }
 
+    public function test_a_movement_can_be_dated_up_to_a_week_back_in_bogota_time(): void
+    {
+        $this->actAsAdmin();
+        // 10:00 pm of December 20 in Bogotá is already December 21 in UTC.
+        Carbon::setTestNow('2026-12-21 03:00:00');
+        $sku = $this->createProduct(['initial_stock' => 5]);
+
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-12'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['moved_on' => 'La fecha puede ser de hasta 7 días atrás.']);
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-13'])->assertCreated();
+        $this->move($sku, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-21'])->assertJsonValidationErrors('moved_on');
+
+        $this->getJson("/api/admin/inventory/products/{$sku}")->assertJsonPath('data.stock', 4);
+    }
+
     public function test_a_reversal_mirrors_the_movement_only_once(): void
     {
         $this->actAsAdmin();
@@ -135,7 +152,7 @@ class MovementTest extends TestCase
         $soda = $this->createProduct();
         $chips = $this->createProduct(['name' => 'Papitas']);
         $this->move($soda, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 2500]);
-        $this->move($chips, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 1500, 'moved_on' => '2026-01-15']);
+        $this->moveOn('2026-01-15', $chips, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 1500]);
 
         $this->getJson('/api/admin/inventory/movements')
             ->assertOk()
@@ -151,7 +168,7 @@ class MovementTest extends TestCase
         $this->actAsAdmin();
         $sku = $this->createProduct(['initial_stock' => 20]);
         $other = $this->createProduct(['name' => 'Papitas']);
-        $sale = $this->move($sku, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-01-01'])
+        $sale = $this->moveOn('2026-01-01', $sku, ['type' => 'sale', 'quantity' => 2])
             ->assertCreated()->json('data.movement.id');
 
         for ($index = 0; $index < 10; $index++) {

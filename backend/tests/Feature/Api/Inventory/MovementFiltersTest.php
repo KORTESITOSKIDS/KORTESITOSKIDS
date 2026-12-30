@@ -28,13 +28,13 @@ class MovementFiltersTest extends TestCase
         $this->admin->update(['name' => 'Ana']);
         $this->soda = $this->createProduct(['initial_stock' => 20]);
         $this->chips = $this->createProduct(['name' => 'Papitas', 'initial_stock' => 20]);
-        $this->move($this->soda, ['type' => 'sale', 'quantity' => 1, 'moved_on' => '2026-12-05']);
+        $this->moveOn('2026-12-05', $this->soda, ['type' => 'sale', 'quantity' => 1]);
 
         $this->other = User::factory()->admin()->create(['name' => 'Bruno', 'avatar' => 'https://example.test/bruno.png']);
         $this->actingAs($this->other);
-        $this->move($this->soda, ['type' => 'sale', 'quantity' => 2, 'moved_on' => '2026-12-10']);
-        $this->move($this->chips, ['type' => 'adjustment', 'quantity' => 18, 'moved_on' => '2026-12-12']);
-        $this->move($this->chips, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 2500, 'moved_on' => '2026-12-15']);
+        $this->moveOn('2026-12-10', $this->soda, ['type' => 'sale', 'quantity' => 2]);
+        $this->moveOn('2026-12-12', $this->chips, ['type' => 'adjustment', 'quantity' => 18]);
+        $this->moveOn('2026-12-15', $this->chips, ['type' => 'entry', 'quantity' => 5, 'unit_cost' => 2500]);
     }
 
     public function test_the_history_filters_by_product_person_type_and_dates(): void

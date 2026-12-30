@@ -14,7 +14,7 @@ import { useToast } from '@/composables/useToast'
 import { todayISO } from '@/lib/dateTime'
 import { errorSummary } from '@/lib/formErrors'
 import { formatCOP } from '@/lib/format'
-import { INVENTORY_FIELD_NAMES, MOVEMENT_KINDS, movementType, productTypeLabel, toWholeNumber } from '@/lib/inventory'
+import { INVENTORY_FIELD_NAMES, MOVEMENT_DAYS_BACK, MOVEMENT_KINDS, movementType, productTypeLabel, toWholeNumber } from '@/lib/inventory'
 import { useInventoryStore } from '@/stores/inventory'
 
 const props = defineProps({
@@ -89,6 +89,8 @@ function localErrors() {
   if (quantity.value === null || (fields.kind !== 'adjustment' && quantity.value < 1)) found.quantity = ['Escribe la cantidad en unidades enteras.']
   if (fields.kind === 'entry' && fields.unitCost === null) found.unit_cost = ['Escribe cuánto costó cada unidad.']
   if (!fields.movedOn) found.moved_on = ['Elige la fecha del movimiento.']
+  else if (fields.movedOn < todayISO(-MOVEMENT_DAYS_BACK)) found.moved_on = [`La fecha puede ser de hasta ${MOVEMENT_DAYS_BACK} días atrás.`]
+  else if (fields.movedOn > todayISO()) found.moved_on = ['La fecha no puede ser posterior a hoy.']
   if (!fields.reason.trim()) found.reason = ['Escribe el motivo del movimiento.']
   return found
 }
@@ -133,7 +135,7 @@ async function submit() {
 
         <div class="grid gap-4 sm:grid-cols-2">
           <StepperField id="movement-quantity" v-model="fields.quantity" :label="quantityLabel" :min="fields.kind === 'adjustment' ? 0 : 1" :error="errors.quantity" />
-          <TextField id="movement-date" v-model="fields.movedOn" type="date" :max="todayISO()" label="Fecha" :error="errors.moved_on" required />
+          <TextField id="movement-date" v-model="fields.movedOn" type="date" :min="todayISO(-MOVEMENT_DAYS_BACK)" :max="todayISO()" label="Fecha" :error="errors.moved_on" required />
         </div>
 
         <div v-if="fields.kind === 'entry'">

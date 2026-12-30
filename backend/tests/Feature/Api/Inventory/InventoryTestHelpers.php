@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api\Inventory;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -51,5 +52,17 @@ trait InventoryTestHelpers
             'moved_on' => now(config('app.business_timezone'))->toDateString(),
             'request_key' => (string) Str::uuid(),
         ], $data));
+    }
+
+    // Registers the movement on its own day, as someone would: a date more than a week back is refused.
+    protected function moveOn(string $day, string $sku, array $data)
+    {
+        $previous = Carbon::getTestNow();
+        Carbon::setTestNow(Carbon::parse($day.' 12:00', config('app.business_timezone')));
+        try {
+            return $this->move($sku, array_merge($data, ['moved_on' => $day]));
+        } finally {
+            Carbon::setTestNow($previous);
+        }
     }
 }
