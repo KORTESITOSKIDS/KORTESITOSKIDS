@@ -10,7 +10,7 @@ import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
 import BusinessLoadError from '@/components/shared/BusinessLoadError.vue'
-import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+import BrandMark from '@/components/layout/brand/BrandMark.vue'
 import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 
 const businessStore = useBusinessStore()
@@ -51,8 +51,8 @@ onMounted(businessStore.load)
     <div class="mx-auto max-w-6xl space-y-8 px-4 py-10 lg:px-8 lg:py-12">
       <!-- Mobile: centered column. Tablet: logo and socials, links centered below. Desktop: one row. -->
       <div class="grid justify-items-center gap-6 sm:grid-cols-[1fr_auto] sm:items-center sm:justify-items-stretch lg:flex lg:justify-between lg:gap-10">
-        <RouterLink to="/" class="inline-flex min-h-12 items-center sm:justify-self-start">
-          <BrandLogo />
+        <RouterLink to="/" aria-label="Kortesitos Kids, ir al inicio" class="inline-flex min-h-12 items-center sm:justify-self-start">
+          <BrandMark size="md" />
         </RouterLink>
 
         <nav aria-label="Enlaces del pie de página" class="order-3 sm:col-span-2 lg:order-2">

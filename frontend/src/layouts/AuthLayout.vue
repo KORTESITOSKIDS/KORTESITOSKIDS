@@ -1,6 +1,6 @@
 <script setup>
 import { PhArrowLeft } from '@phosphor-icons/vue'
-import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+import BrandMark from '@/components/layout/brand/BrandMark.vue'
 import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
 </script>
 
@@ -9,7 +9,7 @@ import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
     <aside class="sticky top-0 hidden h-dvh flex-col overflow-hidden bg-primary text-white lg:flex">
       <div class="flex flex-1 flex-col justify-between gap-8 p-12">
         <RouterLink :to="{ name: 'home' }" class="inline-flex w-fit" aria-label="Kortesitos Kids, ir al inicio">
-          <BrandLogo inverted />
+          <BrandMark size="md" on-dark />
         </RouterLink>
 
         <div class="space-y-4">
@@ -26,7 +26,7 @@ import StripeDivider from '@/components/layout/brand/StripeDivider.vue'
       <header class="lg:hidden">
         <div class="flex h-16 items-center px-4 md:px-6">
           <RouterLink :to="{ name: 'home' }" aria-label="Kortesitos Kids, ir al inicio">
-            <BrandLogo />
+            <BrandMark />
           </RouterLink>
         </div>
         <StripeDivider />

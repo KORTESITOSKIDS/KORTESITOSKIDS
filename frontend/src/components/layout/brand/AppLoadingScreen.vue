@@ -27,7 +27,7 @@ defineProps({
       >
         <div class="flex max-w-sm flex-col items-center">
           <div class="loading-logo">
-            <BrandLogo inverted class="origin-center scale-125 sm:scale-150" />
+            <BrandLogo on-dark class="origin-center scale-125 sm:scale-150" />
           </div>
 
           <div class="mt-8 h-2 w-48 overflow-hidden rounded-pill bg-white/25" aria-hidden="true">
