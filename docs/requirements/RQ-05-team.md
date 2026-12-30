@@ -148,6 +148,7 @@ Cada administrador puede invitar hasta 5 veces por minuto. Ese contador es el mi
 | Se intenta desactivar al último administrador | No deja |
 | Se desactiva a un administrador con invitaciones pendientes | Sus invitaciones pendientes se cancelan |
 | Se desactiva o se reactiva a alguien del equipo sin la contraseña, con una equivocada o más de 5 veces en un minuto | No deja: «Escribe tu contraseña para desactivar una cuenta.» (o «reactivar»), «La contraseña no es correcta.» o «Demasiados intentos. Espera un momento e inténtalo de nuevo.» (2026-12-29) |
+| La lista del equipo se está actualizando cuando se edita, se desactiva o se reactiva a alguien, o se reenvía o se cancela una invitación | La respuesta que llega tarde no deshace el cambio: se descarta y la lista se pide otra vez (2026-12-29) |
 | Una franja se sale del horario del local, se cruza con otra o queda pegada a otra | No deja guardarla |
 | El administrador intenta marcar una séptima franja el mismo día | No deja: «Puedes marcar hasta 6 franjas por día.» |
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |

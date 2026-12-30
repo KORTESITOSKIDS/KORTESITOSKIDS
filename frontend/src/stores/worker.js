@@ -17,6 +17,7 @@ export const useWorkerStore = defineStore('worker', () => {
   const scheduleLoading = ref(false)
   const scheduleError = ref('')
   let teamRequest = 0
+  let teamChanges = 0
   let memberRequest = 0
 
   const activeTypes = computed(() => types.value.filter((type) => type.active))
@@ -24,16 +25,25 @@ export const useWorkerStore = defineStore('worker', () => {
   // Asked again every time the screen opens: invitations expire and other admins change the team.
   async function loadTeam() {
     const request = ++teamRequest
+    const changes = teamChanges
     teamLoading.value = true
     teamError.value = ''
     try {
       const { data } = await workerService.listTeam()
-      if (request === teamRequest) team.value = data
+      if (request !== teamRequest) return
+      // An answer older than a change made here would undo it, so the list is asked again.
+      if (changes !== teamChanges) return loadTeam()
+      team.value = data
     } catch (cause) {
       if (request === teamRequest) teamError.value = cause.message
     } finally {
       if (request === teamRequest) teamLoading.value = false
     }
+  }
+
+  function changeTeam(update) {
+    teamChanges++
+    team.value = update(team.value)
   }
 
   async function loadMember(id) {
@@ -57,7 +67,7 @@ export const useWorkerStore = defineStore('worker', () => {
     memberLoading.value = false
     member.value = updated
     const { phone, services, bio, shifts, shifts_updated_at, ...summary } = updated
-    team.value = team.value.map((person) => (person.id === updated.id ? summary : person))
+    changeTeam((list) => list.map((person) => (person.id === updated.id ? summary : person)))
     const session = useSessionStore()
     if (session.user?.id === updated.id) session.syncUser({ name: updated.name, avatar: updated.avatar })
   }
@@ -99,10 +109,12 @@ export const useWorkerStore = defineStore('worker', () => {
   async function resendInvitation(person) {
     const { data, message } = await workerService.resendInvitation(person.invitation.id)
     const { id, client_account, expires_at, last_sent_at } = data
-    team.value = team.value.map((other) =>
-      other.id === person.id
-        ? { ...other, status: 'pending', invitation: { id, client_account, expires_at, last_sent_at } }
-        : other,
+    changeTeam((list) =>
+      list.map((other) =>
+        other.id === person.id
+          ? { ...other, status: 'pending', invitation: { id, client_account, expires_at, last_sent_at } }
+          : other,
+      ),
     )
     if (member.value?.id === person.id) await loadMember(person.id)
     return message
@@ -111,7 +123,7 @@ export const useWorkerStore = defineStore('worker', () => {
   async function cancelInvitation(person) {
     const { message } = await workerService.cancelInvitation(person.invitation.id)
     // The page stays as it is while it goes back to the list.
-    team.value = team.value.filter((other) => other.id !== person.id)
+    changeTeam((list) => list.filter((other) => other.id !== person.id))
     return message
   }
 
