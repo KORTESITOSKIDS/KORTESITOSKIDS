@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 const props = defineProps({
-  variant: { type: String, default: 'primary' }, // primary | secondary
+  variant: { type: String, default: 'primary' }, // primary | secondary | outline
   block: { type: Boolean, default: false },
   type: { type: String, default: 'button' },
   to: { type: [String, Object], default: null },
@@ -25,9 +25,11 @@ const attrs = computed(() => {
     class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-pill px-6 text-lg font-bold transition-colors"
     :class="[
       block ? 'w-full' : '',
-      variant === 'primary'
-        ? 'bg-primary text-white hover:bg-primary-hover'
-        : 'bg-primary-soft text-primary-hover hover:bg-border',
+      {
+        primary: 'bg-primary text-white hover:bg-primary-hover',
+        secondary: 'bg-primary-soft text-primary-hover hover:bg-border',
+        outline: 'border border-border bg-surface text-ink hover:bg-primary-soft',
+      }[variant],
     ]"
   >
     <slot />

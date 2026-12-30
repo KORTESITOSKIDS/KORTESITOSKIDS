@@ -21,10 +21,9 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 const longDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
 const shortWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'short' })
 const longWeekday = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', weekday: 'long' })
-const longMonth = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })
 const shortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' })
-const fullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
+const zonedFullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })
 
 function calendarDate(iso) {
   const [y, m, d] = iso.split('-').map(Number)
@@ -115,7 +114,7 @@ export function formatShortDate(timestamp) {
 export const formatClockTime = (timestamp) => formatTime(clock.format(toMs(timestamp)))
 
 // A moment, as the day it was in Bogotá: "21 de diciembre de 2026"
-export const formatDate = (timestamp) => fullDate.format(toMs(timestamp))
+export const formatDate = (timestamp) => zonedFullDate.format(toMs(timestamp))
 
 // "2026-12-14" -> "lun"
 export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')
@@ -125,11 +124,8 @@ export const dayOfMonth = (iso) => Number(iso.slice(8, 10))
 // "2026-12-25" -> "viernes"
 export const formatWeekdayLong = (iso) => longWeekday.format(calendarDate(iso))
 
-// "2026-12-25" -> "diciembre"
-export const formatMonthName = (iso) => longMonth.format(calendarDate(iso))
-
 // "2026-12-25" -> "viernes 25 de diciembre"
-export const formatDayMonth = (iso) => `${formatWeekdayLong(iso)} ${dayOfMonth(iso)} de ${formatMonthName(iso)}`
+export const formatWeekdayDayMonth = (iso) => `${formatWeekdayLong(iso)} ${dayOfMonth(iso)} de ${formatMonthName(iso)}`
 
 export function dayLabel(iso) {
   if (iso === todayISO()) return 'Hoy'
@@ -149,3 +145,58 @@ export const formatDurationSeconds = (seconds) => formatDuration(Math.round(seco
 
 // 272 -> "4:32"
 export const formatCountdown = (seconds) => `${Math.floor(seconds / 60)}:${pad(seconds % 60)}`
+
+const calendarShortDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })
+const dayMonth = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'short' })
+const monthName = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long' })
+const monthYear = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'long', year: 'numeric' })
+
+// "2026-12-10" -> "10 de dic de 2026"
+export const formatDateShort = (iso) => calendarShortDate.format(calendarDate(iso)).replaceAll('.', '')
+
+// "2026-12-10" -> "10 dic", with the year when it is not the current one
+export function formatDayMonth(iso) {
+  const day = dayMonth.format(calendarDate(iso)).replace(' de ', ' ').replaceAll('.', '')
+  return Number(iso.slice(0, 4)) === currentYear() ? day : `${day} ${iso.slice(0, 4)}`
+}
+
+// "2026-12"
+export const currentMonth = () => todayISO().slice(0, 7)
+
+// "2026-12", 1 -> "2027-01"
+export function shiftMonth(month, offset) {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1 + offset, 1)).toISOString().slice(0, 7)
+}
+
+// "2026-12" -> "diciembre de 2026"
+export const formatMonth = (month) => monthYear.format(calendarDate(`${month}-01`))
+
+// "2026-12" or "2026-12-25" -> "diciembre"
+export const formatMonthName = (value) => monthName.format(calendarDate(`${value.slice(0, 7)}-01`))
+
+const monthShort = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', month: 'short' })
+const fullDate = new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' })
+
+// "2026-11" -> "nov."
+export const formatMonthShort = (month) => `${monthShort.format(calendarDate(`${month}-01`)).replace('.', '')}.`
+
+// "2027-01-02" -> "2 de enero de 2027"
+export const formatFullDate = (iso) => fullDate.format(calendarDate(iso))
+
+// "2026-02" -> 28
+export function daysInMonth(month) {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).getUTCDate()
+}
+
+// Days of the month already lived on that day: all of them once the month has ended.
+export const daysElapsed = (month, iso) => (iso.slice(0, 7) === month ? dayOfMonth(iso) : daysInMonth(month))
+
+// "2026-12-16T16:31:00Z" -> "16 dic 2026 · 11:31 am", in Bogotá time
+export function formatStamp(timestamp) {
+  const ms = toMs(timestamp)
+  const iso = calendarDay.format(ms)
+  const day = dayMonth.format(calendarDate(iso)).replace(' de ', ' ').replaceAll('.', '')
+  return `${day} ${iso.slice(0, 4)} · ${formatTime(clock.format(ms))}`
+}
