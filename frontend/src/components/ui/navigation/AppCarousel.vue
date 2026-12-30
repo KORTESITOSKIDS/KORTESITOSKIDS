@@ -83,7 +83,9 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
   >
     <div v-if="$slots.header" class="mb-4 flex items-center justify-between gap-4">
       <slot name="header" />
-      <CarouselArrows v-bind="arrows" :class="{ invisible: snaps.length < 2 }" @prev="prev" @next="next" />
+      <div :class="[{ invisible: snaps.length < 2 }, { 'hidden lg:block': controls === 'responsive' }]">
+        <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
+      </div>
     </div>
 
     <!-- data-lenis-prevent-horizontal: Lenis leaves horizontal swipes to the carousel -->

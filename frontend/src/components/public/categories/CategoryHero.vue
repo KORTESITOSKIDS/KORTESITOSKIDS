@@ -1,32 +1,36 @@
 <script setup>
-// Category page hero: the whole photo next to a frosted card with the name and a short summary.
+// Category page hero (Pasarela) on its pastel. Phones: a frosted card with the name and the summary
+// beside the picture. Desktop: «CATEGORÍA», the big name, the summary and «Reservar cita», with the picture on the right.
+import { PhCalendarBlank } from '@phosphor-icons/vue'
 import { computed } from 'vue'
-import { formatCOP } from '@/lib/format'
+import AppButton from '@/components/ui/controls/AppButton.vue'
 import FallbackImage from '@/components/ui/display/FallbackImage.vue'
-import { withDefault } from '@/lib/images'
+import { formatCOP } from '@/lib/format'
 
 const props = defineProps({
   category: { type: Object, required: true },
   services: { type: Array, default: () => [] },
+  tone: { type: String, default: 'bg-linen' },
 })
 
-const images = computed(() => withDefault(props.category.image))
-const summary = computed(() => {
-  const count = props.services.length
-  if (!count) return ''
-  const lowest = formatCOP(Math.min(...props.services.map((service) => service.price)))
-  return count === 1 ? `1 servicio, ${lowest}` : `${count} servicios, desde ${lowest}`
-})
+const lowest = computed(() => (props.services.length ? formatCOP(Math.min(...props.services.map((service) => service.price))) : ''))
+const count = computed(() => (props.services.length === 1 ? '1 servicio' : `${props.services.length} servicios`))
 </script>
 
 <template>
-  <section aria-labelledby="category-title" class="relative isolate flex min-h-44 gap-3 overflow-hidden rounded-lg bg-primary-soft p-3 lg:h-56 lg:gap-5 lg:p-5">
-    <!-- The same photo, blurred, gives each category its own background -->
-    <FallbackImage :sources="images" class="absolute inset-0 -z-10 size-full scale-125 object-cover blur-2xl" />
-    <div class="glass-label flex min-w-0 flex-1 flex-col justify-center rounded-md p-4 lg:max-w-105 lg:p-8">
-      <h1 id="category-title" class="text-xl wrap-break-word lg:text-3xl">{{ category.name }}</h1>
-      <p class="mt-1 text-base leading-snug text-ink-soft lg:text-lg">{{ summary }}</p>
+  <section aria-labelledby="category-title" class="relative isolate flex min-h-48 overflow-hidden rounded-lg lg:min-h-64 lg:items-center" :class="tone">
+    <div class="relative z-10 flex flex-1 items-center p-4 lg:p-10">
+      <div class="rounded-md p-4 max-lg:bg-surface/85 max-lg:shadow-lg max-lg:backdrop-blur-xl lg:p-0">
+        <p class="hidden text-sm font-medium tracking-[0.2em] text-ink-soft uppercase lg:block">Categoría</p>
+        <h1 id="category-title" class="text-2xl leading-tight wrap-break-word sm:text-3xl lg:mt-2 lg:text-5xl">{{ category.name }}</h1>
+        <p v-if="services.length" class="mt-1 text-ink lg:mt-3 lg:text-lg">
+          {{ count }}<template v-if="services.length > 1">, desde</template><template v-else>,</template> <strong>{{ lowest }}</strong>
+        </p>
+        <AppButton to="/book" class="mt-6 max-lg:hidden!"><PhCalendarBlank :size="20" aria-hidden="true" /> Reservar cita</AppButton>
+      </div>
     </div>
-    <FallbackImage :sources="images" class="ml-auto w-2/5 rounded-md max-[374px]:w-1/3 bg-primary-soft object-cover lg:aspect-[4/3] lg:h-full lg:w-auto" />
+    <div class="relative w-2/5 shrink-0 lg:m-4 lg:w-[38%] lg:self-stretch lg:overflow-hidden lg:rounded-md lg:bg-surface/25 lg:shadow-sm">
+      <FallbackImage :sources="[category.image]" class="absolute inset-0 size-full object-cover" />
+    </div>
   </section>
 </template>

@@ -15,7 +15,7 @@ import {
 
 export const publicNav = [
   { to: '/', label: 'Inicio', icon: PhHouse, exact: true },
-  { to: '/services', label: 'Servicios', icon: PhScissors },
+  { to: '/services', label: 'Servicios', icon: PhScissors, also: ['/categories'] },
   { to: '/about', label: 'Nosotros', icon: PhStorefront },
   { to: '/book', label: 'Reservar', icon: PhCalendarBlank },
 ]
@@ -44,5 +44,7 @@ export const adminServiceTabs = [
   { key: 'categories', to: { name: 'admin-categories' }, label: 'Categorías', icon: PhTag },
 ]
 
+// «also»: other sections that belong to the item, like a category page under «Servicios».
 export const isActive = (currentPath, item) =>
-  typeof item.to === 'string' && (item.exact ? currentPath === item.to : currentPath.startsWith(item.to))
+  typeof item.to === 'string'
+  && (item.exact ? currentPath === item.to : [item.to, ...(item.also ?? [])].some((path) => currentPath.startsWith(path)))
