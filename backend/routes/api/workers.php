@@ -19,7 +19,7 @@ Route::prefix('admin/workers')->middleware(['auth:sanctum', 'role:admin'])->grou
     Route::put('/types/{workerType}', [WorkerTypeController::class, 'update'])->whereUuid('workerType');
     Route::delete('/types/{workerType}', [WorkerTypeController::class, 'destroy'])->whereUuid('workerType');
 
-    Route::post('/invitations', [StaffInvitationController::class, 'store']);
+    Route::post('/invitations', [StaffInvitationController::class, 'store'])->middleware('throttle:account-password');
     Route::put('/invitations/{invitation}', [StaffInvitationController::class, 'update'])->whereUuid('invitation');
     Route::delete('/invitations/{invitation}', [StaffInvitationController::class, 'destroy'])->whereUuid('invitation');
 

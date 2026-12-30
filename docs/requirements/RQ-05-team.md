@@ -52,6 +52,8 @@ No incluye:
 3. Se envía el correo con el enlace. El enlace dura 48 horas y sirve una sola vez.
 4. El administrador puede **reenviar** (código nuevo; el anterior deja de servir) o **cancelar** (se borra la cuenta apagada; si era de un cliente, sigue siendo cliente).
 
+Cada administrador puede invitar hasta 5 veces por minuto. Ese contador es el mismo de desactivar, reactivar y cambiar la contraseña en «Mi cuenta», y cuenta cada intento, salga bien o mal (2026-12-29, decisión del usuario).
+
 ### 3.2 Aceptar
 1. La persona abre el enlace. La app quita el código de la dirección, como en «Restablecer contraseña».
 2. Ve su nombre, su correo y su rol. Escribe su WhatsApp, crea una contraseña de 8 a 64 caracteres (la misma regla de los clientes, acordada el 2026-12-21) y acepta los términos del equipo. Un cliente que pasa al equipo conserva su WhatsApp y su contraseña; si no tiene contraseña porque usaba Google, crea una.
@@ -151,6 +153,7 @@ No incluye:
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
 | Se guarda un día y otro tiene una franja que quedó por fuera | Guarda: solo se revisan las franjas nuevas o cambiadas. La que quedó por fuera sigue en rojo hasta que el administrador la cambie (2026-12-28) |
 | Un tipo está en uso | No se puede borrar, solo apagar |
+| Un administrador invita más de 5 veces en un minuto, por ejemplo probando contraseñas para invitar a un administrador | No deja: «Demasiados intentos. Espera un momento e inténtalo de nuevo.» Al minuto puede seguir (2026-12-29) |
 | Se envían muchas invitaciones el mismo día | Hay un límite diario, para no gastar los 300 correos diarios de Brevo. El aviso a los demás administradores cuando se invita a uno nuevo sale aunque ya se haya llegado al límite, porque es de seguridad; sí cuenta para el límite (2026-12-28) |
 | La foto pesa más de 10 MB o no es JPG, PNG o WebP | No deja subirla |
 | La descripción pasa de 160 caracteres | No deja guardarla |
@@ -205,6 +208,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - `app/Mail/Workers/WorkerInvitation/` (cuenta nueva) y `app/Mail/Workers/WorkerAccessGranted/` (cliente que pasa al equipo)
 - Cambios en RQ-02: `SignInWithGoogle.php`, rutas de «Mi cuenta» para el equipo, `CreateUser`, `ActivateUser` y `DeactivateUser`
 - `tests/Feature/Api/Workers/`: una prueba por endpoint
+- Límite por minuto en «Invitar» (2026-12-29): `POST /admin/workers/invitations` usa el límite `account-password` de RQ-02, por cuenta, el mismo de «Mi cuenta» y de `PUT /admin/workers/status/{member}`
 - Sesiones abiertas en otros aparatos (2026-12-29): `app/Http/Middleware/AuthenticateSession.php`, que reemplaza al de Sanctum en `config/sanctum.php`. Cada sesión guarda el rol con el que entró y se cierra si la cuenta cambia de rol
 
 **Backend, parte 2: horario del local**

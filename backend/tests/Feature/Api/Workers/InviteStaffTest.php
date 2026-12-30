@@ -129,6 +129,23 @@ class InviteStaffTest extends TestCase
             && $mail->email === 'maria@correo.com' && $mail->inviter === 'Ana Admin');
     }
 
+    public function test_the_sixth_try_in_a_minute_is_turned_away(): void
+    {
+        $payload = ['name' => 'María León', 'email' => 'maria@correo.com', 'role' => 'admin', 'worker_type_id' => null];
+
+        for ($try = 1; $try <= 5; $try++) {
+            $this->invite([...$payload, 'current_password' => 'otra-clave'])->assertUnprocessable();
+        }
+
+        $this->invite([...$payload, 'current_password' => 'password'])
+            ->assertTooManyRequests()
+            ->assertJsonPath('message', 'Demasiados intentos. Espera un momento e inténtalo de nuevo.');
+        $this->assertDatabaseMissing('users', ['email' => 'maria@correo.com']);
+
+        $this->travel(1)->minutes();
+        $this->invite([...$payload, 'current_password' => 'password'])->assertCreated();
+    }
+
     public function test_the_form_is_validated(): void
     {
         $inactive = WorkerType::query()->forceCreate(['code' => 'old', 'name' => 'Antiguo', 'active' => false]);
@@ -161,6 +178,7 @@ class InviteStaffTest extends TestCase
     {
         foreach (range(1, 10) as $number) {
             $this->invite(['email' => "persona{$number}@correo.com"])->assertCreated();
+            $this->travel(1)->minutes();
         }
 
         $this->invite(['email' => 'once@correo.com'])->assertStatus(429)
