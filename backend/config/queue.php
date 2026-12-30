@@ -35,6 +35,14 @@ return [
             'driver' => 'sync',
         ],
 
+        'whatsapp' => [
+            'driver' => 'database',
+            'table' => 'jobs',
+            'queue' => 'whatsapp',
+            'retry_after' => 90,
+            'after_commit' => false,
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

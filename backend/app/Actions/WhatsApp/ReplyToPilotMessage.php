@@ -2,67 +2,93 @@
 
 namespace App\Actions\WhatsApp;
 
-use App\Integrations\WhatsApp\WhatsAppClient;
-use Illuminate\Support\Facades\Cache;
+use App\Enums\WhatsAppMessageAuthor;
+use App\Enums\WhatsAppReplyStatus;
+use App\Integrations\Anthropic\ClaudeClient;
+use App\Jobs\ReplyToWhatsAppMessage;
+use App\Models\WhatsAppConversation;
+use App\Models\WhatsAppMessage;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 
 class ReplyToPilotMessage
 {
-    public function __construct(private WhatsAppClient $client) {}
+    public function __construct(
+        private ResolveConversation $resolveConversation,
+        private SendPilotReply $sendPilotReply,
+    ) {}
 
-    public function handle(array $payload): bool
+    public function handle(array $message, string $phoneNumberId, string $recipient): bool
     {
-        if (($payload['object'] ?? null) !== 'whatsapp_business_account') {
+        $messageId = data_get($message, 'id');
+        $body = data_get($message, 'text.body');
+
+        if (data_get($message, 'from') !== $recipient
+            || data_get($message, 'type') !== 'text'
+            || ! is_string($messageId) || $messageId === '' || strlen($messageId) > 255
+            || ! is_string($body) || trim($body) === '') {
             return true;
         }
 
-        $recipient = config('services.whatsapp.test_recipient');
-        $phoneNumberId = config('services.whatsapp.phone_number_id');
-
-        if (! is_string($recipient) || ! preg_match('/\A[1-9][0-9]{1,14}\z/', $recipient)
-            || ! is_string($phoneNumberId) || ! ctype_digit($phoneNumberId)) {
-            return false;
+        $bsuid = data_get($message, 'from_user_id');
+        if (! is_string($bsuid) || ! preg_match('/\A[A-Za-z0-9._-]{1,132}\z/', $bsuid)) {
+            $bsuid = null;
         }
 
-        foreach (data_get($payload, 'entry.*.changes.*', []) as $change) {
-            if (data_get($change, 'field') !== 'messages'
-                || data_get($change, 'value.metadata.phone_number_id') !== $phoneNumberId) {
-                continue;
-            }
+        $timestamp = data_get($message, 'timestamp');
+        $occurredAt = is_string($timestamp) && strlen($timestamp) <= 10 && ctype_digit($timestamp)
+            ? Carbon::createFromTimestampUTC((int) $timestamp)
+            : null;
 
-            foreach ((array) data_get($change, 'value.messages', []) as $message) {
-                $messageId = data_get($message, 'id');
+        $conversation = $this->resolveConversation->handle($phoneNumberId, $recipient, $bsuid);
+        $useClaude = ClaudeClient::pilotEnabled();
+        $reply = $conversation === null ? null : $this->recordMessage($conversation, $messageId, $body, $occurredAt, $useClaude);
 
-                if (data_get($message, 'from') !== $recipient
-                    || data_get($message, 'type') !== 'text'
-                    || ! is_string($messageId) || $messageId === '') {
-                    continue;
-                }
-
-                if (! $this->replyOnce($messageId, $recipient, $phoneNumberId)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
+        return $useClaude || $reply === null || $this->sendPilotReply->handle($reply, $recipient);
     }
 
-    private function replyOnce(string $messageId, string $recipient, string $phoneNumberId): bool
+    private function recordMessage(WhatsAppConversation $conversation, string $messageId, string $body, ?Carbon $occurredAt, bool $useClaude): ?WhatsAppMessage
     {
-        $key = 'whatsapp:pilot:reply:'.hash('sha256', $messageId);
+        return DB::transaction(function () use ($conversation, $messageId, $body, $occurredAt, $useClaude): ?WhatsAppMessage {
+            $current = WhatsAppConversation::query()->lockForUpdate()->findOrFail($conversation->id);
+            $message = WhatsAppMessage::query()->firstOrCreate(['meta_message_id' => $messageId], [
+                'conversation_id' => $current->id,
+                'author_type' => WhatsAppMessageAuthor::Customer,
+                'body' => $body,
+                'mode_version' => $current->mode_version,
+                'meta_occurred_at' => $occurredAt,
+            ]);
 
-        return Cache::lock($key.':lock', 15)->get(function () use ($key, $recipient, $phoneNumberId): bool {
-            if (Cache::has($key)) {
-                return true;
+            if ($message->conversation_id !== $current->id || $message->author_type !== WhatsAppMessageAuthor::Customer) {
+                return null;
             }
 
-            if (! $this->client->sendText($phoneNumberId, $recipient, '¡Hola! Soy el asistente de Kortesitos Kids.')) {
-                return false;
+            if (! $message->wasRecentlyCreated) {
+                return WhatsAppMessage::query()
+                    ->where('conversation_id', $current->id)
+                    ->where('reply_to_message_id', $message->id)
+                    ->where('author_type', WhatsAppMessageAuthor::Bot)
+                    ->first();
             }
 
-            Cache::put($key, true, now()->addDays(7));
+            if (! $current->allowsReplyAt($occurredAt)) {
+                return null;
+            }
 
-            return true;
-        });
+            $reply = WhatsAppMessage::create([
+                'conversation_id' => $current->id,
+                'reply_to_message_id' => $message->id,
+                'author_type' => WhatsAppMessageAuthor::Bot,
+                'body' => $useClaude ? null : '¡Hola! Soy el asistente de Kortesitos Kids.',
+                'reply_status' => WhatsAppReplyStatus::Pending,
+            ]);
+
+            if ($useClaude) {
+                Bus::dispatch(new ReplyToWhatsAppMessage($reply->id));
+            }
+
+            return $reply;
+        }, attempts: 3);
     }
 }

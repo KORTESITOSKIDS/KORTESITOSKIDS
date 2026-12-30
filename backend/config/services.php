@@ -18,6 +18,14 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        'whatsapp_pilot_enabled' => env('WHATSAPP_AI_ENABLED', false),
+        'monthly_budget_usd' => env('AI_MONTHLY_BUDGET_USD', '5'),
+        'budget_message' => env('WHATSAPP_AI_BUDGET_MESSAGE') ?: 'El asistente automático no está disponible por el momento. Puedes consultar los servicios en kortesitoskids.com.',
+    ],
+
     'whatsapp' => [
         'pilot_enabled' => env('WHATSAPP_PILOT_ENABLED', false),
         'test_recipient' => env('WHATSAPP_TEST_RECIPIENT'),
@@ -26,6 +34,7 @@ return [
         'verify_token' => env('WHATSAPP_WEBHOOK_VERIFY_TOKEN'),
         'app_secret' => env('WHATSAPP_APP_SECRET'),
         'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v25.0'),
+        'resume_message' => env('WHATSAPP_RESUME_MESSAGE'),
     ],
 
     'postmark' => [
