@@ -46,7 +46,9 @@ Do not use 700 for paragraphs or small text (it hurts readability).
 | `--text-lg` | 18 px | Service name, buttons |
 | `--text-xl` | 22 px | Section titles |
 | `--text-2xl` | 28 px | Screen title |
-| `--text-3xl` | 36 px | Main title (landing, desktop hero) |
+| `--text-3xl` | 36 px | Section titles of the public site |
+| `--text-4xl` | 44 px | Page titles of the public site, home title on phones |
+| `--text-5xl` | 56 px | Home title on desktop |
 
 Line height: 1.5 for paragraphs, 1.2 for titles. Titles and text use a **solid color**, never multicolor.
 
@@ -260,6 +262,8 @@ Mobile first. The same screens adapt; the navigation and the grid change.
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem;
+  --text-5xl: 3.5rem;
 
   /* Shapes */
   --radius-sm: 12px;

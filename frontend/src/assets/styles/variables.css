@@ -57,6 +57,8 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem; /* page titles of the public site */
+  --text-5xl: 3.5rem; /* home title on desktop */
 
   /* Shapes */
   --radius-sm: 12px;

@@ -1,40 +1,38 @@
 <script setup>
-// Service card. Without its own photo it shows its category image (or the default one).
-import { PhClock } from '@phosphor-icons/vue'
+// Featured work card (Pasarela): picture with the category, name, duration, price and «Ver detalles».
+// Without its own photo it shows its category image; without either, only the pastel.
+import { PhArrowRight, PhClock } from '@phosphor-icons/vue'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
-import { withDefault } from '@/lib/images'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 defineProps({
   service: { type: Object, required: true },
   category: { type: Object, default: null },
+  tone: { type: String, default: 'bg-linen' }, // pastel behind the picture, from the category position
 })
 </script>
 
 <template>
-  <article class="flex flex-col overflow-hidden rounded-md border border-border bg-surface">
-    <FallbackImage
-      :sources="withDefault(service.image, category?.image)"
-      loading="lazy"
-      class="aspect-[16/9] w-full object-cover"
-    />
-    <div class="flex flex-1 flex-col gap-4 p-4">
-      <div>
-        <h3 class="text-lg font-semibold text-ink">{{ service.name }}</h3>
-        <p v-if="category" class="text-sm text-ink-soft">{{ category.name }}</p>
-        <p v-if="service.description" class="mt-2 line-clamp-2 text-sm text-ink-soft">{{ service.description }}</p>
-      </div>
+  <article class="flex flex-col overflow-hidden rounded-lg bg-surface shadow-sm">
+    <div class="relative aspect-[4/3]" :class="tone">
+      <FallbackImage :sources="[service.image, category?.image]" loading="lazy" class="size-full object-cover" />
+      <span v-if="category" class="absolute top-4 left-4 rounded-pill bg-surface px-4 py-1.5 text-sm font-bold text-ink">
+        {{ category.name }}
+      </span>
+    </div>
+    <div class="flex flex-1 flex-col gap-4 p-5">
+      <h3 class="text-xl font-bold text-ink">{{ service.name }}</h3>
       <div class="mt-auto flex items-center justify-between gap-2">
-        <span class="inline-flex items-center gap-1 rounded-pill bg-aqua px-3 py-1 text-sm font-medium text-ink">
-          <PhClock :size="16" aria-hidden="true" />
+        <span class="inline-flex items-center gap-1.5 rounded-pill bg-sand px-3 py-1.5 font-bold text-ink">
+          <PhClock :size="18" aria-hidden="true" />
           {{ formatDuration(service.durationMin) }}
         </span>
-        <span class="text-lg font-bold text-ink">{{ formatCOP(service.price) }}</span>
+        <span class="text-xl font-bold text-ink">{{ formatCOP(service.price) }}</span>
       </div>
-      <AppButton :to="{ name: 'service', params: { slug: service.slug } }" variant="secondary" block>
-        Ver detalles
+      <AppButton :to="{ name: 'service', params: { slug: service.slug } }" variant="outline" block class="border-ink!">
+        Ver detalles <PhArrowRight :size="20" aria-hidden="true" />
       </AppButton>
     </div>
   </article>

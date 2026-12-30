@@ -16,7 +16,8 @@ const onHome = computed(() => route.name === 'home')
   <div class="pointer-events-auto flex shrink-0 items-center">
     <RouterLink
       :to="account.to"
-      class="glass-liquid-primary relative hidden min-h-12 items-center gap-2 overflow-hidden rounded-pill border border-surface/55 px-5 font-bold text-white transition-all active:scale-95 lg:inline-flex lg:px-6"
+      class="relative hidden min-h-12 items-center gap-2 overflow-hidden rounded-pill border px-5 font-bold transition-all active:scale-95 lg:inline-flex lg:px-6"
+      :class="onHome ? 'border-surface bg-surface text-ink shadow-lg' : 'glass-liquid-primary border-surface/55 text-white'"
     >
       <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/20 to-transparent to-45%" aria-hidden="true" />
       <component :is="account.icon" :size="20" weight="bold" class="relative" aria-hidden="true" />
