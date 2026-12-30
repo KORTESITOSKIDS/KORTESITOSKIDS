@@ -3,6 +3,7 @@
 namespace Tests\Feature\Api\Business;
 
 use App\Models\Business;
+use App\Models\Country;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -23,6 +24,8 @@ class BusinessShowTest extends TestCase
             ->assertJsonPath('data.hours.5', ['weekday' => 6, 'opens_at' => '09:00', 'closes_at' => '19:00'])
             ->assertJsonPath('data.hours.6', ['weekday' => 7, 'opens_at' => '09:00', 'closes_at' => '17:00'])
             ->assertJsonPath('data.special_dates', [])
+            ->assertJsonPath('data.phone', ['country_id' => Country::query()->where('iso_code', 'CO')->value('id'), 'iso_code' => 'CO', 'dial_code' => '+57', 'number' => '3044505010'])
+            ->assertJsonPath('data.phone_url', 'tel:+573044505010')
             ->assertJsonPath('data.whatsapp.iso_code', 'CO')
             ->assertJsonPath('data.whatsapp.number', '3044505010')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/573044505010')
@@ -30,7 +33,7 @@ class BusinessShowTest extends TestCase
             ->assertJsonPath('data.tiktok_url', 'https://www.tiktok.com/@kortesitoskids1')
             ->assertJsonPath('data.facebook_url', 'https://www.facebook.com/profile.php?id=100078459033698')
             ->assertJsonStructure(['data' => [
-                'address', 'latitude', 'longitude', 'google_place_id', 'hours', 'hours_updated_at', 'special_dates', 'phone', 'whatsapp',
+                'address', 'latitude', 'longitude', 'google_place_id', 'hours', 'hours_updated_at', 'special_dates', 'phone', 'phone_url', 'whatsapp',
                 'instagram_url', 'tiktok_url', 'facebook_url', 'description', 'mission', 'vision', 'is_visible',
             ]]);
     }

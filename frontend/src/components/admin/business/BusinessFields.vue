@@ -49,6 +49,7 @@ function editCountry(field) {
         v-model:number="form[field.key]"
         :label="field.label"
         :name="field.key"
+        :icon="field.icon"
         :countries="countries"
         :loading="countriesLoading"
         :load-error="countriesError"

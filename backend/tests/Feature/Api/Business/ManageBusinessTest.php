@@ -31,6 +31,7 @@ class ManageBusinessTest extends TestCase
             'latitude' => 3.45,
             'longitude' => -76.53,
             'google_place_id' => '',
+            'phone_country_id' => $this->countryId('CO'),
             'phone' => '602 555 1234',
             'whatsapp_country_id' => $this->countryId('CO'),
             'whatsapp' => '300 123 4567',
@@ -62,6 +63,9 @@ class ManageBusinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('message', 'Datos del negocio guardados.')
             ->assertJsonCount(7, 'data.hours')
+            ->assertJsonPath('data.phone.number', '6025551234')
+            ->assertJsonPath('data.phone.dial_code', '+57')
+            ->assertJsonPath('data.phone_url', 'tel:+576025551234')
             ->assertJsonPath('data.whatsapp.number', '3001234567')
             ->assertJsonPath('data.whatsapp.dial_code', '+57')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/573001234567')
@@ -153,6 +157,33 @@ class ManageBusinessTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.whatsapp.iso_code', 'EC')
             ->assertJsonPath('data.whatsapp_url', 'https://wa.me/593991234567');
+    }
+
+    public function test_the_phone_has_a_country_and_its_digits_like_the_whatsapp(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone_country_id' => null]))
+            ->assertUnprocessable()
+            ->assertJsonPath('message', 'Elige el país del teléfono.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone' => 'llámanos']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'Escribe solo los números del teléfono.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone' => '602 555 123']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.phone.0', 'El número de Colombia tiene 10 dígitos.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['phone_country_id' => $this->countryId('EC'), 'phone' => '(2) 123-4567']))
+            ->assertOk()
+            ->assertJsonPath('data.phone.iso_code', 'EC')
+            ->assertJsonPath('data.phone.number', '21234567')
+            ->assertJsonPath('data.phone_url', 'tel:+59321234567');
     }
 
     public function test_each_social_field_only_accepts_its_own_network(): void
