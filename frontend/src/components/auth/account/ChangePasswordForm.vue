@@ -6,7 +6,7 @@ import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/controls/AppButton.vue'
-import PasswordField from '@/components/auth/shared/PasswordField.vue'
+import PasswordField from '@/components/ui/forms/PasswordField.vue'
 
 const MIN_PASSWORD_LENGTH = 8
 const MAX_PASSWORD_LENGTH = 64

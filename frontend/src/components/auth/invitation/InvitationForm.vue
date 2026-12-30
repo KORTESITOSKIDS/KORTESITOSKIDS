@@ -13,7 +13,7 @@ import { digitsHint, fitsCountry } from '@/lib/phone'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import PhoneField from '@/components/ui/forms/PhoneField.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
-import PasswordField from '@/components/auth/shared/PasswordField.vue'
+import PasswordField from '@/components/ui/forms/PasswordField.vue'
 import PrivacyPolicyContent from '@/components/auth/shared/PrivacyPolicyContent.vue'
 
 const MIN_PASSWORD_LENGTH = 8

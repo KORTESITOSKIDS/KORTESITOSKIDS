@@ -8,9 +8,9 @@ import { useToast } from '@/composables/useToast'
 import { errorSummary, hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import DropdownField from '@/components/ui/forms/DropdownField.vue'
+import PasswordField from '@/components/ui/forms/PasswordField.vue'
 import TextField from '@/components/ui/forms/TextField.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
-import PasswordField from '@/components/auth/shared/PasswordField.vue'
 
 const ROLES = [
   { value: 'worker', label: 'Trabajador' },

@@ -28,7 +28,6 @@ class InviteStaffRequest extends FormRequest
             'worker_type_id.uuid' => 'Elige el tipo de trabajador.',
             'worker_type_id.exists' => 'Ese tipo de trabajador no está disponible.',
             'current_password.required' => 'Escribe tu contraseña para invitar a un administrador.',
-            'current_password.current_password' => 'La contraseña no es correcta.',
         ];
     }
 

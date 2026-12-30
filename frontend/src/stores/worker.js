@@ -74,8 +74,8 @@ export const useWorkerStore = defineStore('worker', () => {
     return message
   }
 
-  async function setMemberStatus(id, active) {
-    const { data, message } = await workerService.setTeamMemberStatus(id, active)
+  async function setMemberStatus(id, active, currentPassword) {
+    const { data, message } = await workerService.setTeamMemberStatus(id, { active, current_password: currentPassword })
     keep(data)
     return message
   }

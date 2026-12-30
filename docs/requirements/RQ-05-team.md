@@ -96,6 +96,7 @@ No incluye:
 - Desactivar apaga la cuenta: la persona queda fuera en su próxima acción y no aparece en reservas. Esa acción cierra su sesión y la app la lleva a «Iniciar sesión» con «Tu cuenta está desactivada.»; en ese mismo aparato otra persona puede entrar (2026-12-28).
 - La app avisa cuántas citas pendientes tiene y no las cancela (el aviso funciona cuando existan citas, con RQ-09).
 - Nunca se borra a alguien que ya aceptó: se conserva su historial. Si vuelve, se reactiva con sus mismas franjas.
+- Desactivar o reactivar a cualquier persona del equipo, administrador o trabajador, pide la contraseña de quien lo hace, en la misma ventana. Hasta 5 intentos por minuto (2026-12-29, decisión del usuario).
 
 ### 3.8 Administradores
 - Puede haber varios. No atienden clientes, por eso no tienen tipo ni franjas.
@@ -144,6 +145,7 @@ No incluye:
 | Dos administradores invitan el mismo correo a la vez | Solo una invitación se crea |
 | Se intenta desactivar al último administrador | No deja |
 | Se desactiva a un administrador con invitaciones pendientes | Sus invitaciones pendientes se cancelan |
+| Se desactiva o se reactiva a alguien del equipo sin la contraseña, con una equivocada o más de 5 veces en un minuto | No deja: «Escribe tu contraseña para desactivar una cuenta.» (o «reactivar»), «La contraseña no es correcta.» o «Demasiados intentos. Espera un momento e inténtalo de nuevo.» (2026-12-29) |
 | Una franja se sale del horario del local, se cruza con otra o queda pegada a otra | No deja guardarla |
 | El administrador intenta marcar una séptima franja el mismo día | No deja: «Puedes marcar hasta 6 franjas por día.» |
 | El local acorta su horario | Avisa qué franjas quedaron por fuera, sin cambiarlas sola |
@@ -168,6 +170,7 @@ No incluye:
 | Crear cuentas | Invitación con enlace | Contraseña temporal por correo | La persona crea su propia contraseña y confirma que el correo es suyo |
 | Ingreso del equipo | Correo y contraseña | Google | Cuentas de trabajo bajo control del local |
 | Registro | Página propia del equipo | Registro de clientes | Pide otros datos y no debe ser público |
+| Desactivar o reactivar a alguien del equipo | Con la contraseña de quien lo hace, sea administrador o trabajador (2026-12-29, decisión del usuario) | Un toque, o la contraseña solo para reactivar administradores | Cambia quién puede entrar a la app: una sesión abierta en el computador del local no basta para sacar a alguien ni para devolverle el acceso. El correo de aviso a los demás administradores queda para después: Brevo ya está en 300 de 300 |
 | Cuándo se crea la cuenta | Al invitar, apagada | Al aceptar | El administrador puede armar sus franjas antes de que acepte |
 | Servicios | Solo en el editor de servicios | También en «Equipo» | Un solo lugar decide quién hace qué |
 | Franjas | Del trabajador, dentro del horario del local | Todos con el horario del local | Laura trabaja 8 horas y Camila 4 |
@@ -235,6 +238,7 @@ Nombres propuestos; se confirman al programar cada parte.
 - Página de la persona (2026-12-22): `components/shared/ProfilePhoto.vue` (la foto que se toca), `components/ui/overlays/ImageViewer.vue` (el visor), `components/ui/controls/CopyButton.vue` (copiar con aviso)
 - `router/router.js` y, si hace falta, `router/navigation.js`
 - Otras pestañas (2026-12-22): `composables/useSessionSync.js`, que usa `stores/session.js`
+- Desactivar y reactivar con contraseña (2026-12-29): `components/ui/overlays/PasswordConfirmSheet.vue`, la ventana reutilizable que pide la contraseña antes de una acción; la usa `TeamMemberAccess.vue` y el servidor la revisa en `TeamMemberStatusRequest`. «La contraseña no es correcta.» vive una sola vez en `lang/es/validation.php`. El campo de contraseña pasa de `auth/shared/` a `components/ui/forms/PasswordField.vue`, porque lo usan auth y admin
 - Cuenta desactivada con la sesión abierta (2026-12-28): `app/Actions/Auth/EndSession.php`, que usan `EnsureUserHasRole` y `RejectIfAuthenticated`; en el frontend, `config/apiClient.js` avisa cada 403 y `stores/session.js` lleva a «Iniciar sesión»
 
 **Frontend, parte 2: horario del local**

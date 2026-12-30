@@ -73,6 +73,42 @@ class TeamMemberStatusTest extends TestCase
             ->assertJsonPath('data.worker_type.code', 'hairdresser');
     }
 
+    public function test_turning_someone_off_or_back_on_asks_for_your_password(): void
+    {
+        $tomas = User::factory()->admin()->create(['name' => 'Tomás Rincón']);
+        $laura = $this->hiredWorker();
+
+        foreach ([$tomas, $laura] as $member) {
+            foreach (['desactivar' => false, 'reactivar' => true] as $action => $active) {
+                $this->changeStatus($member, $active, ['current_password' => ''])
+                    ->assertUnprocessable()
+                    ->assertJsonPath('message', "Escribe tu contraseña para {$action} una cuenta.")
+                    ->assertJsonValidationErrors('current_password');
+                $this->changeStatus($member, $active, ['current_password' => 'otra-clave'])
+                    ->assertUnprocessable()
+                    ->assertJsonPath('message', 'La contraseña no es correcta.');
+                $this->assertSame(! $active, $member->fresh()->active);
+
+                $this->changeStatus($member, $active)->assertOk()->assertJsonPath('data.status', $active ? 'active' : 'inactive');
+                $this->travel(1)->minutes();
+            }
+        }
+    }
+
+    public function test_the_sixth_try_in_a_minute_is_turned_away(): void
+    {
+        $tomas = User::factory()->admin()->create(['active' => false]);
+
+        for ($try = 1; $try <= 5; $try++) {
+            $this->changeStatus($tomas, true, ['current_password' => 'otra-clave'])->assertUnprocessable();
+        }
+
+        $this->changeStatus($tomas, true)
+            ->assertTooManyRequests()
+            ->assertJsonPath('message', 'Demasiados intentos. Espera un momento e inténtalo de nuevo.');
+        $this->assertFalse($tomas->fresh()->active);
+    }
+
     public function test_nobody_turns_off_their_own_account(): void
     {
         $this->changeStatus($this->admin, false)
@@ -139,8 +175,8 @@ class TeamMemberStatusTest extends TestCase
         }
     }
 
-    private function changeStatus(User $member, bool $active): TestResponse
+    private function changeStatus(User $member, bool $active, array $extra = []): TestResponse
     {
-        return $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/status/'.$member->id, ['active' => $active]);
+        return $this->fromFrontend()->actingAs($this->admin)->putJson(self::TEAM.'/status/'.$member->id, ['active' => $active, 'current_password' => 'password', ...$extra]);
     }
 }

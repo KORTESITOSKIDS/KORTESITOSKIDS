@@ -9,7 +9,7 @@ export const getWorkers = async () => []
 export const listTeam = () => apiClient.get(workers.team)
 export const getTeamMember = (id) => apiClient.get(workers.member(id))
 export const updateTeamMember = (id, details) => apiClient.put(workers.member(id), details)
-export const setTeamMemberStatus = (id, active) => apiClient.put(workers.memberStatus(id), { active })
+export const setTeamMemberStatus = (id, payload) => apiClient.put(workers.memberStatus(id), payload)
 
 export function saveTeamMemberPhoto(id, image, onUploadProgress) {
   const payload = new FormData()
