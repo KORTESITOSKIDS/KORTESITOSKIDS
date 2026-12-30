@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { currentYear } from '@/lib/dateTime'
+import { fullPhone } from '@/lib/phone'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import BusinessHours from '@/components/shared/BusinessHours.vue'
@@ -90,9 +91,11 @@ onMounted(businessStore.load)
             <PhMapPin :size="20" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
             {{ business.address }}
           </li>
-          <li class="flex items-start gap-2">
-            <PhPhone :size="20" class="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-            <span><span class="sr-only">Teléfono: </span>{{ business.phone }}</span>
+          <li>
+            <a :href="business.phone_url" class="inline-flex min-h-12 items-center gap-2 font-medium hover:text-primary-hover">
+              <PhPhone :size="20" class="shrink-0 text-primary" aria-hidden="true" />
+              <span><span class="sr-only">Llamar al </span>{{ fullPhone(business.phone) }}</span>
+            </a>
           </li>
         </ul>
         <BusinessHours :hours="business.hours" :special-dates="business.special_dates" />

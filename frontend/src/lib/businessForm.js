@@ -18,7 +18,7 @@ export const BUSINESS_TABS = [
     label: 'Contacto y redes',
     shortLabel: 'Contacto',
     fields: [
-      { key: 'phone', label: 'Teléfono', name: 'el teléfono', maxlength: 20, type: 'tel', hint: 'Como se mostrará en la web, por ejemplo 304 450 5010.' },
+      { key: 'phone', label: 'Teléfono', name: 'el teléfono', type: 'phone', icon: 'phone', countryKey: 'phone_country_id', countryError: 'Elige el país del teléfono.' },
       { key: 'whatsapp', label: 'WhatsApp', name: 'el WhatsApp', type: 'phone', countryKey: 'whatsapp_country_id', countryError: 'Elige el país del WhatsApp.' },
       { key: 'instagram_url', label: 'Perfil de Instagram (opcional)', name: 'el perfil de Instagram', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.instagram.com/kortesitoskidspeluqueria/' },
       { key: 'tiktok_url', label: 'Perfil de TikTok (opcional)', name: 'el perfil de TikTok', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.tiktok.com/@kortesitoskids1' },
@@ -46,7 +46,7 @@ const ownsKey = (field, key) => key === field.key || key === field.countryKey
 
 export const isTab = (key) => BUSINESS_TABS.some((tab) => tab.key === key)
 
-// The WhatsApp arrives as { country_id, number } and is sent as two fields, like the client's phone.
+// The phone and the WhatsApp arrive as { country_id, number } and are sent as two fields, like the client's phone.
 export function toBusinessForm(business) {
   const form = { [VISIBILITY_FIELD]: business[VISIBILITY_FIELD] }
   for (const field of FIELDS) {
