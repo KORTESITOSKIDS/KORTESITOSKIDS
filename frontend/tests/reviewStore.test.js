@@ -11,6 +11,7 @@ let server
 let cacheDir
 let apiClient
 let useReviewStore
+let useBusinessStore
 let reviews
 
 before(async () => {
@@ -26,6 +27,7 @@ before(async () => {
   })
   ;({ default: apiClient } = await server.ssrLoadModule('/src/config/apiClient.js'))
   ;({ useReviewStore } = await server.ssrLoadModule('/src/stores/review.js'))
+  ;({ useBusinessStore } = await server.ssrLoadModule('/src/stores/business.js'))
   reviews = await server.ssrLoadModule('/src/lib/reviews.js')
 })
 
@@ -74,8 +76,8 @@ test('the review store keeps the error and asks again on retry', async () => {
 test('review texts use the comma, the plural, half stars and a fallback initial', () => {
   assert.equal(reviews.formatRating(4.9), '4,9')
   assert.equal(reviews.formatRating(5), '5,0')
-  assert.equal(reviews.reviewCount(1), '1 reseña en Google')
-  assert.equal(reviews.reviewCount(1250), '1.250 reseñas en Google')
+  assert.equal(reviews.reviewCount(1), '1 reseña')
+  assert.equal(reviews.reviewCount(1250), '1.250 reseñas')
   assert.equal(reviews.initialOf(' ana'), 'A')
   assert.equal(reviews.initialOf(''), 'G')
   assert.equal(reviews.toneOf(5), 'bg-sage')
@@ -83,4 +85,27 @@ test('review texts use the comma, the plural, half stars and a fallback initial'
   assert.deepEqual(reviews.starShapes(4.8), ['full', 'full', 'full', 'full', 'full'])
   assert.deepEqual(reviews.starShapes(4.2), ['full', 'full', 'full', 'full', 'empty'])
   assert.deepEqual(reviews.starShapes(2), ['full', 'full', 'empty', 'empty', 'empty'])
+})
+
+test('saving another Place ID or hiding the business forgets the reviews; other changes keep them', async () => {
+  setActivePinia(createPinia())
+  const reviews = useReviewStore()
+  const business = useBusinessStore()
+  const saved = { google_place_id: 'ChIJ-uno', is_visible: true }
+  apiClient.defaults.adapter = async (config) => {
+    const data = config.url === '/reviews' ? place : { ...saved, ...JSON.parse(config.data ?? '{}') }
+    return { data: { data, message: 'Operación exitosa.' }, status: 200, statusText: 'OK', headers: {}, config }
+  }
+
+  business.editable = { ...saved }
+  await reviews.load()
+  await business.save({ ...saved, description: 'Otra descripción' })
+  assert.equal(reviews.place.rating, 4.9)
+
+  await business.save({ ...saved, google_place_id: 'ChIJ-dos' })
+  assert.equal(reviews.place, null)
+
+  await reviews.load()
+  await business.save({ google_place_id: 'ChIJ-dos', is_visible: false })
+  assert.equal(reviews.place, null)
 })

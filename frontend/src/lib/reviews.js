@@ -2,7 +2,7 @@
 
 export const formatRating = (rating) => Number(rating).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-export const reviewCount = (total) => `${Number(total).toLocaleString('es-CO')} ${total === 1 ? 'reseña' : 'reseñas'} en Google`
+export const reviewCount = (total) => `${Number(total).toLocaleString('es-CO')} ${total === 1 ? 'reseña' : 'reseñas'}`
 
 export const initialOf = (name) => (name ?? '').trim().charAt(0).toUpperCase() || 'G'
 

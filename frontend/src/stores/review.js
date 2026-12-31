@@ -30,5 +30,11 @@ export const useReviewStore = defineStore('review', () => {
     await request
   }
 
-  return { place, loading, error, load }
+  // The admin changed the Place ID or the visibility: the next visit to the section asks again.
+  function forget() {
+    place.value = null
+    error.value = ''
+  }
+
+  return { place, loading, error, load, forget }
 })

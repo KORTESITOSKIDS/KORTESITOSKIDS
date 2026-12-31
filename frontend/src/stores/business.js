@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import * as businessService from '@/services/businessService'
+import { useReviewStore } from '@/stores/review'
 
 // Another admin changed or removed it, or the day passed: the screen needs the current data.
 export const isStaleChange = (cause) => [404, 409].includes(cause?.status) || (cause?.status === 422 && !cause.fields)
@@ -76,8 +77,10 @@ export const useBusinessStore = defineStore('business', () => {
   }
 
   async function save(payload) {
+    const before = editable.value
     const { data, message } = await businessService.updateBusiness(payload)
     localChanges += 1
+    if (before?.google_place_id !== data.google_place_id || before?.is_visible !== data.is_visible) useReviewStore().forget()
     editable.value = data
     business.value = data.is_visible ? data : null
     hidden.value = !data.is_visible
