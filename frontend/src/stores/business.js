@@ -15,7 +15,6 @@ export const useBusinessStore = defineStore('business', () => {
   const editable = ref(null)
   const editLoading = ref(false)
   const editError = ref('')
-  const testimonials = ref([])
   let request = null
   let editRequest = null
   let localChanges = 0
@@ -76,11 +75,6 @@ export const useBusinessStore = defineStore('business', () => {
     }
   }
 
-  // Placeholder until RQ-19 brings the Google reviews.
-  async function loadTestimonials() {
-    testimonials.value = await businessService.getTestimonials()
-  }
-
   async function save(payload) {
     const { data, message } = await businessService.updateBusiness(payload)
     localChanges += 1
@@ -126,7 +120,7 @@ export const useBusinessStore = defineStore('business', () => {
     )
 
   return {
-    business, hidden, loading, error, editable, editLoading, editError, testimonials,
-    load, loadEditable, loadTestimonials, save, saveHours, saveSpecialDate, removeSpecialDate,
+    business, hidden, loading, error, editable, editLoading, editError,
+    load, loadEditable, save, saveHours, saveSpecialDate, removeSpecialDate,
   }
 })

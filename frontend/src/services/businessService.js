@@ -1,4 +1,4 @@
-// Business information (RQ-06) and testimonials (replaced by Google reviews in RQ-19).
+// Business information (RQ-06).
 import apiClient from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
@@ -30,5 +30,3 @@ export async function updateSpecialDate(id, day, expectedUpdatedAt) {
 export async function deleteSpecialDate(id) {
   return apiClient.delete(API_ENDPOINTS.business.specialDate(id))
 }
-
-export const getTestimonials = async () => []
