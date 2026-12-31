@@ -7,6 +7,7 @@ import { RouterLink } from 'vue-router'
 import { useBusinessStore } from '@/stores/business'
 import ServiceTicket from '@/components/public/services/ServiceTicket.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 
 defineProps({
   title: { type: String, default: 'Elige el servicio' },
@@ -34,7 +35,7 @@ const listClass = 'space-y-3 lg:space-y-4'
       </RouterLink>
     </div>
 
-    <AppButton v-if="failed" class="mb-3" variant="secondary" @click="emit('retry')">Reintentar</AppButton>
+    <RetryState v-if="failed" @retry="emit('retry')" />
     <div v-if="loading" role="status">
       <span class="sr-only">Cargando servicios…</span>
       <div :class="listClass" aria-hidden="true">

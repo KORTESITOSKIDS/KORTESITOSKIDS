@@ -30,7 +30,7 @@ onMounted(() => businessStore.load())
         </a>
       </div>
       <!-- Space kept for the illustration of the design, until its file arrives. -->
-      <div class="hidden aspect-[5/4] rounded-t-[999px] rounded-b-lg bg-lavender lg:block" aria-hidden="true" />
+      <div class="hidden aspect-[5/4] rounded-t-pill rounded-b-lg bg-lavender lg:block" aria-hidden="true" />
     </div>
   </section>
 </template>

@@ -7,7 +7,7 @@ import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
 import ServicesHelp from '@/components/public/services/ServicesHelp.vue'
 import ServicesHero from '@/components/public/services/ServicesHero.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import { useToast } from '@/composables/useToast'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
@@ -60,7 +60,7 @@ useFocusRevalidation(load)
 <template>
   <section class="mx-auto max-w-6xl space-y-10 px-4 py-8 lg:px-8 lg:py-12">
     <ServicesHero :services="publicServices" :categories="categories" />
-    <AppButton v-if="failure" variant="secondary" @click="load">Reintentar</AppButton>
+    <RetryState v-if="failure" @retry="load" />
     <div v-if="categoriesLoaded" class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <CategoryChips v-model="selected" :categories="categories" class="lg:flex-1" />
       <p v-if="publicLoaded" class="shrink-0 text-ink-soft lg:pt-3" aria-live="polite">{{ countLabel }}</p>

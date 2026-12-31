@@ -3,7 +3,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import CategoryCard from '@/components/public/categories/CategoryCard.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { RouterLink } from 'vue-router'
 import AppCarousel from '@/components/ui/navigation/AppCarousel.vue'
@@ -53,7 +53,7 @@ useFocusRevalidation(() => store.load())
         <div class="h-2 w-24 rounded-pill bg-sand" />
       </div>
     </div>
-    <AppButton v-if="error" variant="secondary" @click="store.load()">Reintentar</AppButton>
+    <RetryState v-if="error" @retry="store.load()" />
     <AppCarousel
       v-if="!loading && categories.length"
       :items="categories"

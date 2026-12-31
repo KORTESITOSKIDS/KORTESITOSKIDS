@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ServiceDetail from '@/components/public/services/ServiceDetail.vue'
 import ServiceDetailSkeleton from '@/components/public/services/ServiceDetailSkeleton.vue'
 import ServiceMenu from '@/components/public/services/ServiceMenu.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import { useToast } from '@/composables/useToast'
 import { useRouteRequest } from '@/composables/useRouteRequest'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
@@ -74,7 +74,7 @@ useFocusRevalidation(open)
         />
       </template>
     </template>
-    <AppButton v-else-if="failure" variant="secondary" @click="open">Reintentar</AppButton>
+    <RetryState v-else-if="failure" @retry="open" />
     <ServiceDetailSkeleton v-else />
   </div>
 </template>

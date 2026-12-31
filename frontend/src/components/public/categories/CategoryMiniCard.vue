@@ -13,7 +13,7 @@ defineProps({
   <RouterLink
     :to="{ name: 'category', params: { slug: category.slug } }"
     :aria-current="current ? 'page' : undefined"
-    class="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border-[3px] p-2 text-center leading-tight font-bold text-ink outline-none transition duration-300 focus-visible:ring-4 focus-visible:ring-ink motion-safe:hover:-translate-y-1"
+    class="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border-3 p-2 text-center leading-tight font-bold text-ink outline-none transition duration-300 focus-visible:ring-4 focus-visible:ring-ink motion-safe:hover:-translate-y-1"
     :class="[tone, current ? 'border-ink' : 'border-transparent']"
   >
     <span class="line-clamp-3 w-full wrap-break-word">{{ category.name }}</span>

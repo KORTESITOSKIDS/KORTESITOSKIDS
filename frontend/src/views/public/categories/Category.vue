@@ -8,7 +8,7 @@ import CategoryHero from '@/components/public/categories/CategoryHero.vue'
 import CategoryHeroSkeleton from '@/components/public/categories/CategoryHeroSkeleton.vue'
 import CategoryPicker from '@/components/public/categories/CategoryPicker.vue'
 import ServiceMenu from '@/components/public/services/ServiceMenu.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import { useToast } from '@/composables/useToast'
 import { useRouteRequest } from '@/composables/useRouteRequest'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
@@ -74,7 +74,7 @@ useFocusRevalidation(open)
         @retry="open"
       />
     </template>
-    <AppButton v-else-if="error" variant="secondary" @click="open">Reintentar</AppButton>
+    <RetryState v-else-if="error" @retry="open" />
     <template v-else>
       <CategoryHeroSkeleton />
       <CategoryPicker loading />

@@ -32,7 +32,7 @@ function showLocation() {
     </div>
     <div class="relative">
       <!-- Space kept for the shop illustration of the design, until its file arrives. -->
-      <div class="aspect-[1/1] rounded-t-[999px] rounded-b-lg bg-butter shadow-sm lg:aspect-[9/8]" aria-hidden="true" />
+      <div class="aspect-[1/1] rounded-t-pill rounded-b-lg bg-butter shadow-sm lg:aspect-[9/8]" aria-hidden="true" />
       <span class="absolute -top-2 -right-2 rounded-pill bg-surface p-1.5 shadow-lg lg:top-4 lg:right-0" aria-hidden="true">
         <img :src="logoKo" alt="" width="80" height="80" class="size-18 lg:size-20" />
       </span>

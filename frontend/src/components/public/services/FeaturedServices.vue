@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ServiceCard from '@/components/public/services/ServiceCard.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import AppCarousel from '@/components/ui/navigation/AppCarousel.vue'
 import SectionHeading from '@/components/ui/display/SectionHeading.vue'
 import { useToast } from '@/composables/useToast'
@@ -54,7 +54,7 @@ useFocusRevalidation(load)
       </RouterLink>
     </div>
 
-    <AppButton v-if="publicError" variant="secondary" @click="load">Reintentar</AppButton>
+    <RetryState v-if="publicError" @retry="load" />
     <div v-else-if="loading" role="status" class="-ml-4 flex overflow-hidden">
       <span class="sr-only">Cargando trabajos destacados…</span>
       <div v-for="n in 3" :key="n" class="shrink-0 basis-[78%] pl-4 sm:basis-1/2 lg:basis-1/3" aria-hidden="true">
