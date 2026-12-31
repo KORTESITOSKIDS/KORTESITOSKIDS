@@ -1,0 +1,69 @@
+# RQ-19 — Reseñas de Google
+
+Ticket: KOR2004-27. Alcance aprobado. La rama `RQ-19-google-reviews` sale de `main`; el backend se hizo primero y luego se unió `RQ-07-public-site` para usar el diseño Pasarela. Se une a `main` después de RQ-07.
+
+## 1. Qué es y para qué
+La web muestra la calificación y las reseñas reales del negocio en Google, sin pagar por la API y cumpliendo sus políticas. Un papá que entra al Inicio ve «4,9 · 120 reseñas en Google» y, al bajar, lo que otras familias escribieron. Si quiere, abre el perfil en Google o deja su propia reseña.
+
+## 2. Alcance: qué incluye y qué no
+
+**Incluye**
+- Backend (hecho, commit `125d4d6`): `GET /api/reviews` con Places API (New), tope diario de 30 consultas, límite de 20 por minuto por visitante y «sin reseñas» cuando Google falla o se acaba el tope.
+- Inicio: la calificación y el número de reseñas en la barra de datos, y la sección «Lo que dicen de nosotros» con 4 reseñas, «Ver todas en Google» y «Dejar una reseña».
+- Nosotros: la insignia con la calificación sobre la ilustración.
+- Se quita el marcador de testimonios de `stores/business.js` y `businessService.js`.
+
+**No incluye**
+- Más reseñas que las que da Google, ni guardarlas en la base de datos o en el navegador.
+- La cuenta de Google Cloud, la clave, el tope de Google Cloud y la alerta de presupuesto (los configura el dueño).
+- Las calificaciones de los trabajadores (RQ-16).
+
+## 3. Cómo funciona
+- La consulta sale solo cuando la sección de reseñas (o la insignia de Nosotros) aparece en pantalla.
+- La respuesta queda en memoria mientras la pestaña está abierta: Inicio, Nosotros e Inicio otra vez gastan una sola consulta. Al recargar o cerrar la pestaña se borra.
+- La barra de datos del Inicio usa la misma respuesta que la sección.
+- Si no hay reseñas, se ocultan la calificación y las tarjetas, y queda el enlace «Ver reseñas en Google», que no gasta consultas.
+- Si el negocio no tiene identificador de Google, no se muestra nada.
+- Si falla nuestro servidor: un aviso y «Reintentar» (regla 4.1).
+
+## 4. Casos de uso
+- Un papá abre el Inicio y no baja: no se consulta a Google.
+- Baja hasta «Lo que dicen de nosotros»: se consulta una vez; la barra de arriba también muestra la calificación.
+- Pasa a Nosotros: la insignia usa la misma respuesta, sin otra consulta.
+- Toca «Dejar una reseña»: se abre Google para escribirla.
+
+## 5. Casos reales y validaciones
+- Se acabó el tope de 30 del día: se ve «Ver reseñas en Google» en lugar de las reseñas.
+- Google no responde: igual que el tope.
+- Una reseña muy larga: se corta a pocas líneas, con «Ver en Google».
+- Una reseña sin foto del autor: se muestra su inicial sobre un color pastel.
+- Una reseña sin nombre: «Cliente de Google» (lo pone el backend).
+- Alguien recarga muchas veces: el servidor lo frena a las 20 por minuto.
+
+## 6. Opciones: cuál elegimos y por qué
+- **4 reseñas, como el diseño** (2×2 en computador). Con 5 quedaba una tarjeta sola en la última fila. Se actualiza el criterio del ticket.
+- **Una consulta por visita** (memoria de la pestaña), no por página: gasta menos del tope sin guardar nada.
+- **La insignia de Nosotros consulta al abrir la página**, porque está a la vista. El tope de 30 protege el costo.
+
+## 7. Organización en `frontend/src/` y `backend/`
+- `config/apiEndpoints.js`: `reviews.show`.
+- `services/reviewService.js` y `stores/review.js` (`useReviewStore`).
+- `composables/useWhenVisible.js`: avisa una vez cuando un elemento aparece en pantalla.
+- `components/public/reviews/`: `GoogleReviews.vue` (sección del Inicio), `ReviewCard.vue`, `ReviewStars.vue` y `GoogleRatingBadge.vue` (Nosotros).
+- Se tocan `HomeInfoBar.vue`, `Home.vue`, `AboutIntro.vue`, `stores/business.js`, `services/businessService.js` y la tabla de `rules.md` 4.1.
+
+## 8. Preguntas abiertas
+- Ninguna.
+
+## 9. Checklist
+- [x] Definición aprobada por el humano y la IA (2026-12-31: 4 reseñas, una consulta por visita, insignia en Nosotros)
+- [x] Diagrama DBML revisado: no aplica (no hay tablas nuevas; no se guardan reseñas)
+- [x] Backend: conexión con Google, ruta, límites y pruebas (`125d4d6`)
+- [x] Unir RQ-07 para el diseño Pasarela (`90518fe`)
+- [x] Ticket en «En curso» (2026-12-31)
+- [ ] Frontend: endpoint, servicio, store y consulta al aparecer en pantalla
+- [ ] Frontend: sección del Inicio, calificación en la barra e insignia de Nosotros, con sus tres estados
+- [ ] Frontend: quitar el marcador de testimonios
+- [ ] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador
+- [ ] Auditoría cruzada
+- [ ] Ticket en «En revisión»
