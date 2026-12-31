@@ -77,4 +77,4 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Solo reseñas de 4 y 5 estrellas y estrellas doradas (2026-12-31; 2 pruebas nuevas en el backend; navegador a 360, 390 y 1280 px con la respuesta real: quedan 3 de 5)
 - [x] Correcciones de la auditoría por roles (2026-12-31: 5 auditores; políticas de Google, límite por visitante, regla 1.7, espacio reservado al cargar, número junto a las estrellas, carga diferida del montón, validación del Place ID y pruebas nuevas)
 - [ ] Auditoría cruzada
-- [ ] Ticket en «En revisión»
+- [x] Ticket en «En revisión» (2026-12-31: KOR2004-27, con el comentario de la rama)
