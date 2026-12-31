@@ -60,6 +60,8 @@
   --text-4xl: 2.75rem; /* page titles of the public site */
   --text-5xl: 3.5rem; /* home title on desktop */
 
+  --text-shadow-cover: 0 2px 12px rgb(20 20 20 / 0.6); /* home cover text over the team photo */
+
   /* Shapes */
   --radius-sm: 12px;
   --radius-md: 20px;
