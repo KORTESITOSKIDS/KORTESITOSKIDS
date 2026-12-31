@@ -4,6 +4,8 @@ namespace App\Actions\WhatsApp;
 
 class HandleWhatsAppEvent
 {
+    private const MAX_TEST_RECIPIENTS = 5;
+
     public function __construct(
         private RecordStaffMessage $recordStaffMessage,
         private ReplyToPilotMessage $replyToPilotMessage,
@@ -15,10 +17,10 @@ class HandleWhatsAppEvent
             return true;
         }
 
-        $recipient = config('services.whatsapp.test_recipient');
+        $recipients = $this->testRecipients();
         $phoneNumberId = config('services.whatsapp.phone_number_id');
 
-        if (! is_string($recipient) || ! preg_match('/\A[1-9][0-9]{1,14}\z/', $recipient)
+        if ($recipients === null
             || ! is_string($phoneNumberId) || strlen($phoneNumberId) > 32 || ! ctype_digit($phoneNumberId)) {
             return false;
         }
@@ -35,7 +37,7 @@ class HandleWhatsAppEvent
 
             foreach ((array) data_get($change, 'value.message_echoes') as $message) {
                 if (is_array($message)) {
-                    $this->recordStaffMessage->handle($message, $phoneNumberId, $recipient);
+                    $this->recordStaffMessage->handle($message, $phoneNumberId, $recipients);
                 }
             }
         }
@@ -46,12 +48,30 @@ class HandleWhatsAppEvent
             }
 
             foreach ((array) data_get($change, 'value.messages') as $message) {
-                if (is_array($message) && ! $this->replyToPilotMessage->handle($message, $phoneNumberId, $recipient)) {
+                if (is_array($message) && ! $this->replyToPilotMessage->handle($message, $phoneNumberId, $recipients)) {
                     return false;
                 }
             }
         }
 
         return true;
+    }
+
+    /** @return list<string>|null */
+    private function testRecipients(): ?array
+    {
+        $recipients = config('services.whatsapp.test_recipients');
+
+        if (! is_array($recipients) || $recipients === [] || count($recipients) > self::MAX_TEST_RECIPIENTS) {
+            return null;
+        }
+
+        foreach ($recipients as $recipient) {
+            if (! is_string($recipient) || ! preg_match('/\A[1-9][0-9]{1,14}\z/', $recipient)) {
+                return null;
+            }
+        }
+
+        return array_values($recipients);
     }
 }

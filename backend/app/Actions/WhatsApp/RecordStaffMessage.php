@@ -14,7 +14,7 @@ class RecordStaffMessage
 {
     public function __construct(private ResolveConversation $resolveConversation) {}
 
-    public function handle(array $message, string $phoneNumberId, string $recipient): void
+    public function handle(array $message, string $phoneNumberId, array $recipients): void
     {
         $messageId = data_get($message, 'id');
         $type = data_get($message, 'type');
@@ -32,12 +32,12 @@ class RecordStaffMessage
             $bsuid = null;
         }
 
-        if ($to === $recipient) {
-            $conversation = $this->resolveConversation->handle($phoneNumberId, $recipient, $bsuid);
+        if (in_array($to, $recipients, true)) {
+            $conversation = $this->resolveConversation->handle($phoneNumberId, $to, $bsuid);
         } elseif ($to === null && $bsuid !== null) {
             $conversation = WhatsAppConversation::query()
                 ->where('business_phone_number_id', $phoneNumberId)
-                ->where('customer_wa_id', $recipient)
+                ->whereIn('customer_wa_id', $recipients)
                 ->where('customer_bsuid', $bsuid)
                 ->first();
         } else {

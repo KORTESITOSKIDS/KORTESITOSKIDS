@@ -1,0 +1,93 @@
+# RQ-08 — Bot de WhatsApp que responde preguntas
+
+Ticket: KOR2004-16 (alcance aprobado). Rama `RQ-08-whatsapp-bot`. Codex lo programó hasta el 2026-12-30 y Claude lo continúa desde el 2026-12-31. Esta definición se escribe con el requerimiento en curso, para dejar por escrito lo hecho y lo que falta.
+
+## 1. Qué es y para qué
+Hoy, cuando una mamá escribe al WhatsApp del salón para preguntar cuánto cuesta un corte o si abren hoy, alguien del equipo tiene que dejar lo que está haciendo para contestar. Si nadie puede, la mamá espera.
+
+Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el horario, sacados de los datos publicados en la app. Si el equipo quiere atender ese chat en persona, el bot se aparta solo en ese chat y vuelve cuando el equipo lo indica.
+
+## 2. Alcance: qué incluye y qué no
+
+**Incluye**
+- Responder el precio vigente de un servicio del catálogo público (RQ-04).
+- Responder por categoría, ubicación y horario con los datos publicados (RQ-04, RQ-05 y RQ-06).
+- Pedir una aclaración cuando falta un dato o la pregunta es ambigua.
+- Dos modos por chat, automático y manual, para clientes con o sin cuenta en la app.
+- Pasar un chat a manual cuando el cliente pide hablar con alguien o cuando el equipo escribe desde WhatsApp Business. La pausa se aplica solo a ese chat.
+- Descartar la respuesta automática que estaba en preparación cuando el chat pasa a manual.
+- Reactivar el bot con el mensaje de cierre acordado, enviado por el equipo en ese mismo chat.
+- Un límite mensual de gasto de IA, revisado antes de llamar a Claude, con una respuesta breve cuando se alcanza.
+- Mientras dure el piloto, el bot solo contesta a los números de prueba de `WHATSAPP_TEST_RECIPIENT`, hasta 5.
+
+**No incluye**
+- Agendar citas, enviar el enlace de reserva o los recordatorios de las citas. Pasan completos al RQ-09, que los hace otro agente (decisión del usuario, 2026-12-31).
+- Códigos de verificación o reservas por teléfono.
+- Abrir el bot a todos los números. Se hace al pasar a producción, con el número real del salón.
+
+## 3. Cómo funciona
+1. Meta avisa al webhook de Laravel cada mensaje que llega al número del salón. Laravel comprueba la firma de Meta.
+2. `HandleWhatsAppEvent` revisa que el mensaje sea de la línea del salón y de un número de prueba. Los demás números se ignoran sin guardar nada.
+3. `ReplyToPilotMessage` guarda el mensaje en el chat, deja una respuesta pendiente y la pone en la cola `whatsapp`.
+4. El servicio `whatsapp-worker` de Railway toma la respuesta. `ReserveAiBudget` revisa el presupuesto, `GenerateWhatsAppReply` le pregunta a Claude Haiku 5.5 y Claude pide los datos con las herramientas de `RunBotTool`. Laravel valida y ejecuta cada consulta.
+5. `SendPilotReply` envía la respuesta por la API de Meta.
+6. Cuando el equipo escribe desde WhatsApp Business, Meta lo avisa (`smb_message_echoes`). `RecordStaffMessage` pasa el chat a manual y descarta la respuesta pendiente. Si el mensaje es el de cierre, el chat vuelve a automático.
+
+## 4. Casos de uso
+- Una mamá pregunta «¿cuánto vale el corte de niño?» y recibe el precio vigente del catálogo.
+- Otra pregunta «¿abren hoy?» y recibe el horario de hoy en Bogotá.
+- Una mamá escribe «quiero hablar con alguien». El bot deja de contestar en ese chat y el equipo la atiende.
+- Mientras el equipo atiende ese chat, otra mamá pregunta un precio en otro chat y el bot le contesta.
+- El equipo termina y envía el mensaje de cierre. El siguiente mensaje de esa mamá lo contesta el bot.
+
+## 5. Casos reales y validaciones
+- Si `WHATSAPP_TEST_RECIPIENT` está vacía, tiene un número inválido o más de 5, el webhook responde 503 y Meta reintenta.
+- Un número que no está en la lista se ignora sin guardar el mensaje.
+- Si Meta reenvía el mismo mensaje, no se responde dos veces.
+- Un aviso del equipo más viejo que el último cambio de modo no cambia el chat.
+- Al llegar al límite de gasto, Laravel no llama a Claude y envía la respuesta configurada.
+
+## 6. Opciones: cuál elegimos y por qué
+- **Varios números de prueba:** usar la misma variable `WHATSAPP_TEST_RECIPIENT`, con los números separados por comas. Un solo número sigue funcionando igual, así que Railway no necesita cambios para seguir como hoy. El límite de 5 es el mismo que pone Meta al número de prueba.
+
+## 7. Organización en `backend/`
+- `config/services.php`: lee la lista de números de prueba.
+- `app/Actions/WhatsApp/`: `HandleWhatsAppEvent`, `ReplyToPilotMessage`, `RecordStaffMessage`, `ResolveConversation`, `GenerateWhatsAppReply`, `RunBotTool`, `BusinessHours`, `ReserveAiBudget` y `SendPilotReply`.
+- `app/Jobs/ReplyToWhatsAppMessage.php`: prepara y envía la respuesta en la cola `whatsapp`.
+- `app/Integrations/Anthropic/ClaudeClient.php` y `app/Integrations/WhatsApp/WhatsAppClient.php`: conexión con Claude y con Meta.
+- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest` y `WhatsAppClaudePriceTest`.
+
+## 8. Preguntas abiertas
+- Quién puede ver el historial de los chats y cuánto tiempo se guarda.
+- Quién hace la auditoría cruzada: Codex o el otro agente de Claude. **Por confirmar.**
+- El texto del mensaje de cierre que reactiva el bot (`WHATSAPP_RESUME_MESSAGE`). **Por confirmar.**
+
+## 9. Checklist
+
+**Hecho por Codex (hasta el 2026-12-30)**
+- [x] Piloto en testting: webhook con firma de Meta y respuesta por la API de WhatsApp
+- [x] Diagrama DBML de chats y mensajes aprobado (comentario 10273 de Jira)
+- [x] Precio vigente del catálogo público
+- [x] Ubicación y horario, con el horario del RQ-05
+- [x] Límite mensual de IA (USD 5 en testting) con su respuesta configurada
+- [x] Toma de control por mensaje del equipo, descarte de la respuesta pendiente y reactivación con el mensaje de cierre, probados con eventos simulados
+- [x] Servicio `whatsapp-worker` en Railway testting
+- [x] Llave permanente de Meta (usuario del sistema) en testting, el 2026-12-31
+
+**Lo que falta**
+- [ ] Paso 1. Definición y checklist aprobados por el usuario
+- [x] Paso 2. Varios números de prueba (hasta 5) en `WHATSAPP_TEST_RECIPIENT`, con sus pruebas
+- [ ] Paso 3. Responder por categoría
+- [ ] Paso 4. «Quiero hablar con alguien» pasa el chat a manual
+- [ ] Paso 5. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
+- [ ] Paso 6. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez y reactivación
+- [ ] Paso 7. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
+
+**Cierre**
+- [ ] Pasar el arreglo de horarios de Codex (8c23c45, rama `RQ-08-whatsapp-hours`) a esta rama, después de que el RQ-05 entre a `main`
+- [ ] Decidir quién ve el historial y cuánto se guarda
+- [ ] Jira: anotar que el enlace de reserva y el recordatorio pasan al RQ-09
+- [ ] Verificación mínima (AGENTS.md): `php -l`, `php artisan test`, Pint y curl
+- [ ] Auditoría cruzada
+- [ ] Probado en testting por el usuario
+- [ ] Ticket en «En revisión»

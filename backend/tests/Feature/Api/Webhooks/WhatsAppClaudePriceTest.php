@@ -30,7 +30,7 @@ class WhatsAppClaudePriceTest extends TestCase
 
         config([
             'services.whatsapp.pilot_enabled' => true,
-            'services.whatsapp.test_recipient' => '573000000001',
+            'services.whatsapp.test_recipients' => ['573000000001'],
             'services.whatsapp.phone_number_id' => '100000000001',
             'services.whatsapp.access_token' => 'pilot-test-access-token',
             'services.whatsapp.app_secret' => 'pilot-test-app-secret',

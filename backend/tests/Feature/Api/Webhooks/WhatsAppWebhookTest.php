@@ -29,7 +29,7 @@ class WhatsAppWebhookTest extends TestCase
 
         config([
             'services.whatsapp.pilot_enabled' => true,
-            'services.whatsapp.test_recipient' => '573000000001',
+            'services.whatsapp.test_recipients' => ['573000000001'],
             'services.whatsapp.phone_number_id' => '100000000001',
             'services.whatsapp.access_token' => 'pilot-test-access-token',
             'services.whatsapp.verify_token' => 'pilot-test-verify-token',
@@ -203,14 +203,14 @@ class WhatsAppWebhookTest extends TestCase
         $this->assertSame('CO.100001', $manual->refresh()->customer_bsuid);
         $this->assertDatabaseHas('whatsapp_messages', ['conversation_id' => $manual->id, 'author_type' => 'customer']);
 
-        config(['services.whatsapp.test_recipient' => '573000000002']);
+        config(['services.whatsapp.test_recipients' => ['573000000002']]);
         $this->postEvent($this->event(sender: '573000000002', messageId: 'wamid.other'))->assertNoContent(200);
 
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $request): bool => $request->data()['to'] === '573000000002');
         $this->assertSame(2, $manual->refresh()->mode_version);
 
-        config(['services.whatsapp.test_recipient' => '573000000001']);
+        config(['services.whatsapp.test_recipients' => ['573000000001']]);
         $manual->forceFill(['mode' => WhatsAppConversationMode::Automatic, 'mode_version' => 3])->save();
         $this->postEvent($this->event(bsuid: 'CO.100001'))->assertNoContent(200);
         Http::assertSentCount(1);
