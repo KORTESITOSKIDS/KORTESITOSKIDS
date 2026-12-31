@@ -24,7 +24,7 @@ En el panel de administración, probar **Más** a 320, 360 y 390 px. Elegir cada
 
 - [x] Registrar el alcance y los criterios de aceptación en Jira.
 - [x] Crear la rama del arreglo desde RQ-19.
-- [ ] Implementar **Más** y habilitar los tres accesos en móvil.
-- [ ] Verificar la compilación, las pruebas del frontend y la navegación en el navegador.
-- [ ] Completar la auditoría cruzada.
+- [x] Implementar **Más** y habilitar los tres accesos en móvil.
+- [x] Verificar la compilación, las pruebas del frontend y la navegación en el navegador.
+- [x] Completar la auditoría cruzada.
 - [ ] Validar visualmente con el responsable del ticket.
