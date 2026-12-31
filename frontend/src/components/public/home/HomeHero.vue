@@ -1,19 +1,21 @@
 <script setup>
-// Home cover (Pasarela): the Ko centered on top, the title, and the two actions
-// (below on phones, stacked on the right on desktop). The illustration of the design goes behind it.
+// Home cover: the Ko, the title and the two actions; the design's illustration goes behind it.
 import { PhArrowRight } from '@phosphor-icons/vue'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
 import logoKo from '@/assets/image/brand/logo-ko.svg'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import { COVER_ID } from '@/composables/useOverCover'
+import { scrollToSection } from '@/lib/scrollToSection'
+import { useServiceStore } from '@/stores/service'
 
-// The router does not scroll to anchors, so the button takes the visitor to the featured work.
-function showWork() {
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.getElementById('trabajos-destacados')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
-}
+const { publicServices, publicLoaded } = storeToRefs(useServiceStore())
+// «Ver trabajos» only while there is featured work to show.
+const hasWork = computed(() => !publicLoaded.value || publicServices.value.some((service) => service.featured))
 </script>
 
 <template>
-  <section class="relative -mt-32 overflow-hidden bg-dark pt-32 text-on-dark" aria-labelledby="home-title">
+  <section :id="COVER_ID" class="on-dark relative -mt-32 overflow-hidden bg-dark pt-32 text-on-dark" aria-labelledby="home-title">
     <!-- Space kept for the cover illustration of the design, until its file arrives. -->
     <div class="absolute inset-0 bg-linear-to-b from-dark-surface via-dark-surface to-dark" aria-hidden="true" />
 
@@ -35,7 +37,7 @@ function showWork() {
         </div>
         <div class="grid gap-3 lg:w-52">
           <AppButton to="/book" variant="accent">Reservar cita <PhArrowRight :size="20" aria-hidden="true" /></AppButton>
-          <AppButton variant="outline-dark" @click="showWork">Ver trabajos</AppButton>
+          <AppButton v-if="hasWork" variant="outline-dark" @click="scrollToSection('trabajos-destacados')">Ver trabajos</AppButton>
         </div>
       </div>
     </div>

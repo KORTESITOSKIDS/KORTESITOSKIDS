@@ -179,8 +179,8 @@ export const useSessionStore = defineStore('session', () => {
     if (user.value) user.value = { ...user.value, ...changes }
   }
 
-  // Full reload: empties every store.
-  async function logout() {
+  // Full reload: empties every store. beforeReload lets the loading screen be seen first.
+  async function logout({ beforeReload } = {}) {
     loggingOut.value = true
     try {
       await authService.logout()
@@ -192,6 +192,7 @@ export const useSessionStore = defineStore('session', () => {
     }
 
     announce(null)
+    await beforeReload?.()
     window.location.replace('/')
   }
 

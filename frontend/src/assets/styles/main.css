@@ -27,6 +27,9 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
+  .on-dark :focus-visible {
+    outline-color: var(--color-on-dark);
+  }
 }
 
 /* Logo letters on the magenta header: white outline like the storefront sign. */
@@ -49,23 +52,19 @@
   }
 }
 
-/* Service page: the big ticket and its loose stub (fixed at the bottom on mobile). */
+/* Service page: the big ticket and its booking stub, notched at the top (fixed at the bottom on mobile). */
 @layer components {
   .ticket {
     filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-ink) 8%, transparent));
   }
   .ticket-stub {
     --notch: calc(var(--spacing) * 3);
-    --notch-a: 0 100%;
-    --notch-b: 100% 100%;
+    --notch-a: 0 0;
+    --notch-b: 100% 0;
     mask:
       radial-gradient(circle var(--notch) at var(--notch-a), transparent 97%, #000),
       radial-gradient(circle var(--notch) at var(--notch-b), transparent 97%, #000);
     mask-composite: intersect;
-  }
-  .ticket-stub {
-    --notch-a: 0 0;
-    --notch-b: 100% 0;
   }
   @media (width >= 64rem) {
     .ticket-detail {
@@ -164,9 +163,8 @@
   }
 }
 
-/* Frosted surfaces: dropdown menus (92%) and labels over images (80%, text keeps 4.5:1). */
-.glass-panel,
-.glass-label {
+/* Frosted surface of the dropdown menus. */
+.glass-panel {
   background: var(--color-surface);
   box-shadow:
     0 10px 30px color-mix(in srgb, var(--color-ink) 12%, transparent),
@@ -174,21 +172,15 @@
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .glass-panel,
-  .glass-label {
+  .glass-panel {
     background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     backdrop-filter: blur(20px) saturate(180%);
   }
-
-  .glass-label {
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-panel,
-  .glass-label {
+  .glass-panel {
     background: var(--color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

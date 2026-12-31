@@ -18,7 +18,8 @@ const resolve = (text, value) => (typeof text === 'function' ? text(value) : tex
 export function useToast() {
   return {
     success: (message, options) => toast.success(message, { duration: 3000, ...options }),
-    error: (message, options) => toast.error(message || UNEXPECTED_ERROR, { duration: 6000, ...options }),
+    // Same text, same toast: sections that fail together show a single error.
+    error: (message, options) => toast.error(message || UNEXPECTED_ERROR, { id: message || UNEXPECTED_ERROR, duration: 6000, ...options }),
     info: (message, options) => toast.info(message, { duration: 4000, ...options }),
     warning: (message, options) => toast.warning(message, { duration: 5000, ...options }),
     promise: (promise, { loading, success, error }) =>

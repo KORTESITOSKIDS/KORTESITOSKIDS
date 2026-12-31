@@ -2,7 +2,7 @@
 // Services (Pasarela): title with a featured ticket, category filter with the count, cards and «¿Dudas?».
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
 import ServicesHelp from '@/components/public/services/ServicesHelp.vue'
@@ -19,6 +19,7 @@ const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
 const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
 const toast = useToast()
 const route = useRoute()
+const router = useRouter()
 const selected = ref(null)
 const loading = computed(() =>
   (!publicLoaded.value && !publicError.value)
@@ -36,6 +37,10 @@ watch(() => route.query.category, (slug) => {
 }, { immediate: true })
 watch([categories, categoriesLoaded], () => {
   selected.value = availableCategory(selected.value)
+})
+// The filter stays in the address, so going back from a service keeps it.
+watch(selected, (slug) => {
+  if ((route.query.category ?? null) !== slug) router.replace({ query: { ...route.query, category: slug ?? undefined } })
 })
 
 watch(failure, (message) => {
@@ -65,7 +70,7 @@ useFocusRevalidation(load)
       <CategoryChips v-model="selected" :categories="categories" class="lg:flex-1" />
       <p v-if="publicLoaded" class="shrink-0 text-ink-soft lg:pt-3" aria-live="polite">{{ countLabel }}</p>
     </div>
-    <ServiceGrid v-if="loading || publicLoaded" :services="visible" :categories="categories" :loading="loading" />
+    <ServiceGrid v-if="loading || publicLoaded" :services="visible" :categories="categories" :loading="loading" :filtered="selected !== null" />
   </section>
   <ServicesHelp />
 </template>

@@ -276,20 +276,8 @@ img {
 }
 
 .mail-logo,
-.mail-banner-image,
-.mail-banner-header a {
-    display: block;
-}
-
-.mail-banner-header {
-    background-color: #ffffff;
-}
-
-.mail-banner-heading {
-    margin: 0;
-}
-
 .mail-banner-image {
+    display: block;
     height: auto;
     width: 100%;
 }

@@ -20,7 +20,7 @@ const location = computed(() => ({
 </script>
 
 <template>
-  <section v-if="business" id="como-llegar" class="mx-auto max-w-6xl scroll-mt-28 space-y-6 px-4 pb-14 lg:px-8 lg:pb-20" aria-labelledby="location-title">
+  <section v-if="business" id="como-llegar" class="mx-auto max-w-6xl scroll-mt-32 space-y-6 px-4 pb-14 lg:px-8 lg:pb-20" aria-labelledby="location-title">
     <div class="space-y-3">
       <p class="text-sm font-medium tracking-[0.2em] text-ink-soft uppercase">Visítanos</p>
       <h2 id="location-title" class="text-3xl lg:text-4xl">Cómo llegar</h2>

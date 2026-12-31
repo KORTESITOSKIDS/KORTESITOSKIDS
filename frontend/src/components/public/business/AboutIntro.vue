@@ -1,20 +1,13 @@
 <script setup>
-// «Sobre nosotros» (Pasarela): the title with the highlighted word, the description from the panel and, on
-// desktop, the two actions. The arch keeps the space of the shop illustration of the design.
-// The Google rating card joins it with RQ-19 and the figures with RQ-07.1.
+// «Sobre nosotros»: title, description and actions; the arch keeps the space of the shop illustration.
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import logoKo from '@/assets/image/brand/logo-ko.svg'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import { scrollToSection } from '@/lib/scrollToSection'
 import { useBusinessStore } from '@/stores/business'
 
 const { business } = storeToRefs(useBusinessStore())
-
-// The router does not scroll to anchors, so the button takes the visitor to «Cómo llegar».
-function showLocation() {
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.getElementById('como-llegar')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
-}
 </script>
 
 <template>
@@ -27,7 +20,7 @@ function showLocation() {
       <p v-if="business?.description" class="max-w-xl text-lg text-ink-soft">{{ business.description }}</p>
       <div class="hidden gap-3 lg:flex">
         <AppButton to="/book">Reservar cita <PhArrowRight :size="20" aria-hidden="true" /></AppButton>
-        <AppButton variant="outline" class="border-ink!" @click="showLocation">Cómo llegar</AppButton>
+        <AppButton variant="outline" class="border-ink!" @click="scrollToSection('como-llegar')">Cómo llegar</AppButton>
       </div>
     </div>
     <div class="relative">

@@ -1,6 +1,5 @@
 <script setup>
-// Home (Pasarela), in the order of the design. Known faces (RQ-07.1), the team (RQ-05 and RQ-16)
-// and the Google reviews (RQ-19) join it with their tickets.
+// Home in the order of the design; known faces, team and reviews join with their tickets.
 import { onMounted } from 'vue'
 import { useBusinessStore } from '@/stores/business'
 import HomeHero from '@/components/public/home/HomeHero.vue'

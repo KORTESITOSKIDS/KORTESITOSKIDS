@@ -119,9 +119,6 @@ return [
         // Served from the frontend (frontend/public/mail): emails need PNG, not WebP.
         'brand_logo' => 'mail/brand-logo.png',
         'designs' => [
-            'verification' => [
-                'banner' => 'emails/register/banner-white.webp',
-            ],
             'password-reset' => [
                 'use_frontend_assets' => true,
                 'cover' => 'mail/password-reset/cover.jpg',

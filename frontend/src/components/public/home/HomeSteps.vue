@@ -13,10 +13,10 @@ const steps = [
 
 <template>
   <section class="mx-auto max-w-6xl px-4 py-12 lg:px-8 lg:py-16" aria-labelledby="steps-title">
-    <div class="space-y-6 rounded-lg bg-dark p-6 shadow-lg lg:p-10">
+    <div class="on-dark space-y-6 rounded-lg bg-dark p-6 shadow-lg lg:p-10">
       <div class="flex items-center justify-between gap-6">
         <h2 id="steps-title" class="text-3xl text-on-dark lg:text-4xl">Tu cita, en cuatro pasos</h2>
-        <AppButton to="/book" variant="accent" class="hidden shrink-0 lg:inline-flex">Reservar cita <PhArrowRight :size="20" aria-hidden="true" /></AppButton>
+        <AppButton to="/book" variant="accent" class="shrink-0 max-lg:hidden!">Reservar cita <PhArrowRight :size="20" aria-hidden="true" /></AppButton>
       </div>
       <ol class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <li v-for="(step, index) in steps" :key="step.title" class="flex gap-4 rounded-md bg-dark-surface p-5 lg:flex-col">

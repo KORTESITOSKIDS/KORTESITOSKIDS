@@ -22,7 +22,7 @@ const values = [
     </div>
 
     <div class="grid gap-4 lg:grid-cols-[3fr_2fr]">
-      <article v-if="business.mission" class="space-y-4 rounded-lg bg-dark p-7 text-on-dark lg:p-9">
+      <article v-if="business.mission" class="on-dark space-y-4 rounded-lg bg-dark p-7 text-on-dark lg:p-9">
         <span class="grid size-14 place-items-center rounded-full bg-sage text-ink" aria-hidden="true"><PhTarget :size="26" /></span>
         <h3 class="text-3xl">Misión</h3>
         <p class="text-lg lg:text-xl">{{ business.mission }}</p>

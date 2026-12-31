@@ -42,7 +42,7 @@ useFocusRevalidation(load)
     v-if="loading || publicError || featured.length"
     id="trabajos-destacados"
     aria-labelledby="featured-services-title"
-    class="mx-auto max-w-6xl scroll-mt-24 space-y-8 px-4 pt-14 pb-6 lg:px-8"
+    class="mx-auto max-w-6xl scroll-mt-32 space-y-8 px-4 pt-14 pb-6 lg:px-8"
   >
     <div class="flex items-end justify-between gap-6">
       <SectionHeading eyebrow="Trabajos destacados" title-id="featured-services-title">

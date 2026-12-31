@@ -1,6 +1,5 @@
 <script setup>
 // White card over the bottom of the cover: online booking, opening days and address.
-// Phones: two columns. Desktop: one row split by grey lines. The Google rating joins it with RQ-19.
 import { PhCalendarBlank, PhClock, PhMapPin } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'

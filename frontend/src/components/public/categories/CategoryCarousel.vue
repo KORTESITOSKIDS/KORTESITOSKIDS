@@ -19,7 +19,7 @@ const { categories, loaded, loading: requesting, error } = storeToRefs(store)
 const loading = computed(() => requesting.value && !loaded.value)
 const toast = useToast()
 const serviceStore = useServiceStore()
-const { publicServices } = storeToRefs(serviceStore)
+const { publicServices, publicLoaded } = storeToRefs(serviceStore)
 // «3 servicios» under each name, counted from the public services.
 const countOf = (slug) => publicServices.value.filter((service) => service.categorySlug === slug).length
 
@@ -65,7 +65,7 @@ useFocusRevalidation(() => store.load())
       parallax
     >
       <template #default="{ item, index, parallax }">
-        <CategoryCard :category="item" :to="{ name: 'category', params: { slug: item.slug } }" :tone="categoryTone(index)" :count="countOf(item.slug)" :parallax="parallax" />
+        <CategoryCard :category="item" :to="{ name: 'category', params: { slug: item.slug } }" :tone="categoryTone(index)" :count="publicLoaded ? countOf(item.slug) : null" :parallax="parallax" />
       </template>
     </AppCarousel>
   </section>

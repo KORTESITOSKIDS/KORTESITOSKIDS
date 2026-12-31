@@ -94,11 +94,15 @@ export function useLoadingScreen() {
     return withLoading(roleLoadingCopy(role), task, opts)
   }
 
+  // Resolves once the screen has stayed its minimum time (right away with reduced motion).
+  const shown = () => minPromise
+
   return {
     open: readonly(open),
     title: readonly(title),
     subtitle: readonly(subtitle),
     show,
+    shown,
     showForRole,
     hide,
     withLoading,

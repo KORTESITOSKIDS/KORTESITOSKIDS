@@ -127,7 +127,7 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
         >
           <span
             class="h-2 rounded-pill transition-all duration-300 motion-reduce:transition-none"
-            :class="index === selected ? 'w-8 bg-primary' : 'w-2 bg-border'"
+            :class="index === selected ? 'w-8 bg-primary' : 'w-2 bg-field-border'"
             aria-hidden="true"
           />
         </button>

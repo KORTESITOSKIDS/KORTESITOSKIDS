@@ -44,10 +44,10 @@ onMounted(businessStore.load)
 </script>
 
 <template>
-  <footer class="bg-dark text-on-dark">
+  <footer class="on-dark bg-dark text-on-dark">
     <div class="mx-auto max-w-6xl px-4 py-10 lg:px-8 lg:py-14">
       <!-- Phones: logo and socials, then the links in two columns. Desktop: logo, links and socials in one row. -->
-      <div class="grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-6 lg:grid-cols-[1fr_auto_1fr]">
+      <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-6 lg:grid-cols-[1fr_auto_1fr]">
         <RouterLink to="/" aria-label="Kortesitos Kids, ir al inicio" class="inline-flex min-h-12 w-fit items-center">
           <BrandMark size="md" on-dark />
         </RouterLink>
@@ -62,7 +62,7 @@ onMounted(businessStore.load)
           </ul>
         </nav>
 
-        <ul v-if="socials.length" class="flex gap-1.5 justify-self-end lg:col-start-3 lg:row-start-1">
+        <ul v-if="socials.length" class="flex flex-wrap justify-end gap-1.5 justify-self-end lg:col-start-3 lg:row-start-1">
           <li v-for="social in socials" :key="social.label">
             <a
               :href="social.url"

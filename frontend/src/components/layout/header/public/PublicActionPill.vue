@@ -17,7 +17,7 @@ defineProps({ onDark: { type: Boolean, default: false } })
     <RouterLink
       :to="account.to"
       class="relative hidden min-h-12 items-center gap-2 overflow-hidden rounded-pill border px-5 font-bold transition-all active:scale-95 lg:inline-flex lg:px-6"
-      :class="onDark ? 'border-surface bg-surface text-ink shadow-lg' : 'glass-liquid-primary border-surface/55 text-white'"
+      :class="onDark ? 'border-surface bg-surface text-ink shadow-lg' : 'glass-liquid-primary border-surface/55 text-surface'"
     >
       <span class="pointer-events-none absolute inset-0 rounded-pill bg-linear-to-b from-surface/20 to-transparent to-45%" aria-hidden="true" />
       <component :is="account.icon" :size="20" weight="bold" class="relative" aria-hidden="true" />

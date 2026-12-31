@@ -45,7 +45,7 @@ watch(() => route.fullPath, showActive, { flush: 'post' })
         <span
           v-if="tab.count != null"
           class="rounded-pill px-2 text-xs font-semibold"
-          :class="isActive ? 'bg-primary text-surface' : 'bg-primary-soft text-primary-hover'"
+          :class="isActive ? 'bg-primary text-surface' : 'bg-sand text-ink'"
         >
           {{ tab.count }}
         </span>

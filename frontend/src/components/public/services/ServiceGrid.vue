@@ -7,6 +7,7 @@ const props = defineProps({
   services: { type: Array, required: true },
   categories: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
+  filtered: { type: Boolean, default: false }, // a category is chosen
 })
 
 const indexOf = (slug) => props.categories.findIndex((c) => c.slug === slug)
@@ -19,7 +20,7 @@ const indexOf = (slug) => props.categories.findIndex((c) => c.slug === slug)
   </div>
 
   <p v-else-if="!services.length" class="rounded-lg bg-surface p-6 text-center text-ink-soft">
-    No hay servicios en esta categoría.
+    {{ filtered ? 'No hay servicios en esta categoría.' : 'Todavía no hay servicios publicados.' }}
   </p>
 
   <ul v-else class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

@@ -9,7 +9,6 @@
         : null;
     // The logo lives with the frontend (frontend/public/mail), the same for every email.
     $logoUrl = $urlFrom($frontendUrl, config('mail.assets.brand_logo'));
-    $bannerUrl = !isset($header) ? $urlFrom($mediaUrl, $designAssets['banner'] ?? null) : null;
     $coverUrl = $urlFrom($mediaUrl, $designAssets['cover'] ?? null);
 @endphp
 
@@ -37,18 +36,7 @@
 @else
 <tr>
 <td align="center" class="mail-banner">
-<table class="inner-body mail-brand-panel{{ $design ? ' mail-brand-panel--'.$design : '' }}" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
-@if ($bannerUrl)
-<tr>
-<td class="mail-banner-header">
-<h1 class="mail-banner-heading">
-<a href="{{ config('app.frontend_url') }}">
-<img src="{{ $bannerUrl }}" width="570" alt="{{ config('app.name') }}{{ $title ? '. '.$title : '' }}" class="mail-banner-image">
-</a>
-</h1>
-</td>
-</tr>
-@else
+<table class="inner-body mail-brand-panel" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td class="mail-brand">
 <a href="{{ config('app.frontend_url') }}">
@@ -60,8 +48,7 @@
 </a>
 </td>
 </tr>
-@endif
-@if ($coverUrl && !$bannerUrl)
+@if ($coverUrl)
 <tr>
 <td class="mail-cover"><img src="{{ $coverUrl }}" width="538" alt="" class="mail-banner-image"></td>
 </tr>
@@ -72,7 +59,7 @@
 @endisset
 </x-slot:header>
 
-@if ($title && !$bannerUrl)
+@if ($title)
 <h1>{{ $title }}</h1>
 @endif
 

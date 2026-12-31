@@ -12,7 +12,7 @@ onMounted(() => businessStore.load())
 </script>
 
 <template>
-  <section v-if="business?.whatsapp_url" class="bg-dark text-on-dark" aria-labelledby="help-title">
+  <section v-if="business?.whatsapp_url" class="on-dark bg-dark text-on-dark" aria-labelledby="help-title">
     <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:px-8 lg:py-20">
       <div class="space-y-5">
         <p class="text-sm font-medium tracking-[0.2em] text-on-dark-soft uppercase">¿Dudas?</p>
@@ -24,7 +24,7 @@ onMounted(() => businessStore.load())
           :href="business.whatsapp_url"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-pill bg-on-dark px-6 text-lg font-bold text-ink hover:bg-surface sm:inline-flex sm:w-auto"
+          class="flex min-h-13 w-full items-center justify-center gap-2 rounded-pill bg-on-dark px-6 text-lg font-bold text-ink hover:bg-surface sm:inline-flex sm:w-auto"
         >
           <PhWhatsappLogo :size="22" class="text-whatsapp" aria-hidden="true" /> Escribir por WhatsApp
         </a>

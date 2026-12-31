@@ -9,6 +9,6 @@ Vence en {{ $minutes }} minutos.
 </x-mail::code>
 
 <x-slot:subcopy>
-Si no solicitaste este código, puedes ignorar este correo.
+Si no pediste esto, puedes ignorar este correo.
 </x-slot:subcopy>
 </x-mail::message>

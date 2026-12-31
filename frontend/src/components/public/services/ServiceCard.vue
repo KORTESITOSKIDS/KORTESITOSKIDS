@@ -1,6 +1,5 @@
 <script setup>
-// Featured work card (Pasarela): picture with the category, name, duration, price and «Ver detalles».
-// Without its own photo it shows its category image; without either, only the pastel.
+// Featured work card: picture (its own, the category's or the pastel), name, duration and price.
 import { PhArrowRight, PhClock } from '@phosphor-icons/vue'
 import { RouterLink } from 'vue-router'
 import { formatCOP } from '@/lib/format'

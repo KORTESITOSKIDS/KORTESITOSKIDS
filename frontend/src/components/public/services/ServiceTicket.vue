@@ -1,6 +1,5 @@
 <script setup>
-// One service as a salon ticket (Pasarela): picture, name and description, then a dashed cut with two
-// half-moon notches and the stub with duration, price and «Ver detalles». The whole ticket opens the service.
+// A service as a salon ticket: picture and text, a notched cut, then the stub with price and «Ver detalles».
 import { PhArrowRight, PhClock } from '@phosphor-icons/vue'
 import { RouterLink } from 'vue-router'
 import FallbackImage from '@/components/ui/display/FallbackImage.vue'

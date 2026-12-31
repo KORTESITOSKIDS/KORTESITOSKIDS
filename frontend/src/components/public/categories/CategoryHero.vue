@@ -1,6 +1,5 @@
 <script setup>
-// Category page hero (Pasarela) on its pastel. Phones: a frosted card with the name and the summary
-// beside the picture. Desktop: «CATEGORÍA», the big name, the summary and «Reservar cita», with the picture on the right.
+// Category hero on its pastel: name, summary and picture («Reservar cita» on desktop).
 import { PhCalendarBlank } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
