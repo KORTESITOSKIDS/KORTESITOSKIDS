@@ -71,7 +71,7 @@ test('the review store keeps the error and asks again on retry', async () => {
   assert.equal(store.place.total, 120)
 })
 
-test('review texts use the comma, the plural and a fallback initial', () => {
+test('review texts use the comma, the plural, half stars and a fallback initial', () => {
   assert.equal(reviews.formatRating(4.9), '4,9')
   assert.equal(reviews.formatRating(5), '5,0')
   assert.equal(reviews.reviewCount(1), '1 reseña en Google')
@@ -79,4 +79,8 @@ test('review texts use the comma, the plural and a fallback initial', () => {
   assert.equal(reviews.initialOf(' ana'), 'A')
   assert.equal(reviews.initialOf(''), 'G')
   assert.equal(reviews.toneOf(5), 'bg-sage')
+  assert.deepEqual(reviews.starShapes(4.5), ['full', 'full', 'full', 'full', 'half'])
+  assert.deepEqual(reviews.starShapes(4.8), ['full', 'full', 'full', 'full', 'full'])
+  assert.deepEqual(reviews.starShapes(4.2), ['full', 'full', 'full', 'full', 'empty'])
+  assert.deepEqual(reviews.starShapes(2), ['full', 'full', 'empty', 'empty', 'empty'])
 })
