@@ -2,6 +2,7 @@
 // Floating Liquid Glass top bar shared by public pages: brand pill, nav capsule and action pill.
 import PublicActionPill from '@/components/layout/header/public/PublicActionPill.vue'
 import PublicNavPill from '@/components/layout/header/public/PublicNavPill.vue'
+import HeaderBand from '@/components/layout/header/shared/HeaderBand.vue'
 import HeaderBrandPill from '@/components/layout/header/shared/HeaderBrandPill.vue'
 import { useRoute } from 'vue-router'
 import { useHeaderScroll } from '@/composables/useHeaderScroll'
@@ -20,12 +21,7 @@ const route = useRoute()
       '-translate-y-[calc(100%+2rem)] focus-within:translate-y-0': hidden,
     }"
   >
-    <!-- Cream band behind the bar once the page scrolls, so the logo never sits over the content. -->
-    <div
-      class="absolute inset-x-0 -top-3 -bottom-3 bg-bg/90 shadow-sm backdrop-blur-md transition-opacity duration-200 motion-reduce:transition-none"
-      :class="scrolled && !overCover ? 'opacity-100' : 'opacity-0'"
-      aria-hidden="true"
-    />
+    <HeaderBand :visible="scrolled && !overCover" />
     <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-2 lg:gap-3">
       <HeaderBrandPill plain :on-dark="overCover" />
       <PublicNavPill :on-dark="overCover" />

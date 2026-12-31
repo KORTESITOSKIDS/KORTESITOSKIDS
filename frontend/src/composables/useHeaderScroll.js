@@ -7,7 +7,7 @@ const ALWAYS_SHOWN = 80 // px from the top where the header never hides
 const STOP_DELAY = 250 // ms without scrolling that count as a stop
 const JITTER = 4 // px ignored, so tiny moves do not flicker
 
-// Public header state: over the dark home cover, over scrolled content (cream band), hidden while going down.
+// Floating header state: over the dark home cover, over scrolled content (cream band), hidden while going down.
 export function useHeaderScroll() {
   const route = useRoute()
   const overCover = ref(false)

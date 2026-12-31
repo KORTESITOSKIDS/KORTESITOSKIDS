@@ -6,7 +6,7 @@ import BrandMark from '@/components/layout/brand/BrandMark.vue'
 defineProps({
   to: { type: [String, Object], default: '/' },
   ariaLabel: { type: String, default: 'Kortesitos Kids, ir al inicio' },
-  plain: { type: Boolean, default: false }, // public site: the brand without the pill, as in the design
+  plain: { type: Boolean, default: false }, // the brand without the pill, as in the design
   onDark: { type: Boolean, default: false }, // over the home cover: cream «Kids»
 })
 </script>
