@@ -1,19 +1,17 @@
 <script setup>
-// One Google review: the author linked to their Google profile (as Google asks), date, stars and text.
+// One Google review: author linked to their profile, date, stars with their number, text and its link on Google Maps.
 import { PhArrowUpRight } from '@phosphor-icons/vue'
 import { computed, ref } from 'vue'
+import GoogleMapsMark from '@/components/public/reviews/GoogleMapsMark.vue'
 import ReviewStars from '@/components/public/reviews/ReviewStars.vue'
-import { initialOf, toneOf } from '@/lib/reviews'
+import { formatRating, initialOf, toneOf } from '@/lib/reviews'
 
 const props = defineProps({
   review: { type: Object, required: true },
   index: { type: Number, default: 0 },
 })
 
-const LONG_TEXT = 220 // characters that no longer fit in the five visible lines
 const photoFailed = ref(false)
-const isLong = computed(() => props.review.text.length > LONG_TEXT)
-const meta = computed(() => [props.review.published_relative, 'Google'].filter(Boolean).join(' · '))
 const authorLink = computed(() => (props.review.author_url ? { href: props.review.author_url, target: '_blank', rel: 'noopener noreferrer' } : {}))
 </script>
 
@@ -38,23 +36,27 @@ const authorLink = computed(() => (props.review.author_url ? { href: props.revie
         <component :is="review.author_url ? 'a' : 'p'" v-bind="authorLink" class="block truncate font-bold text-ink" :class="{ 'hover:underline': review.author_url }">
           {{ review.author }}
         </component>
-        <p class="text-sm text-ink-soft">{{ meta }}</p>
+        <p class="text-sm text-ink-soft">
+          <template v-if="review.published_relative">{{ review.published_relative }} · </template><GoogleMapsMark />
+        </p>
       </div>
     </header>
 
-    <p class="flex">
+    <p class="flex items-center gap-2">
       <ReviewStars :rating="review.rating" />
-      <span class="sr-only">{{ review.rating }} de 5 estrellas</span>
+      <span class="text-sm font-semibold text-ink">{{ formatRating(review.rating) }}<span class="sr-only"> de 5 estrellas</span></span>
     </p>
     <p v-if="review.text" class="line-clamp-5 whitespace-pre-line text-ink">{{ review.text }}</p>
+    <p v-if="review.translated" class="text-sm text-ink-soft">Traducida por Google</p>
+    <!-- Google's policies ask that every review can be opened on Google Maps. -->
     <a
-      v-if="isLong && review.google_url"
+      v-if="review.google_url"
       :href="review.google_url"
       target="_blank"
       rel="noopener noreferrer"
       class="mt-auto inline-flex min-h-12 w-fit items-center gap-1 font-bold text-ink underline underline-offset-4"
     >
-      Ver en Google<span class="sr-only">: reseña de {{ review.author }}</span>
+      <span>Ver en <GoogleMapsMark /><span class="sr-only">: reseña de {{ review.author }}</span></span>
       <PhArrowUpRight :size="18" aria-hidden="true" />
     </a>
   </article>

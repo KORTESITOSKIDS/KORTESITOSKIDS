@@ -13,10 +13,11 @@ const shapes = computed(() => starShapes(props.rating))
 </script>
 
 <template>
-  <span class="inline-flex shrink-0 text-star" aria-hidden="true">
+  <span class="inline-flex shrink-0" aria-hidden="true">
     <span v-for="(shape, n) in shapes" :key="n" class="relative inline-flex">
-      <PhStar :size="size" :weight="shape === 'full' ? 'fill' : 'regular'" />
-      <PhStarHalf v-if="shape === 'half'" :size="size" weight="fill" class="absolute inset-0" />
+      <!-- Empty stars in a darker outline: gold on white alone is too faint. -->
+      <PhStar :size="size" :weight="shape === 'full' ? 'fill' : 'regular'" :class="shape === 'full' ? 'text-star' : 'text-field-border'" />
+      <PhStarHalf v-if="shape === 'half'" :size="size" weight="fill" class="absolute inset-0 text-star" />
     </span>
   </span>
 </template>

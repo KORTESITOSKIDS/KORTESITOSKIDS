@@ -11,8 +11,8 @@ defineProps({
 
 <template>
   <div class="space-y-3">
-    <p v-if="eyebrow" class="text-sm font-medium tracking-[0.2em] uppercase" :class="onDark ? 'text-on-dark-soft' : 'text-ink-soft'">
-      {{ eyebrow }}
+    <p v-if="eyebrow || $slots.eyebrow" class="text-sm font-medium tracking-[0.2em] uppercase" :class="onDark ? 'text-on-dark-soft' : 'text-ink-soft'">
+      <slot name="eyebrow">{{ eyebrow }}</slot>
     </p>
     <component :is="level" :id="titleId" class="text-3xl leading-tight lg:text-4xl" :class="onDark ? 'text-on-dark' : 'text-ink'">
       <slot />

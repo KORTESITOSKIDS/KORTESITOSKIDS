@@ -1,8 +1,9 @@
 <script setup>
-// White card over the bottom of the cover: Google rating (once the reviews section asked for it), booking, opening days and address.
+// White card over the cover: Google rating (once the reviews load), booking, opening days and address.
 import { PhCalendarBlank, PhClock, PhMapPin } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
+import GoogleMapsMark from '@/components/public/reviews/GoogleMapsMark.vue'
 import ReviewStars from '@/components/public/reviews/ReviewStars.vue'
 import { groupWeek } from '@/lib/businessHours'
 import { formatRating, reviewCount } from '@/lib/reviews'
@@ -27,7 +28,7 @@ const address = computed(() => {
 const rating = computed(() => {
   if (!place.value?.available || place.value.rating == null) return null
   const { rating: value, total } = place.value
-  return { stars: value, title: formatRating(value), text: total ? reviewCount(total) : 'en Google', sep: ' · ', label: ' de 5 estrellas' }
+  return { stars: value, title: formatRating(value), text: total ? `${reviewCount(total)} en ` : 'Calificación en ', maps: true, sep: ' · ', label: ' de 5 estrellas' }
 })
 
 const items = computed(() => [
@@ -52,9 +53,9 @@ const items = computed(() => [
         <ReviewStars v-if="item.stars" :rating="item.stars" :size="18" class="mt-0.5 lg:mt-0" />
         <component :is="item.icon" v-else :size="28" class="shrink-0 text-ink lg:size-6" aria-hidden="true" />
         <span class="min-w-0 xl:whitespace-nowrap">
-          <!-- The rating reads on one line also on phones: «4,9 · 128 reseñas en Google». -->
+          <!-- The rating reads on one line also on phones: «4,9 · 128 reseñas en Google Maps». -->
           <span class="font-bold text-ink lg:inline lg:font-normal" :class="item.stars ? 'inline' : 'block'">{{ item.title }}<span v-if="item.label" class="sr-only">{{ item.label }}</span></span><span :class="item.stars ? 'inline' : 'hidden lg:inline'">{{ item.sep ?? ' ' }}</span>
-          <span class="text-ink-soft lg:inline lg:text-ink" :class="item.stars ? 'inline' : 'block'">{{ item.text }}</span>
+          <span class="text-ink-soft lg:inline lg:text-ink" :class="item.stars ? 'inline' : 'block'">{{ item.text }}<GoogleMapsMark v-if="item.maps" /></span>
         </span>
       </li>
     </ul>

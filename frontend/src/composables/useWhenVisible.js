@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
-// Runs the callback once, when the element first reaches the screen (or right away without IntersectionObserver).
-export function useWhenVisible(target, callback) {
+// Runs the callback once, when a part of the element is on screen (or right away without IntersectionObserver).
+export function useWhenVisible(target, callback, { threshold = 0.15 } = {}) {
   let observer = null
 
   onMounted(() => {
@@ -15,7 +15,7 @@ export function useWhenVisible(target, callback) {
       observer.disconnect()
       observer = null
       callback()
-    })
+    }, { threshold })
     observer.observe(target.value)
   })
 
