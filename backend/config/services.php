@@ -28,7 +28,10 @@ return [
 
     'whatsapp' => [
         'pilot_enabled' => env('WHATSAPP_PILOT_ENABLED', false),
-        'test_recipient' => env('WHATSAPP_TEST_RECIPIENT'),
+        'test_recipients' => array_values(array_filter(
+            array_map('trim', explode(',', (string) env('WHATSAPP_TEST_RECIPIENT', ''))),
+            fn (string $number): bool => $number !== '',
+        )),
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
         'verify_token' => env('WHATSAPP_WEBHOOK_VERIFY_TOKEN'),

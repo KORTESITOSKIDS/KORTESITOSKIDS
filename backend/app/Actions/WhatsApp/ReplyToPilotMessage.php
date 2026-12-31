@@ -19,12 +19,13 @@ class ReplyToPilotMessage
         private SendPilotReply $sendPilotReply,
     ) {}
 
-    public function handle(array $message, string $phoneNumberId, string $recipient): bool
+    public function handle(array $message, string $phoneNumberId, array $recipients): bool
     {
+        $recipient = data_get($message, 'from');
         $messageId = data_get($message, 'id');
         $body = data_get($message, 'text.body');
 
-        if (data_get($message, 'from') !== $recipient
+        if (! in_array($recipient, $recipients, true)
             || data_get($message, 'type') !== 'text'
             || ! is_string($messageId) || $messageId === '' || strlen($messageId) > 255
             || ! is_string($body) || trim($body) === '') {

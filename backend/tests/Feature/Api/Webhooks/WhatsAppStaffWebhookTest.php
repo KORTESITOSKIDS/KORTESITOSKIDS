@@ -31,7 +31,7 @@ class WhatsAppStaffWebhookTest extends TestCase
 
         config([
             'services.whatsapp.pilot_enabled' => true,
-            'services.whatsapp.test_recipient' => self::RECIPIENT,
+            'services.whatsapp.test_recipients' => [self::RECIPIENT],
             'services.whatsapp.phone_number_id' => self::PHONE_NUMBER_ID,
             'services.whatsapp.access_token' => 'pilot-test-access-token',
             'services.whatsapp.app_secret' => 'pilot-test-app-secret',

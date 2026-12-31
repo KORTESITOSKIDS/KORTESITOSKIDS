@@ -35,7 +35,7 @@ class ReplyToWhatsAppMessage implements ShouldQueue
         $conversation = $reply->conversation;
         $recipient = $conversation->customer_wa_id;
         if (! is_string($recipient)
-            || $recipient !== config('services.whatsapp.test_recipient')
+            || ! in_array($recipient, (array) config('services.whatsapp.test_recipients'), true)
             || $conversation->business_phone_number_id !== config('services.whatsapp.phone_number_id')
             || ! config('services.whatsapp.pilot_enabled')) {
             $this->updatePending(['reply_status' => WhatsAppReplyStatus::Discarded->value]);

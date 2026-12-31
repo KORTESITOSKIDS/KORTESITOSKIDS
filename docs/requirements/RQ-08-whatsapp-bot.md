@@ -76,7 +76,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 
 **Lo que falta**
 - [ ] Paso 1. Definición y checklist aprobados por el usuario
-- [ ] Paso 2. Varios números de prueba (hasta 5) en `WHATSAPP_TEST_RECIPIENT`, con sus pruebas
+- [x] Paso 2. Varios números de prueba (hasta 5) en `WHATSAPP_TEST_RECIPIENT`, con sus pruebas
 - [ ] Paso 3. Responder por categoría
 - [ ] Paso 4. «Quiero hablar con alguien» pasa el chat a manual
 - [ ] Paso 5. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
