@@ -65,6 +65,6 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Frontend: sección del Inicio, calificación en la barra e insignia de Nosotros, con sus tres estados (2026-12-31; la barra usa texto pequeño en computador para que quepan los cuatro datos, como el diseño)
 - [x] Frontend: quitar el marcador de testimonios (2026-12-31)
 - [x] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador (2026-12-31: build; 34 de 34 en el frontend; 462 de 466 en el backend, con las 2 fallas de RQ-08 que ya estaban y 2 omitidas; Pint; curl: 200 con `no-store` y «sin reseñas» sin clave, 429 desde la petición 21; navegador a 360, 390, 768, 1024, 1280, 1440 y 1920 px con `/api/reviews` simulado)
-- [ ] Probar con la clave real de Google cuando el dueño la cree (comparar con el perfil de Google Maps)
+- [x] Probar con la clave real de Google (2026-12-31: una consulta real; 4,5 con 521 reseñas y 5 reseñas con foto, sin la clave en la respuesta. En este equipo PHP no tiene lista de certificados (`curl.cainfo`), así que la prueba se hizo con la de Git; en Railway no hace falta)
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»
