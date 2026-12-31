@@ -46,7 +46,7 @@ function trigger(id) {
 const toneClass = (tone) =>
   tone === 'danger'
     ? 'bg-error-bg text-error hover:bg-error/15'
-    : 'bg-primary-soft text-primary-hover hover:bg-primary/15'
+    : 'bg-sand text-primary-hover hover:bg-border'
 </script>
 
 <template>

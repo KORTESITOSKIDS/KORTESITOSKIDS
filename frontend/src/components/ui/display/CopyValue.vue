@@ -29,7 +29,7 @@ async function copy() {
     <span class="min-w-0 tabular-nums" :class="short ? 'truncate' : 'wrap-anywhere'" :title="value">{{ value }}</span>
     <button
       type="button"
-      class="relative z-10 grid size-8 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary-hover hover:bg-border"
+      class="relative z-10 grid size-8 shrink-0 place-items-center rounded-pill bg-sand text-primary-hover hover:bg-border"
       :aria-label="`Copiar ${named} ${value}`"
       @click.stop="copy"
     >

@@ -102,11 +102,11 @@ onBeforeUnmount(() => {
           type="button"
           tabindex="-1"
           aria-hidden="true"
-          class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-ink-soft hover:bg-primary-soft"
+          class="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-ink-soft hover:bg-sand"
           :disabled="validating"
           @click="input.click()"
         >
-          <span class="grid size-12 place-items-center rounded-pill bg-primary-soft text-primary"><PhVideoCamera :size="24" /></span>
+          <span class="grid size-12 place-items-center rounded-pill bg-sand text-primary"><PhVideoCamera :size="24" /></span>
           <span class="font-semibold text-ink">{{ validating ? 'Validando…' : 'Agrega un video corto' }}</span>
           <span class="text-sm">Se muestra en la página del servicio.</span>
         </button>
@@ -115,7 +115,7 @@ onBeforeUnmount(() => {
       <div class="flex flex-wrap items-center justify-between gap-1">
         <button
           type="button"
-          class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
+          class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-sand px-4 font-medium text-primary-hover hover:bg-border"
           :disabled="validating"
           :aria-invalid="error ? 'true' : undefined"
           :aria-describedby="error ? errorId : undefined"

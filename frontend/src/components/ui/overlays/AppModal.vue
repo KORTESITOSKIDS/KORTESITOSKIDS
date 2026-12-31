@@ -30,7 +30,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       >
         <div class="mb-4 flex items-center justify-between gap-4">
           <h2 class="text-xl">{{ title }}</h2>
-          <button type="button" class="grid size-12 place-items-center rounded-full hover:bg-primary-soft" aria-label="Cerrar" @click="emit('close')">
+          <button type="button" class="grid size-12 place-items-center rounded-full hover:bg-sand" aria-label="Cerrar" @click="emit('close')">
             <PhX :size="24" aria-hidden="true" />
           </button>
         </div>

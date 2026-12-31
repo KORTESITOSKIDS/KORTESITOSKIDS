@@ -28,7 +28,7 @@ const attrs = computed(() => {
       {
         primary: 'bg-primary text-surface hover:bg-primary-hover',
         secondary: 'bg-sand text-ink hover:bg-border',
-        outline: 'border border-border bg-surface text-ink hover:bg-primary-soft',
+        outline: 'border border-border bg-surface text-ink hover:bg-sand',
         accent: 'bg-accent text-ink hover:bg-surface',
         'outline-dark': 'border border-on-dark-soft/60 text-on-dark hover:bg-dark-surface',
       }[variant],

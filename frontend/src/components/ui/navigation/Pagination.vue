@@ -12,11 +12,11 @@ defineEmits(['change'])
 
 <template>
   <nav v-if="pages > 1" class="flex items-center justify-center gap-3" :aria-label="label">
-    <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page <= 1 || busy" aria-label="Página anterior" @click="$emit('change', page - 1)">
+    <button type="button" class="grid size-12 place-items-center rounded-full bg-sand text-primary-hover disabled:opacity-40" :disabled="page <= 1 || busy" aria-label="Página anterior" @click="$emit('change', page - 1)">
       <PhCaretLeft :size="20" aria-hidden="true" />
     </button>
     <span aria-live="polite">Página {{ page }} de {{ pages }}</span>
-    <button type="button" class="grid size-12 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40" :disabled="page >= pages || busy" aria-label="Página siguiente" @click="$emit('change', page + 1)">
+    <button type="button" class="grid size-12 place-items-center rounded-full bg-sand text-primary-hover disabled:opacity-40" :disabled="page >= pages || busy" aria-label="Página siguiente" @click="$emit('change', page + 1)">
       <PhCaretRight :size="20" aria-hidden="true" />
     </button>
   </nav>

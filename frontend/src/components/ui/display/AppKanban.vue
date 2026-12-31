@@ -109,7 +109,7 @@ onBeforeUnmount(() => media.forEach((query) => query.removeEventListener('change
         <div class="min-w-0 text-sm text-ink-soft"><slot name="mobile-summary" /></div>
         <div class="flex shrink-0">
           <slot name="mobile-actions" />
-          <button type="button" class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-primary-soft" @click="toggleAll">
+          <button type="button" class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-sand" @click="toggleAll">
             {{ allOpen ? 'Cerrar todas' : 'Abrir todas' }}
           </button>
         </div>

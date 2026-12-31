@@ -22,7 +22,7 @@ function step(change) {
     <div class="relative">
       <button
         type="button"
-        class="absolute start-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-primary-soft text-primary-hover disabled:opacity-40"
+        class="absolute start-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-sand text-primary-hover disabled:opacity-40"
         :disabled="amount !== null && amount <= min"
         :aria-label="`Restar uno a ${label.toLowerCase()}`"
         @click="step(-1)"
@@ -41,7 +41,7 @@ function step(change) {
       />
       <button
         type="button"
-        class="absolute end-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-primary-soft text-primary-hover"
+        class="absolute end-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-sand text-primary-hover"
         :aria-label="`Sumar uno a ${label.toLowerCase()}`"
         @click="step(1)"
       >

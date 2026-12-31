@@ -35,7 +35,7 @@ onBeforeUnmount(() => clearTimeout(timer))
     type="button"
     :aria-label="label"
     :title="label"
-    class="grid size-12 shrink-0 place-items-center rounded-pill bg-primary-soft transition-colors hover:bg-primary-soft sm:bg-transparent"
+    class="grid size-12 shrink-0 place-items-center rounded-pill bg-sand transition-colors hover:bg-sand sm:bg-transparent"
     :class="copied ? 'text-success' : 'text-primary-hover'"
     @click="copy"
   >
