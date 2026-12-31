@@ -23,7 +23,7 @@ const route = useRoute()
   >
     <HeaderBand :visible="scrolled && !overCover" />
     <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-2 lg:gap-3">
-      <HeaderBrandPill plain :on-dark="overCover" />
+      <HeaderBrandPill plain />
       <PublicNavPill :on-dark="overCover" />
       <PublicActionPill :on-dark="overCover" />
     </div>

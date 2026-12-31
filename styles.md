@@ -56,7 +56,7 @@ Line height: 1.5 for paragraphs, 1.2 for titles. Titles and text use a **solid c
 
 ## 2. Colors
 
-Direction: the **Pasarela** palette (2026-12-30), for the whole app and the emails. A cream background, black for the primary button and dark sections, pastels as soft backgrounds, and text always in dark ink (or cream on black). The bright sign colors stay only in the logo letters.
+Direction: the **Pasarela** palette (2026-12-30), for the whole app and the emails. A cream background, black for the primary button and dark sections, pastels as soft backgrounds, and text always in dark ink (or cream on black). The bright sign colors stay only in the logo.
 
 ### 2.1 Brand
 
@@ -67,8 +67,8 @@ Direction: the **Pasarela** palette (2026-12-30), for the whole app and the emai
 | `--color-primary-soft` | `#F1E4B3` | Active menu, dock or tab bar item (pale yellow pill with ink text) |
 | `--color-accent` | `#F1E4B3` | "Reservar cita" on dark sections, with `ink` text; the highlighted word of a title on dark |
 | `--color-highlight` | `#5E4E8C` | One highlighted word inside a title on light backgrounds ("antes de reservar", "alegre"). Titles only |
-| `--color-magenta` | `#CF1A6E` | **Logo letters only** ("K", "i" and "Kids") |
-| `--color-yellow` · `--color-aqua` · `--color-sky` · `--color-lime` · `--color-orange` | `#FFD500` · `#19D3C5` · `#3DA9FC` · `#7ED321` · `#FF8A1F` | Logo letters. Existing badges keep them until each screen is redesigned |
+| `--color-magenta` | `#CF1A6E` | **Logo only** |
+| `--color-yellow` · `--color-aqua` · `--color-sky` · `--color-lime` · `--color-orange` | `#FFD500` · `#19D3C5` · `#3DA9FC` · `#7ED321` · `#FF8A1F` | Logo colors. Existing badges keep them until each screen is redesigned |
 | `--color-star` | `#F2B705` | Rating stars, always next to the number |
 | `--color-whatsapp` | `#25D366` | WhatsApp logo only (its official color). Never for text, buttons or states |
 
@@ -131,7 +131,7 @@ Errors and warnings ALWAYS include an icon and a message, never color alone.
 - Pastel text on cream or white: below 4.5:1.
 - `border` as a field border (1.36:1). Fields use `field-border`.
 - The WhatsApp green outside its logo.
-- `magenta` or the other logo colors for text, buttons, states or decorative stripes. Only exception: the logo letters (`BrandLogo`).
+- `magenta` or the other logo colors for text, buttons, states or decorative stripes.
 - Text under 13 px. The tab bar labels use 12 px, always in `ink`.
 - Grey icons or labels in the tab bar: they go in `ink` on white glass, and the active one on the `primary-soft` pill.
 - Two primary buttons on the same screen.

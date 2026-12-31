@@ -8,7 +8,7 @@ import BrandMark from '@/components/layout/brand/BrandMark.vue'
     <aside class="on-dark sticky top-0 hidden h-dvh flex-col overflow-hidden bg-dark text-on-dark lg:flex">
       <div class="flex flex-1 flex-col justify-between gap-8 p-12">
         <RouterLink :to="{ name: 'home' }" class="inline-flex w-fit" aria-label="Kortesitos Kids, ir al inicio">
-          <BrandMark size="md" on-dark />
+          <BrandMark size="md" />
         </RouterLink>
 
         <div class="space-y-4">

@@ -7,7 +7,6 @@ defineProps({
   to: { type: [String, Object], default: '/' },
   ariaLabel: { type: String, default: 'Kortesitos Kids, ir al inicio' },
   plain: { type: Boolean, default: false }, // the brand without the pill, as in the design
-  onDark: { type: Boolean, default: false }, // over the home cover: cream «Kids»
 })
 </script>
 
@@ -19,6 +18,6 @@ defineProps({
     :class="plain ? '' : 'glass-liquid border border-surface/90'"
   >
     <span v-if="!plain" class="pointer-events-none absolute inset-0 rounded-lg bg-linear-to-b from-surface/35 to-transparent to-45%" aria-hidden="true" />
-    <BrandMark class="relative" :on-dark="onDark" :size="plain ? 'md' : 'sm'" />
+    <BrandMark class="relative" :size="plain ? 'md' : 'sm'" />
   </RouterLink>
 </template>

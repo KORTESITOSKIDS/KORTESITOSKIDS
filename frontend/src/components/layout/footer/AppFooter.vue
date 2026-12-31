@@ -49,7 +49,7 @@ onMounted(businessStore.load)
       <!-- Phones: logo and socials, then the links in two columns. Desktop: logo, links and socials in one row. -->
       <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-6 lg:grid-cols-[1fr_auto_1fr]">
         <RouterLink to="/" aria-label="Kortesitos Kids, ir al inicio" class="inline-flex min-h-12 w-fit items-center">
-          <BrandMark size="md" on-dark />
+          <BrandMark size="md" />
         </RouterLink>
 
         <nav aria-label="Enlaces del pie de página" class="col-span-2 row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">

@@ -39,11 +39,6 @@
   text-shadow: 0 0.08em 0 rgb(30 16 51 / 0.3);
 }
 
-/* Logo letters on light backgrounds: soft shadow so the yellow stays visible. */
-@utility logo-soft {
-  text-shadow: 0 0.06em 0 rgb(30 16 51 / 0.2);
-}
-
 /* Horizontal scrollers (category chips) without a visible scrollbar. */
 @utility no-scrollbar {
   scrollbar-width: none;
