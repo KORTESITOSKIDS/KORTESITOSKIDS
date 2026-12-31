@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Cache;
 
 class FetchGoogleReviews
 {
+    // Only 4 and 5 star reviews reach the page; the rating and the total stay as Google gives them.
+    private const MIN_STARS = 4;
+
     public function __construct(private readonly GooglePlaces $places) {}
 
     // Google's policies forbid storing reviews: each call asks Google again, within a daily limit.
@@ -18,7 +21,7 @@ class FetchGoogleReviews
         $links = $this->links($placeId);
 
         $place = $placeId && $this->withinDailyLimit() ? $this->places->reviews($placeId) : null;
-        if (! $place || ! $place['reviews']) {
+        if (! $place || $place['rating'] === null) {
             return ['available' => false, 'rating' => null, 'total' => null, 'reviews' => [], ...$links];
         }
 
@@ -26,7 +29,7 @@ class FetchGoogleReviews
             'available' => true,
             'rating' => $place['rating'],
             'total' => $place['total'],
-            'reviews' => $place['reviews'],
+            'reviews' => array_values(array_filter($place['reviews'], fn (array $review) => $review['rating'] >= self::MIN_STARS)),
             'google_url' => $place['google_url'] ?? $links['google_url'],
             'write_review_url' => $links['write_review_url'],
         ];

@@ -28,14 +28,14 @@ class GoogleReviewsTest extends TestCase
         Cache::flush();
     }
 
-    private function googleAnswers(int $reviews = 2): void
+    private function googleAnswers(int $reviews = 2, array $stars = []): void
     {
         Http::fake(['places.googleapis.com/*' => Http::response([
             'rating' => 4.86,
             'userRatingCount' => 512,
             'googleMapsUri' => 'https://maps.google.com/?cid=123',
             'reviews' => array_map(fn (int $i) => [
-                'rating' => 5,
+                'rating' => $stars[$i - 1] ?? 5,
                 'text' => ['text' => " Excelente atención {$i} ", 'languageCode' => 'es'],
                 'publishTime' => '2026-12-10T15:00:00Z',
                 'relativePublishTimeDescription' => 'hace 2 semanas',
@@ -73,6 +73,31 @@ class GoogleReviewsTest extends TestCase
             && $request->hasHeader('X-Goog-Api-Key', self::KEY)
             && $request->hasHeader('X-Goog-FieldMask', GooglePlaces::FIELDS)
             && $request['languageCode'] === 'es');
+    }
+
+    public function test_only_four_and_five_star_reviews_reach_the_page(): void
+    {
+        $this->googleAnswers(5, [5, 3, 4, 2, 1]);
+
+        $this->getJson('/api/reviews')
+            ->assertOk()
+            ->assertJsonPath('data.available', true)
+            ->assertJsonPath('data.rating', 4.9)
+            ->assertJsonPath('data.total', 512)
+            ->assertJsonCount(2, 'data.reviews')
+            ->assertJsonPath('data.reviews.0.author', 'Ana 1')
+            ->assertJsonPath('data.reviews.1.author', 'Ana 3');
+    }
+
+    public function test_the_rating_stays_when_no_review_reaches_four_stars(): void
+    {
+        $this->googleAnswers(2, [3, 1]);
+
+        $this->getJson('/api/reviews')
+            ->assertOk()
+            ->assertJsonPath('data.available', true)
+            ->assertJsonPath('data.rating', 4.9)
+            ->assertJsonPath('data.reviews', []);
     }
 
     public function test_only_five_reviews_are_shown_and_nothing_is_stored(): void

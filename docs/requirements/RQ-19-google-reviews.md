@@ -9,7 +9,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 
 **Incluye**
 - Backend (hecho, commit `125d4d6`): `GET /api/reviews` con Places API (New), tope diario de 30 consultas, límite de 20 por minuto por visitante y «sin reseñas» cuando Google falla o se acaba el tope.
-- Inicio: la calificación y el número de reseñas en la barra de datos, y la sección «Lo que dicen de nosotros» con las 5 reseñas en un montón de tarjetas, «Ver todas en Google» y «Dejar una reseña».
+- Inicio: la calificación y el número de reseñas en la barra de datos, y la sección «Lo que dicen de nosotros» con hasta 5 reseñas positivas (4 y 5 estrellas) en un montón de tarjetas, «Ver todas en Google» y «Dejar una reseña».
 - Nosotros: la insignia con la calificación sobre la ilustración.
 - Se quita el marcador de testimonios de `stores/business.js` y `businessService.js`.
 
@@ -42,6 +42,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 
 ## 6. Opciones: cuál elegimos y por qué
 - **Las 5 reseñas en un montón de tarjetas** (2026-12-31, cambio de diseño). Primero se hizo la cuadrícula de 4 del diseño; después se eligió el componente Stack de Vue Bits: una reseña de frente y las demás en abanico detrás, que se pasan arrastrando o con las flechas. Se descartó el Circular Carousel de Vue Bits porque solo admite imágenes y gira el texto. Stack usa `motion-v`, ya aprobada para Vue Bits.
+- **Solo reseñas positivas** (2026-12-31, pedido del usuario para cuidar la imagen del local): el servidor envía solo las de 4 y 5 estrellas. La calificación y el total siguen siendo los de Google, el texto dice «Algunas opiniones de clientes» y «Ver todas en Google» lleva al perfil completo, para no dar una impresión engañosa. Las estrellas usan el dorado `--color-star`.
 - **Una consulta por visita** (memoria de la pestaña), no por página: gasta menos del tope sin guardar nada.
 - **La insignia de Nosotros consulta al abrir la página**, porque está a la vista. El tope de 30 protege el costo.
 
@@ -68,5 +69,6 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador (2026-12-31: build; 34 de 34 en el frontend; 462 de 466 en el backend, con las 2 fallas de RQ-08 que ya estaban y 2 omitidas; Pint; curl: 200 con `no-store` y «sin reseñas» sin clave, 429 desde la petición 21; navegador a 360, 390, 768, 1024, 1280, 1440 y 1920 px con `/api/reviews` simulado)
 - [x] Probar con la clave real de Google (2026-12-31: una consulta real; 4,5 con 521 reseñas y 5 reseñas con foto, sin la clave en la respuesta. En este equipo PHP no tiene lista de certificados (`curl.cainfo`), así que la prueba se hizo con la de Git; en Railway no hace falta)
 - [x] Cambio a montón de tarjetas con las 5 reseñas (2026-12-31; probado en el navegador a 360, 390 y 1280 px con la respuesta real: flechas, arrastre con mouse y dedo, enlaces que abren sin pasar la tarjeta, arrastre desde un enlace que no lo abre, teclado y movimiento reducido)
+- [x] Solo reseñas de 4 y 5 estrellas y estrellas doradas (2026-12-31; 2 pruebas nuevas en el backend; navegador a 360, 390 y 1280 px con la respuesta real: quedan 3 de 5)
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»

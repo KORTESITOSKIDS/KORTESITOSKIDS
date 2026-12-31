@@ -20,6 +20,7 @@ const toast = useToast()
 const root = ref(null)
 
 const loading = computed(() => !place.value && !error.value)
+// The server only sends 4 and 5 star reviews; the rating is still Google's full average.
 const reviews = computed(() => (place.value?.available ? place.value.reviews : []))
 const hasRating = computed(() => place.value?.available && place.value.rating != null)
 // Without the Google place id there is nothing to show or to link to.
@@ -58,7 +59,7 @@ useWhenVisible(root, store.load)
 
       <template v-if="place">
         <p class="max-w-md text-ink-soft">
-          {{ place.available ? 'Opiniones reales de clientes, tomadas del perfil del negocio en Google.' : 'Mira lo que dicen las familias en nuestro perfil de Google.' }}
+          {{ place.available ? 'Algunas opiniones de clientes, tomadas del perfil del negocio en Google.' : 'Mira lo que dicen las familias en nuestro perfil de Google.' }}
         </p>
         <div class="flex max-w-md flex-col gap-3">
           <AppButton :href="place.google_url" block>
