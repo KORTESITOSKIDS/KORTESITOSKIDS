@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import * as authService from '@/services/authService'
+import * as workerService from '@/services/workerService'
+import { useSessionSync } from '@/composables/useSessionSync'
 import { timestampIn } from '@/lib/dateTime'
+
+// Survives the reload to the login page, which shows it once.
+const NOTICE_KEY = 'kortesitos-session-notice'
 
 export const useSessionStore = defineStore('session', () => {
   const user = ref(null)
@@ -14,6 +19,7 @@ export const useSessionStore = defineStore('session', () => {
   const isWorker = computed(() => user.value?.role === 'worker')
   let restored = false
   let restoreRequest
+  const { announce } = useSessionSync(() => user.value?.id)
 
   async function loadUser() {
     restoreError.value = ''
@@ -21,13 +27,37 @@ export const useSessionStore = defineStore('session', () => {
       const { data } = await authService.me()
       user.value = data
     } catch (error) {
-      if (error.status !== 401 && error.status !== 403) {
-        restoreError.value = error.message
-      }
+      // 403: the account was turned off; the login page says so.
+      if (error.status !== 401) restoreError.value = error.message
     } finally {
+      restoreError.value ||= takeNotice()
       restored = true
     }
   }
+
+  function takeNotice() {
+    const notice = sessionStorage.getItem(NOTICE_KEY) ?? ''
+    sessionStorage.removeItem(NOTICE_KEY)
+    return notice
+  }
+
+  // A 403 while signed in: if the server already closed the session, reload on the login page.
+  let checking = false
+  authService.onForbidden(async (message) => {
+    if (!user.value || checking) return
+    checking = true
+    try {
+      await authService.me()
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        sessionStorage.setItem(NOTICE_KEY, message ?? '')
+        announce(null)
+        window.location.replace('/login')
+      }
+    } finally {
+      checking = false
+    }
+  })
 
   async function restore() {
     if (restored) return
@@ -36,13 +66,19 @@ export const useSessionStore = defineStore('session', () => {
     await restoreRequest
   }
 
+  // A person signed in from this tab; the other tabs are told.
+  function signIn(data) {
+    user.value = data
+    restored = true
+    announce(data?.id)
+  }
+
   function applyAuthResult(data) {
     if (data?.verification) {
       setVerification(data.verification)
       return true
     }
-    user.value = data
-    restored = true
+    signIn(data)
     return false
   }
 
@@ -74,6 +110,14 @@ export const useSessionStore = defineStore('session', () => {
     return { message, needsVerification: applyAuthResult(data) }
   }
 
+  async function acceptInvitation(details) {
+    await restoreRequest
+    restoreError.value = ''
+    const { data, message } = await workerService.acceptInvitation(details)
+    signIn(data)
+    return message
+  }
+
   function setVerification(data) {
     verification.value = {
       email: data.email,
@@ -98,8 +142,7 @@ export const useSessionStore = defineStore('session', () => {
 
   async function verifyEmail(code) {
     const { data, message } = await authService.verifyEmail(code)
-    user.value = data
-    restored = true
+    signIn(data)
     return message
   }
 
@@ -126,9 +169,18 @@ export const useSessionStore = defineStore('session', () => {
 
   const updateAccount = (details) => updateSignedInUser(() => authService.updateAccount(details))
   const changePassword = (details) => updateSignedInUser(() => authService.changePassword(details))
+  // Without an image, the photo is removed.
+  const savePhoto = (image, onUploadProgress) => updateSignedInUser(() => (image
+    ? authService.saveAccountPhoto(image, onUploadProgress)
+    : authService.removeAccountPhoto()))
 
-  // Full reload: empties every store.
-  async function logout() {
+  // Another screen changed the signed-in person, such as their own page in «Equipo».
+  function syncUser(changes) {
+    if (user.value) user.value = { ...user.value, ...changes }
+  }
+
+  // Full reload: empties every store. beforeReload lets the loading screen be seen first.
+  async function logout({ beforeReload } = {}) {
     loggingOut.value = true
     try {
       await authService.logout()
@@ -139,6 +191,8 @@ export const useSessionStore = defineStore('session', () => {
       }
     }
 
+    announce(null)
+    await beforeReload?.()
     window.location.replace('/')
   }
 
@@ -156,8 +210,11 @@ export const useSessionStore = defineStore('session', () => {
     register,
     loginWithGoogle,
     registerWithGoogle,
+    acceptInvitation,
     updateAccount,
     changePassword,
+    savePhoto,
+    syncUser,
     logout,
     loadVerification,
     verifyEmail,

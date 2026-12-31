@@ -8,6 +8,7 @@ import { useCountryStore } from '@/stores/country'
 import { useToast } from '@/composables/useToast'
 import {
   BUSINESS_TABS,
+  SCHEDULE_TAB,
   VISIBILITY_FIELD,
   businessErrorSummary,
   isTab,
@@ -15,6 +16,8 @@ import {
   validateBusiness,
 } from '@/lib/businessForm'
 import BusinessFields from '@/components/admin/business/BusinessFields.vue'
+import SpecialDateList from '@/components/admin/business/SpecialDateList.vue'
+import WeekHoursBoard from '@/components/admin/business/WeekHoursBoard.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import AppTabs from '@/components/ui/navigation/AppTabs.vue'
 import ToggleSwitch from '@/components/ui/forms/ToggleSwitch.vue'
@@ -44,6 +47,10 @@ const activeTab = computed({
   get: () => (isTab(route.query.tab) ? route.query.tab : BUSINESS_TABS[0].key),
   set: (tab) => router.replace({ query: { ...route.query, tab } }),
 })
+
+// «Horario» saves on its own: the data tabs keep their form, their button and the visibility switch.
+const DATA_TABS = BUSINESS_TABS.filter((tab) => tab.key !== SCHEDULE_TAB)
+const onSchedule = computed(() => activeTab.value === SCHEDULE_TAB)
 
 const clearError = (key) => delete errors.value[key]
 
@@ -77,9 +84,9 @@ async function submit() {
 </script>
 
 <template>
-  <form ref="formEl" class="space-y-6" :aria-busy="submitting" novalidate @submit.prevent="submit">
+  <div class="space-y-6">
     <Teleport defer to="#business-visibility">
-      <div class="w-full rounded-md border border-border bg-surface px-4 py-1 sm:w-auto">
+      <div v-show="!onSchedule" class="w-full rounded-md border border-border bg-surface px-4 py-1 sm:w-auto">
         <ToggleSwitch v-model="form[VISIBILITY_FIELD]" label="Visible en la web" />
         <p class="pb-2 text-sm text-ink-soft">
           {{ form[VISIBILITY_FIELD] ? 'El público ve estos datos.' : 'Oculto hasta que lo vuelvas a activar.' }}
@@ -89,22 +96,34 @@ async function submit() {
 
     <div class="rounded-md border border-border bg-surface">
       <AppTabs v-model="activeTab" :tabs="BUSINESS_TABS" id-prefix="business" label="Datos del negocio" class="px-3 lg:px-4" />
+      <form id="business-form" ref="formEl" :aria-busy="submitting" novalidate @submit.prevent="submit">
+        <div
+          v-for="tab in DATA_TABS"
+          v-show="tab.key === activeTab"
+          :id="`business-panel-${tab.key}`"
+          :key="tab.key"
+          role="tabpanel"
+          :aria-labelledby="`business-tab-${tab.key}`"
+          class="space-y-5 p-5 lg:p-6"
+        >
+          <p v-if="tab.hint" class="text-sm text-ink-soft">{{ tab.hint }}</p>
+          <BusinessFields v-model="form" :fields="tab.fields" :errors="errors" @edit="clearError" />
+        </div>
+      </form>
       <div
-        v-for="tab in BUSINESS_TABS"
-        v-show="tab.key === activeTab"
-        :id="`business-panel-${tab.key}`"
-        :key="tab.key"
+        v-show="onSchedule"
+        :id="`business-panel-${SCHEDULE_TAB}`"
         role="tabpanel"
-        :aria-labelledby="`business-tab-${tab.key}`"
-        class="space-y-5 p-5 lg:p-6"
+        :aria-labelledby="`business-tab-${SCHEDULE_TAB}`"
+        class="grid gap-10 p-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-12 lg:p-6"
       >
-        <p v-if="tab.hint" class="text-sm text-ink-soft">{{ tab.hint }}</p>
-        <BusinessFields v-model="form" :fields="tab.fields" :errors="errors" @edit="clearError" />
+        <WeekHoursBoard :hours="business.hours ?? []" :version="business.hours_updated_at" />
+        <SpecialDateList :dates="business.special_dates ?? []" />
       </div>
     </div>
 
-    <AppButton type="submit" :disabled="submitting" class="w-full disabled:opacity-60 lg:w-auto">
+    <AppButton v-show="!onSchedule" type="submit" form="business-form" :disabled="submitting" class="w-full disabled:opacity-60 lg:w-auto">
       {{ submitting ? 'Guardando…' : 'Guardar cambios' }}
     </AppButton>
-  </form>
+  </div>
 </template>

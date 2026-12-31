@@ -25,6 +25,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 
 - En español, paso a paso y en lenguaje simple.
 - Directo y al grano; explicar el porqué de cada decisión técnica, sin tecnicismos innecesarios.
+- Cada hallazgo (de una auditoría, una revisión o un error) se explica con una historia de usuario del salón: quién hace qué, qué pasa hoy, qué pasa con la corrección y qué tan grave o raro es. Antes de contarla, se confirma en el código. El detalle técnico va después, solo el necesario.
 - Al terminar, decir qué quedó sin commit y sin push.
 
 ## Cómo trabajar
@@ -39,7 +40,7 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
   3. Si después cambia algo, volver a generarlo.
 - Verificación mínima antes de pasar un ticket a revisión:
   - Backend (en `backend/`): `php -l` en cada archivo tocado, `php artisan test`, `php vendor/bin/pint --test` y una prueba real del endpoint con curl (en Windows, `curl.exe`).
-  - Frontend (en `frontend/`): `npm run build` sin errores.
+  - Frontend (en `frontend/`): `npm run build` sin errores y una revisión en el navegador de lo que cambió.
 
 ## Roles
 
@@ -63,3 +64,20 @@ En estos archivos, "el usuario" es el trabajador que está usando la IA en ese m
 - Ningún ticket se empieza sin alcance aprobado (etiqueta `alcance-aprobado`) y sin que el usuario indique que se empieza.
 - El alcance se redacta investigando el código real (archivos y líneas). Lo que no se pueda confirmar se marca como "Por confirmar".
 - El agente que implementa revisa el alcance contra el código antes de empezar, reporta cualquier diferencia y completa la sección 6 ("Archivos afectados").
+
+## Definición del requerimiento
+
+La definición y su checklist están en `rules.md` (sección 3.2). Al armarla, la IA:
+
+- Escribe lo que el usuario quiere con sus palabras y le pregunta lo que no entiende.
+- Propone ideas. Si la forma pedida no es la mejor, lo dice y ofrece otra, con una razón corta.
+- Agrega casos reales del negocio y de la industria, con sus validaciones. Por ejemplo: dos papás toman la misma hora al mismo tiempo, o la peluquera se enferma y ya tiene citas tomadas.
+- Explica corto, directo y con ejemplos: sin textos largos ni tecnicismos.
+- Le cuenta al usuario en qué paso del checklist va.
+- Cuando el usuario pide el checklist, responde solo con el checklist, sin texto de más:
+  - Primera línea: el avance total («RQ-05: 35 de 57 pasos hechos.»).
+  - Un bloque por sección del checklist, en el mismo orden, con el título en negrita y los pasos hechos («**Parte 2: horario del local (7/13)**»).
+  - Un paso por línea, corto: `- [x]` hecho, `- [ ]` pendiente.
+  - Si el estado real de un paso no coincide con el documento, una nota corta en negrita («**hecha, falta marcarla**», «**sin commit**»).
+  - Al final, «**Pendientes que todavía no están en el checklist**».
+  - Antes de responder, lo confirma contra el documento, el código y git.

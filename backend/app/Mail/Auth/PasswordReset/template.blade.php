@@ -5,7 +5,7 @@ Usa este enlace para crear una nueva contraseña para tu cuenta de Kortesitos Ki
 Crear nueva contraseña
 </x-mail::button>
 
-**Vence en {{ $minutes }} minutos.** El enlace se puede usar una sola vez.
+Vence en {{ $minutes }} minutos. El enlace se puede usar una sola vez.
 
 <x-slot:subcopy>
 Si no pediste esto, puedes ignorar este correo.

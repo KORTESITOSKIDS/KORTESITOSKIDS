@@ -2,15 +2,14 @@
 
 @php
     $designAssets = $design ? config('mail.assets.designs.'.$design, []) : [];
-    $mediaUrl = rtrim((string) config(($designAssets['use_frontend_assets'] ?? false)
-        ? 'app.frontend_url'
-        : 'filesystems.disks.s3.url'), '/');
-    $assetUrl = static fn (?string $path): ?string => $path && str_starts_with($mediaUrl, 'https://')
-        ? $mediaUrl.'/'.ltrim($path, '/')
+    $frontendUrl = rtrim((string) config('app.frontend_url'), '/');
+    $mediaUrl = ($designAssets['use_frontend_assets'] ?? false) ? $frontendUrl : rtrim((string) config('filesystems.disks.s3.url'), '/');
+    $urlFrom = static fn (string $base, ?string $path): ?string => $path && str_starts_with($base, 'https://')
+        ? $base.'/'.ltrim($path, '/')
         : null;
-    $logoUrl = $assetUrl($designAssets['logo'] ?? config('mail.assets.brand_logo'));
-    $bannerUrl = !isset($header) ? $assetUrl($designAssets['banner'] ?? null) : null;
-    $coverUrl = $assetUrl($designAssets['cover'] ?? null);
+    // The logo lives with the frontend (frontend/public/mail), the same for every email.
+    $logoUrl = $urlFrom($frontendUrl, config('mail.assets.brand_logo'));
+    $coverUrl = $urlFrom($mediaUrl, $designAssets['cover'] ?? null);
 @endphp
 
 <x-mail::layout>
@@ -37,31 +36,19 @@
 @else
 <tr>
 <td align="center" class="mail-banner">
-<table class="inner-body mail-brand-panel{{ $design ? ' mail-brand-panel--'.$design : '' }}" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
-@if ($bannerUrl)
-<tr>
-<td class="mail-banner-header">
-<h1 class="mail-banner-heading">
-<a href="{{ config('app.frontend_url') }}">
-<img src="{{ $bannerUrl }}" width="570" alt="{{ config('app.name') }}{{ $title ? '. '.$title : '' }}" class="mail-banner-image">
-</a>
-</h1>
-</td>
-</tr>
-@else
+<table class="inner-body mail-brand-panel" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
 <td class="mail-brand">
 <a href="{{ config('app.frontend_url') }}">
 @if ($logoUrl)
-<img src="{{ $logoUrl }}" width="188" height="44" alt="{{ config('app.name') }}" class="mail-logo">
+<img src="{{ $logoUrl }}" width="150" height="110" alt="{{ config('app.name') }}" class="mail-logo">
 @else
 {{ config('app.name') }}
 @endif
 </a>
 </td>
 </tr>
-@endif
-@if ($coverUrl && !$bannerUrl)
+@if ($coverUrl)
 <tr>
 <td class="mail-cover"><img src="{{ $coverUrl }}" width="538" alt="" class="mail-banner-image"></td>
 </tr>
@@ -72,7 +59,7 @@
 @endisset
 </x-slot:header>
 
-@if ($title && !$bannerUrl)
+@if ($title)
 <h1>{{ $title }}</h1>
 @endif
 

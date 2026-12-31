@@ -36,7 +36,7 @@ const rows = computed(() => {
           :to="{ query: { section: row.section } }"
           class="flex min-h-18 items-center gap-3 px-4 py-3 transition-colors hover:bg-bg"
         >
-          <span class="grid size-10 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary-hover" aria-hidden="true">
+          <span class="grid size-10 shrink-0 place-items-center rounded-pill bg-sand text-primary-hover" aria-hidden="true">
             <component :is="row.icon" :size="20" />
           </span>
           <span class="min-w-0 flex-1">

@@ -11,7 +11,7 @@ defineProps({
 })
 
 const editLink = (service) => ({ name: 'admin-service-edit', params: { reference: service.reference } })
-const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
+const bar = 'block rounded-pill bg-sand motion-safe:animate-pulse'
 </script>
 
 <template>
@@ -36,7 +36,7 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
         <td class="py-2 pl-3.5"><span :class="bar" class="mx-auto size-4.5" /></td>
         <td class="px-3.5 py-2">
           <div class="flex items-center gap-3">
-            <span class="size-10 shrink-0 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+            <span class="size-10 shrink-0 rounded-sm bg-sand motion-safe:animate-pulse" />
             <div class="flex h-12.5 flex-1 flex-col justify-center gap-2">
               <span :class="bar" class="h-4 w-2/3" />
               <span :class="bar" class="h-3 w-1/2" />
@@ -76,7 +76,7 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
         <td class="px-3.5 py-2">
           <span
             class="inline-block max-w-full truncate rounded-pill px-2.5 py-0.5 text-sm font-medium"
-            :class="service.category_slug ? 'bg-primary-soft text-primary-hover' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'"
+            :class="service.category_slug ? 'bg-sand text-primary-hover' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'"
             :title="service.categoryName"
           >
             {{ service.categoryName }}
@@ -103,7 +103,7 @@ const bar = 'block rounded-pill bg-primary-soft motion-safe:animate-pulse'
         <td class="px-3.5 py-2 text-right">
           <RouterLink
             :to="editLink(service)"
-            class="relative inline-grid size-10 place-items-center rounded-pill bg-primary-soft text-primary-hover transition-colors before:absolute before:-inset-1 hover:bg-border"
+            class="relative inline-grid size-10 place-items-center rounded-pill bg-sand text-primary-hover transition-colors before:absolute before:-inset-1 hover:bg-border"
             :aria-label="`Editar ${service.name}`"
           >
             <PhPencilSimple :size="18" aria-hidden="true" />

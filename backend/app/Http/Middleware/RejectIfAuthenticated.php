@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Auth\EndSession;
 use App\Http\Responses\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
@@ -12,7 +13,12 @@ class RejectIfAuthenticated
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::guard('web')->check()) {
+        $user = Auth::guard('web')->user();
+
+        // The session of a turned-off account doesn't count: anyone can sign in on this browser.
+        if ($user && ! $user->active) {
+            app(EndSession::class)->handle($request);
+        } elseif ($user) {
             return ApiResponse::error('Ya iniciaste sesión.', 409);
         }
 

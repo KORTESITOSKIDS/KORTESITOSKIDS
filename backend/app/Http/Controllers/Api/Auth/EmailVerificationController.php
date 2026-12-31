@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Actions\Auth\RegisterClient;
 use App\Actions\Auth\SendVerificationCode;
 use App\Actions\Auth\StartEmailVerification;
 use App\Actions\Auth\VerifyEmailCode;
@@ -20,12 +21,12 @@ class EmailVerificationController extends Controller
         return ApiResponse::success($sender->state($request->attributes->get('pendingUser')));
     }
 
-    public function verify(VerifyEmailRequest $request, VerifyEmailCode $verifier): JsonResponse
+    public function verify(VerifyEmailRequest $request, VerifyEmailCode $verifier, RegisterClient $registration): JsonResponse
     {
         $user = $request->attributes->get('pendingUser');
-        $verifier->handle($user, $request->validated('code'));
+        $verifier->handle($user, $request->validated('code'), $registration->pending($request, $user));
 
-        $request->session()->forget(StartEmailVerification::SESSION_KEY);
+        $request->session()->forget([StartEmailVerification::SESSION_KEY, RegisterClient::SESSION_KEY]);
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 

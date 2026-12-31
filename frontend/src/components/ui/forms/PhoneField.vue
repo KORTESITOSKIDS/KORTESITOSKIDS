@@ -1,5 +1,5 @@
 <script setup>
-import { PhArrowClockwise, PhCaretDown, PhGlobe, PhWhatsappLogo } from '@phosphor-icons/vue'
+import { PhArrowClockwise, PhCaretDown, PhGlobe, PhPhone, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { computed } from 'vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { flagUrl } from '@/lib/flags'
@@ -8,6 +8,8 @@ import { digitsHint, onlyDigits } from '@/lib/phone'
 const props = defineProps({
   id: { type: String, required: true },
   label: { type: String, default: 'WhatsApp' },
+  // 'whatsapp' shows its logo; 'phone' a phone for a number that only takes calls.
+  icon: { type: String, default: 'whatsapp' },
   name: { type: String, default: 'phone' },
   countries: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
@@ -35,7 +37,7 @@ function updateNumber(event) {
   <div>
     <label :for="id" class="field-label">{{ label }}</label>
 
-    <div v-if="loading" role="status" class="min-h-13 rounded-sm bg-primary-soft motion-safe:animate-pulse">
+    <div v-if="loading" role="status" class="min-h-13 rounded-sm bg-sand motion-safe:animate-pulse">
       <span class="sr-only">Cargando países…</span>
     </div>
 
@@ -74,7 +76,14 @@ function updateNumber(event) {
         </div>
 
         <div class="relative min-w-0 flex-1">
+          <PhPhone
+            v-if="icon === 'phone'"
+            :size="20"
+            aria-hidden="true"
+            class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-primary"
+          />
           <PhWhatsappLogo
+            v-else
             :size="20"
             aria-hidden="true"
             class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-whatsapp"

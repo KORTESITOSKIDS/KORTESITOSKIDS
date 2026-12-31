@@ -29,6 +29,9 @@ const saving = ref(false)
 const fieldErrors = ref({})
 const draft = ref(draftFrom(user.value))
 const inSheet = computed(() => props.formId !== null)
+// The team's name is changed by an admin, from «Equipo».
+const isTeam = computed(() => session.isAdmin || session.isWorker)
+const nameHint = computed(() => (session.isAdmin ? 'Lo cambias desde «Equipo».' : 'Tu nombre lo cambia el administrador.'))
 const phoneError = computed(() => fieldErrors.value.phone_country_id?.[0] ?? fieldErrors.value.phone?.[0] ?? '')
 const dirty = computed(() => {
   const { name, phone_country_id, phone } = draft.value
@@ -74,7 +77,7 @@ function validate() {
   const country = countries.value.find((item) => item.id === phone_country_id)
   const found = {}
 
-  if (!name.trim()) found.name = ['Escribe tu nombre.']
+  if (!isTeam.value && !name.trim()) found.name = ['Escribe tu nombre.']
   if (!country) found.phone_country_id = ['Elige el país del WhatsApp.']
   else if (!phone) found.phone = ['Escribe tu WhatsApp.']
   else if (!fitsCountry(phone, country)) found.phone = [digitsHint(country)]
@@ -90,7 +93,8 @@ async function save() {
 
   saving.value = true
   try {
-    const message = await session.updateAccount({ ...draft.value, name: draft.value.name.trim() })
+    const { name, phone_country_id, phone } = draft.value
+    const message = await session.updateAccount(isTeam.value ? { phone_country_id, phone } : { name: name.trim(), phone_country_id, phone })
     draft.value = draftFrom(user.value)
     toast.success(message)
     emit('saved')
@@ -108,11 +112,21 @@ async function save() {
   <div class="space-y-6">
     <div class="space-y-1">
       <h2 v-if="!inSheet" class="text-xl text-ink">Mis datos</h2>
-      <p class="text-ink-soft">Los usamos para confirmar tus citas por WhatsApp.</p>
+      <p class="text-ink-soft">{{ isTeam ? 'El local usa tu WhatsApp para comunicarse contigo.' : 'Los usamos para confirmar tus citas por WhatsApp.' }}</p>
     </div>
 
     <form :id="formId" ref="form" class="space-y-4" :aria-busy="saving" novalidate @submit.prevent="save">
+      <div v-if="isTeam">
+        <label for="account-name" class="field-label">Nombre completo</label>
+        <div class="relative">
+          <PhUser :size="20" aria-hidden="true" class="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-soft" />
+          <input id="account-name" :value="user.name" class="field min-h-13 bg-bg ps-11 text-ink-soft" aria-describedby="account-name-hint" readonly />
+        </div>
+        <p id="account-name-hint" class="mt-1 text-sm text-ink-soft">{{ nameHint }}</p>
+      </div>
+
       <TextField
+        v-else
         id="account-name"
         v-model="draft.name"
         label="Nombre completo"

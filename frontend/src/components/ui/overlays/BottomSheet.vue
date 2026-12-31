@@ -124,7 +124,7 @@ onBeforeUnmount(deactivate)
             class="relative flex gap-3 lg:pt-4"
             :class="[icon ? 'flex-col items-center px-14 text-center' : 'items-center justify-between pr-2 pl-5', { 'pt-4': !dismissible }]"
           >
-            <span v-if="icon" class="grid size-16 place-items-center rounded-pill bg-primary-soft text-primary-hover" aria-hidden="true">
+            <span v-if="icon" class="grid size-16 place-items-center rounded-pill bg-sand text-primary-hover" aria-hidden="true">
               <component :is="icon" :size="32" weight="duotone" />
             </span>
             <h2 :id="titleId" class="text-xl">{{ title }}</h2>
@@ -132,7 +132,7 @@ onBeforeUnmount(deactivate)
               v-if="dismissible"
               type="button"
               aria-label="Cerrar"
-              class="grid size-11 shrink-0 place-items-center rounded-pill text-ink-soft hover:bg-primary-soft"
+              class="grid size-11 shrink-0 place-items-center rounded-pill text-ink-soft hover:bg-sand"
               :class="{ 'absolute top-0 right-2 lg:top-3': icon }"
               @click="close"
             >

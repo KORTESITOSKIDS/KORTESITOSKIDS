@@ -6,9 +6,10 @@ import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
 import { hasErrors } from '@/lib/formErrors'
 import AppButton from '@/components/ui/controls/AppButton.vue'
-import PasswordField from '@/components/auth/shared/PasswordField.vue'
+import PasswordField from '@/components/ui/forms/PasswordField.vue'
 
 const MIN_PASSWORD_LENGTH = 8
+const MAX_PASSWORD_LENGTH = 64
 
 const props = defineProps({
   formId: { type: String, default: null }, // set inside a sheet: its footer button submits this form
@@ -42,6 +43,8 @@ function validate() {
   if (hasPassword.value && !current.value) found.current_password = ['Escribe tu contraseña actual.']
   if (password.value.length < MIN_PASSWORD_LENGTH) {
     found.password = [`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`]
+  } else if (password.value.length > MAX_PASSWORD_LENGTH) {
+    found.password = [`La contraseña no puede tener más de ${MAX_PASSWORD_LENGTH} caracteres.`]
   } else if (password.value !== confirmation.value) {
     found.password_confirmation = ['Las contraseñas no coinciden.']
   }
@@ -110,7 +113,7 @@ async function save() {
         label="Contraseña nueva"
         autocomplete="new-password"
         placeholder="Crea una contraseña"
-        hint="Mínimo 8 caracteres."
+        hint="De 8 a 64 caracteres."
         enterkeyhint="next"
         :minlength="MIN_PASSWORD_LENGTH"
         :error="fieldErrors.password?.[0]"

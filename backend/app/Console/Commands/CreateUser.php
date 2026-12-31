@@ -17,12 +17,7 @@ class CreateUser extends Command
 {
     protected $signature = 'app:create-user';
 
-    protected $description = 'Crea la cuenta de un administrador o de un trabajador';
-
-    private const ROLES = [
-        'admin' => 'Administrador',
-        'worker' => 'Trabajador',
-    ];
+    protected $description = 'Crea la cuenta de un administrador. A los trabajadores se les invita desde «Equipo»';
 
     public function handle(): int
     {
@@ -33,8 +28,6 @@ class CreateUser extends Command
         }));
 
         $email = mb_strtolower(trim(text('Correo', required: 'Escribe el correo.', validate: fn (string $value) => $this->emailError($value))));
-
-        $role = select('Rol', self::ROLES);
 
         $countries = Country::query()->active()->orderBy('id')->get();
         $countryId = (int) select(
@@ -49,9 +42,11 @@ class CreateUser extends Command
             ['phone' => [new PhoneNumber($countryId)]],
         )->errors()->first('phone') ?: null));
 
-        $password = password('Contraseña', required: 'Escribe la contraseña.', validate: fn (string $value) => mb_strlen($value) < 8
-            ? 'La contraseña debe tener al menos 8 caracteres.'
-            : null);
+        $password = password('Contraseña', required: 'Escribe la contraseña.', validate: fn (string $value) => match (true) {
+            mb_strlen($value) < 8 => 'La contraseña debe tener al menos 8 caracteres.',
+            mb_strlen($value) > 64 => 'La contraseña no puede tener más de 64 caracteres.',
+            default => null,
+        });
 
         password('Repite la contraseña', required: 'Repite la contraseña.', validate: fn (string $value) => $value === $password
             ? null
@@ -64,10 +59,9 @@ class CreateUser extends Command
             'phone_country_id' => $countryId,
             'phone' => $phone,
         ]);
-        $user->forceFill(['role' => Role::from($role), 'email_verified_at' => now()])->save();
+        $user->forceFill(['role' => Role::Admin, 'email_verified_at' => now()])->save();
 
-        $roleName = mb_strtolower(self::ROLES[$role]);
-        $this->components->info("Cuenta creada: {$name} ({$email}) con el rol {$roleName}.");
+        $this->components->info("Cuenta creada: {$name} ({$email}) con el rol administrador.");
 
         return self::SUCCESS;
     }

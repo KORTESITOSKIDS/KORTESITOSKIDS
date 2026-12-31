@@ -12,11 +12,11 @@ const emit = defineEmits(['close'])
 <template>
   <AppModal :title="client.name" @close="emit('close')">
     <div class="mb-4 grid grid-cols-2 gap-3">
-      <div class="rounded-md bg-primary-soft p-3">
+      <div class="rounded-md bg-sand p-3">
         <p class="text-sm font-medium text-primary-hover">WhatsApp</p>
         <p class="font-bold">{{ formatPhone(client.phone) }}</p>
       </div>
-      <div class="rounded-md bg-primary-soft p-3">
+      <div class="rounded-md bg-sand p-3">
         <p class="text-sm font-medium text-primary-hover">Visitas</p>
         <p class="font-bold">{{ client.visits }}</p>
       </div>

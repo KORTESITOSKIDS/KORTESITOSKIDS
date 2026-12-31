@@ -1,6 +1,6 @@
 <script setup>
 // Account menu opened from the panel topbar avatar bubble: AppDropdown on desktop, BottomSheet on mobile.
-import { PhArrowUpRight, PhSignOut } from '@phosphor-icons/vue'
+import { PhArrowUpRight, PhCaretRight, PhSignOut } from '@phosphor-icons/vue'
 import { createReusableTemplate } from '@vueuse/core'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -24,6 +24,7 @@ const isDesktop = useIsDesktop()
 const [DefineBody, ReuseBody] = createReusableTemplate()
 
 const roleLabel = computed(() => props.roleLabels?.[props.user?.role] ?? 'Equipo')
+const accountTo = computed(() => ({ name: props.user?.role === 'admin' ? 'admin-account' : 'worker-account' }))
 
 const dropdownOpen = computed({
   get: () => isDesktop.value && open.value,
@@ -49,7 +50,7 @@ function requestLogout() {
         <UserAvatar :user="user" :size="isDesktop ? 'md' : 'lg'" />
         <div class="min-w-0 flex-1">
           <p class="truncate font-bold text-ink" :class="isDesktop ? '' : 'text-lg'">{{ user?.name ?? 'Equipo' }}</p>
-          <span class="mt-0.5 inline-block rounded-pill bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-hover">
+          <span class="mt-0.5 inline-block rounded-pill bg-sand px-2.5 py-0.5 text-xs font-semibold text-primary-hover">
             {{ roleLabel }}
           </span>
           <p v-if="user?.email" class="mt-1 truncate text-xs text-ink-soft">{{ user.email }}</p>
@@ -57,6 +58,16 @@ function requestLogout() {
       </div>
 
       <div :class="isDesktop ? 'space-y-1 border-t border-border pt-2' : 'space-y-2'">
+        <RouterLink
+          :to="accountTo"
+          class="flex min-h-12 items-center justify-between px-3 font-medium text-ink transition-colors hover:bg-bg"
+          :class="isDesktop ? 'rounded-sm' : 'rounded-pill border border-border bg-surface px-4'"
+          @click="closeMenu"
+        >
+          <span>Mi cuenta</span>
+          <PhCaretRight :size="18" class="text-ink-soft" aria-hidden="true" />
+        </RouterLink>
+
         <RouterLink
           :to="publicTo"
           class="flex min-h-12 items-center justify-between px-3 font-medium text-ink transition-colors hover:bg-bg"

@@ -3,6 +3,8 @@ import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
 const CONNECTION_ERROR = 'No pudimos conectar con el servidor. Intenta de nuevo.'
 const READ_TIMEOUT = 10_000
+// Fired on every 403: the session store checks whether the account was turned off.
+export const FORBIDDEN_EVENT = 'kortesitos:forbidden'
 
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -36,6 +38,10 @@ apiClient.interceptors.response.use(
       config.csrfRetried = true
       await apiClient.get(API_ENDPOINTS.auth.csrfCookie)
       return apiClient(config)
+    }
+
+    if (response?.status === 403) {
+      window.dispatchEvent(new CustomEvent(FORBIDDEN_EVENT, { detail: response.data?.message }))
     }
 
     return Promise.reject(

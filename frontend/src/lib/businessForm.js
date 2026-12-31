@@ -2,23 +2,23 @@
 export const BUSINESS_TABS = [
   {
     key: 'location',
-    label: 'Ubicación y horario',
-    shortLabel: 'Ubicación',
+    label: 'Ubicación',
     hint: 'En Google Maps, haz clic derecho sobre el local y copia las coordenadas: el primer número es la latitud y el segundo la longitud.',
     fields: [
       { key: 'address', label: 'Dirección', name: 'la dirección', maxlength: 255 },
       { key: 'google_place_id', label: 'Identificador de Google Maps (opcional)', name: 'el identificador de Google Maps', maxlength: 255, optional: true, hint: 'Mejora el botón «Cómo llegar». Si no lo tienes, déjalo vacío.' },
       { key: 'latitude', label: 'Latitud', name: 'la latitud', type: 'number', step: 'any' },
       { key: 'longitude', label: 'Longitud', name: 'la longitud', type: 'number', step: 'any' },
-      { key: 'hours', label: 'Horario', name: 'el horario', maxlength: 500, rows: 4, hint: 'Una línea por grupo de días, con dos puntos. Ejemplo: Lunes a sábado: 9:00 am a 7:00 pm.' },
     ],
   },
+  // RQ-05: the week and the special dates, saved apart from the other tabs.
+  { key: 'hours', label: 'Horario', fields: [] },
   {
     key: 'contact',
     label: 'Contacto y redes',
     shortLabel: 'Contacto',
     fields: [
-      { key: 'phone', label: 'Teléfono', name: 'el teléfono', maxlength: 20, type: 'tel', hint: 'Como se mostrará en la web, por ejemplo 304 450 5010.' },
+      { key: 'phone', label: 'Teléfono', name: 'el teléfono', type: 'phone', icon: 'phone', countryKey: 'phone_country_id', countryError: 'Elige el país del teléfono.' },
       { key: 'whatsapp', label: 'WhatsApp', name: 'el WhatsApp', type: 'phone', countryKey: 'whatsapp_country_id', countryError: 'Elige el país del WhatsApp.' },
       { key: 'instagram_url', label: 'Perfil de Instagram (opcional)', name: 'el perfil de Instagram', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.instagram.com/kortesitoskidspeluqueria/' },
       { key: 'tiktok_url', label: 'Perfil de TikTok (opcional)', name: 'el perfil de TikTok', maxlength: 255, optional: true, type: 'url', wide: true, hint: 'Copia la dirección del perfil. Ejemplo: https://www.tiktok.com/@kortesitoskids1' },
@@ -39,12 +39,14 @@ export const BUSINESS_TABS = [
 
 export const VISIBILITY_FIELD = 'is_visible'
 
+export const SCHEDULE_TAB = 'hours'
+
 const FIELDS = BUSINESS_TABS.flatMap((tab) => tab.fields.map((field) => ({ ...field, tab })))
 const ownsKey = (field, key) => key === field.key || key === field.countryKey
 
 export const isTab = (key) => BUSINESS_TABS.some((tab) => tab.key === key)
 
-// The WhatsApp arrives as { country_id, number } and is sent as two fields, like the client's phone.
+// The phone and the WhatsApp arrive as { country_id, number } and are sent as two fields, like the client's phone.
 export function toBusinessForm(business) {
   const form = { [VISIBILITY_FIELD]: business[VISIBILITY_FIELD] }
   for (const field of FIELDS) {

@@ -98,7 +98,7 @@ onUnmounted(() => {
     <div
       v-if="loading"
       role="status"
-      class="absolute inset-0 mx-auto max-w-100 rounded-full bg-primary-soft motion-safe:animate-pulse"
+      class="absolute inset-0 mx-auto max-w-100 rounded-full bg-sand motion-safe:animate-pulse"
     >
       <span class="sr-only">Cargando acceso con Google…</span>
     </div>

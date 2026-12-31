@@ -3,7 +3,9 @@
 import { computed, ref } from 'vue'
 import PanelAccountMenu from '@/components/layout/header/panel/PanelAccountMenu.vue'
 import PanelNotificationsMenu from '@/components/layout/header/panel/PanelNotificationsMenu.vue'
+import HeaderBand from '@/components/layout/header/shared/HeaderBand.vue'
 import HeaderBrandPill from '@/components/layout/header/shared/HeaderBrandPill.vue'
+import { useHeaderScroll } from '@/composables/useHeaderScroll'
 
 defineProps({
   user: { type: Object, default: null },
@@ -15,6 +17,7 @@ defineProps({
   fullWidth: { type: Boolean, default: false },
 })
 
+const { scrolled } = useHeaderScroll()
 const emit = defineEmits(['logout', 'read', 'dismiss', 'action', 'select', 'toggle-push'])
 const activeMenu = ref(null) // 'notifications' | 'account' | null
 
@@ -34,8 +37,9 @@ const accountOpen = bindMenu('account')
 
 <template>
   <header class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8" :class="{ '2xl:px-12': fullWidth }">
-    <div class="mx-auto flex items-center justify-between gap-2" :class="{ 'max-w-6xl': !fullWidth }">
-      <HeaderBrandPill aria-label="Ir al sitio público" />
+    <HeaderBand :visible="scrolled" />
+    <div class="relative mx-auto flex items-center justify-between gap-2" :class="{ 'max-w-6xl': !fullWidth }">
+      <HeaderBrandPill plain aria-label="Ir al sitio público" />
 
       <div class="pointer-events-auto flex shrink-0 items-center gap-2">
         <PanelNotificationsMenu

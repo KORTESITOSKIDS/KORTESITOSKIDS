@@ -45,7 +45,7 @@ async function register(service) {
         <li v-for="service in services" :key="service.id">
           <button
             type="button"
-            class="flex min-h-14 w-full items-center rounded-md border border-border px-4 text-left text-lg font-medium hover:border-primary hover:bg-primary-soft"
+            class="flex min-h-14 w-full items-center rounded-md border border-border px-4 text-left text-lg font-medium hover:border-primary hover:bg-sand"
             @click="register(service)"
           >
             {{ service.name }}

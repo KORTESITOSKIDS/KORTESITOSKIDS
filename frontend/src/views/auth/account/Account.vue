@@ -21,6 +21,8 @@ const session = useSessionStore()
 const { user } = storeToRefs(session)
 const logoutOpen = ref(false)
 const isDesktop = useIsDesktop()
+// Inside the staff panel, the panel already gives the page its margins.
+const inPanel = computed(() => route.name !== 'account')
 const section = computed(() => (route.query.section === 'password' ? 'password' : 'details'))
 const sheetSection = computed(() => (SHEET_SECTIONS.includes(route.query.section) ? route.query.section : null))
 
@@ -32,12 +34,13 @@ function closeSheet() {
 </script>
 
 <template>
-  <section class="mx-auto max-w-5xl space-y-6 px-4 py-8 md:px-6 lg:px-8 lg:py-12">
+  <section class="space-y-6" :class="{ 'mx-auto max-w-5xl px-4 py-8 md:px-6 lg:px-8 lg:py-12': !inPanel }">
     <h1 class="text-2xl text-ink lg:text-3xl">Mi cuenta</h1>
 
     <div class="grid gap-4 lg:grid-cols-[280px_1fr] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
       <aside class="space-y-4 rounded-md bg-surface p-4 lg:p-5">
-        <AccountSummary :name="user.name" :email="user.email" :avatar="user.avatar" />
+        <AccountSummary :name="user.name" :email="user.email" :avatar="user.avatar" :team="session.isAdmin || session.isWorker" />
+        <p v-if="session.isWorker" class="text-sm text-ink-soft">Tu foto la cambia el administrador.</p>
         <div v-if="isDesktop" class="border-t border-border pt-4">
           <AccountSectionNav :current="section" :has-password="user.has_password" />
         </div>
@@ -51,7 +54,7 @@ function closeSheet() {
 
       <button
         type="button"
-        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary-hover lg:justify-start"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-sand hover:text-primary-hover lg:justify-start"
         @click="logoutOpen = true"
       >
         <PhSignOut :size="20" aria-hidden="true" />

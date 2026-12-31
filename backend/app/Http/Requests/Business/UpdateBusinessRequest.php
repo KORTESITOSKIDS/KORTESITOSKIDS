@@ -22,8 +22,8 @@ class UpdateBusinessRequest extends FormRequest
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'google_place_id' => ['nullable', 'string', 'max:255'],
-            'hours' => ['required', 'string', 'max:500'],
-            'phone' => ['required', 'string', 'max:20'],
+            'phone_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
+            'phone' => ['required', 'string', new PhoneNumber($this->input('phone_country_id'), 'teléfono')],
             'whatsapp_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
             'whatsapp' => ['required', 'string', new PhoneNumber($this->input('whatsapp_country_id'))],
             ...array_map(fn ($social) => ['nullable', 'string', 'max:255', 'url:https', "regex:{$social[0]}"], self::SOCIAL),
@@ -42,7 +42,7 @@ class UpdateBusinessRequest extends FormRequest
             'latitude' => 'la latitud',
             'longitude' => 'la longitud',
             'google_place_id' => 'el identificador de Google Maps',
-            'hours' => 'el horario',
+            'phone_country_id' => 'el país del teléfono',
             'phone' => 'el teléfono',
             'whatsapp_country_id' => 'el país del WhatsApp',
             'whatsapp' => 'el WhatsApp',
@@ -59,6 +59,9 @@ class UpdateBusinessRequest extends FormRequest
     public function messages(): array
     {
         $messages = [
+            'phone_country_id.required' => 'Elige el país del teléfono.',
+            'phone_country_id.integer' => 'Elige el país del teléfono.',
+            'phone_country_id.exists' => 'Ese país no está disponible.',
             'whatsapp_country_id.required' => 'Elige el país del WhatsApp.',
             'whatsapp_country_id.integer' => 'Elige el país del WhatsApp.',
             'whatsapp_country_id.exists' => 'Ese país no está disponible.',
@@ -74,6 +77,7 @@ class UpdateBusinessRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
+            'phone' => preg_replace('/[\s().-]/', '', (string) $this->input('phone')),
             'whatsapp' => preg_replace('/[\s().-]/', '', (string) $this->input('whatsapp')),
             // Instagram and TikTok links work without their tracking parameters.
             'instagram_url' => strtok(trim((string) $this->input('instagram_url')), '?#') ?: null,

@@ -23,7 +23,7 @@ async function copy() {
     <span class="truncate">Ref. {{ reference }}</span>
     <button
       type="button"
-      class="relative z-1 inline-grid size-6 shrink-0 place-items-center rounded-pill bg-primary-soft text-primary-hover transition-colors before:absolute before:-inset-3 hover:bg-border focus-visible:outline-3 focus-visible:outline-ink"
+      class="relative z-1 inline-grid size-6 shrink-0 place-items-center rounded-pill bg-sand text-primary-hover transition-colors before:absolute before:-inset-3 hover:bg-border focus-visible:outline-3 focus-visible:outline-ink"
       :aria-label="`Copiar la referencia ${reference}`"
       @click="copy"
     >

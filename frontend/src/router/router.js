@@ -10,7 +10,12 @@ const routes = [
     component: () => import('@/layouts/PublicLayout.vue'),
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/home/Home.vue') },
-      { path: 'services', name: 'services', component: () => import('@/views/public/services/Services.vue') },
+      {
+        path: 'services',
+        name: 'services',
+        component: () => import('@/views/public/services/Services.vue'),
+        meta: { keepsScrollOnFilter: true },
+      },
       {
         path: 'services/:slug',
         name: 'service',
@@ -38,11 +43,21 @@ const routes = [
       { path: 'reset-password', name: 'reset-password', component: () => import('@/views/auth/password/ResetPassword.vue') },
     ],
   },
+  // Not guest-only: a client with an open session can accept its invitation too.
+  {
+    path: '/',
+    component: () => import('@/layouts/AuthLayout.vue'),
+    children: [{ path: 'invitation', name: 'invitation', component: () => import('@/views/auth/invitation/Invitation.vue') }],
+  },
   {
     path: '/worker',
     component: () => import('@/layouts/PanelLayout.vue'),
     meta: { role: 'worker' },
-    children: [{ path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') }],
+    children: [
+      { path: '', name: 'worker-agenda', component: () => import('@/views/worker/agenda/Agenda.vue') },
+      { path: 'schedule', name: 'worker-schedule', component: () => import('@/views/worker/schedule/Schedule.vue') },
+      { path: 'account', name: 'worker-account', component: () => import('@/views/auth/account/Account.vue') },
+    ],
   },
   {
     path: '/admin',
@@ -71,8 +86,31 @@ const routes = [
       },
       { path: 'categories/:rest(.*)*', redirect: { name: 'admin-categories' } },
       { path: 'workers', name: 'admin-workers', component: () => import('@/views/admin/workers/Workers.vue') },
+      { path: 'workers/:id', name: 'admin-worker', component: () => import('@/views/admin/workers/TeamMember.vue'), props: true },
       { path: 'clients', name: 'admin-clients', component: () => import('@/views/admin/clients/Clients.vue') },
       { path: 'business', name: 'admin-business', component: () => import('@/views/admin/business/Business.vue') },
+      { path: 'account', name: 'admin-account', component: () => import('@/views/auth/account/Account.vue') },
+      {
+        path: 'inventory',
+        component: () => import('@/views/admin/inventory/Inventory.vue'),
+        meta: { fullWidth: true },
+        children: [
+          { path: '', redirect: { name: 'admin-inventory-stats' } },
+          { path: 'products', name: 'admin-inventory', component: () => import('@/views/admin/inventory/InventoryProducts.vue') },
+          { path: 'movements', name: 'admin-inventory-movements', component: () => import('@/views/admin/inventory/InventoryMovements.vue'), meta: { fitViewport: 'desktop' } },
+          { path: 'categories', name: 'admin-inventory-categories', component: () => import('@/views/admin/inventory/InventoryCategories.vue'), meta: { fitViewport: true } },
+          { path: 'stats', name: 'admin-inventory-stats', component: () => import('@/views/admin/inventory/InventoryStats.vue') },
+          { path: 'history', redirect: { name: 'admin-inventory-movements' } },
+          { path: 'report', redirect: { name: 'admin-inventory-stats' } },
+        ],
+      },
+      {
+        path: 'inventory/:sku(PRD-\\d{8})',
+        name: 'admin-inventory-product',
+        component: () => import('@/views/admin/inventory/InventoryProduct.vue'),
+        meta: { fullWidth: true },
+        props: true,
+      },
     ],
   },
   {
@@ -161,7 +199,9 @@ router.afterEach((to, from, failure) => {
   if (failure) return
 
   const staysInCategories = [to, from].every((route) => route.matched.some(({ name }) => name === 'admin-categories'))
-  if (!staysInCategories) scrollToTop()
+  // Choosing a filter only changes the query: the page stays where it was.
+  const filters = to.path === from.path && to.meta.keepsScrollOnFilter
+  if (!staysInCategories && !filters) scrollToTop()
 })
 
 router.onError(() => flushZoneTransition(useLoadingScreen(), true))
