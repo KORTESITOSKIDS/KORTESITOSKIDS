@@ -55,7 +55,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Arrastre en el tablero compartido de categorías en escritorio (RQ-04 y RQ-18) | `vue-draggable-plus` |
 | Ingreso con Google | `google/auth` en el backend (verifica el token); script oficial de Google Identity Services en el frontend, sin paquete npm |
 | Avisos de la app (toasts) | `vue-sonner` (solo dentro de `components/ui/overlays/AppToaster.vue` y `composables/useToast.js`) |
-| Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes) |
+| Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes o del composable propio de uno de ellos, como `useCardStack`) |
 | Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
 | Reporte del inventario en Excel (RQ-18) | `write-excel-file` (solo dentro de `lib/spreadsheet.js`, que la carga al pulsar «Descargar Excel») |
 
@@ -70,7 +70,7 @@ Ventanas:
 Componentes de Vue Bits:
 - Antes de usarse, cada uno se adapta: JavaScript, variables de `styles.md`, íconos Phosphor, textos en español, el límite de líneas de 1.1 y una línea con el crédito de su licencia.
 - Si un componente trae otra librería, esa librería se aprueba primero.
-- Las vistas no importan `motion-v`: solo la usan los componentes.
+- Las vistas no importan `motion-v`: solo la usan esos componentes y, si uno se divide para no pasar de 400 líneas, su composable propio.
 - Toda animación respeta la opción de reducir el movimiento del dispositivo.
 
 ### 1.5 Conexión con el backend

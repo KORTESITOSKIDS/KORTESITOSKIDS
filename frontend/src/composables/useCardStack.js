@@ -1,4 +1,4 @@
-// Motion of the card stack: drag the top card away to send it to the back (adapted from Stack by Vue Bits, MIT + Commons Clause, © David Haz).
+// Motion of CardStack: drag the top card away to send it back (adapted from Stack by Vue Bits, MIT + Commons Clause, © David Haz).
 import { animate, cancelFrame, frame as frameloop, motionValue } from 'motion-v'
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import {
@@ -13,6 +13,7 @@ export function useCardStack({ count, root, settings: readSettings }) {
   const elements = new Map()
   const flying = new Map()
   const unsubscribers = []
+  const timers = new Set()
   let drag = null
   let alive = true
   let mounted = false
@@ -152,9 +153,11 @@ export function useCardStack({ count, root, settings: readSettings }) {
       if (position >= 0) v.z.set(settings().count - position)
     }
     const fallback = setTimeout(() => {
+      timers.delete(fallback)
       if (!flight.turned) turn()
       if (!landed) land()
     }, 1500 / s.speed)
+    timers.add(fallback)
     const clearOfPile = () => {
       const mine = elements.get(top)?.card?.getBoundingClientRect()
       if (!mine) return true
@@ -166,7 +169,10 @@ export function useCardStack({ count, root, settings: readSettings }) {
       return true
     }
     const watchFlight = () => {
-      if (!alive || (flight.turned && landed)) return clearTimeout(fallback)
+      if (!alive || (flight.turned && landed)) {
+        timers.delete(fallback)
+        return clearTimeout(fallback)
+      }
       const outward = v.x.getVelocity() * dx + v.y.getVelocity() * dy
       if (!flight.turned && (Math.hypot(out[0] - v.x.get(), out[1] - v.y.get()) <= span * 0.06 || outward < 0)) turn()
       if (!landed && (clearOfPile() || (flight.turned && outward < 0))) land()
@@ -226,7 +232,7 @@ export function useCardStack({ count, root, settings: readSettings }) {
       lean(state)
     }, 70)
     const progress = clamp(Math.hypot(dx, dy) / Math.max(s.threshold, 1), 0, 1)
-    if (Math.abs(progress - drag.progress) > 0.02) {
+    if (Math.abs(progress - drag.progress) > 0.05) {
       drag.progress = progress
       placeAll({ lift: progress * 0.4, kind: 'settle' })
     }
@@ -245,7 +251,11 @@ export function useCardStack({ count, root, settings: readSettings }) {
       event.stopPropagation()
     }
     element.addEventListener('click', block, { capture: true, once: true })
-    setTimeout(() => element.removeEventListener('click', block, { capture: true }), 400)
+    const timer = setTimeout(() => {
+      timers.delete(timer)
+      element.removeEventListener('click', block, { capture: true })
+    }, 400)
+    timers.add(timer)
   }
 
   function onUp(event) {
@@ -303,6 +313,7 @@ export function useCardStack({ count, root, settings: readSettings }) {
   onBeforeUnmount(() => {
     alive = false
     if (drag) clearTimeout(drag.idle)
+    timers.forEach((timer) => clearTimeout(timer))
     stopListening()
     elements.forEach((entry) => entry.render && cancelFrame(entry.render))
     unsubscribers.forEach((unsubscribe) => unsubscribe())

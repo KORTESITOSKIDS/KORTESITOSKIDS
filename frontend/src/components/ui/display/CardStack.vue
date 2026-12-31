@@ -1,6 +1,6 @@
 <script setup>
 // Adapted from Stack by Vue Bits (MIT + Commons Clause, © David Haz).
-// A fan of cards: drag the top one away or use the arrows to see the next. Each card comes from the slot.
+// A fan of cards from the slot: drag the top one away or use the arrows.
 import { PhArrowLeft, PhArrowRight } from '@phosphor-icons/vue'
 import { useReducedMotion } from 'motion-v'
 import { computed, ref } from 'vue'
@@ -40,7 +40,6 @@ const { order, dragging, bindElement, onDown, next, previous } = useCardStack({
 
 const top = computed(() => order.value[0] ?? 0)
 const status = computed(() => `${props.itemLabel} ${top.value + 1} de ${count.value}`)
-
 </script>
 
 <template>
