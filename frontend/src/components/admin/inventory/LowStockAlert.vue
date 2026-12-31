@@ -33,7 +33,7 @@ onMounted(() => store.loadLowStock())
     </div>
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="product in lowStock" :key="product.sku">
-        <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" class="block h-full rounded-md bg-bg p-4 hover:bg-primary-soft">
+        <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" class="block h-full rounded-md bg-bg p-4 hover:bg-sand">
           <span class="flex items-start justify-between gap-2">
             <span class="font-semibold wrap-anywhere">{{ product.name }}</span>
             <TypeTag :type="product.type" />

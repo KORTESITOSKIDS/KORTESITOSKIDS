@@ -23,7 +23,7 @@ const listId = `team-list-${props.sectionKey}`
       <button
         v-if="collapsible"
         type="button"
-        class="-ml-2 flex min-h-12 items-center gap-2 rounded-pill pr-3 pl-2 transition-colors hover:bg-primary-soft"
+        class="-ml-2 flex min-h-12 items-center gap-2 rounded-pill pr-3 pl-2 transition-colors hover:bg-sand"
         :aria-expanded="open"
         :aria-controls="listId"
         @click="$emit('toggle')"
@@ -42,7 +42,7 @@ const listId = `team-list-${props.sectionKey}`
       </button>
       <span v-else class="flex items-center gap-2">
         {{ title }}
-        <span class="grid h-6 min-w-6 place-items-center rounded-pill bg-primary-soft px-2 text-sm text-primary-hover">
+        <span class="grid h-6 min-w-6 place-items-center rounded-pill bg-sand px-2 text-sm text-primary-hover">
           {{ people.length }}
         </span>
       </span>

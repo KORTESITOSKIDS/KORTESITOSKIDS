@@ -100,10 +100,10 @@ useFocusRevalidation(() => (moving.value.size || moveOpen.value || editOpen.valu
         <KanbanDropZone :group="group" :animation="animation" @drop="move($event, null)" />
       </template>
       <template #column-icon="{ wide }">
-        <span class="grid shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover" :class="wide ? 'size-12' : 'size-11'" aria-hidden="true"><PhTag :size="22" /></span>
+        <span class="grid shrink-0 place-items-center rounded-sm bg-sand text-primary-hover" :class="wide ? 'size-12' : 'size-11'" aria-hidden="true"><PhTag :size="22" /></span>
       </template>
       <template #column-meta="{ column }">
-        <span v-if="column.category" class="rounded-pill px-2 py-0.5 text-xs font-medium" :class="column.category.active ? 'bg-success-bg text-success' : 'bg-primary-soft text-primary-hover'">
+        <span v-if="column.category" class="rounded-pill px-2 py-0.5 text-xs font-medium" :class="column.category.active ? 'bg-success-bg text-success' : 'bg-sand text-primary-hover'">
           {{ column.category.active ? 'Visible' : 'Oculta' }}
         </span>
       </template>
@@ -111,7 +111,7 @@ useFocusRevalidation(() => (moving.value.size || moveOpen.value || editOpen.valu
         <div v-if="column.category" class="flex gap-2">
           <button
             type="button"
-            :class="wide ? 'grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft' : 'inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-pill bg-primary-soft px-3 font-semibold text-primary-hover hover:bg-border'"
+            :class="wide ? 'grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-sand' : 'inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-pill bg-sand px-3 font-semibold text-primary-hover hover:bg-border'"
             :aria-label="`Editar ${column.name}`"
             @click="openCategory(column.category)"
           >

@@ -76,7 +76,7 @@ const bar = 'block rounded-pill bg-sand motion-safe:animate-pulse'
         <td class="px-3.5 py-2">
           <span
             class="inline-block max-w-full truncate rounded-pill px-2.5 py-0.5 text-sm font-medium"
-            :class="service.category_slug ? 'bg-primary-soft text-primary-hover' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'"
+            :class="service.category_slug ? 'bg-sand text-primary-hover' : 'bg-bg text-ink-soft ring-1 ring-border ring-inset'"
             :title="service.categoryName"
           >
             {{ service.categoryName }}
@@ -103,7 +103,7 @@ const bar = 'block rounded-pill bg-sand motion-safe:animate-pulse'
         <td class="px-3.5 py-2 text-right">
           <RouterLink
             :to="editLink(service)"
-            class="relative inline-grid size-10 place-items-center rounded-pill bg-primary-soft text-primary-hover transition-colors before:absolute before:-inset-1 hover:bg-border"
+            class="relative inline-grid size-10 place-items-center rounded-pill bg-sand text-primary-hover transition-colors before:absolute before:-inset-1 hover:bg-border"
             :aria-label="`Editar ${service.name}`"
           >
             <PhPencilSimple :size="18" aria-hidden="true" />

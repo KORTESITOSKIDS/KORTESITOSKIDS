@@ -78,7 +78,7 @@ async function add() {
       <AppButton variant="secondary" @click="load">Reintentar</AppButton>
     </div>
 
-    <p v-else-if="!types.length" class="rounded-md bg-primary-soft p-6 text-center">
+    <p v-else-if="!types.length" class="rounded-md bg-sand p-6 text-center">
       Todavía no hay tipos. Escribe el primero abajo.
     </p>
 

@@ -103,7 +103,7 @@ useFocusRevalidation(loadAll)
           :key="item.value"
           type="button"
           class="min-h-12 rounded-pill px-4 font-medium"
-          :class="query.filter === item.value ? 'bg-primary text-surface' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+          :class="query.filter === item.value ? 'bg-primary text-surface' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-sand text-primary-hover hover:bg-border'"
           :aria-pressed="query.filter === item.value"
           @click="apply({ filter: item.value, page: undefined })"
         >
@@ -138,7 +138,7 @@ useFocusRevalidation(loadAll)
           </tr>
         </thead>
         <tbody>
-          <tr v-for="product in items" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
+          <tr v-for="product in items" :key="product.sku" class="relative border-t border-border hover:bg-sand/60" :class="{ 'bg-error-bg/40': product.low }">
             <th scope="row" class="px-4 py-3 font-semibold">
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
               <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> <span><span class="font-medium">SKU:</span> {{ product.sku }}</span></span>

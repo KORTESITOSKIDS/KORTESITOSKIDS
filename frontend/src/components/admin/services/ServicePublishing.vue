@@ -49,7 +49,7 @@ onMounted(() => {
     <div class="space-y-2 border-t-2 border-dashed border-border pt-4">
       <p class="field-label">Categoría</p>
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span v-if="categoryName" class="inline-flex min-w-0 items-center gap-1.5 rounded-pill bg-primary-soft px-3.5 py-1.5 font-semibold text-primary-hover">
+        <span v-if="categoryName" class="inline-flex min-w-0 items-center gap-1.5 rounded-pill bg-sand px-3.5 py-1.5 font-semibold text-primary-hover">
           <PhTag :size="16" class="shrink-0" aria-hidden="true" />
           <span class="truncate">{{ categoryName }}</span>
         </span>

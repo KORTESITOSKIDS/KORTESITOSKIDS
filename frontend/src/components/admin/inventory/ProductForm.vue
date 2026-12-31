@@ -172,7 +172,7 @@ onMounted(() => store.loadCategories())
             @keydown.enter.prevent="addCategory"
           />
           <span v-if="newCategoryError" id="product-new-category-error" class="sr-only">{{ newCategoryError }}</span>
-          <button type="button" class="min-h-12 rounded-pill bg-primary-soft px-4 font-bold text-primary-hover disabled:opacity-60" :disabled="addingCategory" @click="addCategory">
+          <button type="button" class="min-h-12 rounded-pill bg-sand px-4 font-bold text-primary-hover disabled:opacity-60" :disabled="addingCategory" @click="addCategory">
             {{ addingCategory ? 'Creando…' : 'Agregar' }}
           </button>
         </div>

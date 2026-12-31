@@ -99,7 +99,7 @@ async function submit() {
       </select>
     </div>
 
-    <div v-if="isCustom" class="space-y-3 rounded-md bg-primary-soft p-3">
+    <div v-if="isCustom" class="space-y-3 rounded-md bg-sand p-3">
       <p class="text-sm text-primary-hover">Solo para este cliente: no se agrega al catálogo.</p>
       <div>
         <label for="custom-name" class="field-label">Nombre del servicio</label>

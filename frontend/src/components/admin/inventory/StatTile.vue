@@ -3,7 +3,7 @@ import { PhArrowDown, PhArrowUp, PhEquals } from '@phosphor-icons/vue'
 
 // Background, label color and loading bar color of each tone.
 const TONES = {
-  soft: ['bg-primary-soft', 'text-primary-hover', 'bg-surface/70'],
+  soft: ['bg-sand', 'text-primary-hover', 'bg-surface/70'],
   error: ['bg-error-bg', 'text-error', 'bg-surface/70'],
   yellow: ['bg-yellow', 'text-ink', 'bg-surface/70'],
   aqua: ['bg-aqua', 'text-ink', 'bg-surface/70'],

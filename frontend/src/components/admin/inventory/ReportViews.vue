@@ -50,7 +50,7 @@ const current = computed(() => views.value.find((item) => item.value === view.va
         :key="item.value"
         type="button"
         class="min-h-12 rounded-pill px-4 font-medium"
-        :class="view === item.value ? 'bg-primary text-surface' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+        :class="view === item.value ? 'bg-primary text-surface' : 'bg-sand text-primary-hover hover:bg-border'"
         :aria-pressed="view === item.value"
         @click="view = item.value"
       >

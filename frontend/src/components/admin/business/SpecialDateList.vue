@@ -74,7 +74,7 @@ async function remove() {
         <button
           ref="addButton"
           type="button"
-          class="flex h-full min-h-44 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-primary p-3 text-center font-semibold text-primary-hover hover:bg-primary-soft"
+          class="flex h-full min-h-44 w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-primary p-3 text-center font-semibold text-primary-hover hover:bg-sand"
           aria-haspopup="dialog"
           @click="openSheet()"
         >

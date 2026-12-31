@@ -199,7 +199,7 @@ onMounted(loadBoard)
     <template #mobile-actions>
       <button
         type="button"
-        class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
+        class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
         :disabled="categories.length < 2"
         @click="emit('order')"
       >Ordenar</button>
@@ -222,7 +222,7 @@ onMounted(loadBoard)
       <div v-if="column.slug" class="flex gap-2">
         <RouterLink
           :to="{ name: 'admin-category-edit', params: { slug: column.slug } }"
-          :class="wide ? 'grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-primary-soft' : 'inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-pill bg-primary-soft px-3 font-semibold text-primary-hover hover:bg-border'"
+          :class="wide ? 'grid size-12 place-items-center rounded-pill text-primary-hover hover:bg-sand' : 'inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-pill bg-sand px-3 font-semibold text-primary-hover hover:bg-border'"
           :aria-label="`Editar ${column.name}`"
         >
           <PhPencilSimple :size="20" aria-hidden="true" /><span v-if="!wide">Editar categoría</span>

@@ -16,7 +16,7 @@ const emit = defineEmits(['cancel'])
     </p>
     <button
       type="button"
-      class="min-h-12 rounded-pill px-3.5 font-semibold text-primary-hover hover:bg-primary-soft disabled:opacity-60"
+      class="min-h-12 rounded-pill px-3.5 font-semibold text-primary-hover hover:bg-sand disabled:opacity-60"
       :disabled="busy"
       @click="emit('cancel')"
     >

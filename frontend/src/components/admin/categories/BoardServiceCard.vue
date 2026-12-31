@@ -18,7 +18,7 @@ const updatedText = (service) => {
   const editor = service.updated_by_user?.name
   return `Act. ${formatShortDate(service.updated_at)} · ${formatClockTime(service.updated_at)}${editor ? ` · por ${editor}` : ''}`
 }
-const action = 'inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover transition-colors hover:bg-primary-soft focus-visible:outline-3 focus-visible:outline-ink disabled:opacity-60'
+const action = 'inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover transition-colors hover:bg-sand focus-visible:outline-3 focus-visible:outline-ink disabled:opacity-60'
 </script>
 
 <template>

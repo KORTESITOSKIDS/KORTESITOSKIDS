@@ -15,11 +15,11 @@ watch(() => props.image, () => (failed.value = false))
   <FallbackImage
     v-if="image && !failed"
     :sources="[image]"
-    class="shrink-0 rounded-sm bg-primary-soft object-cover"
+    class="shrink-0 rounded-sm bg-sand object-cover"
     :class="wide ? 'size-12' : 'size-11'"
     @exhausted="failed = true"
   />
-  <span v-else class="grid shrink-0 place-items-center rounded-sm bg-primary-soft text-primary-hover" :class="wide ? 'size-12' : 'size-11'" aria-hidden="true">
+  <span v-else class="grid shrink-0 place-items-center rounded-sm bg-sand text-primary-hover" :class="wide ? 'size-12' : 'size-11'" aria-hidden="true">
     <PhTag :size="22" />
   </span>
 </template>

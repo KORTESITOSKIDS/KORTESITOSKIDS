@@ -64,7 +64,7 @@ async function resend() {
       <p class="hidden text-sm text-ink-soft md:block">El enlace venció.</p>
       <button
         type="button"
-        class="min-h-12 rounded-pill bg-primary-soft px-4 font-semibold text-primary-hover transition-colors hover:bg-border disabled:opacity-60"
+        class="min-h-12 rounded-pill bg-sand px-4 font-semibold text-primary-hover transition-colors hover:bg-border disabled:opacity-60"
         :disabled="sending"
         :aria-label="`Reenviar la invitación a ${person.name}`"
         @click="resend"

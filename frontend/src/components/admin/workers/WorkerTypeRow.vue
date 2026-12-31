@@ -105,7 +105,7 @@ async function remove() {
       <div class="flex flex-wrap gap-2">
         <button
           type="button"
-          class="inline-flex min-h-12 items-center gap-1.5 rounded-pill px-3 text-sm font-medium text-primary-hover hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
+          class="inline-flex min-h-12 items-center gap-1.5 rounded-pill px-3 text-sm font-medium text-primary-hover hover:bg-sand focus-visible:outline-2 focus-visible:outline-primary"
           @click="startRename"
         >
           <PhPencilSimple :size="20" aria-hidden="true" />

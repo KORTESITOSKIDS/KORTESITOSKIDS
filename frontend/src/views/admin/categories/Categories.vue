@@ -24,7 +24,7 @@ const ordering = ref(false)
             <AppButton
               variant="secondary"
               :disabled="adminCategories.length < 2"
-              class="max-lg:hidden disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-primary-soft"
+              class="max-lg:hidden disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-sand"
               @click="ordering = true"
             >
               <PhArrowsDownUp :size="20" aria-hidden="true" /> Ordenar

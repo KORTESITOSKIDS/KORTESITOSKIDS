@@ -91,7 +91,7 @@ function describedBy(field, ...extra) {
           <label
             v-for="option in durations"
             :key="option.value"
-            class="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-pill px-2 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:bg-primary-soft has-checked:bg-primary has-checked:font-semibold has-checked:text-surface has-focus-visible:outline-3 has-focus-visible:outline-ink"
+            class="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-pill px-2 text-sm font-medium whitespace-nowrap text-ink-soft transition-colors hover:bg-sand has-checked:bg-primary has-checked:font-semibold has-checked:text-surface has-focus-visible:outline-3 has-focus-visible:outline-ink"
           >
             <input
               v-model="model.duration_min"
