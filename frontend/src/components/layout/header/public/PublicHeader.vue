@@ -4,17 +4,21 @@ import PublicActionPill from '@/components/layout/header/public/PublicActionPill
 import PublicNavPill from '@/components/layout/header/public/PublicNavPill.vue'
 import HeaderBrandPill from '@/components/layout/header/shared/HeaderBrandPill.vue'
 import { useRoute } from 'vue-router'
-import { useOverCover } from '@/composables/useOverCover'
+import { useHeaderScroll } from '@/composables/useHeaderScroll'
 
-const { overCover, scrolled } = useOverCover()
+const { overCover, scrolled, hidden } = useHeaderScroll()
 const route = useRoute()
 </script>
 
 <template>
-  <!-- On phones the service page opens with its picture at the top, as in the design: no header there. -->
+  <!-- Hides while scrolling down and comes back on a stop, going up or keyboard focus. Phones: none on the service page. -->
   <header
-    class="pointer-events-none sticky top-3 z-30 px-4 pt-3 lg:px-8"
-    :class="{ 'max-lg:hidden': route.meta.bookingBar, 'on-dark': overCover }"
+    class="pointer-events-none sticky top-3 z-30 px-4 pt-3 transition-transform duration-200 motion-reduce:transition-none lg:px-8"
+    :class="{
+      'max-lg:hidden': route.meta.bookingBar,
+      'on-dark': overCover,
+      '-translate-y-[calc(100%+2rem)] focus-within:translate-y-0': hidden,
+    }"
   >
     <!-- Cream band behind the bar once the page scrolls, so the logo never sits over the content. -->
     <div

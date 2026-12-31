@@ -5,7 +5,7 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 import logoKo from '@/assets/image/brand/logo-ko.svg'
 import AppButton from '@/components/ui/controls/AppButton.vue'
-import { COVER_ID } from '@/composables/useOverCover'
+import { COVER_ID } from '@/composables/useHeaderScroll'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { useServiceStore } from '@/stores/service'
 
