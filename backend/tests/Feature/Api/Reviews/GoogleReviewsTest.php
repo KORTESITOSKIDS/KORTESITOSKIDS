@@ -6,6 +6,7 @@ use App\Integrations\Google\GooglePlaces;
 use App\Models\Business;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +63,7 @@ class GoogleReviewsTest extends TestCase
             ->assertJsonPath('data.reviews.0.author', 'Ana 1')
             ->assertJsonPath('data.reviews.0.text', 'Excelente atención 1')
             ->assertJsonPath('data.reviews.0.rating', 5)
-            ->assertJsonPath('data.reviews.0.published_at', '2026-12-10T15:00:00Z')
+            ->assertJsonPath('data.reviews.0.translated', false)
             ->assertJsonPath('data.reviews.0.published_relative', 'hace 2 semanas')
             ->assertJsonPath('data.reviews.0.author_url', 'https://www.google.com/maps/contrib/1')
             // A link that is not https never reaches the page.
@@ -158,12 +159,12 @@ class GoogleReviewsTest extends TestCase
         Http::assertSentCount(3);
     }
 
-    public function test_a_visitor_gets_twenty_calls_a_minute(): void
+    public function test_a_visitor_gets_five_calls_an_hour(): void
     {
         $this->googleAnswers();
         config(['services.google_places.daily_limit' => 100]);
 
-        foreach (range(1, 20) as $call) {
+        foreach (range(1, 5) as $call) {
             $this->getJson('/api/reviews')->assertOk();
         }
 
@@ -171,5 +172,51 @@ class GoogleReviewsTest extends TestCase
             ->assertStatus(429)
             ->assertJsonPath('success', false)
             ->assertJsonPath('code', 429);
+    }
+
+    public function test_calls_without_a_key_do_not_spend_the_daily_limit(): void
+    {
+        config(['services.google_places.key' => null, 'services.google_places.daily_limit' => 1]);
+        $this->googleAnswers();
+
+        $this->getJson('/api/reviews')->assertJsonPath('data.available', false);
+        $this->getJson('/api/reviews')->assertJsonPath('data.available', false);
+
+        config(['services.google_places.key' => self::KEY]);
+        $this->getJson('/api/reviews')->assertJsonPath('data.available', true);
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_timeout_or_an_odd_answer_leaves_only_the_links(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('timeout'));
+        $this->getJson('/api/reviews')->assertOk()->assertJsonPath('data.available', false)->assertJsonPath('data.reviews', []);
+
+        Http::fake(['places.googleapis.com/*' => Http::response('no es json', 200)]);
+        $this->getJson('/api/reviews')->assertOk()->assertJsonPath('data.available', false);
+    }
+
+    public function test_odd_review_fields_never_break_the_page(): void
+    {
+        Http::fake(['places.googleapis.com/*' => Http::response([
+            'rating' => 4.5,
+            'userRatingCount' => 10,
+            'reviews' => [
+                'no es una reseña',
+                [
+                    'rating' => 5,
+                    'text' => ['text' => 'Great haircut', 'languageCode' => 'es'],
+                    'originalText' => ['text' => 'Great haircut', 'languageCode' => 'en'],
+                    'authorAttribution' => ['displayName' => ['raro'], 'uri' => 'http://www.google.com/maps/contrib/1'],
+                ],
+            ],
+        ])]);
+
+        $this->getJson('/api/reviews')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.reviews')
+            ->assertJsonPath('data.reviews.0.author', 'Cliente de Google')
+            ->assertJsonPath('data.reviews.0.author_url', null)
+            ->assertJsonPath('data.reviews.0.translated', true);
     }
 }

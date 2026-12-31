@@ -4,6 +4,7 @@ namespace App\Actions\Reviews;
 
 use App\Integrations\Google\GooglePlaces;
 use App\Models\Business;
+use App\Support\BusinessTime;
 use Illuminate\Support\Facades\Cache;
 
 class FetchGoogleReviews
@@ -20,7 +21,8 @@ class FetchGoogleReviews
         $placeId = $business?->is_visible ? $business->google_place_id : null;
         $links = $this->links($placeId);
 
-        $place = $placeId && $this->withinDailyLimit() ? $this->places->reviews($placeId) : null;
+        // Without a key nothing reaches Google, so nothing counts against the day's limit.
+        $place = $placeId && $this->places->configured() && $this->withinDailyLimit() ? $this->places->reviews($placeId) : null;
         if (! $place || $place['rating'] === null) {
             return ['available' => false, 'rating' => null, 'total' => null, 'reviews' => [], ...$links];
         }
@@ -38,7 +40,7 @@ class FetchGoogleReviews
     // Only the number of calls of the day is kept, never what Google answers.
     private function withinDailyLimit(): bool
     {
-        $key = 'google-places-calls:'.now(config('app.business_timezone'))->toDateString();
+        $key = 'google-places-calls:'.BusinessTime::today()->toDateString();
         Cache::add($key, 0, now()->addDays(2));
 
         return Cache::increment($key) <= config('services.google_places.daily_limit');

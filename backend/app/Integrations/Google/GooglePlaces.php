@@ -13,6 +13,11 @@ class GooglePlaces
     // Google bills the highest tier of the fields asked: only these four.
     public const FIELDS = 'rating,userRatingCount,reviews,googleMapsUri';
 
+    public function configured(): bool
+    {
+        return filled(config('services.google_places.key'));
+    }
+
     // The rating and the (up to five) reviews of a place, or null when Google does not answer.
     public function reviews(string $placeId): ?array
     {
@@ -40,34 +45,46 @@ class GooglePlaces
         }
 
         $place = $response->json();
+        if (! is_array($place)) {
+            return null;
+        }
 
         return [
             'rating' => isset($place['rating']) ? round((float) $place['rating'], 1) : null,
             'total' => isset($place['userRatingCount']) ? (int) $place['userRatingCount'] : null,
             'google_url' => $this->https($place['googleMapsUri'] ?? null),
-            'reviews' => collect($place['reviews'] ?? [])->take(5)->map(fn (array $review) => $this->review($review))->values()->all(),
+            'reviews' => collect(is_array($place['reviews'] ?? null) ? $place['reviews'] : [])
+                ->filter(fn ($review) => is_array($review))->take(5)->map(fn (array $review) => $this->review($review))->values()->all(),
         ];
     }
 
     private function review(array $review): array
     {
-        $author = $review['authorAttribution'] ?? [];
+        $author = is_array($review['authorAttribution'] ?? null) ? $review['authorAttribution'] : [];
+        $text = is_array($review['text'] ?? null) ? $review['text'] : [];
+        $original = is_array($review['originalText'] ?? null) ? $review['originalText'] : [];
 
         return [
-            'author' => trim((string) ($author['displayName'] ?? '')) ?: 'Cliente de Google',
+            'author' => trim($this->string($author['displayName'] ?? null)) ?: 'Cliente de Google',
             'author_url' => $this->https($author['uri'] ?? null),
             'author_photo' => $this->https($author['photoUri'] ?? null),
             'rating' => (int) ($review['rating'] ?? 0),
-            'text' => trim((string) ($review['text']['text'] ?? $review['originalText']['text'] ?? '')),
-            'published_at' => $review['publishTime'] ?? null,
-            'published_relative' => $review['relativePublishTimeDescription'] ?? null,
+            'text' => trim($this->string($text['text'] ?? $original['text'] ?? null)),
+            // Google's policies ask to say when a review was translated.
+            'translated' => isset($text['languageCode'], $original['languageCode']) && $text['languageCode'] !== $original['languageCode'],
+            'published_relative' => $this->string($review['relativePublishTimeDescription'] ?? null) ?: null,
             'google_url' => $this->https($review['googleMapsUri'] ?? null),
         ];
     }
 
-    // Only secure links reach the page.
-    private function https(?string $url): ?string
+    private function string(mixed $value): string
     {
-        return $url && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
+        return is_string($value) ? $value : '';
+    }
+
+    // Only secure links reach the page.
+    private function https(mixed $url): ?string
+    {
+        return is_string($url) && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
     }
 }
