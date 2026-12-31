@@ -64,6 +64,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Frontend: endpoint, servicio, store y consulta al aparecer en pantalla (2026-12-31; pruebas en `tests/reviewStore.test.js`)
 - [x] Frontend: sección del Inicio, calificación en la barra e insignia de Nosotros, con sus tres estados (2026-12-31; la barra usa texto pequeño en computador para que quepan los cuatro datos, como el diseño)
 - [x] Frontend: quitar el marcador de testimonios (2026-12-31)
-- [ ] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador
+- [x] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador (2026-12-31: build; 34 de 34 en el frontend; 462 de 466 en el backend, con las 2 fallas de RQ-08 que ya estaban y 2 omitidas; Pint; curl: 200 con `no-store` y «sin reseñas» sin clave, 429 desde la petición 21; navegador a 360, 390, 768, 1024, 1280, 1440 y 1920 px con `/api/reviews` simulado)
+- [ ] Probar con la clave real de Google cuando el dueño la cree (comparar con el perfil de Google Maps)
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»
