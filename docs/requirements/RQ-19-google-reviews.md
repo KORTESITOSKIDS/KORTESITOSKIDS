@@ -61,7 +61,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Backend: conexión con Google, ruta, límites y pruebas (`125d4d6`)
 - [x] Unir RQ-07 para el diseño Pasarela (`90518fe`)
 - [x] Ticket en «En curso» (2026-12-31)
-- [ ] Frontend: endpoint, servicio, store y consulta al aparecer en pantalla
+- [x] Frontend: endpoint, servicio, store y consulta al aparecer en pantalla (2026-12-31; pruebas en `tests/reviewStore.test.js`)
 - [ ] Frontend: sección del Inicio, calificación en la barra e insignia de Nosotros, con sus tres estados
 - [ ] Frontend: quitar el marcador de testimonios
 - [ ] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador

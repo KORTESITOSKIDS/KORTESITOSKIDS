@@ -77,4 +77,8 @@ export const API_ENDPOINTS = {
     reversal: (id) => `/admin/inventory/movements/${encodeURIComponent(id)}/reversal`,
     report: '/admin/inventory/report',
   },
+  // RQ-19: rating and reviews of the business on Google.
+  reviews: {
+    show: '/reviews',
+  },
 }
