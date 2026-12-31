@@ -3,7 +3,6 @@
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
-import teamCover960 from '@/assets/image/home/team-cover-960.webp'
 import teamCover1920 from '@/assets/image/home/team-cover-1920.webp'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { COVER_ID } from '@/composables/useHeaderScroll'
@@ -19,24 +18,22 @@ const hasWork = computed(() => !publicLoaded.value || publicServices.value.some(
   <section :id="COVER_ID" class="on-dark relative -mt-32 overflow-hidden bg-dark pt-32 text-on-dark" aria-labelledby="home-title">
     <img
       :src="teamCover1920"
-      :srcset="`${teamCover960} 960w, ${teamCover1920} 1920w`"
-      sizes="100vw"
       alt="Equipo de Kortesitos Kids en el local"
       width="1920"
       height="1440"
       fetchpriority="high"
       class="absolute inset-0 size-full object-cover object-[50%_30%]"
     />
-    <!-- Darker at the bottom so the title and the buttons read over the photo. -->
-    <div class="absolute inset-0 bg-linear-to-t from-dark from-15% via-dark/60 via-50% to-dark/20" aria-hidden="true" />
+    <!-- Shade only at the bottom, behind the text; the faces stay clean. -->
+    <div class="absolute inset-0 bg-linear-to-t from-dark via-dark/55 via-30% to-transparent to-55%" aria-hidden="true" />
 
-    <div class="relative mx-auto flex min-h-[44rem] max-w-6xl flex-col px-4 pt-6 pb-28 lg:pt-10 lg:px-8 lg:pb-36">
+    <div class="relative mx-auto flex min-h-[48rem] max-w-6xl flex-col px-4 pt-6 pb-28 lg:min-h-[52rem] lg:pt-10 lg:px-8 lg:pb-36">
       <div class="mt-auto grid gap-6 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
         <div class="space-y-5">
-          <h1 id="home-title" class="max-w-2xl text-4xl leading-tight lg:text-5xl">
+          <h1 id="home-title" class="max-w-2xl text-4xl leading-tight text-shadow-cover lg:text-5xl">
             El arte de un buen corte, <span class="text-accent">para toda la familia.</span>
           </h1>
-          <p class="max-w-xl text-lg text-on-dark-soft">
+          <p class="max-w-xl text-lg text-on-dark-soft text-shadow-cover">
             Niñas, niños, mamá y papá, en manos de un equipo que ama lo que hace.<span class="hidden lg:inline"> Reserva en pocos pasos.</span>
           </p>
         </div>
