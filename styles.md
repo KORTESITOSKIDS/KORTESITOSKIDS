@@ -64,7 +64,7 @@ Direction: the **Pasarela** palette (2026-12-30), for the whole app and the emai
 |---|---|---|
 | `--color-primary` | `#141414` | **Primary button** ("Nuevo servicio", "Reservar"), active tab, active pagination, switch on |
 | `--color-primary-hover` | `#34302C` | Primary button pressed |
-| `--color-primary-soft` | `#F1E4B3` | Active menu, dock or tab bar item (pale yellow pill with ink text) |
+| `--color-primary-soft` | `#F1E4B3` | Active or selected only: menu, dock and tab bar item, chosen option or day, filters in use. Neutral soft buttons, chips, tags and boxes use `sand` |
 | `--color-accent` | `#F1E4B3` | "Reservar cita" on dark sections, with `ink` text; the highlighted word of a title on dark |
 | `--color-highlight` | `#5E4E8C` | One highlighted word inside a title on light backgrounds ("antes de reservar", "alegre"). Titles only |
 | `--color-magenta` | `#CF1A6E` | **Logo only** |
@@ -168,8 +168,8 @@ Mobile first. The same screens adapt; the navigation and the grid change.
 
 ### Mobile (< 768 px) — the reference layout
 - **Header:** primary color block with rounded bottom corners (`--radius-lg`): greeting or screen title, and a pill search bar.
-- **Category chips:** horizontal scroll, pill-shaped; the active chip is filled with `primary`, the rest use `primary-soft`.
-- **Service row:** icon circles (`primary-soft`) with the service name underneath.
+- **Category chips:** horizontal scroll, pill-shaped; the active chip is filled with `primary`, the rest use `sand`.
+- **Service row:** icon circles (`sand`) with the service name underneath.
 - **Cards:** one column, photo on top, name, price and a small circular action button.
 - **User avatar** (`shared/UserAvatar`): round photo; without one, the initial on a brand color picked from the name (`primary-soft` with `primary-hover` text, or `yellow`, `aqua`, `sky`, `lime` or `orange` with `ink` text), so each person keeps the same color on every screen. Deactivated accounts use `border` with `ink-soft`.
 - **Service ticket** (`public/services/ServiceTicket`, category page): each service is a salon ticket: photo, name and short description, then a dashed line with two notches and the stub with the "Ver detalles" button. On mobile the stub is below with the duration; on desktop it is on the right with the price. The whole ticket opens the service page.

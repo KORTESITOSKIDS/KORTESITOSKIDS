@@ -92,7 +92,7 @@ onBeforeUnmount(() => clearTimeout(ringTimer))
           <h2 class="text-base font-bold text-ink">{{ title }}</h2>
           <span
             v-if="effectiveUnread"
-            class="rounded-pill bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary-hover"
+            class="rounded-pill bg-sand px-2 py-0.5 text-xs font-bold text-primary-hover"
           >
             {{ effectiveUnread }}
           </span>
@@ -162,7 +162,7 @@ onBeforeUnmount(() => clearTimeout(ringTimer))
       </ul>
 
       <div v-else class="flex flex-col items-center gap-2 rounded-md border border-border bg-bg px-4 py-6 text-center">
-        <span class="grid size-11 place-items-center rounded-full bg-primary-soft text-primary-hover" aria-hidden="true">
+        <span class="grid size-11 place-items-center rounded-full bg-sand text-primary-hover" aria-hidden="true">
           <PhBell :size="22" />
         </span>
         <p class="text-sm font-semibold text-ink">{{ emptyTitle }}</p>
