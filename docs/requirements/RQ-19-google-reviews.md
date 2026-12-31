@@ -9,7 +9,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 
 **Incluye**
 - Backend (hecho, commit `125d4d6`): `GET /api/reviews` con Places API (New), tope diario de 30 consultas, límite de 20 por minuto por visitante y «sin reseñas» cuando Google falla o se acaba el tope.
-- Inicio: la calificación y el número de reseñas en la barra de datos, y la sección «Lo que dicen de nosotros» con 4 reseñas, «Ver todas en Google» y «Dejar una reseña».
+- Inicio: la calificación y el número de reseñas en la barra de datos, y la sección «Lo que dicen de nosotros» con las 5 reseñas en un montón de tarjetas, «Ver todas en Google» y «Dejar una reseña».
 - Nosotros: la insignia con la calificación sobre la ilustración.
 - Se quita el marcador de testimonios de `stores/business.js` y `businessService.js`.
 
@@ -41,7 +41,7 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - Alguien recarga muchas veces: el servidor lo frena a las 20 por minuto.
 
 ## 6. Opciones: cuál elegimos y por qué
-- **4 reseñas, como el diseño** (2×2 en computador). Con 5 quedaba una tarjeta sola en la última fila. Se actualiza el criterio del ticket.
+- **Las 5 reseñas en un montón de tarjetas** (2026-12-31, cambio de diseño). Primero se hizo la cuadrícula de 4 del diseño; después se eligió el componente Stack de Vue Bits: una reseña de frente y las demás en abanico detrás, que se pasan arrastrando o con las flechas. Se descartó el Circular Carousel de Vue Bits porque solo admite imágenes y gira el texto. Stack usa `motion-v`, ya aprobada para Vue Bits.
 - **Una consulta por visita** (memoria de la pestaña), no por página: gasta menos del tope sin guardar nada.
 - **La insignia de Nosotros consulta al abrir la página**, porque está a la vista. El tope de 30 protege el costo.
 
@@ -50,13 +50,14 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - `services/reviewService.js` y `stores/review.js` (`useReviewStore`).
 - `composables/useWhenVisible.js`: avisa una vez cuando un elemento aparece en pantalla.
 - `components/public/reviews/`: `GoogleReviews.vue` (sección del Inicio), `ReviewCard.vue`, `ReviewStars.vue` y `GoogleRatingBadge.vue` (Nosotros).
+- `components/ui/display/CardStack.vue`, `composables/useCardStack.js` y `lib/cardStackMotion.js`: el montón de tarjetas, adaptado de Stack de Vue Bits (JavaScript, variables de `styles.md`, flechas, contador y aviso para lectores de pantalla).
 - Se tocan `HomeInfoBar.vue`, `Home.vue`, `AboutIntro.vue`, `stores/business.js`, `services/businessService.js` y la tabla de `rules.md` 4.1.
 
 ## 8. Preguntas abiertas
 - Ninguna.
 
 ## 9. Checklist
-- [x] Definición aprobada por el humano y la IA (2026-12-31: 4 reseñas, una consulta por visita, insignia en Nosotros)
+- [x] Definición aprobada por el humano y la IA (2026-12-31: una consulta por visita, insignia en Nosotros; las 5 reseñas en el montón de tarjetas)
 - [x] Diagrama DBML revisado: no aplica (no hay tablas nuevas; no se guardan reseñas)
 - [x] Backend: conexión con Google, ruta, límites y pruebas (`125d4d6`)
 - [x] Unir RQ-07 para el diseño Pasarela (`90518fe`)
@@ -66,5 +67,6 @@ La web muestra la calificación y las reseñas reales del negocio en Google, sin
 - [x] Frontend: quitar el marcador de testimonios (2026-12-31)
 - [x] Verificación mínima (AGENTS.md): build, pruebas, curl y navegador (2026-12-31: build; 34 de 34 en el frontend; 462 de 466 en el backend, con las 2 fallas de RQ-08 que ya estaban y 2 omitidas; Pint; curl: 200 con `no-store` y «sin reseñas» sin clave, 429 desde la petición 21; navegador a 360, 390, 768, 1024, 1280, 1440 y 1920 px con `/api/reviews` simulado)
 - [x] Probar con la clave real de Google (2026-12-31: una consulta real; 4,5 con 521 reseñas y 5 reseñas con foto, sin la clave en la respuesta. En este equipo PHP no tiene lista de certificados (`curl.cainfo`), así que la prueba se hizo con la de Git; en Railway no hace falta)
+- [x] Cambio a montón de tarjetas con las 5 reseñas (2026-12-31; probado en el navegador a 360, 390 y 1280 px con la respuesta real: flechas, arrastre con mouse y dedo, enlaces que abren sin pasar la tarjeta, arrastre desde un enlace que no lo abre, teclado y movimiento reducido)
 - [ ] Auditoría cruzada
 - [ ] Ticket en «En revisión»
