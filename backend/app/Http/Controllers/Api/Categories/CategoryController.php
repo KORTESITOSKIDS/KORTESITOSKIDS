@@ -10,13 +10,19 @@ use App\Http\Resources\CategoryCatalogResource;
 use App\Http\Resources\CategoryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Category;
+use App\Support\Cache\QueryCache;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request, QueryCache $cache): JsonResponse
     {
-        return ApiResponse::success(CategoryCatalogResource::collection(Category::query()->publiclyVisible()->ordered()->get()));
+        $categories = $cache->remember(QueryCache::CATEGORIES, 'public', fn () => CategoryCatalogResource::collection(
+            Category::query()->publiclyVisible()->ordered()->get(),
+        )->resolve());
+
+        return ApiResponse::conditionalSuccess($request, $categories);
     }
 
     public function manage(): JsonResponse

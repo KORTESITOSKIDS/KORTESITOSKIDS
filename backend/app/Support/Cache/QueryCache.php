@@ -14,6 +14,8 @@ class QueryCache
 {
     public const SERVICES = 'services';
 
+    public const CATEGORIES = 'categories';
+
     public function remember(string $group, string $key, Closure $query, ?int $ttl = null): array
     {
         $version = $this->version($group);
