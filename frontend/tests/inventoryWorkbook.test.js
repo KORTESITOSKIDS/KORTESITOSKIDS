@@ -95,7 +95,10 @@ test('products are sorted by what they sold, a changed price gets its asterisk a
   assert.equal(data[5][3].format, '"$ "#,##0"*";-"$ "#,##0"*"')
   assert.equal(data[6][1].formula, 'SUM(B5:B6)')
   assert.equal(data[6][1].value, 102)
-  assert.match(cellsOf(data).at(-1).value, /^\* Gaseosa 400 ml: se vendió a \$\s3\.000 y, desde el 12 dic, a \$\s3\.500/)
+  // The year shows only outside the current year, so the date comes from dateTime.js.
+  const since = dates.formatDayMonth('2026-12-12').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  assert.match(since, /^12 dic/)
+  assert.match(cellsOf(data).at(-1).value, new RegExp(`^\\* Gaseosa 400 ml: se vendió a \\$\\s3\\.000 y, desde el ${since}, a \\$\\s3\\.500`))
 })
 
 test('a deleted category and a product for sale used in the shop say so', () => {
