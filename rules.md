@@ -58,6 +58,7 @@ Para estos propósitos solo se usan las librerías de esta lista. Agregar otra r
 | Animaciones de los componentes tomados de Vue Bits | `motion-v` 1.x, con `@vueuse/core` (solo dentro de esos componentes o del composable propio de uno de ellos, como `useCardStack`) |
 | Carruseles que se arrastran (RQ-03) | `embla-carousel-vue`, con `embla-carousel-wheel-gestures` para el trackpad (solo dentro de `components/ui/navigation/AppCarousel.vue`) |
 | Reporte del inventario en Excel (RQ-18) | `write-excel-file` (solo dentro de `lib/spreadsheet.js`, que la carga al pulsar «Descargar Excel») |
+| Tiempo real en la reserva (RQ-09) | `laravel/reverb` en el backend; `laravel-echo` y `pusher-js` en el frontend (solo dentro de `config/realtimeClient.js`) |
 
 Avisos:
 - Las pantallas muestran avisos solo con `useToast()` (`success`, `error`, `info`, `warning`, `promise`). Nadie importa `vue-sonner` directamente.
@@ -77,6 +78,7 @@ Componentes de Vue Bits:
 - Toda ruta del backend que usa el frontend se escribe en `src/config/apiEndpoints.js`, agrupada por tema. Ningún otro archivo escribe una ruta del backend.
 - La app tiene un solo cliente HTTP: `src/config/apiClient.js`. No se crea otro, y nadie llama a `axios` ni a `fetch` directamente.
 - Solo los archivos de `src/services/` usan `apiClient`, y solo los stores (`src/stores/`) llaman a las funciones de `services/`. Las vistas y los componentes usan los stores.
+- El tiempo real tiene un solo cliente: `src/config/realtimeClient.js`. Solo los archivos de `src/services/` lo usan, igual que `apiClient`, y nadie importa `laravel-echo` ni `pusher-js` directamente.
 - Las rutas siguen el estilo REST: la ruta nombra la cosa (`/services`) y el método dice la acción (`GET`, `POST`, `PUT`, `DELETE`).
 - El parámetro de una ruta va siempre al final: `/admin/workers/photo/{member}`, nunca `/admin/workers/{member}/photo`.
 - Las consultas se escriben con `async/await`, nunca con `.then()` encadenados.
@@ -108,7 +110,7 @@ Toda respuesta de la API para el frontend tiene la misma forma:
 - Los errores se convierten a esta forma en `bootstrap/app.php`. Los controladores no usan `try/catch` para responder errores.
 - Para responder un error con un mensaje propio, el código lanza `App\Exceptions\ApiException(<código>, '<mensaje>')` y `bootstrap/app.php` lo convierte a esta forma.
 - Un error 500 nunca muestra el detalle técnico; el detalle queda en el registro del servidor.
-- No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up`, `/sanctum/csrf-cookie` y las respuestas 304 de GET condicionales, que llevan ETag y ningún cuerpo. `conditionalSuccess()` calcula el ETag de la representación vigente y permite reutilizar los datos conservados por el cliente cuando coincide con `If-None-Match`.
+- No usan esta forma: los webhooks (responden lo que exige el servicio externo, por ejemplo Meta), `/up`, `/sanctum/csrf-cookie`, los mensajes de tiempo real (Reverb), que llevan solo los datos del cambio y ningún dato personal, y las respuestas 304 de GET condicionales, que llevan ETag y ningún cuerpo. `conditionalSuccess()` calcula el ETag de la representación vigente y permite reutilizar los datos conservados por el cliente cuando coincide con `If-None-Match`.
 
 | Código | Cuándo | Mensaje por defecto |
 |---|---|---|
@@ -298,7 +300,7 @@ Ningún requerimiento ni arreglo se programa sin una definición escrita que el 
 
 ```
 main.js · App.vue
-config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas las rutas del backend)
+config/         apiClient.js (el único cliente HTTP) · apiEndpoints.js (todas las rutas del backend) · realtimeClient.js (el único cliente de tiempo real)
 services/       un archivo por tema (<tema>Service.js): las funciones que llaman al backend
 router/         router.js (rutas y permisos) · navigation.js (menús)
 layouts/        PublicLayout · AuthLayout (inicio de sesión y registro, sin cabecera ni pie) · PanelLayout
@@ -314,7 +316,7 @@ Carpetas de `components/` por zona y sección:
 
 | Carpeta | Contenido y ticket |
 |---|---|
-| `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06), `inventory/` (RQ-18) |
+| `admin/` | `summary/` (RQ-12), `appointments/` (RQ-09), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16, RQ-09), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06), `inventory/` (RQ-18) |
 | `worker/` | `agenda/` (RQ-11) |
 | `public/` | `home/` (RQ-07), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06), `reviews/` (RQ-19) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
@@ -356,11 +358,13 @@ app/Exceptions/                 ApiException: un error con un mensaje propio par
 app/Mail/<Tema>/<Correo>/       un correo = una carpeta con su clase y su plantilla (sección 4.4)
 app/Mail/Layout/                el marco común de los correos: encabezado, pie, piezas y colores
 app/Integrations/               servicios externos: WhatsApp, Anthropic, Google
+app/Events/<Tema>/              cambios que se publican en tiempo real por Reverb (Booking/…)
 app/Jobs/                       tareas en segundo plano (envío de confirmaciones)
 app/Policies/                   quién puede hacer qué
 app/Support/                    piezas reutilizables sin tabla: la hora del negocio (BusinessTime) y la caché de consultas (Cache/)
 routes/api.php                  carga un archivo de rutas por tema
 routes/api/<tema>.php           las rutas de un tema (auth.php)
+routes/channels.php             los canales de tiempo real (solo públicos y sin datos personales)
 lang/es/                        textos en español de validación
 tests/Feature/Api/<Tema>/       una prueba por endpoint
 ```

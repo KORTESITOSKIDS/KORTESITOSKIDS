@@ -206,8 +206,10 @@ Propuesta; se ajusta al implementar.
 
 **Reglas**
 - `rules.md` 1.4: `laravel/reverb` en el backend; `laravel-echo` y `pusher-js` en el frontend (solo dentro de `config/realtimeClient.js`).
-- `rules.md` 4.1: la carpeta `admin/appointments/` (RQ-09) en la tabla de carpetas.
-- `rules.md` 4.2: la carpeta `app/Events/`.
+- `rules.md` 1.5: `realtimeClient.js` es el único cliente de tiempo real y solo lo usa `services/`.
+- `rules.md` 1.6: los mensajes de tiempo real no usan la forma de las respuestas de la API.
+- `rules.md` 4.1: `realtimeClient.js` en `config/`, y las carpetas `admin/appointments/` (RQ-09) y `admin/workers/` (también RQ-09, por las ausencias).
+- `rules.md` 4.2: la carpeta `app/Events/` y `routes/channels.php`.
 
 **Acuerdo con RQ-08** (propuesta)
 - RQ-08 da una acción para enviar una plantilla: número del cliente, nombre de la plantilla y sus datos.
@@ -236,7 +238,7 @@ Propuesta; se ajusta al implementar.
 **Parte 0 — Preparación**
 - [x] 0.1 Definición aprobada por el humano y la IA
 - [x] 0.2 Diagrama DBML de las tablas de citas, historial y ausencias revisado
-- [ ] 0.3 Reglas 1.4 (Reverb, `laravel-echo` y `pusher-js`), 4.1 (`admin/appointments/`) y 4.2 (`app/Events/`), con acuerdo del equipo
+- [x] 0.3 Reglas 1.4 (Reverb, `laravel-echo` y `pusher-js`), 1.5 (`realtimeClient.js`), 1.6 (mensajes de tiempo real), 4.1 (`admin/appointments/`) y 4.2 (`app/Events/` y `routes/channels.php`), con acuerdo del equipo
 - [ ] 0.4 Acuerdo con RQ-08 sobre las 3 plantillas y el envío
 - [ ] 0.5 Alcance nuevo en Jira
 
