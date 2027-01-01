@@ -2,6 +2,7 @@
 
 namespace App\Actions\WhatsApp;
 
+use App\Enums\WhatsAppConversationMode;
 use App\Enums\WhatsAppMessageAuthor;
 use App\Enums\WhatsAppReplyStatus;
 use App\Integrations\Anthropic\ClaudeClient;
@@ -17,6 +18,7 @@ class ReplyToPilotMessage
     public function __construct(
         private ResolveConversation $resolveConversation,
         private SendPilotReply $sendPilotReply,
+        private SwitchConversationMode $switchMode,
     ) {}
 
     public function handle(array $message, string $phoneNumberId, array $recipients): bool
@@ -77,11 +79,21 @@ class ReplyToPilotMessage
                 return null;
             }
 
+            $handOff = HandOffToStaff::requested($body);
+            if ($handOff) {
+                $this->switchMode->handle($current, WhatsAppConversationMode::Manual, $occurredAt);
+            }
+
             $reply = WhatsAppMessage::create([
                 'conversation_id' => $current->id,
                 'reply_to_message_id' => $message->id,
                 'author_type' => WhatsAppMessageAuthor::Bot,
-                'body' => $useClaude ? null : '¡Hola! Soy el asistente de Kortesitos Kids.',
+                'body' => match (true) {
+                    $handOff => HandOffToStaff::MESSAGE,
+                    $useClaude => null,
+                    default => '¡Hola! Soy el asistente de Kortesitos Kids.',
+                },
+                'is_handoff' => $handOff,
                 'reply_status' => WhatsAppReplyStatus::Pending,
             ]);
 
