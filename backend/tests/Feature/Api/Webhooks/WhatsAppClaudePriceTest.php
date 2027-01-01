@@ -104,7 +104,12 @@ class WhatsAppClaudePriceTest extends TestCase
         Http::assertSentCount(5);
         Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
             && array_column(data_get($request->data(), 'messages.2.content', []), 'tool_use_id') === ['toolu_price', 'toolu_business']);
-        $this->assertSentBody("Corte infantil cuesta \$35.000 COP.\n\nEstamos en Dirección de prueba.\nCómo llegar: https://www.google.com/maps/dir/?api=1&destination=3.4%2C-76.5");
+        Http::assertSent(fn (Request $request): bool => $request->url() === self::META_URL
+            && data_get($request->data(), 'interactive.body.text') === "Corte infantil cuesta \$35.000 COP.\n\nEstamos en Dirección de prueba."
+            && data_get($request->data(), 'interactive.action.parameters') === [
+                'display_text' => 'Cómo llegar',
+                'url' => 'https://www.google.com/maps/dir/?api=1&destination=3.4%2C-76.5',
+            ]);
     }
 
     public function test_today_uses_the_current_weekday_in_bogota_and_preserves_the_holiday_note(): void

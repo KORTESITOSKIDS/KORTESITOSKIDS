@@ -12,6 +12,25 @@ class WhatsAppClient
     /** @return array{WhatsAppReplyStatus, ?string} */
     public function sendText(string $phoneNumberId, string $recipient, string $text): array
     {
+        return $this->send($phoneNumberId, $recipient, ['type' => 'text', 'text' => ['body' => $text]]);
+    }
+
+    /** @return array{WhatsAppReplyStatus, ?string} */
+    public function sendWithButton(string $phoneNumberId, string $recipient, string $text, string $label, string $url): array
+    {
+        return $this->send($phoneNumberId, $recipient, [
+            'type' => 'interactive',
+            'interactive' => [
+                'type' => 'cta_url',
+                'body' => ['text' => $text],
+                'action' => ['name' => 'cta_url', 'parameters' => ['display_text' => $label, 'url' => $url]],
+            ],
+        ]);
+    }
+
+    /** @return array{WhatsAppReplyStatus, ?string} */
+    private function send(string $phoneNumberId, string $recipient, array $content): array
+    {
         $token = config('services.whatsapp.access_token');
         $version = config('services.whatsapp.graph_version');
 
@@ -29,8 +48,7 @@ class WhatsAppClient
                 ->post("https://graph.facebook.com/{$version}/{$phoneNumberId}/messages", [
                     'messaging_product' => 'whatsapp',
                     'to' => $recipient,
-                    'type' => 'text',
-                    'text' => ['body' => $text],
+                    ...$content,
                 ]);
         } catch (ConnectionException) {
             Log::warning('WhatsApp pilot could not reach Meta.');
