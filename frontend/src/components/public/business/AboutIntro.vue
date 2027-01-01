@@ -3,6 +3,7 @@
 import { PhArrowRight } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import logoKo from '@/assets/image/brand/logo-ko.svg'
+import GoogleRatingBadge from '@/components/public/reviews/GoogleRatingBadge.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { useBusinessStore } from '@/stores/business'
@@ -29,6 +30,7 @@ const { business } = storeToRefs(useBusinessStore())
       <span class="absolute -top-2 -right-2 rounded-pill bg-surface p-1.5 shadow-lg lg:top-4 lg:right-0" aria-hidden="true">
         <img :src="logoKo" alt="" width="80" height="80" class="size-18 lg:size-20" />
       </span>
+      <GoogleRatingBadge />
     </div>
   </section>
 </template>

@@ -40,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('account-password', fn (Request $request) => Limit::perMinute(5)->by($request->user()?->id ?: $request->ip()));
 
+        // A visit asks once per tab: five an hour keep one visitor from spending the day's Google quota.
+        RateLimiter::for('reviews', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),

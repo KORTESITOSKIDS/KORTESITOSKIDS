@@ -205,6 +205,21 @@ class ManageBusinessTest extends TestCase
         }
     }
 
+    public function test_the_google_place_id_only_accepts_the_identifier(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['google_place_id' => 'https://maps.app.goo.gl/abc123']))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.google_place_id.0', 'Pega solo el identificador de Google Maps (empieza por ChIJ…), no la dirección de Maps.');
+
+        $this->actingAs($admin)
+            ->putJson('/api/admin/business', $this->payload(['google_place_id' => ' ChIJT9dRqV2hMI4Rm1NtmoBK7JM ']))
+            ->assertOk()
+            ->assertJsonPath('data.google_place_id', 'ChIJT9dRqV2hMI4Rm1NtmoBK7JM');
+    }
+
     public function test_social_networks_can_be_left_empty(): void
     {
         $this->actingAs(User::factory()->admin()->create())

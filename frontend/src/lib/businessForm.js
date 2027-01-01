@@ -6,7 +6,7 @@ export const BUSINESS_TABS = [
     hint: 'En Google Maps, haz clic derecho sobre el local y copia las coordenadas: el primer número es la latitud y el segundo la longitud.',
     fields: [
       { key: 'address', label: 'Dirección', name: 'la dirección', maxlength: 255 },
-      { key: 'google_place_id', label: 'Identificador de Google Maps (opcional)', name: 'el identificador de Google Maps', maxlength: 255, optional: true, hint: 'Mejora el botón «Cómo llegar». Si no lo tienes, déjalo vacío.' },
+      { key: 'google_place_id', label: 'Identificador de Google Maps (opcional)', name: 'el identificador de Google Maps', maxlength: 255, optional: true, hint: 'Muestra la calificación y las reseñas de Google, y mejora «Cómo llegar». Pega solo el identificador (empieza por ChIJ…).' },
       { key: 'latitude', label: 'Latitud', name: 'la latitud', type: 'number', step: 'any' },
       { key: 'longitude', label: 'Longitud', name: 'la longitud', type: 'number', step: 'any' },
     ],

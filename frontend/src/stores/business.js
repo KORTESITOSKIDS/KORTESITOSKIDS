@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import * as businessService from '@/services/businessService'
+import { useReviewStore } from '@/stores/review'
 
 // Another admin changed or removed it, or the day passed: the screen needs the current data.
 export const isStaleChange = (cause) => [404, 409].includes(cause?.status) || (cause?.status === 422 && !cause.fields)
@@ -15,7 +16,6 @@ export const useBusinessStore = defineStore('business', () => {
   const editable = ref(null)
   const editLoading = ref(false)
   const editError = ref('')
-  const testimonials = ref([])
   let request = null
   let editRequest = null
   let localChanges = 0
@@ -76,14 +76,11 @@ export const useBusinessStore = defineStore('business', () => {
     }
   }
 
-  // Placeholder until RQ-19 brings the Google reviews.
-  async function loadTestimonials() {
-    testimonials.value = await businessService.getTestimonials()
-  }
-
   async function save(payload) {
+    const before = editable.value
     const { data, message } = await businessService.updateBusiness(payload)
     localChanges += 1
+    if (before?.google_place_id !== data.google_place_id || before?.is_visible !== data.is_visible) useReviewStore().forget()
     editable.value = data
     business.value = data.is_visible ? data : null
     hidden.value = !data.is_visible
@@ -126,7 +123,7 @@ export const useBusinessStore = defineStore('business', () => {
     )
 
   return {
-    business, hidden, loading, error, editable, editLoading, editError, testimonials,
-    load, loadEditable, loadTestimonials, save, saveHours, saveSpecialDate, removeSpecialDate,
+    business, hidden, loading, error, editable, editLoading, editError,
+    load, loadEditable, save, saveHours, saveSpecialDate, removeSpecialDate,
   }
 })

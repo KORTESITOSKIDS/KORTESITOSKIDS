@@ -21,7 +21,8 @@ class UpdateBusinessRequest extends FormRequest
             'address' => ['required', 'string', 'max:255'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
-            'google_place_id' => ['nullable', 'string', 'max:255'],
+            // Only the identifier (ChIJ…): it shows the Google reviews and a pasted Maps link would break them.
+            'google_place_id' => ['nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]{10,}$/'],
             'phone_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
             'phone' => ['required', 'string', new PhoneNumber($this->input('phone_country_id'), 'teléfono')],
             'whatsapp_country_id' => ['required', 'integer', Rule::exists('countries', 'id')->where('active', true)],
@@ -59,6 +60,7 @@ class UpdateBusinessRequest extends FormRequest
     public function messages(): array
     {
         $messages = [
+            'google_place_id.regex' => 'Pega solo el identificador de Google Maps (empieza por ChIJ…), no la dirección de Maps.',
             'phone_country_id.required' => 'Elige el país del teléfono.',
             'phone_country_id.integer' => 'Elige el país del teléfono.',
             'phone_country_id.exists' => 'Ese país no está disponible.',
