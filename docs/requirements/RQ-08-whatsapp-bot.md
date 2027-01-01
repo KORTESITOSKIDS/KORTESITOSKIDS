@@ -25,6 +25,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - Agendar citas, enviar el enlace de reserva o los recordatorios de las citas. Pasan completos al RQ-09, que los hace otro agente (decisión del usuario, 2026-12-31).
 - Códigos de verificación o reservas por teléfono.
 - Abrir el bot a todos los números. Se hace al pasar a producción, con el número real del salón.
+  - **Pendiente antes de abrirlo:** un límite de mensajes por número (por ejemplo, por minuto). Sin ese límite, una sola persona que envíe cientos de mensajes seguidos puede agotar el gasto mensual de IA, y desde ese momento todos los clientes reciben el aviso de límite alcanzado hasta el mes siguiente. En el piloto no pasa, porque solo contestan los números de prueba (revisado el 2026-12-31).
 
 ## 3. Cómo funciona
 1. Meta avisa al webhook de Laravel cada mensaje que llega al número del salón. Laravel comprueba la firma de Meta.
@@ -51,6 +52,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 ## 6. Opciones: cuál elegimos y por qué
 - **Varios números de prueba:** usar la misma variable `WHATSAPP_TEST_RECIPIENT`, con los números separados por comas. Un solo número sigue funcionando igual, así que Railway no necesita cambios para seguir como hoy. El límite de 5 es el mismo que pone Meta al número de prueba.
 - **Ubicación:** el botón «Cómo llegar» de Meta, en lugar del pin de ubicación de WhatsApp. Es igual al ejemplo que mostró el usuario y llega en un solo mensaje aunque la pregunta incluya otro dato; con el pin llegarían dos. El enlace se guarda con la respuesta (campo `button_url`, diagrama aprobado el 2026-12-31) para que un reintento no pierda el botón. Si el texto pasa de 1024 caracteres, el límite de Meta, el enlace va dentro del texto.
+- **Categorías:** en cada mensaje Laravel le pasa a Claude la lista de categorías visibles, y Claude solo puede pedir una de esa lista. Así entiende «ninas» sin tilde o «los niños» sin búsquedas de texto, y Laravel rechaza cualquier otra. Las listas las escribe Laravel con los nombres y precios del catálogo, en el orden de la web, hasta 10 servicios por categoría (aprobado el 2026-12-31).
 
 ## 7. Organización en `backend/`
 - `config/services.php`: lee la lista de números de prueba.
@@ -58,7 +60,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - `app/Jobs/ReplyToWhatsAppMessage.php`: prepara y envía la respuesta en la cola `whatsapp`.
 - `database/migrations/2026_12_31_220612_add_button_url_to_whatsapp_messages_table.php` y `app/Models/WhatsAppMessage.php`: el enlace del botón de cada respuesta.
 - `app/Integrations/Anthropic/ClaudeClient.php` y `app/Integrations/WhatsApp/WhatsAppClient.php`: conexión con Claude y con Meta.
-- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest` y `WhatsAppClaudePriceTest`.
+- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest` y `WhatsAppCategoryTest`.
 
 ## 8. Preguntas abiertas
 - Quién puede ver el historial de los chats y cuánto tiempo se guarda.
@@ -81,10 +83,10 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - [ ] Paso 1. Definición y checklist aprobados por el usuario
 - [x] Paso 2. Varios números de prueba (hasta 5) en `WHATSAPP_TEST_RECIPIENT`, con sus pruebas
 - [x] Paso 3. La ubicación llega con el botón «Cómo llegar» en lugar de un enlace
-- [ ] Paso 4. Responder por categoría
+- [x] Paso 4. Responder por categoría
 - [ ] Paso 5. «Quiero hablar con alguien» pasa el chat a manual
 - [ ] Paso 6. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
-- [ ] Paso 7. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez y reactivación
+- [ ] Paso 7. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
 - [ ] Paso 8. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
 
 **Cierre**

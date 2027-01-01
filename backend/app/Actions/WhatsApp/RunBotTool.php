@@ -3,6 +3,7 @@
 namespace App\Actions\WhatsApp;
 
 use App\Models\Business;
+use App\Models\Category;
 use App\Models\Service;
 
 class RunBotTool
@@ -10,6 +11,16 @@ class RunBotTool
     public const SERVICE_PRICE = 'search_service_price';
 
     public const BUSINESS_INFO = 'get_business_info';
+
+    public const CATEGORY_SERVICES = 'list_category_services';
+
+    private const CATEGORY_SERVICE_LIMIT = 10;
+
+    /** @return list<string> */
+    public function categoryNames(): array
+    {
+        return Category::query()->publiclyVisible()->ordered()->pluck('name')->all();
+    }
 
     public function definitions(): array
     {
@@ -55,7 +66,7 @@ class RunBotTool
 
     private function tools(): array
     {
-        return [
+        $tools = [
             self::SERVICE_PRICE => [
                 'field' => 'query',
                 'description' => 'Busca un servicio público por nombre o referencia y devuelve su precio vigente en COP.',
@@ -68,6 +79,43 @@ class RunBotTool
                 'schema' => ['type' => 'string', 'enum' => ['location', 'hours', 'today_hours']],
                 'run' => $this->businessInfo(...),
             ],
+        ];
+
+        $categories = Category::query()->publiclyVisible()->ordered()->pluck('name', 'slug');
+        if ($categories->isNotEmpty()) {
+            $tools[self::CATEGORY_SERVICES] = [
+                'field' => 'category',
+                'description' => 'Lista los servicios públicos de una categoría con su precio vigente en COP. Categorías: '
+                    .$categories->map(fn (string $name, string $slug): string => "{$slug} ({$name})")->implode(', ').'.',
+                'schema' => ['type' => 'string', 'enum' => $categories->keys()->all()],
+                'run' => $this->categoryServices(...),
+            ];
+        }
+
+        return $tools;
+    }
+
+    private function categoryServices(string $slug): array
+    {
+        $category = Category::query()->publiclyVisible()->where('slug', $slug)->first(['id', 'name']);
+        if ($category === null) {
+            return [];
+        }
+
+        $services = Service::query()->where('category_id', $category->id)->filtered(['status' => 'visible']);
+
+        return [
+            'category' => $category->name,
+            'total' => (clone $services)->count(),
+            'services' => $services->alphabetical()
+                ->limit(self::CATEGORY_SERVICE_LIMIT)
+                ->get(['name', 'price'])
+                ->map(fn (Service $service): array => [
+                    'name' => $service->name,
+                    'price' => $service->price,
+                    'currency' => 'COP',
+                ])
+                ->all(),
         ];
     }
 
