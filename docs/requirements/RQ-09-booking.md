@@ -1,6 +1,6 @@
 # RQ-09 — Reservas en línea
 
-Ticket: KOR2004-17. Alcance aprobado en Jira, ampliado en las conversaciones del 2026-12-31 y del 2027-01-01: tiempo real, apartado del horario, solo la semana actual, cancelar y mover citas, ausencias del equipo y avisos por WhatsApp. La rama `RQ-09-booking` sale de `RQ-19-google-reviews`, que ya trae RQ-07 (los colores nuevos), RQ-05 y las reseñas de Google. Se une a `main` después de RQ-19 y de RQ-05, porque las ausencias tocan las carpetas del equipo. Las correcciones que lleguen a RQ-19 se traen a esta rama. RQ-08 se une a esta rama cuando su envío de plantillas esté listo y auditado.
+Ticket: KOR2004-17. Alcance aprobado en Jira, ampliado en las conversaciones del 2026-12-31 y del 2027-01-01: tiempo real, apartado del horario, solo la semana actual, cancelar y mover citas, ausencias del equipo y avisos por WhatsApp. La rama `RQ-09-booking` sale de `RQ-19-google-reviews`, que ya trae RQ-07 (los colores nuevos), RQ-05 y las reseñas de Google. Se une a `main` después de RQ-19 y de RQ-05, porque las ausencias tocan las carpetas del equipo. Las correcciones que lleguen a RQ-19 se traen a esta rama. Antes de la Parte 6 se trae `RQ-08-whatsapp-bot`, porque RQ-09 agrega el envío de plantillas a su cliente de WhatsApp; por eso RQ-09 también llega a `main` después de RQ-08.
 
 ## 1. Qué es y para qué
 Que cualquier cliente reserve una cita desde la web, con cuenta o sin ella, eligiendo servicio, peluquero, día y hora, sin dobles reservas. Como en la elección de asientos de un cine, cada horario se ve libre, en proceso o reservado, y cambia en vivo cuando otra persona lo aparta. Si lo acepta, le llega un recordatorio por WhatsApp 2 horas antes.
@@ -21,7 +21,8 @@ Hoy las citas se piden por WhatsApp o en persona. El prototipo ya tiene las pant
 - Tiempo real con WebSockets (Laravel Reverb): los demás ven el horario «En proceso» o «Reservado» al instante.
 - El servidor no deja reservar horas pasadas, fuera de la semana actual ni dobles reservas, aunque dos personas confirmen en el mismo segundo.
 - Autorización de tratamiento de datos (Ley 1581) para quien reserva sin cuenta.
-- Recordatorio por WhatsApp 2 horas antes para quien marca la casilla. El envío lo pone RQ-08.
+- Recordatorio por WhatsApp 2 horas antes para quien marca la casilla.
+- El envío de plantillas de WhatsApp: un método nuevo (`sendTemplate`) en el cliente de WhatsApp de RQ-08, que también usará RQ-10.
 - La cita guarda el precio y la duración del momento de reservar.
 - La página de un servicio abre la reserva con ese servicio elegido (`/book?service=<slug>`).
 - Lista de citas en el panel, solo para administradoras: cancelar una cita o moverla a otro día, otra hora u otro peluquero, hasta el momento en que empieza.
@@ -113,7 +114,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Antes de enviar el recordatorio se revisa que la cita siga confirmada y a la misma hora. Si se canceló, se descarta; si se movió, se recalcula con la misma regla. Los reintentos no envían dos veces.
 - **Aviso al cancelar y al mover:** se envía en segundo plano. Si falla, la cancelación o el cambio quedan igual y el fallo queda en el registro del servidor.
 - Ninguno llama a Claude ni cambia el modo de la conversación del bot.
-- RQ-09 decide a quién, con qué datos y cuándo; RQ-08 envía la plantilla. Mientras Meta no apruebe las plantillas, todo funciona igual y los mensajes no salen.
+- Los tres mensajes son plantillas aprobadas por Meta, porque el cliente reservó desde la web y no le ha escrito al salón en las últimas 24 horas. El cliente de WhatsApp de RQ-08 solo responde dentro del chat, así que RQ-09 le agrega `sendTemplate` y decide a quién, con qué datos y cuándo. Mientras Meta no apruebe las plantillas, todo funciona igual y los mensajes no salen.
 - En testting solo se envía a los números de prueba de Meta.
 
 ## 4. Casos de uso
@@ -165,6 +166,8 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - **La confirmación es de RQ-10** (2027-01-01). RQ-10 viene del contrato y pide WhatsApp y correo; la regla 2.2 no deja mezclar requerimientos. RQ-09 se queda con el recordatorio, que sí pide su ticket.
 - **Cancelar y mover dentro de RQ-09, solo para administradoras** (2027-01-01). Ningún otro ticket tenía los botones; el cliente pide el cambio por WhatsApp, como hoy.
 - **Aviso automático al cancelar o mover** (2027-01-01). Al cliente le llega el cambio sin que la administradora le escriba. El costo: 2 plantillas más aprobadas por Meta.
+- **El envío de plantillas lo agrega RQ-09** (2027-01-01, decisión del usuario). La definición de RQ-08 deja los recordatorios en RQ-09 y su cliente de WhatsApp no envía plantillas; si cada ticket esperara al otro, los mensajes nunca saldrían. Se agrega como un método del cliente que ya existe, para no crear un segundo cliente de WhatsApp.
+- **Nombres de las plantillas en inglés** (2027-01-01, regla de idioma). El nombre es técnico; el texto que lee el cliente va en español.
 - **Ausencias de días y horas dentro de RQ-09** (2027-01-01). Sin ellas, la reserva ofrecería horarios de alguien que no va a estar. Tocan las carpetas de RQ-05, por eso esta rama llega a `main` después de RQ-05.
 - **Guardar una ausencia no cancela citas** (propuesta). Cancelar sin revisar podría dejar a un cliente sin cita por un error; la administradora decide con cada una.
 - **Mover con las reglas de la reserva, menos las 2 horas** (2027-01-01, decisión del usuario). Evita que el panel ofrezca horarios que no existen, pero deja resolver lo urgente: si Laura se enferma a las 9:00, su cita de las 10:00 pasa a otro peluquero.
@@ -187,7 +190,8 @@ Propuesta; se ajusta al implementar.
 - `app/Http/Controllers/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`, con sus `app/Http/Requests/`.
 - `app/Http/Resources/`: el horario, el peluquero para la reserva, la cita, su historial y la ausencia.
 - `app/Events/Booking/`: el cambio de un horario que se publica por Reverb.
-- `app/Jobs/`: el recordatorio y los avisos de cancelación y cambio, que usan el envío de RQ-08.
+- `app/Integrations/WhatsApp/WhatsAppClient.php` (de RQ-08): el método `sendTemplate`, con el número del cliente, el nombre de la plantilla y sus datos.
+- `app/Jobs/`: el recordatorio y los avisos de cancelación y cambio, que usan `sendTemplate`.
 - `routes/api/booking.php` (público), `routes/api/appointments.php` (administradoras) y las ausencias en `routes/api/workers.php`.
 - `config/booking.php` (semana, anticipación, apartado y paso) y la configuración de Reverb.
 - `tests/Feature/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`: una prueba por endpoint, más las de horarios, apartado, historial, ausencias, recordatorio y concurrencia.
@@ -211,27 +215,30 @@ Propuesta; se ajusta al implementar.
 - `rules.md` 4.1: `realtimeClient.js` en `config/`, y las carpetas `admin/appointments/` (RQ-09) y `admin/workers/` (también RQ-09, por las ausencias).
 - `rules.md` 4.2: la carpeta `app/Events/` y `routes/channels.php`.
 
-**Acuerdo con RQ-08** (propuesta)
-- RQ-08 da una acción para enviar una plantilla: número del cliente, nombre de la plantilla y sus datos.
-- `recordatorio_cita`: nombre, servicio, peluquero, fecha y hora.
-- `cita_cancelada`: nombre, servicio, fecha y hora.
-- `cita_movida`: nombre, servicio, peluquero, fecha y hora nuevas.
-- `cita_confirmada` es de RQ-10.
-- Un solo grupo de hasta 5 números de prueba para el bot y las reservas.
+**Plantillas de WhatsApp** (nombre en inglés, texto en español; el texto se puede ajustar al crearlas en Meta)
+- `appointment_reminder`: «Hola {{1}}, te recordamos tu cita de {{2}} con {{3}} el {{4}} a las {{5}}. Te esperamos en Kortesitos Kids.» (nombre, servicio, peluquero, fecha y hora).
+- `appointment_moved`: «Hola {{1}}, tu cita de {{2}} cambió: ahora es el {{3}} a las {{4}} con {{5}}.» (nombre, servicio, fecha, hora y peluquero nuevos).
+- `appointment_cancelled`: «Hola {{1}}, tu cita de {{2}} del {{3}} a las {{4}} fue cancelada. Puedes reservar otra cuando quieras desde nuestra página.» (nombre, servicio, fecha y hora).
+- `appointment_confirmed` es de RQ-10.
+
+**Acuerdo con RQ-08**
+- RQ-09 agrega `sendTemplate` al cliente de WhatsApp de RQ-08, sin cambiar sus otros métodos.
+- El agente de RQ-08 marca como resuelto su «Por confirmar» sobre quién envía los recordatorios, y avisa antes de cambiar la forma de enviar mensajes del cliente.
+- Un solo grupo de hasta 5 números de prueba para el bot y las citas (`WHATSAPP_TEST_RECIPIENT`).
 
 **Tareas del usuario**
 - Railway: un servicio con Reverb y una tarea programada para los recordatorios, en testting y en producción, con sus variables.
 - Vercel: las variables de conexión de Reverb.
-- Meta: las 3 plantillas y los números de prueba.
+- Meta: crear las 3 plantillas con su nombre en inglés y el idioma español, y revisar su precio antes de producción.
 - Jira: el alcance nuevo en la descripción de KOR2004-17 (Claude deja el comentario).
 - Avisar a Andrés:
   - Reverb en la regla 1.4.
   - No tocar `components/public/booking/`, `views/public/booking/`, `components/admin/appointments/` ni `views/admin/appointments/`.
   - En `components/public/home/HomeSteps.vue` el paso «Elige tu peluquero» dice «O deja que te asignemos el primero libre.», y eso ya no existe.
+- Avisar al agente de RQ-08: el acuerdo de arriba.
 
 ## 8. Preguntas abiertas
-1. **Plantillas de WhatsApp:** nombres y datos de las 3, a acordar con RQ-08 (propuesta en la sección 7).
-2. **Mover a la semana siguiente:** al mover se respeta la semana actual, así que si Laura se enferma el viernes, Ana no puede pasar sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
+1. **Mover a la semana siguiente:** al mover se respeta la semana actual, así que si Laura se enferma el viernes, Ana no puede pasar sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
 
 ## 9. Checklist
 
@@ -239,7 +246,7 @@ Propuesta; se ajusta al implementar.
 - [x] 0.1 Definición aprobada por el humano y la IA
 - [x] 0.2 Diagrama DBML de las tablas de citas, historial y ausencias revisado
 - [x] 0.3 Reglas 1.4 (Reverb, `laravel-echo` y `pusher-js`), 1.5 (`realtimeClient.js`), 1.6 (mensajes de tiempo real), 4.1 (`admin/appointments/`) y 4.2 (`app/Events/` y `routes/channels.php`), con acuerdo del equipo
-- [ ] 0.4 Acuerdo con RQ-08 sobre las 3 plantillas y el envío
+- [x] 0.4 Acuerdo con RQ-08 sobre las 3 plantillas y el envío
 - [ ] 0.5 Alcance nuevo en Jira
 
 **Parte 1 — Reserva sin cuenta**
@@ -278,8 +285,8 @@ Propuesta; se ajusta al implementar.
 - [ ] 5.4 Lista de las citas que chocan con una ausencia nueva
 - [ ] 5.5 Sección de ausencias en la ficha del peluquero
 
-**Parte 6 — WhatsApp** (con RQ-08)
-- [ ] 6.1 Unir `RQ-08-whatsapp-bot` cuando su envío de plantillas esté listo y auditado
+**Parte 6 — WhatsApp**
+- [ ] 6.1 Traer `RQ-08-whatsapp-bot` a esta rama y agregar `sendTemplate` a su cliente de WhatsApp
 - [ ] 6.2 Recordatorio 2 horas antes: casilla, revisión antes de enviar, cancelación, cambio de hora y sin duplicados
 - [ ] 6.3 Aviso al cancelar y al mover
 - [ ] 6.4 Prueba en testting con los números de prueba de Meta
