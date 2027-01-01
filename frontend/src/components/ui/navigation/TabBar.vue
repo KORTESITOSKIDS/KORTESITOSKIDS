@@ -5,9 +5,11 @@ import { RouterLink } from 'vue-router'
 const STRETCH_MS = 180
 
 const props = defineProps({
-  items: { type: Array, required: true }, // { to, label, icon }
+  items: { type: Array, required: true }, // { label, icon, to? }
   current: { type: Number, default: -1 }, // index of the active tab; -1 when none
 })
+
+const emit = defineEmits(['action'])
 
 const stretching = ref(false)
 let timer = null
@@ -40,15 +42,18 @@ onBeforeUnmount(() => clearTimeout(timer))
     />
     <ul class="relative grid" :style="{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }">
       <li v-for="(item, index) in items" :key="item.label">
-        <RouterLink
-          :to="item.to"
-          class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-xs whitespace-nowrap text-ink transition-colors"
+        <component
+          :is="item.to ? RouterLink : 'button'"
+          v-bind="item.to
+            ? { to: item.to, 'aria-current': index === current ? 'page' : undefined }
+            : { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': item.expanded }"
+          class="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 rounded-pill text-xs whitespace-nowrap text-ink transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
           :class="index === current ? 'font-semibold' : 'font-medium'"
-          :aria-current="index === current ? 'page' : undefined"
+          @click="item.to || emit('action')"
         >
           <component :is="item.icon" :size="24" :weight="index === current ? 'fill' : 'regular'" aria-hidden="true" />
           {{ item.label }}
-        </RouterLink>
+        </component>
       </li>
     </ul>
   </nav>

@@ -34,8 +34,8 @@ export const adminNav = [
   { to: '/admin/services', label: 'Servicios', icon: PhScissors },
   { to: '/admin/workers', label: 'Equipo', icon: PhUsersThree },
   { to: '/admin/clients', label: 'Clientes', icon: PhAddressBook },
-  { to: '/admin/inventory', label: 'Inventario', icon: PhPackage, desktopOnly: true },
-  { to: '/admin/business', label: 'Negocio', icon: PhStorefront, desktopOnly: true },
+  { to: '/admin/inventory', label: 'Inventario', icon: PhPackage },
+  { to: '/admin/business', label: 'Negocio', icon: PhStorefront },
 ]
 
 // Tabs inside the admin Servicios section.
