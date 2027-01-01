@@ -58,8 +58,8 @@ class ReplyToWhatsAppMessage implements ShouldQueue
         }
 
         if ($reply->body === null) {
-            $body = $generate->handle($source->body ?? '');
-            $this->updatePending(['body' => $body], onlyWithoutBody: true);
+            $generated = $generate->handle($source->body ?? '');
+            $this->updatePending(['body' => $generated['body'], 'button_url' => $generated['button_url']], onlyWithoutBody: true);
         }
 
         if (! $send->handle($reply, $recipient)) {

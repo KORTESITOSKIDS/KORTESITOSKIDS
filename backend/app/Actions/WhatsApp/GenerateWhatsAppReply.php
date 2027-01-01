@@ -29,6 +29,8 @@ class GenerateWhatsAppReply
 
     private const MAX_TOOL_CALLS = 2;
 
+    private const BUTTON_TEXT_LIMIT = 1024;
+
     private const PRICE_TEMPLATE = '/\A(?:¡Hola![ ])?
         (?:(?:El[ ]servicio[ ])?\{\{service\}\}[ ](?:cuesta|está[ ]a|tiene[ ]un[ ]precio[ ]de)
         |El[ ]precio[ ](?:de|del[ ]servicio)[ ]\{\{service\}\}[ ]es)
@@ -36,40 +38,42 @@ class GenerateWhatsAppReply
 
     public function __construct(private ClaudeClient $client, private RunBotTool $tool) {}
 
-    public function handle(string $body): string
+    /** @return array{body: string, button_url: ?string} */
+    public function handle(string $body): array
     {
         try {
             return $this->generate($body);
         } catch (AiBudgetExhausted) {
-            return (string) config('services.anthropic.budget_message');
+            return $this->reply((string) config('services.anthropic.budget_message'));
         }
     }
 
-    private function generate(string $body): string
+    /** @return array{body: string, button_url: ?string} */
+    private function generate(string $body): array
     {
         $messages = [['role' => 'user', 'content' => mb_substr($body, 0, 4096)]];
         $tools = $this->tool->definitions();
         $first = $this->client->message(self::SYSTEM, $messages, $tools);
 
         if ($first === null) {
-            return self::UNAVAILABLE;
+            return $this->reply(self::UNAVAILABLE);
         }
 
         if (($first['stop_reason'] ?? null) === 'end_turn') {
-            return match (data_get($first, 'content.0.text')) {
+            return $this->reply(match (data_get($first, 'content.0.text')) {
                 'CLARIFY_SERVICE' => '¿Qué servicio quieres consultar? Puedes decirme su nombre o referencia.',
                 'CLARIFY_BUSINESS' => '¿Quieres saber dónde estamos o conocer nuestros horarios?',
                 default => 'Puedo ayudarte con los precios, la ubicación y los horarios de Kortesitos Kids. ¿Qué quieres consultar?',
-            };
+            });
         }
 
         if (($first['stop_reason'] ?? null) !== 'tool_use') {
-            return self::UNAVAILABLE;
+            return $this->reply(self::UNAVAILABLE);
         }
 
         $results = $this->toolResults($first['content']);
         if ($results === null) {
-            return self::UNAVAILABLE;
+            return $this->reply(self::UNAVAILABLE);
         }
 
         $priceResults = array_filter($results, fn (array $result): bool => $result['name'] === RunBotTool::SERVICE_PRICE);
@@ -95,7 +99,29 @@ class GenerateWhatsAppReply
             ? $this->priceReply($result['data'], $priceTemplate)
             : $this->businessReply($result['input']['topic'], $result['data']), $results);
 
-        return implode("\n\n", array_unique($replies));
+        return $this->reply(implode("\n\n", array_unique($replies)), $this->mapsUrl($results));
+    }
+
+    /** @return array{body: string, button_url: ?string} */
+    private function reply(string $body, ?string $buttonUrl = null): array
+    {
+        if ($buttonUrl !== null && mb_strlen($body) > self::BUTTON_TEXT_LIMIT) {
+            return ['body' => $body."\nCómo llegar: {$buttonUrl}", 'button_url' => null];
+        }
+
+        return ['body' => $body, 'button_url' => $buttonUrl];
+    }
+
+    private function mapsUrl(array $results): ?string
+    {
+        foreach ($results as $result) {
+            if ($result['name'] === RunBotTool::BUSINESS_INFO && trim($result['input']['topic']) === 'location'
+                && ! empty($result['data']['maps_url'])) {
+                return $result['data']['maps_url'];
+            }
+        }
+
+        return null;
     }
 
     private function toolResults(array $content): ?array
@@ -149,9 +175,8 @@ class GenerateWhatsAppReply
 
         if ($topic === 'location') {
             $address = $data['address'] ?? '';
-            $reply = $address === '' ? 'Por ahora no tengo una dirección publicada.' : "Estamos en {$address}.";
 
-            return empty($data['maps_url']) ? $reply : $reply."\nCómo llegar: {$data['maps_url']}";
+            return $address === '' ? 'Por ahora no tengo una dirección publicada.' : "Estamos en {$address}.";
         }
 
         if ($topic === 'today_hours') {
