@@ -56,6 +56,7 @@ class WhatsAppLocationButtonTest extends TestCase
             'author_type' => 'bot',
             'body' => 'Estamos en Dirección de prueba.',
             'button_url' => self::MAPS_URL,
+            'button_label' => 'Cómo llegar',
             'reply_status' => 'sent',
         ]);
     }
@@ -92,7 +93,7 @@ class WhatsAppLocationButtonTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === self::META_URL
             && data_get($request->data(), 'type') === 'text'
             && data_get($request->data(), 'text.body') === $text);
-        $this->assertDatabaseHas('whatsapp_messages', ['author_type' => 'bot', 'button_url' => null, 'reply_status' => 'sent']);
+        $this->assertDatabaseHas('whatsapp_messages', ['author_type' => 'bot', 'button_url' => null, 'button_label' => null, 'reply_status' => 'sent']);
     }
 
     private function fakeClaudeAndMeta(mixed $metaResponse): void
