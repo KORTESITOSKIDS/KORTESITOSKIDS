@@ -247,10 +247,10 @@ Propuesta; se ajusta al implementar.
 - [x] 0.2 Diagrama DBML de las tablas de citas, historial y ausencias revisado
 - [x] 0.3 Reglas 1.4 (Reverb, `laravel-echo` y `pusher-js`), 1.5 (`realtimeClient.js`), 1.6 (mensajes de tiempo real), 4.1 (`admin/appointments/`) y 4.2 (`app/Events/` y `routes/channels.php`), con acuerdo del equipo
 - [x] 0.4 Acuerdo con RQ-08 sobre las 3 plantillas y el envío
-- [ ] 0.5 Alcance nuevo en Jira
+- [x] 0.5 Alcance nuevo en Jira
 
 **Parte 1 — Reserva sin cuenta**
-- [ ] 1.1 Migración, modelo y estados de la cita
+- [x] 1.1 Migración, modelo y estados de la cita
 - [ ] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
 - [ ] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
 - [ ] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
