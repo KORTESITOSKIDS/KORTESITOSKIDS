@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 
 // The business's clock: the only reader of its time zone (rules.md 1.7).
 class BusinessTime
@@ -16,6 +17,12 @@ class BusinessTime
     public static function endOfToday(): CarbonImmutable
     {
         return self::current()->endOfDay();
+    }
+
+    // Sunday at 23:59:59 of the current week, or of the week $weeks - 1 after it; weeks run Monday to Sunday.
+    public static function endOfWeek(int $weeks = 1): CarbonImmutable
+    {
+        return self::current()->endOfWeek(CarbonInterface::SUNDAY)->addWeeks($weeks - 1);
     }
 
     // A date and time on the business's clock as the exact moment in UTC: ('2026-12-28', '15:00') -> 20:00 UTC.

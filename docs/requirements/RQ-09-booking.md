@@ -251,7 +251,7 @@ Propuesta; se ajusta al implementar.
 
 **Parte 1 — Reserva sin cuenta**
 - [x] 1.1 Migración, modelo y estados de la cita
-- [ ] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
+- [x] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
 - [ ] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
 - [ ] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
 - [ ] 1.5 Confirmar la cita, con autorización de datos y precio del momento
