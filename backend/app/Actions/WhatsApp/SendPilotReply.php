@@ -2,6 +2,7 @@
 
 namespace App\Actions\WhatsApp;
 
+use App\Enums\WhatsAppConversationMode;
 use App\Enums\WhatsAppReplyStatus;
 use App\Integrations\WhatsApp\WhatsAppClient;
 use App\Models\WhatsAppMessage;
@@ -48,8 +49,10 @@ class SendPilotReply
             }
 
             $source = $current->replyToMessage()->firstOrFail();
-            if ($conversation->mode_version !== $source->mode_version
-                || ! $conversation->allowsReplyAt($source->meta_occurred_at)) {
+            $allowed = $current->is_handoff
+                ? $conversation->mode === WhatsAppConversationMode::Manual && $conversation->mode_version === $source->mode_version + 1
+                : $conversation->mode_version === $source->mode_version && $conversation->allowsReplyAt($source->meta_occurred_at);
+            if (! $allowed) {
                 $current->update(['reply_status' => WhatsAppReplyStatus::Discarded]);
 
                 return null;

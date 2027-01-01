@@ -4,7 +4,6 @@ namespace App\Actions\WhatsApp;
 
 use App\Enums\WhatsAppConversationMode;
 use App\Enums\WhatsAppMessageAuthor;
-use App\Enums\WhatsAppReplyStatus;
 use App\Models\WhatsAppConversation;
 use App\Models\WhatsAppMessage;
 use Illuminate\Support\Carbon;
@@ -12,7 +11,10 @@ use Illuminate\Support\Facades\DB;
 
 class RecordStaffMessage
 {
-    public function __construct(private ResolveConversation $resolveConversation) {}
+    public function __construct(
+        private ResolveConversation $resolveConversation,
+        private SwitchConversationMode $switchMode,
+    ) {}
 
     public function handle(array $message, string $phoneNumberId, array $recipients): void
     {
@@ -76,23 +78,7 @@ class RecordStaffMessage
                 return;
             }
 
-            $current->last_control_event_at = $occurredAt;
-
-            if ($current->mode !== $nextMode) {
-                $current->mode = $nextMode;
-                $current->mode_version++;
-                $current->mode_changed_at = now();
-            }
-
-            $current->save();
-
-            if ($nextMode === WhatsAppConversationMode::Manual) {
-                WhatsAppMessage::query()
-                    ->where('conversation_id', $current->id)
-                    ->where('author_type', WhatsAppMessageAuthor::Bot)
-                    ->where('reply_status', WhatsAppReplyStatus::Pending)
-                    ->update(['reply_status' => WhatsAppReplyStatus::Discarded->value]);
-            }
+            $this->switchMode->handle($current, $nextMode, $occurredAt);
         }, attempts: 3);
     }
 }

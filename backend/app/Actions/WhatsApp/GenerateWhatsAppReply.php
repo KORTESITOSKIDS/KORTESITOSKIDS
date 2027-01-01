@@ -16,6 +16,7 @@ class GenerateWhatsAppReply
         Si pregunta qué servicios tienen sin indicar una categoría, responde solo CATEGORIES.
         Si quiere reservar, agendar o pedir una cita para un servicio, llama a get_booking_link con el servicio mencionado.
         Si quiere reservar sin indicar el servicio, responde solo BOOK.
+        Si pide que lo atienda una persona del equipo, como un asesor o la dueña, responde solo HANDOFF.
         Las preguntas «¿Dónde están?», «¿Dónde queda la peluquería?», «¿Cuál es la dirección?» y «¿Cómo llego?»
         ya indican que el cliente busca la ubicación. Llama a get_business_info con {"topic":"location"} directamente.
         Para el horario general llama a get_business_info con {"topic":"hours"}. Para «¿Abren hoy?» o
@@ -51,7 +52,7 @@ class GenerateWhatsAppReply
 
     public function __construct(private ClaudeClient $client, private RunBotTool $tool) {}
 
-    /** @return array{body: string, button_url: ?string, button_label: ?string} */
+    /** @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool} */
     public function handle(string $body): array
     {
         try {
@@ -61,7 +62,7 @@ class GenerateWhatsAppReply
         }
     }
 
-    /** @return array{body: string, button_url: ?string, button_label: ?string} */
+    /** @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool} */
     private function generate(string $body): array
     {
         $messages = [['role' => 'user', 'content' => mb_substr($body, 0, 4096)]];
@@ -74,6 +75,10 @@ class GenerateWhatsAppReply
 
         if (($first['stop_reason'] ?? null) === 'end_turn') {
             $text = data_get($first, 'content.0.text');
+            if ($text === 'HANDOFF') {
+                return ['body' => HandOffToStaff::MESSAGE, 'button_url' => null, 'button_label' => null, 'handoff' => true];
+            }
+
             if ($text === 'BOOK') {
                 $bookingUrl = $this->tool->bookingUrl();
 
@@ -132,18 +137,18 @@ class GenerateWhatsAppReply
             : $this->reply($body, $bookingUrl, self::BOOKING_LABEL);
     }
 
-    /** @return array{body: string, button_url: ?string, button_label: ?string} */
+    /** @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool} */
     private function reply(string $body, ?string $buttonUrl = null, ?string $buttonLabel = null): array
     {
         if ($buttonUrl === null) {
-            return ['body' => $body, 'button_url' => null, 'button_label' => null];
+            return ['body' => $body, 'button_url' => null, 'button_label' => null, 'handoff' => false];
         }
 
         if (mb_strlen($body) > self::BUTTON_TEXT_LIMIT) {
-            return ['body' => $body."\n{$buttonLabel}: {$buttonUrl}", 'button_url' => null, 'button_label' => null];
+            return ['body' => $body."\n{$buttonLabel}: {$buttonUrl}", 'button_url' => null, 'button_label' => null, 'handoff' => false];
         }
 
-        return ['body' => $body, 'button_url' => $buttonUrl, 'button_label' => $buttonLabel];
+        return ['body' => $body, 'button_url' => $buttonUrl, 'button_label' => $buttonLabel, 'handoff' => false];
     }
 
     private function bookingButtonUrl(array $results): ?string

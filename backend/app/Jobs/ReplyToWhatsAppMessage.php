@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Actions\WhatsApp\GenerateWhatsAppReply;
+use App\Actions\WhatsApp\HandOffToStaff;
 use App\Actions\WhatsApp\SendPilotReply;
 use App\Enums\WhatsAppMessageAuthor;
 use App\Enums\WhatsAppReplyStatus;
@@ -23,7 +24,7 @@ class ReplyToWhatsAppMessage implements ShouldQueue
         $this->onConnection('whatsapp')->onQueue('whatsapp')->beforeCommit();
     }
 
-    public function handle(GenerateWhatsAppReply $generate, SendPilotReply $send): void
+    public function handle(GenerateWhatsAppReply $generate, SendPilotReply $send, HandOffToStaff $handOff): void
     {
         $reply = WhatsAppMessage::query()->with('conversation', 'replyToMessage')->find($this->replyId);
 
@@ -49,21 +50,27 @@ class ReplyToWhatsAppMessage implements ShouldQueue
             return;
         }
 
-        $source = $reply->replyToMessage;
-        if ($source === null || $conversation->mode_version !== $source->mode_version
-            || ! $conversation->allowsReplyAt($source->meta_occurred_at)) {
-            $this->updatePending(['reply_status' => WhatsAppReplyStatus::Discarded->value]);
+        if (! $reply->is_handoff) {
+            $source = $reply->replyToMessage;
+            if ($source === null || $conversation->mode_version !== $source->mode_version
+                || ! $conversation->allowsReplyAt($source->meta_occurred_at)) {
+                $this->updatePending(['reply_status' => WhatsAppReplyStatus::Discarded->value]);
 
-            return;
-        }
+                return;
+            }
 
-        if ($reply->body === null) {
-            $generated = $generate->handle($source->body ?? '');
-            $this->updatePending([
-                'body' => $generated['body'],
-                'button_url' => $generated['button_url'],
-                'button_label' => $generated['button_label'],
-            ], onlyWithoutBody: true);
+            if ($reply->body === null) {
+                $generated = $generate->handle($source->body ?? '');
+                if ($generated['handoff']) {
+                    $handOff->handle($reply);
+                } else {
+                    $this->updatePending([
+                        'body' => $generated['body'],
+                        'button_url' => $generated['button_url'],
+                        'button_label' => $generated['button_label'],
+                    ], onlyWithoutBody: true);
+                }
+            }
         }
 
         if (! $send->handle($reply, $recipient)) {
