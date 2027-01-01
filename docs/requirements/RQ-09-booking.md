@@ -24,7 +24,8 @@ Hoy las citas se piden por WhatsApp o en persona. El prototipo ya tiene las pant
 - Recordatorio por WhatsApp 2 horas antes para quien marca la casilla. El envío lo pone RQ-08.
 - La cita guarda el precio y la duración del momento de reservar.
 - La página de un servicio abre la reserva con ese servicio elegido (`/book?service=<slug>`).
-- Lista de citas en el panel, solo para administradoras: cancelar una cita o moverla a otro día, otra hora u otro peluquero.
+- Lista de citas en el panel, solo para administradoras: cancelar una cita o moverla a otro día, otra hora u otro peluquero, hasta el momento en que empieza.
+- Historial de cada cita: una copia por cada versión (confirmada, movida o cancelada), con quién y cuándo, que se ve en el detalle de la cita en el panel.
 - Aviso automático por WhatsApp al cliente cuando su cita se cancela o se mueve.
 - Ausencias de un peluquero en el panel del equipo, solo para administradoras: un día, varios días seguidos o unas horas de un día.
 
@@ -88,10 +89,18 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Una sección nueva del panel, «Citas», con las citas de hoy en adelante, ordenadas por fecha y hora. Se filtran por peluquero y por día, y las páginas se arman en el servidor.
 - Cada cita muestra cliente, WhatsApp, servicio, peluquero, fecha, hora, precio y estado.
 - **Cancelar:** pide confirmación. La cita queda cancelada (no se borra), el horario se libera en vivo, el recordatorio se descarta y al cliente le llega el aviso.
-- **Mover:** se elige otro peluquero que haga el servicio, otro día u otra hora, con las mismas reglas de la reserva (semana actual, 2 horas de anticipación y sin choques). La cita conserva su precio y su duración. El recordatorio se recalcula y al cliente le llega el aviso con la hora nueva.
-- Una cita que ya pasó o que ya se canceló no se puede cancelar ni mover.
+- **Mover:** se elige otro peluquero que haga el servicio, otro día u otra hora, con las reglas de la reserva (semana actual, franja del peluquero, sin ausencias, local abierto y sin choques), menos las 2 horas de anticipación: una administradora puede mover una cita hasta el momento en que empieza, pero nunca a una hora que ya pasó. La cita conserva su precio y su duración. El recordatorio se recalcula y al cliente le llega el aviso con la hora nueva.
+- Una cita que ya empezó o que ya se canceló no se puede cancelar ni mover.
+- Si dos administradoras cambian la misma cita a la vez, la segunda recibe un aviso y ve cómo quedó (campo `version` de la cita, como en servicios y productos).
 
-### 3.8 Ausencias
+### 3.8 Historial de cada cita
+- Cada vez que una cita se confirma, se mueve o se cancela, se guarda una copia de cómo quedó: estado, peluquero, día y hora, y recordatorio, con quién hizo el cambio y cuándo.
+- Se guarda en la misma operación que el cambio: la cita y su historial nunca quedan distintos.
+- Nunca se edita ni se borra. No repite los datos del cliente, el servicio ni el precio, porque no cambian y ya están en la cita.
+- Los apartados no entran: el historial empieza cuando la cita se confirma.
+- En el detalle de cada cita del panel, la sección «Historial» muestra la lista de versiones, de la más reciente a la primera («Movida por Ana: Valentina, viernes 10:00»).
+
+### 3.9 Ausencias
 - En la ficha de cada peluquero del panel del equipo, junto a sus franjas (RQ-05).
 - Tres formas: un día completo, varios días seguidos (desde y hasta) o unas horas de un día.
 - Una ausencia se puede borrar, por ejemplo si Laura vuelve antes. Para cambiarla se borra y se crea otra.
@@ -99,7 +108,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Guardar una ausencia no cancela nada solo. Si el peluquero ya tenía citas en ese tiempo, se muestran para que la administradora mueva o cancele cada una.
 - Se calcula en hora de Bogotá y se guarda en UTC (regla 1.7).
 
-### 3.9 WhatsApp
+### 3.10 WhatsApp
 - **Recordatorio:** 2 horas antes, solo si el cliente marcó la casilla. Si quedan 2 horas o menos al confirmar, no se programa.
 - Antes de enviar el recordatorio se revisa que la cita siga confirmada y a la misma hora. Si se canceló, se descarta; si se movió, se recalcula con la misma regla. Los reintentos no envían dos veces.
 - **Aviso al cancelar y al mover:** se envía en segundo plano. Si falla, la cancelación o el cambio quedan igual y el fallo queda en el registro del servidor.
@@ -119,6 +128,8 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - El 1 de enero (día especial cerrado) aparece apagado con «Cerrado: Año Nuevo».
 - Camila escribe por WhatsApp que no puede ir. Ana busca su cita en «Citas» y la cancela: a Camila le llega «Tu cita se canceló», el recordatorio se descarta y las 10:00 quedan libres en vivo.
 - Ana mueve la cita de Camila del viernes a las 10:00 al sábado a las 11:00 con Valentina: a Camila le llega el aviso con la hora nueva y el recordatorio se recalcula.
+- Laura avisa a las 9:00 que está enferma y tiene la cita de Camila a las 10:00. Aunque falta menos de 2 horas, Ana la pasa a Valentina a la misma hora y a Camila le llega el aviso.
+- Ana abre la cita de Camila y en «Historial» ve: confirmada por Camila con Laura, movida por Ana a Valentina y cancelada por Sofía.
 - Laura se enferma el jueves. Ana marca el jueves completo como ausencia: ese día desaparece de la reserva de Laura y Ana ve las 3 citas que Laura tenía para moverlas o cancelarlas.
 - Laura va al médico el martes de 2 a 4. Ana marca esas horas y Laura sigue atendiendo el resto del día.
 
@@ -133,7 +144,10 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Alguien aparta muchos horarios borrando las cookies: un límite por conexión lo frena (429).
 - El precio del servicio cambia entre apartar y confirmar: la cita guarda el precio del momento de confirmar.
 - Mover una cita a un horario ocupado: «Ese horario ya no está disponible.» (409).
-- Cancelar o mover una cita que ya pasó o que ya se canceló: «Esta cita ya no se puede cambiar.» (422).
+- Mover una cita a una hora que ya pasó: «Ese horario ya no se puede reservar.» (422).
+- Cancelar o mover una cita que ya empezó o que ya se canceló: «Esta cita ya no se puede cambiar.» (422).
+- Dos administradoras cambian la misma cita a la vez: la segunda ve «Otra persona cambió esta cita mientras la tenías abierta. Revisa los cambios y vuelve a guardar.» (409).
+- Falla el guardado del historial: tampoco se guarda el cambio de la cita, y la administradora ve el error.
 - Una ausencia que termina antes de empezar o que ya pasó: 422 con el campo marcado.
 - Una ausencia que se cruza con otra del mismo peluquero: «Laura ya tiene una ausencia en ese tiempo.» (409).
 - Un trabajador o un cliente intenta ver las citas o marcar una ausencia: 403 (middleware).
@@ -153,7 +167,8 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - **Aviso automático al cancelar o mover** (2027-01-01). Al cliente le llega el cambio sin que la administradora le escriba. El costo: 2 plantillas más aprobadas por Meta.
 - **Ausencias de días y horas dentro de RQ-09** (2027-01-01). Sin ellas, la reserva ofrecería horarios de alguien que no va a estar. Tocan las carpetas de RQ-05, por eso esta rama llega a `main` después de RQ-05.
 - **Guardar una ausencia no cancela citas** (propuesta). Cancelar sin revisar podría dejar a un cliente sin cita por un error; la administradora decide con cada una.
-- **Mover con las mismas reglas de la reserva** (propuesta). Evita que el panel ofrezca horarios que el cliente no podría reservar.
+- **Mover con las reglas de la reserva, menos las 2 horas** (2027-01-01, decisión del usuario). Evita que el panel ofrezca horarios que no existen, pero deja resolver lo urgente: si Laura se enferma a las 9:00, su cita de las 10:00 pasa a otro peluquero.
+- **Historial de cada cita** (2027-01-01, decisión del usuario). Nada de lo que pasó con una cita se pierde al moverla o cancelarla. Se guarda en una tabla aparte (`appointment_versions`) con solo lo que puede cambiar, para no repetir los datos personales del cliente (Ley 1581). La cita conserva su campo `version` para que dos administradoras no se pisen al guardar.
 - **Identificación por la cookie de sesión** (2026-12-31). No necesita cuenta ni datos para apartar, y la sesión ya existe por Sanctum.
 - **Precio y duración del momento** (2026-12-31). Si el servicio cambia después, la cita conserva lo que se le mostró a la persona.
 - **El bloqueo de dobles reservas en la base de datos.** Dos revisiones en el código al mismo tiempo podrían dejar pasar las dos; la base no. Las pruebas corren en sqlite, así que la concurrencia real se prueba en la base local de Postgres.
@@ -163,19 +178,19 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 Propuesta; se ajusta al implementar.
 
 **Backend**
-- Migraciones de la tabla de citas, que también guarda los apartados, y de la tabla de ausencias (diagrama en el paso 0.2 del checklist).
-- `app/Enums/AppointmentStatus.php`, `app/Models/Appointment.php` y `app/Models/WorkerAbsence.php`.
+- Migraciones de las tablas `appointments` (citas y apartados), `appointment_versions` (historial) y `worker_absences` (ausencias), con la extensión `btree_gist` de Postgres para bloquear los choques (diagrama aprobado en el paso 0.2).
+- `app/Enums/AppointmentStatus.php`, `app/Models/Appointment.php`, `app/Models/AppointmentVersion.php` y `app/Models/WorkerAbsence.php`.
 - `app/Support/BusinessTime.php`: el fin de la semana actual.
 - `app/Actions/Booking/`: calcular horarios libres, apartar, soltar, confirmar y programar el recordatorio.
-- `app/Actions/Appointments/`: listar, cancelar y mover.
+- `app/Actions/Appointments/`: listar, cancelar, mover y guardar cada versión en el historial.
 - `app/Actions/Workers/`: guardar y borrar ausencias, y buscar las citas que chocan.
 - `app/Http/Controllers/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`, con sus `app/Http/Requests/`.
-- `app/Http/Resources/`: el horario, el peluquero para la reserva, la cita y la ausencia.
+- `app/Http/Resources/`: el horario, el peluquero para la reserva, la cita, su historial y la ausencia.
 - `app/Events/Booking/`: el cambio de un horario que se publica por Reverb.
 - `app/Jobs/`: el recordatorio y los avisos de cancelación y cambio, que usan el envío de RQ-08.
 - `routes/api/booking.php` (público), `routes/api/appointments.php` (administradoras) y las ausencias en `routes/api/workers.php`.
 - `config/booking.php` (semana, anticipación, apartado y paso) y la configuración de Reverb.
-- `tests/Feature/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`: una prueba por endpoint, más las de horarios, apartado, ausencias, recordatorio y concurrencia.
+- `tests/Feature/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`: una prueba por endpoint, más las de horarios, apartado, historial, ausencias, recordatorio y concurrencia.
 
 **Frontend**
 - `config/apiEndpoints.js`: los grupos `booking` y `appointments`, y las ausencias en `workers`.
@@ -184,7 +199,7 @@ Propuesta; se ajusta al implementar.
 - `services/bookingService.js`, `services/appointmentService.js` y `services/absenceService.js`, con sus stores `booking.js`, `appointment.js` y `absence.js`. Los pasos de la reserva dejan de llamar a los servicios directamente (regla 1.5).
 - `components/public/booking/`: los pasos actuales sin «Sin preferencia», los tres estados de cada horario, la cuenta regresiva y el aviso de semana sin horarios.
 - `views/public/booking/Booking.vue`.
-- `components/admin/appointments/` y `views/admin/appointments/Appointments.vue`: la lista, los filtros, cancelar y mover. La ruta `/admin/appointments` y su entrada en el menú del panel.
+- `components/admin/appointments/` y `views/admin/appointments/Appointments.vue`: la lista, los filtros, el detalle con su «Historial», cancelar y mover. La ruta `/admin/appointments` y su entrada en el menú del panel.
 - `components/admin/workers/`: la sección de ausencias en la ficha del peluquero (`views/admin/workers/TeamMember.vue`). Toca archivos de RQ-05.
 - `components/auth/shared/PrivacyPolicyContent.vue` pasa a `components/shared/`, porque también lo usa la reserva (regla 4.1).
 - Se corrige el texto «Te enviamos la confirmación a: WhatsApp y correo» del prototipo.
@@ -214,13 +229,13 @@ Propuesta; se ajusta al implementar.
 
 ## 8. Preguntas abiertas
 1. **Plantillas de WhatsApp:** nombres y datos de las 3, a acordar con RQ-08 (propuesta en la sección 7).
-2. **Mover a la semana siguiente:** con las mismas reglas de la reserva, si Laura se enferma el viernes, Ana no puede mover sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
+2. **Mover a la semana siguiente:** al mover se respeta la semana actual, así que si Laura se enferma el viernes, Ana no puede pasar sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
 
 ## 9. Checklist
 
 **Parte 0 — Preparación**
-- [ ] 0.1 Definición aprobada por el humano y la IA
-- [ ] 0.2 Diagrama DBML de las tablas de citas y de ausencias revisado
+- [x] 0.1 Definición aprobada por el humano y la IA
+- [x] 0.2 Diagrama DBML de las tablas de citas, historial y ausencias revisado
 - [ ] 0.3 Reglas 1.4 (Reverb, `laravel-echo` y `pusher-js`), 4.1 (`admin/appointments/`) y 4.2 (`app/Events/`), con acuerdo del equipo
 - [ ] 0.4 Acuerdo con RQ-08 sobre las 3 plantillas y el envío
 - [ ] 0.5 Alcance nuevo en Jira
@@ -250,7 +265,9 @@ Propuesta; se ajusta al implementar.
 **Parte 4 — Citas en el panel**
 - [ ] 4.1 Lista de citas para administradoras, con filtros y páginas en el servidor
 - [ ] 4.2 Cancelar una cita
-- [ ] 4.3 Mover una cita con las reglas de la reserva
+- [ ] 4.3 Mover una cita con las reglas de la reserva, hasta que empieza
+- [ ] 4.4 Historial de cada cita, guardado en la misma operación que el cambio
+- [ ] 4.5 Sección «Historial» en el detalle de la cita
 
 **Parte 5 — Ausencias**
 - [ ] 5.1 Migración y modelo de las ausencias
