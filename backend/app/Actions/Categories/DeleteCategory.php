@@ -18,6 +18,7 @@ class DeleteCategory
             DB::table('services')->where('category_id', $current->id)->increment('version');
             $current->delete();
             $this->cache->invalidate(QueryCache::SERVICES);
+            $this->cache->invalidate(QueryCache::CATEGORIES);
 
             return $current->image_path;
         }, attempts: 3);

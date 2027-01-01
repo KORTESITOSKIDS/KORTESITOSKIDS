@@ -39,6 +39,7 @@ class MoveService
                 $current->save();
                 $current->refresh();
                 $this->cache->invalidate(QueryCache::SERVICES);
+                $this->cache->invalidate(QueryCache::CATEGORIES);
             }
 
             return $current->load('category:id,slug', 'editor:id,name,avatar');

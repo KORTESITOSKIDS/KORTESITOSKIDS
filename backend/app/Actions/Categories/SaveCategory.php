@@ -40,6 +40,7 @@ class SaveCategory
 
                 $saved->save();
                 $this->cache->invalidate(QueryCache::SERVICES);
+                $this->cache->invalidate(QueryCache::CATEGORIES);
 
                 return [$saved, $oldPath];
             }), when: fn (Throwable $error) => $error instanceof UniqueConstraintViolationException);

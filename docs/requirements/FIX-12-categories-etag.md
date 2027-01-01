@@ -82,16 +82,16 @@ Ninguna.
 - [x] Revisar que no choca con otro agente (2026-12-31: FIX-11 de Codex no toca estos archivos)
 
 **Paso 1: backend**
-- [ ] Caché y ETag en la lista pública
-- [ ] La caché se borra en las 5 acciones
-- [ ] Pruebas del 200, el 304 y los cambios de la sección 5
+- [x] Caché y ETag en la lista pública (2026-12-31)
+- [x] La caché se borra en las 5 acciones (2026-12-31)
+- [x] Pruebas del 200, el 304 y los cambios de la sección 5 (2026-12-31: 4 pruebas nuevas; con el código de `main` fallan las 4, y si una de las 5 acciones no borra la caché, falla una)
 
 **Paso 2: frontend**
 - [ ] La lista pública envía y guarda su versión
 
 **Paso 3: verificación**
-- [ ] `php -l`, `php artisan test`, Pint y `npm run build`
-- [ ] curl: 200 con ETag y después 304
+- [ ] `php -l`, `php artisan test`, Pint y `npm run build` **(backend listo el 2026-12-31: 212 de 212 pruebas y Pint pasan; falta `npm run build`)**
+- [x] curl: 200 con ETag y después 304 (2026-12-31: 1.206 bytes la primera vez, 0 bytes al volver)
 - [ ] Navegador de prueba: al perder y recuperar el foco, categorías responde 304
 
 **Paso 4: cierre**

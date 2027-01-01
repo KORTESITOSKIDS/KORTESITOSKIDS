@@ -112,6 +112,7 @@ class SaveService
 
         if ($changed) {
             $this->cache->invalidate(QueryCache::SERVICES);
+            $this->cache->invalidate(QueryCache::CATEGORIES);
         }
 
         return [$saved->load('category:id,slug', 'workers.user:id,name,avatar,role,active', 'workers.workerType:id,code,name'), $oldPath, $oldVideoPath];
