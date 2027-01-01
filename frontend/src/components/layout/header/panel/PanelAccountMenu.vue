@@ -50,7 +50,7 @@ function requestLogout() {
         <UserAvatar :user="user" :size="isDesktop ? 'md' : 'lg'" />
         <div class="min-w-0 flex-1">
           <p class="truncate font-bold text-ink" :class="isDesktop ? '' : 'text-lg'">{{ user?.name ?? 'Equipo' }}</p>
-          <span class="mt-0.5 inline-block rounded-pill bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-hover">
+          <span class="mt-0.5 inline-block rounded-pill bg-sand px-2.5 py-0.5 text-xs font-semibold text-primary-hover">
             {{ roleLabel }}
           </span>
           <p v-if="user?.email" class="mt-1 truncate text-xs text-ink-soft">{{ user.email }}</p>

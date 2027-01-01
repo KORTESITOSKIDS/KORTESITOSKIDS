@@ -27,7 +27,7 @@ const hours = computed(() => dayHours(props.day))
       <span class="mt-1.5 font-semibold wrap-break-word">{{ day.reason }}</span>
       <span
         v-if="!day.opens_at"
-        class="mt-1 self-start rounded-pill bg-primary-soft px-2.5 py-0.5 text-sm font-medium text-primary-hover"
+        class="mt-1 self-start rounded-pill bg-sand px-2.5 py-0.5 text-sm font-medium text-primary-hover"
       >
         Cerrado
       </span>

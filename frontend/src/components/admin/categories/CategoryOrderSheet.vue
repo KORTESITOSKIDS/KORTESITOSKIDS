@@ -81,7 +81,7 @@ async function save() {
           :data-order="category.slug"
           class="flex min-h-16 min-w-0 items-center gap-3 rounded-sm border border-border bg-surface py-2 pr-2 pl-3"
         >
-          <span class="grid size-8 shrink-0 place-items-center rounded-pill bg-primary-soft text-sm font-semibold text-primary-hover" aria-hidden="true">{{ index + 1 }}</span>
+          <span class="grid size-8 shrink-0 place-items-center rounded-pill bg-sand text-sm font-semibold text-primary-hover" aria-hidden="true">{{ index + 1 }}</span>
           <span class="min-w-0 flex-1">
             <span class="block font-medium wrap-break-word">{{ category.name }}</span>
             <span v-if="!category.active" class="block text-sm text-ink-soft">Oculta en la web</span>
@@ -95,7 +95,7 @@ async function save() {
               :aria-label="`${arrow.label} ${category.name}`"
               :title="`${arrow.label} ${category.name}`"
               :disabled="saving || (arrow.step < 0 ? index === 0 : index === draft.length - 1)"
-              class="inline-flex min-h-12 min-w-12 flex-col items-center justify-center rounded-pill px-1.5 text-xs font-semibold text-primary-hover hover:bg-primary-soft focus-visible:outline-3 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent sm:flex-row sm:gap-1.5 sm:px-3 sm:text-base"
+              class="inline-flex min-h-12 min-w-12 flex-col items-center justify-center rounded-pill px-1.5 text-xs font-semibold text-primary-hover hover:bg-sand focus-visible:outline-3 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent sm:flex-row sm:gap-1.5 sm:px-3 sm:text-base"
               @click="move(index, arrow.step)"
             >
               <component :is="arrow.icon" :size="20" aria-hidden="true" />

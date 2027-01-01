@@ -4,7 +4,7 @@ import { movementType } from '@/lib/inventory'
 
 const STYLES = {
   entry: { icon: PhArrowDownLeft, tone: 'bg-success-bg text-success' },
-  sale: { icon: PhArrowUpRight, tone: 'bg-primary-soft text-primary-hover' },
+  sale: { icon: PhArrowUpRight, tone: 'bg-peach text-ink' },
   internal_use: { icon: PhArrowUpRight, tone: 'bg-sky/15 text-ink' },
   adjustment: { icon: PhArrowsLeftRight, tone: 'bg-yellow/25 text-ink' },
 }

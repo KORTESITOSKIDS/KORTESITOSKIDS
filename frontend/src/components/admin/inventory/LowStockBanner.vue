@@ -21,7 +21,7 @@ const low = computed(() => products.value.filter((product) => product.low))
         <li v-for="product in low" :key="product.sku">
           <button
             type="button"
-            class="min-h-12 rounded-pill border border-border bg-bg px-4 text-left text-sm hover:bg-primary-soft"
+            class="min-h-12 rounded-pill border border-border bg-bg px-4 text-left text-sm hover:bg-sand"
             :aria-label="`Registrar compra de ${product.name}, quedan ${product.stock} de ${product.min_stock}`"
             @click="$emit('purchase', product.sku)"
           >

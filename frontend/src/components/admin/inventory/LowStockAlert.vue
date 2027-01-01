@@ -33,7 +33,7 @@ onMounted(() => store.loadLowStock())
     </div>
     <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <li v-for="product in lowStock" :key="product.sku">
-        <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" class="block h-full rounded-md bg-bg p-4 hover:bg-primary-soft">
+        <RouterLink :to="{ name: 'admin-inventory-product', params: { sku: product.sku } }" class="block h-full rounded-md bg-bg p-4 hover:bg-sand">
           <span class="flex items-start justify-between gap-2">
             <span class="font-semibold wrap-anywhere">{{ product.name }}</span>
             <TypeTag :type="product.type" />
@@ -47,6 +47,6 @@ onMounted(() => store.loadLowStock())
     </ul>
   </section>
   <AppButton v-else-if="error" variant="secondary" @click="store.loadLowStock()">Reintentar</AppButton>
-  <p v-else-if="loading" class="h-5 w-96 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" role="status"><span class="sr-only">Revisando el inventario…</span></p>
+  <p v-else-if="loading" class="h-5 w-96 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" role="status"><span class="sr-only">Revisando el inventario…</span></p>
   <p v-else class="text-sm text-ink-soft" role="status">Inventario al día: ningún producto está por debajo de su mínimo.</p>
 </template>

@@ -92,7 +92,7 @@ const phoneText = computed(() => {
     <div v-if="isWorker">
       <h3 class="text-sm text-ink-soft">Servicios que hace</h3>
       <ul v-if="person.services.length" class="mt-2 flex flex-wrap gap-2">
-        <li v-for="service in person.services" :key="service.slug" class="rounded-pill bg-primary-soft px-3 py-1 text-sm font-medium">
+        <li v-for="service in person.services" :key="service.slug" class="rounded-pill bg-sand px-3 py-1 text-sm font-medium">
           {{ service.name }}
         </li>
       </ul>

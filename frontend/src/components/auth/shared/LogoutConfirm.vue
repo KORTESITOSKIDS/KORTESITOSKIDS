@@ -18,7 +18,7 @@ async function logout() {
   open.value = false
   loadingScreen.show({ title: 'Cerrando sesión…', subtitle: 'Volviendo al sitio principal' })
   try {
-    await session.logout()
+    await session.logout({ beforeReload: loadingScreen.shown })
   } catch (error) {
     loadingScreen.hide()
     toast.error(error.message)

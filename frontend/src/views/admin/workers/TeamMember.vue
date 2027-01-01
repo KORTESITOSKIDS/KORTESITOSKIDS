@@ -73,8 +73,8 @@ watch(() => props.id, load, { immediate: true })
     </div>
 
     <div v-if="memberLoading && !person" class="grid gap-4 lg:grid-cols-[2fr_1fr]" role="status">
-      <div class="h-96 rounded-md bg-primary-soft motion-safe:animate-pulse" />
-      <div class="h-56 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+      <div class="h-96 rounded-md bg-sand motion-safe:animate-pulse" />
+      <div class="h-56 rounded-md bg-sand motion-safe:animate-pulse" />
       <span class="sr-only">Cargando los datos de la persona</span>
     </div>
 

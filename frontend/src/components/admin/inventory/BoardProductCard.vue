@@ -12,7 +12,7 @@ defineProps({
   busy: { type: Boolean, default: false },
 })
 const emit = defineEmits(['move', 'edit'])
-const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover hover:bg-primary-soft disabled:opacity-40'
+const action = 'inline-flex min-h-12 items-center gap-1.5 rounded-pill px-2.5 text-sm font-semibold text-primary-hover hover:bg-sand disabled:opacity-40'
 </script>
 
 <template>

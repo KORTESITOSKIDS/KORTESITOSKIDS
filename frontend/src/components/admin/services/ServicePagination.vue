@@ -22,7 +22,7 @@ const pages = computed(() => {
   return [1, around[0] > 2 ? '…' : null, ...around, around.at(-1) < count - 1 ? '…' : null, count].filter(Boolean)
 })
 
-const arrow = 'inline-flex min-h-12 min-w-12 items-center justify-center gap-1 rounded-pill px-3 font-medium text-primary-hover transition-colors hover:bg-primary-soft disabled:pointer-events-none disabled:opacity-50'
+const arrow = 'inline-flex min-h-12 min-w-12 items-center justify-center gap-1 rounded-pill px-3 font-medium text-primary-hover transition-colors hover:bg-sand disabled:pointer-events-none disabled:opacity-50'
 </script>
 
 <template>
@@ -38,7 +38,7 @@ const arrow = 'inline-flex min-h-12 min-w-12 items-center justify-center gap-1 r
           v-else
           type="button"
           class="size-12 rounded-pill font-medium transition-colors max-sm:hidden"
-          :class="item === page ? 'bg-primary text-surface' : 'text-ink hover:bg-primary-soft'"
+          :class="item === page ? 'bg-primary text-surface' : 'text-ink hover:bg-sand'"
           :aria-current="item === page ? 'page' : undefined"
           :disabled="loading"
           @click="item !== page && emit('go', item)"

@@ -4,7 +4,7 @@ defineProps({ summary: { type: Object, required: true } })
 
 <template>
   <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
-    <div class="rounded-md bg-primary-soft p-4">
+    <div class="rounded-md bg-sand p-4">
       <p class="text-sm font-medium text-primary-hover">Servicios hoy</p>
       <p class="text-3xl font-bold">{{ summary.completedToday }}</p>
     </div>

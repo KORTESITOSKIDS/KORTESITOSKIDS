@@ -62,7 +62,7 @@ onMounted(load)
 
     <div v-if="firstLoad" role="status" class="space-y-3">
       <span class="sr-only">Cargando el equipo</span>
-      <span class="block h-6 w-32 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+      <span class="block h-6 w-32 rounded-pill bg-sand motion-safe:animate-pulse" />
       <ul
         class="divide-y divide-border overflow-hidden rounded-md border border-border bg-surface md:grid md:grid-cols-2 md:gap-4 md:divide-y-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent lg:grid-cols-3"
       >
@@ -71,10 +71,10 @@ onMounted(load)
           :key="row"
           class="flex items-center gap-3 p-3 md:gap-4 md:rounded-md md:border md:border-border md:bg-surface md:p-4"
         >
-          <span class="size-12 shrink-0 rounded-full bg-primary-soft motion-safe:animate-pulse" />
+          <span class="size-12 shrink-0 rounded-full bg-sand motion-safe:animate-pulse" />
           <span class="min-w-0 flex-1 space-y-2">
-            <span class="block h-5 w-36 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
-            <span class="block h-4 w-24 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+            <span class="block h-5 w-36 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" />
+            <span class="block h-4 w-24 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" />
           </span>
         </li>
       </ul>

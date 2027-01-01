@@ -54,7 +54,7 @@ function closeSheet() {
 
       <button
         type="button"
-        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-primary-soft hover:text-primary-hover lg:justify-start"
+        class="flex min-h-12 w-full items-center justify-center gap-2 rounded-pill px-4 font-medium text-ink-soft transition-colors hover:bg-sand hover:text-primary-hover lg:justify-start"
         @click="logoutOpen = true"
       >
         <PhSignOut :size="20" aria-hidden="true" />

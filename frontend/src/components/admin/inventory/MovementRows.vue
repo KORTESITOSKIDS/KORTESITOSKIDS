@@ -38,7 +38,7 @@ const column = (movement) => (props.showProduct ? movement.reason : `${movement.
       <li
         v-for="movement in movements"
         :key="movement.id"
-        class="relative grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 py-2.5 hover:bg-primary-soft/40 lg:gap-x-4 lg:py-3"
+        class="relative grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 py-2.5 hover:bg-sand/60 lg:gap-x-4 lg:py-3"
         :class="COLUMNS"
       >
         <time :datetime="movement.moved_on" class="text-sm text-ink-soft max-lg:col-start-2 max-lg:row-start-2">{{ formatDayMonth(movement.moved_on) }}</time>

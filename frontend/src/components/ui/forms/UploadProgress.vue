@@ -19,7 +19,7 @@ const labelId = useId()
       role="progressbar"
       :aria-labelledby="labelId"
       :aria-valuenow="percent ?? undefined"
-      class="h-2 overflow-hidden rounded-pill bg-primary-soft"
+      class="h-2 overflow-hidden rounded-pill bg-sand"
     >
       <div
         v-if="percent !== null"

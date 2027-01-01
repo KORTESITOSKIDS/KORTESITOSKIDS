@@ -36,7 +36,7 @@ onBeforeUnmount(() => clearTimeout(ringTimer))
     :aria-pressed="active"
     :disabled="disabled"
     class="inline-flex min-h-12 items-center gap-2.5 rounded-pill px-5 font-semibold transition-colors disabled:opacity-50"
-    :class="active ? 'bg-primary text-surface hover:bg-primary-hover' : 'bg-primary-soft text-primary-hover hover:bg-primary/15'"
+    :class="active ? 'bg-primary text-surface hover:bg-primary-hover' : 'bg-sand text-primary-hover hover:bg-border'"
     @click="onClick"
   >
     <motion.span

@@ -1,10 +1,13 @@
 <script setup>
+// Services (Pasarela): title with a featured ticket, category filter with the count, cards and «¿Dudas?».
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
 import ServiceGrid from '@/components/public/services/ServiceGrid.vue'
-import AppButton from '@/components/ui/controls/AppButton.vue'
+import ServicesHelp from '@/components/public/services/ServicesHelp.vue'
+import ServicesHero from '@/components/public/services/ServicesHero.vue'
+import RetryState from '@/components/ui/display/RetryState.vue'
 import { useToast } from '@/composables/useToast'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import { useCategoryStore } from '@/stores/category'
@@ -16,6 +19,7 @@ const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
 const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
 const toast = useToast()
 const route = useRoute()
+const router = useRouter()
 const selected = ref(null)
 const loading = computed(() =>
   (!publicLoaded.value && !publicError.value)
@@ -34,6 +38,10 @@ watch(() => route.query.category, (slug) => {
 watch([categories, categoriesLoaded], () => {
   selected.value = availableCategory(selected.value)
 })
+// The filter stays in the address, so going back from a service keeps it.
+watch(selected, (slug) => {
+  if ((route.query.category ?? null) !== slug) router.replace({ query: { ...route.query, category: slug ?? undefined } })
+})
 
 watch(failure, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: load } })
@@ -44,6 +52,7 @@ const visible = computed(() =>
     ? publicServices.value
     : publicServices.value.filter((service) => service.categorySlug === selected.value),
 )
+const countLabel = computed(() => `${visible.value.length} ${visible.value.length === 1 ? 'servicio' : 'servicios'}`)
 
 async function load() {
   await Promise.all([serviceStore.loadPublic(), categoryStore.load()])
@@ -54,13 +63,14 @@ useFocusRevalidation(load)
 </script>
 
 <template>
-  <section class="mx-auto max-w-6xl space-y-6 px-4 py-8 lg:px-8 lg:py-12">
-    <div>
-      <h1 class="text-2xl text-primary lg:text-3xl">Servicios</h1>
-      <p class="text-ink-soft">Precio y duración de cada servicio.</p>
+  <section class="mx-auto max-w-6xl space-y-10 px-4 py-8 lg:px-8 lg:py-12">
+    <ServicesHero :services="publicServices" :categories="categories" />
+    <RetryState v-if="failure" @retry="load" />
+    <div v-if="categoriesLoaded" class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <CategoryChips v-model="selected" :categories="categories" class="lg:flex-1" />
+      <p v-if="publicLoaded" class="shrink-0 text-ink-soft lg:pt-3" aria-live="polite">{{ countLabel }}</p>
     </div>
-    <AppButton v-if="failure" variant="secondary" @click="load">Reintentar</AppButton>
-    <CategoryChips v-if="categoriesLoaded" v-model="selected" :categories="categories" />
-    <ServiceGrid v-if="loading || publicLoaded" :services="visible" :categories="categories" :loading="loading" />
+    <ServiceGrid v-if="loading || publicLoaded" :services="visible" :categories="categories" :loading="loading" :filtered="selected !== null" />
   </section>
+  <ServicesHelp />
 </template>

@@ -74,7 +74,7 @@ useFocusRevalidation(load)
     <AppButton v-if="failure" variant="secondary" @click="load">Reintentar</AppButton>
     <CategoryChips v-if="categoriesLoaded" v-model="selected" :categories="categories" />
     <div v-if="loading" class="space-y-2" aria-label="Cargando servicios" aria-busy="true">
-      <div v-for="n in 3" :key="n" class="h-20 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+      <div v-for="n in 3" :key="n" class="h-20 rounded-md bg-sand motion-safe:animate-pulse" />
     </div>
     <p v-else-if="publicLoaded && !visible.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
       No hay servicios en esta categoría.

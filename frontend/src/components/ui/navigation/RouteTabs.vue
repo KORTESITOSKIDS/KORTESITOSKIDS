@@ -37,7 +37,7 @@ watch(() => route.fullPath, showActive, { flush: 'post' })
         class="relative inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-t-sm px-4 transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ink max-sm:flex-1 max-sm:px-2 sm:text-lg"
         :class="isActive
           ? 'font-semibold text-primary after:absolute after:inset-x-2.5 after:bottom-0 after:h-1 after:rounded-t-pill after:bg-primary'
-          : 'font-medium text-ink-soft hover:bg-primary-soft hover:text-ink'"
+          : 'font-medium text-ink-soft hover:bg-sand hover:text-ink'"
         @click="navigate"
       >
         <component :is="tab.icon" v-if="tab.icon" :size="20" aria-hidden="true" />
@@ -45,7 +45,7 @@ watch(() => route.fullPath, showActive, { flush: 'post' })
         <span
           v-if="tab.count != null"
           class="rounded-pill px-2 text-xs font-semibold"
-          :class="isActive ? 'bg-primary text-surface' : 'bg-primary-soft text-primary-hover'"
+          :class="isActive ? 'bg-primary text-surface' : 'bg-sand text-ink'"
         >
           {{ tab.count }}
         </span>

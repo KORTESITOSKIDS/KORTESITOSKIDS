@@ -33,8 +33,8 @@ onMounted(load)
       </p>
       <div v-else-if="!verificationError" role="status">
         <span class="sr-only">Cargando…</span>
-        <span class="block h-6 py-0.5"><span class="block h-full w-64 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" /></span>
-        <span class="block h-6 py-0.5"><span class="block h-full w-44 rounded-pill bg-primary-soft motion-safe:animate-pulse" /></span>
+        <span class="block h-6 py-0.5"><span class="block h-full w-64 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" /></span>
+        <span class="block h-6 py-0.5"><span class="block h-full w-44 rounded-pill bg-sand motion-safe:animate-pulse" /></span>
       </div>
     </div>
 
@@ -45,9 +45,9 @@ onMounted(load)
     </AppButton>
     <div v-else class="space-y-6" aria-hidden="true">
       <div class="flex gap-2">
-        <span v-for="n in 6" :key="n" class="h-14 w-12 min-w-0 shrink rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+        <span v-for="n in 6" :key="n" class="h-14 w-12 min-w-0 shrink rounded-sm bg-sand motion-safe:animate-pulse" />
       </div>
-      <span class="block h-5 w-72 max-w-full rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+      <span class="block h-5 w-72 max-w-full rounded-pill bg-sand motion-safe:animate-pulse" />
     </div>
   </section>
 </template>

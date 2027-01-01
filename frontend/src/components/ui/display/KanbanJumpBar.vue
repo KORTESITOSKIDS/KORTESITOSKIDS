@@ -13,7 +13,7 @@ const strip = ref(null)
 const inView = ref(new Set())
 const atStart = ref(true)
 const atEnd = ref(true)
-const arrow = 'grid size-12 shrink-0 place-items-center rounded-pill border border-border bg-surface text-primary-hover transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-surface'
+const arrow = 'grid size-12 shrink-0 place-items-center rounded-pill border border-border bg-surface text-primary-hover transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-surface'
 let frame = 0
 let resizeObserver
 
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
         type="button"
         :data-chip-key="column.key"
         class="inline-flex min-h-12 max-w-64 shrink-0 items-center gap-1.5 rounded-pill border px-4 font-medium transition-colors focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ink"
-        :class="inView.has(column.key) ? 'border-primary-soft bg-primary-soft text-primary-hover' : 'border-border bg-surface text-ink hover:bg-primary-soft'"
+        :class="inView.has(column.key) ? 'border-primary-soft bg-primary-soft text-primary-hover' : 'border-border bg-surface text-ink hover:bg-sand'"
         :title="column.name"
         @click="goTo(column.key)"
       >

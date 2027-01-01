@@ -18,6 +18,7 @@ const props = defineProps({
   slideName: { type: String, default: 'tarjeta' },
   options: { type: Object, default: () => ({}) }, // extra Embla options, read once
   activeIndex: { type: Number, default: -1 }, // slide kept in view
+  controls: { type: String, default: 'both' }, // both · dots: centered · responsive: centered dots on phones, arrows too on desktop · none
 })
 
 const MAX_DOTS = 8 // more than this do not fit on a phone
@@ -82,7 +83,9 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
   >
     <div v-if="$slots.header" class="mb-4 flex items-center justify-between gap-4">
       <slot name="header" />
-      <CarouselArrows v-bind="arrows" :class="{ invisible: snaps.length < 2 }" @prev="prev" @next="next" />
+      <div :class="[{ invisible: snaps.length < 2 }, { 'hidden lg:block': controls === 'responsive' }]">
+        <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
+      </div>
     </div>
 
     <!-- data-lenis-prevent-horizontal: Lenis leaves horizontal swipes to the carousel -->
@@ -103,8 +106,14 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
     </div>
 
     <!-- The row keeps its height when every card fits, so the page below never jumps -->
-    <div v-if="!$slots.header" class="mt-4 flex items-center justify-between gap-4" :class="{ invisible: snaps.length < 2 }">
-      <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
+    <div
+      v-if="!$slots.header && controls !== 'none'"
+      class="mt-4 flex items-center gap-4"
+      :class="[{ invisible: snaps.length < 2 }, { dots: 'justify-center', responsive: 'justify-center lg:justify-between' }[controls] ?? 'justify-between']"
+    >
+      <div v-if="controls === 'both' || controls === 'responsive'" :class="{ 'hidden lg:block': controls === 'responsive' }">
+        <CarouselArrows v-bind="arrows" @prev="prev" @next="next" />
+      </div>
 
       <div v-if="snaps.length <= MAX_DOTS" class="flex min-w-0">
         <button
@@ -118,7 +127,7 @@ onBeforeUnmount(() => motionQuery.removeEventListener('change', syncMotion))
         >
           <span
             class="h-2 rounded-pill transition-all duration-300 motion-reduce:transition-none"
-            :class="index === selected ? 'w-5 bg-primary' : 'w-2 bg-field-border'"
+            :class="index === selected ? 'w-8 bg-primary' : 'w-2 bg-field-border'"
             aria-hidden="true"
           />
         </button>

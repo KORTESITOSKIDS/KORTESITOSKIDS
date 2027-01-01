@@ -9,7 +9,7 @@ defineProps({
   chips: { type: Array, required: true },
 })
 
-const chipClass = (active) => (active ? 'bg-primary text-surface' : 'bg-primary-soft text-primary-hover hover:bg-border')
+const chipClass = (active) => (active ? 'bg-primary text-surface' : 'bg-sand text-primary-hover hover:bg-border')
 </script>
 
 <template>

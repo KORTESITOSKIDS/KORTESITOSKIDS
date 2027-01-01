@@ -90,9 +90,9 @@ watch(shown, (value) => {
     <div v-else-if="!report" role="status" class="space-y-5">
       <span class="sr-only">Cargando reporte…</span>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
-        <span v-for="tile in 4" :key="tile" class="block h-28 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+        <span v-for="tile in 4" :key="tile" class="block h-28 rounded-md bg-sand motion-safe:animate-pulse" />
       </div>
-      <span class="block h-64 rounded-md bg-primary-soft motion-safe:animate-pulse" aria-hidden="true" />
+      <span class="block h-64 rounded-md bg-sand motion-safe:animate-pulse" aria-hidden="true" />
     </div>
 
     <template v-else>

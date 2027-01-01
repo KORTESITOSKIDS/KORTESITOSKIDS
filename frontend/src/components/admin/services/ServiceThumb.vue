@@ -9,5 +9,5 @@ defineProps({
 </script>
 
 <template>
-  <FallbackImage :sources="withDefault(image, fallback)" loading="lazy" class="shrink-0 rounded-sm bg-primary-soft object-cover" />
+  <FallbackImage :sources="withDefault(image, fallback)" loading="lazy" class="shrink-0 rounded-sm bg-sand object-cover" />
 </template>

@@ -1,6 +1,6 @@
 <script setup>
-// Full-screen brand transition overlay used during auth changes and zone switches.
-import BrandLogo from '@/components/layout/brand/BrandLogo.vue'
+// Full-screen brand transition overlay used during auth changes and zone switches: black, the Ko, a bar and a message.
+import logoKo from '@/assets/image/brand/logo-ko.svg'
 
 defineProps({
   open: { type: Boolean, default: false },
@@ -23,19 +23,19 @@ defineProps({
         role="status"
         aria-live="polite"
         aria-busy="true"
-        class="fixed inset-0 z-60 grid place-items-center bg-primary px-6 text-center text-white"
+        class="fixed inset-0 z-60 grid place-items-center bg-dark px-6 text-center text-on-dark"
       >
         <div class="flex max-w-sm flex-col items-center">
-          <div class="loading-logo">
-            <BrandLogo inverted class="origin-center scale-125 sm:scale-150" />
+          <div class="loading-logo rounded-pill bg-dark-border p-1.5">
+            <img :src="logoKo" alt="" width="96" height="96" class="size-24" />
           </div>
 
-          <div class="mt-8 h-2 w-48 overflow-hidden rounded-pill bg-white/25" aria-hidden="true">
-            <div class="loading-bar h-full rounded-pill bg-white" />
+          <div class="mt-8 h-2 w-48 overflow-hidden rounded-pill bg-dark-border" aria-hidden="true">
+            <div class="loading-bar h-full rounded-pill bg-on-dark" />
           </div>
 
-          <p class="mt-5 text-xl font-bold">{{ title }}</p>
-          <p v-if="subtitle" class="mt-1 text-sm text-white/90">{{ subtitle }}</p>
+          <p class="mt-5 text-lg font-bold">{{ title }}</p>
+          <p v-if="subtitle" class="mt-1 text-sm text-on-dark-soft">{{ subtitle }}</p>
         </div>
       </div>
     </Transition>

@@ -103,7 +103,7 @@ useFocusRevalidation(loadAll)
           :key="item.value"
           type="button"
           class="min-h-12 rounded-pill px-4 font-medium"
-          :class="query.filter === item.value ? 'bg-primary text-surface' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+          :class="query.filter === item.value ? 'bg-primary text-surface' : item.value === 'low' ? 'bg-error-bg text-error' : 'bg-sand text-primary-hover hover:bg-border'"
           :aria-pressed="query.filter === item.value"
           @click="apply({ filter: item.value, page: undefined })"
         >
@@ -118,7 +118,7 @@ useFocusRevalidation(loadAll)
 
     <div v-if="!current && !error" role="status" class="space-y-2 p-4 pt-0">
       <span class="sr-only">Cargando productos…</span>
-      <span v-for="row in 5" :key="row" aria-hidden="true" class="block h-12 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+      <span v-for="row in 5" :key="row" aria-hidden="true" class="block h-12 rounded-sm bg-sand motion-safe:animate-pulse" />
     </div>
     <div v-else-if="!current" class="p-4 pt-0"><AppButton variant="secondary" @click="loadAll">Reintentar</AppButton></div>
     <p v-else-if="!items.length" class="border-t border-border p-8 text-center text-ink-soft">
@@ -138,7 +138,7 @@ useFocusRevalidation(loadAll)
           </tr>
         </thead>
         <tbody>
-          <tr v-for="product in items" :key="product.sku" class="relative border-t border-border hover:bg-primary-soft/50" :class="{ 'bg-error-bg/40': product.low }">
+          <tr v-for="product in items" :key="product.sku" class="relative border-t border-border hover:bg-sand/60" :class="{ 'bg-error-bg/40': product.low }">
             <th scope="row" class="px-4 py-3 font-semibold">
               <RouterLink :to="productLink(product)" class="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ink">{{ product.name }}</RouterLink>
               <span class="mt-0.5 flex items-center gap-2 text-xs font-normal text-ink-soft"><TypeTag :type="product.type" /> <span><span class="font-medium">SKU:</span> {{ product.sku }}</span></span>

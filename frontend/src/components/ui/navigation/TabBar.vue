@@ -42,8 +42,8 @@ onBeforeUnmount(() => clearTimeout(timer))
       <li v-for="(item, index) in items" :key="item.label">
         <RouterLink
           :to="item.to"
-          class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-xs whitespace-nowrap transition-colors"
-          :class="index === current ? 'font-semibold text-primary-hover' : 'font-medium text-ink-soft'"
+          class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-pill text-xs whitespace-nowrap text-ink transition-colors"
+          :class="index === current ? 'font-semibold' : 'font-medium'"
           :aria-current="index === current ? 'page' : undefined"
         >
           <component :is="item.icon" :size="24" :weight="index === current ? 'fill' : 'regular'" aria-hidden="true" />
@@ -66,7 +66,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   .tab-bar {
-    background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
   }

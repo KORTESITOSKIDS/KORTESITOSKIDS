@@ -46,7 +46,7 @@ onMounted(loadWorkers)
     <legend class="sr-only">Trabajadores que realizan este servicio</legend>
     <div class="mb-4 flex items-center justify-between gap-3">
       <h2 class="text-xl font-medium">Quién lo realiza</h2>
-      <span v-if="options.length" class="shrink-0 rounded-pill bg-primary-soft px-2.5 py-0.5 text-sm font-semibold text-primary-hover">{{ model.length }} de {{ options.length }}</span>
+      <span v-if="options.length" class="shrink-0 rounded-pill bg-sand px-2.5 py-0.5 text-sm font-semibold text-primary-hover">{{ model.length }} de {{ options.length }}</span>
     </div>
     <AppButton v-if="loadError" class="mb-3" type="button" variant="secondary" @click="loadWorkers">Reintentar trabajadores</AppButton>
     <WorkerSelectionSkeleton v-if="loading" />

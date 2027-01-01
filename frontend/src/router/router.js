@@ -10,7 +10,12 @@ const routes = [
     component: () => import('@/layouts/PublicLayout.vue'),
     children: [
       { path: '', name: 'home', component: () => import('@/views/public/home/Home.vue') },
-      { path: 'services', name: 'services', component: () => import('@/views/public/services/Services.vue') },
+      {
+        path: 'services',
+        name: 'services',
+        component: () => import('@/views/public/services/Services.vue'),
+        meta: { keepsScrollOnFilter: true },
+      },
       {
         path: 'services/:slug',
         name: 'service',
@@ -194,7 +199,9 @@ router.afterEach((to, from, failure) => {
   if (failure) return
 
   const staysInCategories = [to, from].every((route) => route.matched.some(({ name }) => name === 'admin-categories'))
-  if (!staysInCategories) scrollToTop()
+  // Choosing a filter only changes the query: the page stays where it was.
+  const filters = to.path === from.path && to.meta.keepsScrollOnFilter
+  if (!staysInCategories && !filters) scrollToTop()
 })
 
 router.onError(() => flushZoneTransition(useLoadingScreen(), true))

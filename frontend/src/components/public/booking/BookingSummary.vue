@@ -9,7 +9,7 @@ const booking = useBookingStore()
 </script>
 
 <template>
-  <p v-if="compact && booking.service" class="rounded-sm bg-primary-soft px-4 py-3 text-sm font-medium text-primary-hover">
+  <p v-if="compact && booking.service" class="rounded-sm bg-sand px-4 py-3 text-sm font-medium text-primary-hover">
     {{ booking.service.name }}<template v-if="booking.worker"> · {{ booking.worker.name }}</template>
     <template v-if="booking.time"> · {{ formatTime(booking.time) }}</template>
   </p>

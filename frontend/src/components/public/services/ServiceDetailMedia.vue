@@ -9,13 +9,15 @@ const props = defineProps({
   images: { type: Array, required: true },
   video: { type: String, default: null },
   back: { type: Object, required: true },
+  tone: { type: String, default: 'bg-linen' },
+  categoryName: { type: String, default: '' },
 })
 const playing = ref(false)
 watch(() => props.video, () => { playing.value = false })
 </script>
 
 <template>
-  <div class="relative h-[clamp(12rem,calc(100dvh-26rem),28rem)] overflow-hidden bg-primary-soft lg:h-120">
+  <div class="relative h-[clamp(14rem,calc(100dvh-24rem),30rem)] overflow-hidden lg:h-full lg:min-h-100" :class="tone">
     <video v-if="video && playing" :src="video" controls autoplay playsinline preload="metadata" :poster="images.find(Boolean)" class="size-full bg-ink object-contain" aria-label="Video del servicio" />
     <FallbackImage v-else :sources="images" class="size-full object-cover" />
     <button
@@ -31,10 +33,11 @@ watch(() => props.video, () => { playing.value = false })
     <RouterLink
       :to="back.to"
       :aria-label="`Volver a ${back.label}`"
-      class="glass-liquid absolute top-3 left-3 inline-flex min-h-12 items-center gap-1.5 rounded-pill pr-4.5 pl-3 font-semibold text-ink lg:hidden"
+      class="glass-liquid absolute top-3 left-3 inline-flex min-h-12 items-center gap-1.5 rounded-pill pr-4.5 pl-3 font-bold text-ink lg:hidden"
     >
       <PhCaretLeft :size="20" weight="bold" aria-hidden="true" />
       {{ back.label }}
     </RouterLink>
+    <span v-if="categoryName" class="absolute top-4 left-4 hidden rounded-pill bg-surface px-4 py-1.5 text-sm font-bold text-ink lg:block">{{ categoryName }}</span>
   </div>
 </template>

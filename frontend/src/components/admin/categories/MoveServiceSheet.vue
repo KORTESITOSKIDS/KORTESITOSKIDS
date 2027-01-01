@@ -53,7 +53,7 @@ function submit() {
           class="flex min-h-14 items-center gap-3 rounded-sm border px-3.5 py-2 transition-colors"
           :class="option.value === source
             ? 'cursor-not-allowed border-border bg-bg'
-            : 'cursor-pointer border-border bg-surface hover:bg-primary-soft has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-3 has-focus-visible:outline-ink'"
+            : 'cursor-pointer border-border bg-surface hover:bg-sand has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-3 has-focus-visible:outline-ink'"
         >
           <input v-model="destination" type="radio" :name="`${formId}-destination`" :value="option.value" :disabled="option.value === source" class="peer sr-only" />
           <span
@@ -67,7 +67,7 @@ function submit() {
             <span class="block wrap-break-word font-medium" :class="{ 'text-ink-soft': option.value === source }">{{ option.name }}</span>
             <span v-if="option.note" class="block text-sm text-ink-soft">{{ option.note }}</span>
           </span>
-          <span v-if="option.value === source" class="shrink-0 rounded-pill bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary-hover">Actual</span>
+          <span v-if="option.value === source" class="shrink-0 rounded-pill bg-sand px-2.5 py-0.5 text-xs font-semibold text-primary-hover">Actual</span>
           <span v-else-if="option.count !== undefined" class="shrink-0 text-sm text-ink-soft">
             {{ option.count }}<span class="sr-only"> {{ option.count === 1 ? 'servicio' : 'servicios' }}</span>
           </span>

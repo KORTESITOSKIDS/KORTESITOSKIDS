@@ -16,7 +16,7 @@ watch(() => props.version, load)
 
 <template>
   <section aria-label="Mis servicios realizados" class="grid grid-cols-3 gap-3">
-    <div v-for="(label, key) in { day: 'Hoy', week: 'Semana', month: 'Mes' }" :key="key" class="rounded-md bg-primary-soft p-4">
+    <div v-for="(label, key) in { day: 'Hoy', week: 'Semana', month: 'Mes' }" :key="key" class="rounded-md bg-sand p-4">
       <p class="text-sm font-medium text-primary-hover">{{ label }}</p>
       <p class="text-3xl font-bold">{{ stats[key] }}</p>
       <p class="text-xs text-ink-soft">servicios</p>

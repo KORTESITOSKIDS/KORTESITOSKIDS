@@ -3,6 +3,7 @@
 import { computed, useId } from 'vue'
 import CategoryMiniCard from '@/components/public/categories/CategoryMiniCard.vue'
 import AppCarousel from '@/components/ui/navigation/AppCarousel.vue'
+import { categoryTone } from '@/lib/categoryTones'
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
@@ -12,8 +13,8 @@ const props = defineProps({
 
 const titleId = useId()
 const active = computed(() => props.categories.findIndex((category) => category.slug === props.current))
-const slideClass = 'basis-37 md:basis-1/6 lg:basis-1/8' // 8 cards at most
-const titleClass = 'text-xl lg:text-2xl'
+const slideClass = 'basis-32 md:basis-1/6 lg:basis-1/8' // 8 tiles at most
+const titleClass = 'text-3xl lg:text-4xl'
 </script>
 
 <template>
@@ -23,13 +24,13 @@ const titleClass = 'text-xl lg:text-2xl'
       <span class="sr-only">Cargando categorías…</span>
       <div class="mb-4 flex items-center justify-between gap-4">
         <h2 :id="titleId" :class="titleClass">¿Qué le hacemos hoy?</h2>
-        <div class="flex shrink-0 gap-2" aria-hidden="true">
-          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-primary-soft motion-safe:animate-pulse" />
+        <div class="hidden shrink-0 gap-2 lg:flex" aria-hidden="true">
+          <div v-for="n in 2" :key="n" class="size-12 rounded-full bg-sand motion-safe:animate-pulse" />
         </div>
       </div>
       <div class="-ml-4 flex overflow-hidden" aria-hidden="true">
         <div v-for="n in 8" :key="n" :class="slideClass" class="shrink-0 pl-4">
-          <div class="h-38 rounded-md bg-primary-soft motion-safe:animate-pulse lg:h-40" />
+          <div class="aspect-square rounded-md bg-sand motion-safe:animate-pulse" />
         </div>
       </div>
     </div>
@@ -43,12 +44,13 @@ const titleClass = 'text-xl lg:text-2xl'
       next-label="Ver más categorías"
       :options="{ slidesToScroll: 'auto' }"
       :active-index="active"
+      controls="responsive"
     >
       <template #header>
         <h2 :id="titleId" :class="titleClass">¿Qué le hacemos hoy?</h2>
       </template>
-      <template #default="{ item }">
-        <CategoryMiniCard :category="item" :current="item.slug === current" />
+      <template #default="{ item, index }">
+        <CategoryMiniCard :category="item" :current="item.slug === current" :tone="categoryTone(index)" />
       </template>
     </AppCarousel>
   </nav>

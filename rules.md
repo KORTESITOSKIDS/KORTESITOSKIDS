@@ -34,7 +34,7 @@ Reglas del proyecto. Aplican a todos los que trabajan en este repositorio, perso
 ### 1.3 Estilos
 - Colores, fuentes y tamaños salen **solo** de las variables definidas en `styles.md` / `variables.css`. Nunca se escribe un color, una fuente o un tamaño fijo dentro de un componente.
 - Excepción: los correos. Los programas de correo no leen variables de CSS, así que los colores de los correos viven en un solo archivo, el tema `backend/app/Mail/Layout/html/themes/kortesitos.css`, copiados de `variables.css`.
-- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela, la misma que tendrán `styles.md` y `variables.css` con RQ-07.
+- Excepción: el reporte del inventario en Excel (RQ-18). Excel tampoco lee variables de CSS, así que sus colores y su fuente viven en un solo archivo, `frontend/src/lib/inventoryWorkbook/theme.js`, copiados de la paleta Pasarela de `styles.md`.
 
 ### 1.4 Librerías aprobadas
 Para estos propósitos solo se usan las librerías de esta lista. Agregar otra requiere acuerdo previo.
@@ -165,6 +165,13 @@ RQ-09-booking-flow
 
 Un requerimiento = una rama. No se mezclan requerimientos en la misma rama.
 
+**Ampliaciones.** Lo que se agrega a un requerimiento ya pactado, sin ser un arreglo, lleva el número de ese requerimiento y un subnúmero: `RQ-07.1`, `RQ-18.1`. Tiene su propio ticket en Jira, con la plantilla de la sección 3.1, y su propia rama y commits con la misma forma:
+
+```
+RQ-07.1-site-content
+RQ-07.1: Agrega los trabajos destacados editables desde el panel
+```
+
 **Arreglos.** Un cambio pedido sobre algo ya hecho, que no es un requerimiento nuevo, es un arreglo. Lleva su propio ticket `[FIX-NN]` en Jira, con la plantilla de la sección 3.1 (encabezado "Arreglo FIX-NN"), y su propia rama, nombrada igual que la de un requerimiento:
 
 ```
@@ -214,7 +221,8 @@ FIX-01: Quita las letras de colores grandes del pie de página
 ### 2.6 Resumen
 - Requerimiento → su propia rama (`RQ-N-nombre`) → definición aprobada → implementación → auditoría y correcciones en la rama → `main` → `production`.
 - Arreglo → su propia rama (`FIX-N-nombre`) → el mismo camino.
-- Cada commit empieza con `RQ-N:` o `FIX-N:`.
+- Ampliación → su propia rama (`RQ-N.M-nombre`) → el mismo camino.
+- Cada commit empieza con `RQ-N:`, `RQ-N.M:` o `FIX-N:`.
 - No se trabaja directamente en `main` ni en `production`.
 - No hay PR antes de la auditoría.
 
@@ -308,11 +316,11 @@ Carpetas de `components/` por zona y sección:
 |---|---|
 | `admin/` | `summary/` (RQ-12), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `clients/` (RQ-13), `floor/` (RQ-14), `business/` (RQ-05, RQ-06), `inventory/` (RQ-18) |
 | `worker/` | `agenda/` (RQ-11) |
-| `public/` | `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06) |
+| `public/` | `home/` (RQ-07), `categories/` (RQ-03), `services/` (RQ-04), `workers/` (RQ-05, RQ-16), `booking/` (RQ-09), `bot/` (RQ-08), `business/` (RQ-05, RQ-06) |
 | `auth/` | `login/`, `register/`, `verification/`, `password/`, `account/`, `shared/` (RQ-02) |
 | `shared/` | Piezas con lógica o datos del negocio usadas en más de una zona o en `layout/` (`WorkerAvatar`, `UserAvatar`, `StatusBadge`, `BusinessHours`, `BusinessLoadError`) |
-| `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandLogo`, `StripeDivider`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
-| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `RouteTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `StarRating`, `StepProgress`) |
+| `layout/` | Marco y marca en subcarpetas: `brand/` (`BrandMark`, `AppLoadingScreen`, `startup-screen`), `header/` (`shared/`, `public/` y `panel/`), `footer/` y `navbar/` (`BottomNav`, `PanelDock`) |
+| `ui/` | Componentes genéricos sin conocimiento del negocio en subcarpetas: `forms/`, `overlays/` (`AppDropdown`, `AppModal`, `BottomSheet`, `AppToaster`, `ConfirmSheet`), `navigation/` (`Dock`, `TabBar`, `AppTabs`, `RouteTabs`, `AppCarousel`), `controls/` (`AppButton`, `BellToggle`, `SwipeRow`) y `display/` (`PageTitle`, `SectionHeading`, `RetryState`, `StarRating`, `StepProgress`) |
 
 - Una vista por ruta, en `views/<zona>/<sección>/<Vista>.vue` (`views/admin/categories/Categories.vue` usa `components/admin/categories/`).
 - Una vista arma su pantalla con componentes. Si sus partes no dependen entre sí, como el inicio (categorías, servicios destacados, sobre nosotros, testimonios), la vista solo las ordena: cada parte es una sección en la carpeta de su ticket, que pide sus datos a su store al montarse, muestra sus propios estados y reserva su espacio mientras carga. Si la pantalla trata de una sola cosa, como la página de una categoría, la vista pide esos datos y se los pasa a sus componentes.

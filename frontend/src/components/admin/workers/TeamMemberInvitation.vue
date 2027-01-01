@@ -70,7 +70,7 @@ async function cancel() {
       El enlace ya no sirve. Reenvía la invitación para mandar uno nuevo.
     </p>
 
-    <p v-if="invitation.client_account" class="rounded-sm bg-primary-soft p-3 text-sm">
+    <p v-if="invitation.client_account" class="rounded-sm bg-sand p-3 text-sm">
       Su correo ya era de un cliente: seguirá como cliente hasta que acepte.
     </p>
 

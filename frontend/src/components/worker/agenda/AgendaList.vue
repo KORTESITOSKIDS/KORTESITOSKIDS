@@ -54,7 +54,7 @@ watch([date, () => props.version], load)
           :key="d.iso"
           type="button"
           class="min-h-12 rounded-pill px-5 font-medium"
-          :class="date === d.iso ? 'bg-primary text-white' : 'bg-primary-soft text-primary-hover'"
+          :class="date === d.iso ? 'bg-primary text-white' : 'bg-sand text-primary-hover'"
           :aria-pressed="date === d.iso"
           @click="date = d.iso"
         >
@@ -86,7 +86,7 @@ watch([date, () => props.version], load)
         <button
           v-if="item.status === 'confirmed' && item.date === days[0].iso"
           type="button"
-          class="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-primary-soft font-bold text-primary-hover hover:bg-border"
+          class="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-sand font-bold text-primary-hover hover:bg-border"
           @click="start(item)"
         >
           <PhPlay :size="20" weight="fill" aria-hidden="true" /> Iniciar servicio

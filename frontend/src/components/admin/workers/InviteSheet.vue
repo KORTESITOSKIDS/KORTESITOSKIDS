@@ -163,7 +163,7 @@ async function send() {
 
       <div v-else-if="typesLoading" role="status">
         <span class="field-label">Tipo de trabajador</span>
-        <div class="min-h-13 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+        <div class="min-h-13 rounded-sm bg-sand motion-safe:animate-pulse" />
         <span class="sr-only">Cargando los tipos de trabajador</span>
       </div>
 

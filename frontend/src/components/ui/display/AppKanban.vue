@@ -88,16 +88,16 @@ onBeforeUnmount(() => media.forEach((query) => query.removeEventListener('change
       <span class="sr-only">Cargando categorías…</span>
       <template v-if="wide">
         <div aria-hidden="true" class="flex shrink-0 gap-2">
-          <span v-for="chip in 6" :key="chip" class="h-12 w-28 rounded-pill bg-primary-soft motion-safe:animate-pulse" />
+          <span v-for="chip in 6" :key="chip" class="h-12 w-28 rounded-pill bg-sand motion-safe:animate-pulse" />
         </div>
         <div aria-hidden="true" class="flex gap-[var(--kanban-column-gap)]">
           <div v-for="column in count" :key="column" class="grid w-[var(--board-column,var(--kanban-column-min))] shrink-0 gap-3 rounded-md border border-border bg-bg p-3">
-            <span class="h-12 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
-            <span v-for="card in 2" :key="card" class="h-42.25 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+            <span class="h-12 rounded-sm bg-sand motion-safe:animate-pulse" />
+            <span v-for="card in 2" :key="card" class="h-42.25 rounded-sm bg-sand motion-safe:animate-pulse" />
           </div>
         </div>
       </template>
-      <span v-for="block in wide ? 0 : 5" :key="block" aria-hidden="true" class="h-18.5 shrink-0 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+      <span v-for="block in wide ? 0 : 5" :key="block" aria-hidden="true" class="h-18.5 shrink-0 rounded-md bg-sand motion-safe:animate-pulse" />
     </div>
 
     <template v-if="columns.length">
@@ -109,7 +109,7 @@ onBeforeUnmount(() => media.forEach((query) => query.removeEventListener('change
         <div class="min-w-0 text-sm text-ink-soft"><slot name="mobile-summary" /></div>
         <div class="flex shrink-0">
           <slot name="mobile-actions" />
-          <button type="button" class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-primary-soft" @click="toggleAll">
+          <button type="button" class="min-h-12 rounded-pill px-2.5 font-semibold text-primary-hover hover:bg-sand" @click="toggleAll">
             {{ allOpen ? 'Cerrar todas' : 'Abrir todas' }}
           </button>
         </div>
@@ -183,7 +183,7 @@ onBeforeUnmount(() => media.forEach((query) => query.removeEventListener('change
               <template #default="{ item }"><slot name="card" :item="item" :draggable="draggable" /></template>
             </KanbanList>
             <div v-else-if="itemsLoading" aria-hidden="true" class="grid gap-2">
-              <span v-for="card in 2" :key="card" class="block h-42.25 rounded-sm bg-primary-soft motion-safe:animate-pulse" />
+              <span v-for="card in 2" :key="card" class="block h-42.25 rounded-sm bg-sand motion-safe:animate-pulse" />
             </div>
           </div>
         </section>

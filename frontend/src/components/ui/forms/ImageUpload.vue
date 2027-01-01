@@ -74,7 +74,7 @@ async function onChange(event) {
           <button
             v-else-if="expanded && !showAction"
             type="button"
-            class="flex size-full flex-col items-center justify-center gap-2 text-ink-soft hover:bg-primary-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+            class="flex size-full flex-col items-center justify-center gap-2 text-ink-soft hover:bg-sand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
             :disabled="loading"
             :aria-invalid="error ? 'true' : undefined"
             :aria-describedby="error ? errorId : undefined"
@@ -95,7 +95,7 @@ async function onChange(event) {
       <div v-if="!expanded || preview || showAction" class="flex gap-1" :class="expanded ? 'flex-wrap items-center justify-between' : 'flex-col items-start'">
         <button
           type="button"
-          class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-primary-soft px-4 font-medium text-primary-hover hover:bg-border"
+          class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-sand px-4 font-medium text-primary-hover hover:bg-border"
           :disabled="loading"
           :aria-invalid="error ? 'true' : undefined"
           :aria-describedby="error ? errorId : undefined"

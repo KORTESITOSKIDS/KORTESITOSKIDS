@@ -27,7 +27,7 @@ const countOf = (id) => (id === null ? props.services.length : props.services.fi
         :key="chip.id ?? 'all'"
         type="button"
         class="min-h-12 shrink-0 rounded-pill px-4 font-medium transition-colors"
-        :class="workerId === chip.id ? 'bg-primary text-white' : 'bg-primary-soft text-primary-hover hover:bg-border'"
+        :class="workerId === chip.id ? 'bg-primary text-white' : 'bg-sand text-primary-hover hover:bg-border'"
         :aria-pressed="workerId === chip.id"
         @click="workerId = chip.id"
       >

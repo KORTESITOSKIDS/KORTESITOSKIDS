@@ -69,7 +69,7 @@ async function add() {
     </p>
 
     <ul v-if="firstLoad" class="space-y-2" role="status">
-      <li v-for="row in 3" :key="row" class="h-30 rounded-md bg-primary-soft motion-safe:animate-pulse" />
+      <li v-for="row in 3" :key="row" class="h-30 rounded-md bg-sand motion-safe:animate-pulse" />
       <li class="sr-only">Cargando los tipos</li>
     </ul>
 
@@ -78,7 +78,7 @@ async function add() {
       <AppButton variant="secondary" @click="load">Reintentar</AppButton>
     </div>
 
-    <p v-else-if="!types.length" class="rounded-md bg-primary-soft p-6 text-center">
+    <p v-else-if="!types.length" class="rounded-md bg-sand p-6 text-center">
       Todavía no hay tipos. Escribe el primero abajo.
     </p>
 

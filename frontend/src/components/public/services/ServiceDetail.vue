@@ -1,19 +1,20 @@
 <script setup>
 // The service as a big salon ticket: photo, details and the stub to book it.
-import { PhCalendarBlank, PhCaretLeft } from '@phosphor-icons/vue'
+import { PhCalendarBlank, PhCaretLeft, PhClock } from '@phosphor-icons/vue'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ServiceBookingBar from '@/components/public/services/ServiceBookingBar.vue'
 import ServiceDetailMedia from '@/components/public/services/ServiceDetailMedia.vue'
-import ServiceDuration from '@/components/public/services/ServiceDuration.vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import { formatCOP } from '@/lib/format'
-import { withDefault } from '@/lib/images'
+import { formatDuration } from '@/lib/dateTime'
 
 defineProps({
   service: { type: Object, required: true },
   back: { type: Object, required: true },
-  fallbackImage: { type: String, required: true },
+  fallbackImage: { type: String, default: '' },
+  tone: { type: String, default: 'bg-linen' },
+  categoryName: { type: String, default: '' },
 })
 
 const priceRef = ref(null)
@@ -34,34 +35,36 @@ onBeforeUnmount(() => observer?.disconnect())
   <div>
     <RouterLink
       :to="back.to"
-      class="hidden min-h-12 items-center gap-1.5 pr-3 text-lg font-semibold text-primary-hover lg:inline-flex"
+      class="hidden min-h-12 items-center gap-1.5 rounded-pill bg-surface pr-5 pl-3 font-bold text-ink shadow-sm lg:inline-flex"
     >
-      <PhCaretLeft :size="20" weight="bold" aria-hidden="true" />
+      <PhCaretLeft :size="18" weight="bold" aria-hidden="true" />
       {{ back.label }}
     </RouterLink>
 
-    <div class="ticket lg:mt-2">
-      <article class="ticket-detail overflow-hidden rounded-t-lg bg-surface lg:grid lg:grid-cols-[25rem_minmax(0,1fr)_18.75rem] lg:rounded-lg">
-        <ServiceDetailMedia :images="withDefault(service.image, fallbackImage)" :video="service.video" :back="back" />
+    <!-- Phones: the picture edge to edge and a cream sheet over it. Desktop: one ticket with its stub. -->
+    <div class="ticket -mx-4 -mt-8 lg:mx-0 lg:mt-6">
+      <article class="ticket-detail lg:grid lg:grid-cols-[22rem_minmax(0,1fr)_18.75rem] lg:overflow-hidden lg:rounded-lg lg:bg-surface">
+        <ServiceDetailMedia :images="[service.image, fallbackImage]" :video="service.video" :back="back" :tone="tone" :category-name="categoryName" />
 
-        <div class="px-4.5 pt-4.5 pb-5 lg:self-center lg:px-10 lg:py-8">
-          <h1 class="text-2xl leading-tight font-bold text-balance wrap-break-word lg:text-3xl">{{ service.name }}</h1>
-          <p v-if="service.description" class="mt-2 text-lg leading-snug text-ink-soft lg:mt-3.5 lg:text-xl">
-            {{ service.description }}
-          </p>
-          <div ref="priceRef" class="mt-4 flex items-center justify-between gap-3 lg:mt-7">
-            <p class="text-2xl leading-tight font-bold whitespace-nowrap tabular-nums lg:hidden">{{ formatCOP(service.price) }}</p>
-            <ServiceDuration :minutes="service.durationMin" />
+        <div class="relative -mt-6 rounded-t-lg bg-bg px-4 pt-7 pb-6 lg:mt-0 lg:self-center lg:rounded-none lg:bg-transparent lg:px-10 lg:py-8">
+          <h1 class="text-4xl leading-tight font-bold text-balance wrap-break-word lg:text-5xl">{{ service.name }}</h1>
+          <p v-if="service.description" class="mt-3 text-lg leading-snug text-ink-soft lg:text-xl">{{ service.description }}</p>
+          <div ref="priceRef" class="mt-5 flex items-center justify-between gap-3 border-t-2 border-dashed border-border pt-5 lg:border-t-0 lg:pt-0">
+            <span class="inline-flex items-center gap-1.5 rounded-pill bg-sand px-3 py-1.5 font-bold whitespace-nowrap text-ink">
+              <PhClock :size="18" aria-hidden="true" />{{ formatDuration(service.durationMin) }}
+            </span>
+            <p class="text-3xl leading-tight font-bold whitespace-nowrap tabular-nums lg:hidden">{{ formatCOP(service.price) }}</p>
           </div>
         </div>
 
-        <div class="my-6 hidden flex-col items-center justify-center gap-4.5 border-l-2 border-dashed border-border px-8 text-center lg:flex">
-          <p class="text-3xl leading-tight font-bold whitespace-nowrap tabular-nums">{{ formatCOP(service.price) }}</p>
+        <div class="my-6 hidden flex-col items-center justify-center gap-4 border-l-2 border-dashed border-border px-8 text-center lg:flex">
+          <p class="text-sm text-ink-soft">Precio</p>
+          <p class="-mt-3 text-4xl leading-tight font-bold whitespace-nowrap tabular-nums">{{ formatCOP(service.price) }}</p>
           <AppButton :to="{ name: 'book', query: { service: service.slug } }" block>
-            <PhCalendarBlank :size="20" weight="bold" aria-hidden="true" />
+            <PhCalendarBlank :size="20" aria-hidden="true" />
             Reservar
           </AppButton>
-          <p class="text-balance text-ink-soft">Después eliges peluquero, día y hora.</p>
+          <p class="text-balance text-sm text-ink-soft">Después eliges peluquero, día y hora.</p>
         </div>
       </article>
     </div>
