@@ -69,7 +69,7 @@ class WhatsAppClaudePriceTest extends TestCase
             && $request->hasHeader('x-api-key', 'pilot-test-claude-key')
             && $request['model'] === 'claude-haiku-5-5'
             && data_get($request->data(), 'messages.0.content') === '¿Cuánto vale el corte infantil?'
-            && array_column($request['tools'], 'name') === ['search_service_price', 'get_business_info']);
+            && array_column($request['tools'], 'name') === ['search_service_price', 'get_business_info', 'get_booking_link']);
         Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
             && data_get($request->data(), 'messages.2.content.0.tool_use_id') === 'toolu_price'
             && json_decode(data_get($request->data(), 'messages.2.content.0.content', ''), true) === [

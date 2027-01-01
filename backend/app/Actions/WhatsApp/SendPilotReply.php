@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 class SendPilotReply
 {
-    private const BUTTON_LABEL = 'Cómo llegar';
+    private const DEFAULT_BUTTON_LABEL = 'Cómo llegar';
 
     public function __construct(private WhatsAppClient $client) {}
 
@@ -23,7 +23,7 @@ class SendPilotReply
         $phoneNumberId = $claimed->conversation->business_phone_number_id;
         [$status, $metaMessageId] = $claimed->button_url === null
             ? $this->client->sendText($phoneNumberId, $recipient, $claimed->body)
-            : $this->client->sendWithButton($phoneNumberId, $recipient, $claimed->body, self::BUTTON_LABEL, $claimed->button_url);
+            : $this->client->sendWithButton($phoneNumberId, $recipient, $claimed->body, $claimed->button_label ?? self::DEFAULT_BUTTON_LABEL, $claimed->button_url);
 
         WhatsAppMessage::query()->whereKey($claimed->id)
             ->whereIn('reply_status', [WhatsAppReplyStatus::Sending->value, WhatsAppReplyStatus::DeliveryUnknown->value])

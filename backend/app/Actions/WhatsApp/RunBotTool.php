@@ -14,12 +14,24 @@ class RunBotTool
 
     public const CATEGORY_SERVICES = 'list_category_services';
 
+    public const BOOKING_LINK = 'get_booking_link';
+
     private const CATEGORY_SERVICE_LIMIT = 10;
 
     /** @return list<string> */
     public function categoryNames(): array
     {
         return Category::query()->publiclyVisible()->ordered()->pluck('name')->all();
+    }
+
+    public function bookingUrl(?string $serviceSlug = null): ?string
+    {
+        $website = rtrim((string) config('app.frontend_url'), '/');
+        if (! str_starts_with($website, 'https://')) {
+            return null;
+        }
+
+        return $website.'/book'.($serviceSlug === null ? '' : '?'.http_build_query(['service' => $serviceSlug], '', '&', PHP_QUERY_RFC3986));
     }
 
     public function definitions(): array
@@ -79,6 +91,12 @@ class RunBotTool
                 'schema' => ['type' => 'string', 'enum' => ['location', 'hours', 'today_hours']],
                 'run' => $this->businessInfo(...),
             ],
+            self::BOOKING_LINK => [
+                'field' => 'service',
+                'description' => 'Busca un servicio público por nombre o referencia para reservarlo y devuelve su precio y su enlace de reserva.',
+                'schema' => ['type' => 'string', 'minLength' => 2, 'maxLength' => 120],
+                'run' => $this->bookingLink(...),
+            ],
         ];
 
         $categories = Category::query()->publiclyVisible()->ordered()->pluck('name', 'slug');
@@ -116,6 +134,28 @@ class RunBotTool
                     'currency' => 'COP',
                 ])
                 ->all(),
+        ];
+    }
+
+    private function bookingLink(string $query): array
+    {
+        $exact = Service::query()->filtered(['status' => 'visible'])
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($query)])
+            ->get(['name', 'price', 'slug']);
+        $services = $exact->count() === 1 ? $exact : Service::query()
+            ->filtered(['status' => 'visible', 'search' => $query])
+            ->alphabetical()
+            ->limit(5)
+            ->get(['name', 'price', 'slug']);
+
+        return [
+            'booking_url' => $this->bookingUrl(),
+            'services' => $services->map(fn (Service $service): array => [
+                'name' => $service->name,
+                'price' => $service->price,
+                'currency' => 'COP',
+                'booking_url' => $this->bookingUrl($service->slug),
+            ])->all(),
         ];
     }
 

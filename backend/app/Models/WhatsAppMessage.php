@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'conversation_id', 'reply_to_message_id', 'author_type', 'meta_message_id', 'body', 'button_url',
+    'conversation_id', 'reply_to_message_id', 'author_type', 'meta_message_id', 'body', 'button_url', 'button_label',
     'mode_version', 'reply_status', 'send_started_at', 'meta_occurred_at',
 ])]
 class WhatsAppMessage extends Model

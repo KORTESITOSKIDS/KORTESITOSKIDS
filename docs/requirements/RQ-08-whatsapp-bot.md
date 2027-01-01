@@ -13,6 +13,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - Responder el precio vigente de un servicio del catálogo público (RQ-04).
 - Responder por categoría, ubicación y horario con los datos publicados (RQ-04, RQ-05 y RQ-06).
 - La ubicación llega con el botón «Cómo llegar», que abre Google Maps con la ruta, en lugar de un enlace suelto.
+- El enlace de reserva llega con el botón «Reservar»: abre la reserva con el servicio ya elegido si el cliente nombra uno, o la página de reservas desde el principio si no lo nombra o hay varios parecidos (decisión del usuario, 2027-01-01). La reserva la hace el RQ-09.
 - Pedir una aclaración cuando falta un dato o la pregunta es ambigua.
 - Dos modos por chat, automático y manual, para clientes con o sin cuenta en la app.
 - Pasar un chat a manual cuando el cliente pide hablar con alguien o cuando el equipo escribe desde WhatsApp Business. La pausa se aplica solo a ese chat.
@@ -22,7 +23,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - Mientras dure el piloto, el bot solo contesta a los números de prueba de `WHATSAPP_TEST_RECIPIENT`, hasta 5.
 
 **No incluye**
-- Agendar citas, enviar el enlace de reserva o los recordatorios de las citas. Pasan completos al RQ-09, que los hace otro agente (decisión del usuario, 2026-12-31).
+- Agendar citas dentro del chat y los recordatorios de las citas. Pasan al RQ-09, que los hace otro agente (decisión del usuario, 2026-12-31). El enlace de reserva volvió al RQ-08 el 2027-01-01.
 - Códigos de verificación o reservas por teléfono.
 - Abrir el bot a todos los números. Se hace al pasar a producción, con el número real del salón.
   - **Pendiente antes de abrirlo:** un límite de mensajes por número (por ejemplo, por minuto). Sin ese límite, una sola persona que envíe cientos de mensajes seguidos puede agotar el gasto mensual de IA, y desde ese momento todos los clientes reciben el aviso de límite alcanzado hasta el mes siguiente. En el piloto no pasa, porque solo contestan los números de prueba (revisado el 2026-12-31).
@@ -32,12 +33,13 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 2. `HandleWhatsAppEvent` revisa que el mensaje sea de la línea del salón y de un número de prueba. Los demás números se ignoran sin guardar nada.
 3. `ReplyToPilotMessage` guarda el mensaje en el chat, deja una respuesta pendiente y la pone en la cola `whatsapp`.
 4. El servicio `whatsapp-worker` de Railway toma la respuesta. `ReserveAiBudget` revisa el presupuesto, `GenerateWhatsAppReply` le pregunta a Claude Haiku 5.5 y Claude pide los datos con las herramientas de `RunBotTool`. Laravel valida y ejecuta cada consulta.
-5. `SendPilotReply` envía la respuesta por la API de Meta: como texto o, si incluye la ubicación, con el botón «Cómo llegar».
+5. `SendPilotReply` envía la respuesta por la API de Meta: como texto o con un botón: «Reservar» si incluye el enlace de reserva, o «Cómo llegar» si incluye la ubicación. Solo cabe un botón: si van los dos, gana «Reservar» y el enlace de Google Maps va dentro del texto.
 6. Cuando el equipo escribe desde WhatsApp Business, Meta lo avisa (`smb_message_echoes`). `RecordStaffMessage` pasa el chat a manual y descarta la respuesta pendiente. Si el mensaje es el de cierre, el chat vuelve a automático.
 
 ## 4. Casos de uso
 - Una mamá pregunta «¿cuánto vale el corte de niño?» y recibe el precio vigente del catálogo.
 - Otra pregunta «¿abren hoy?» y recibe el horario de hoy en Bogotá.
+- Una mamá escribe «quiero reservar un corte de flequillo» y recibe el precio con el botón «Reservar», que abre la reserva con ese servicio elegido.
 - Una mamá escribe «quiero hablar con alguien». El bot deja de contestar en ese chat y el equipo la atiende.
 - Mientras el equipo atiende ese chat, otra mamá pregunta un precio en otro chat y el bot le contesta.
 - El equipo termina y envía el mensaje de cierre. El siguiente mensaje de esa mamá lo contesta el bot.
@@ -53,19 +55,21 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - **Varios números de prueba:** usar la misma variable `WHATSAPP_TEST_RECIPIENT`, con los números separados por comas. Un solo número sigue funcionando igual, así que Railway no necesita cambios para seguir como hoy. El límite de 5 es el mismo que pone Meta al número de prueba.
 - **Ubicación:** el botón «Cómo llegar» de Meta, en lugar del pin de ubicación de WhatsApp. Es igual al ejemplo que mostró el usuario y llega en un solo mensaje aunque la pregunta incluya otro dato; con el pin llegarían dos. El enlace se guarda con la respuesta (campo `button_url`, diagrama aprobado el 2026-12-31) para que un reintento no pierda el botón. Si el texto pasa de 1024 caracteres, el límite de Meta, el enlace va dentro del texto.
 - **Categorías:** en cada mensaje Laravel le pasa a Claude la lista de categorías visibles, y Claude solo puede pedir una de esa lista. Así entiende «ninas» sin tilde o «los niños» sin búsquedas de texto, y Laravel rechaza cualquier otra. Las listas las escribe Laravel con los nombres y precios del catálogo, en el orden de la web, hasta 10 servicios por categoría (aprobado el 2026-12-31).
+- **Reservar:** el botón «Reservar» de Meta, igual que «Cómo llegar». Laravel arma el enlace con la dirección de la web (`FRONTEND_URL`) y el servicio del catálogo (`/book?service=<slug>`), que la página de reservas ya sabe abrir con el servicio elegido. Si el nombre coincide exacto con un servicio, se usa ese; si hay varios parecidos, se muestran con su precio y el botón abre la página de reservas general, porque el bot solo lee el último mensaje. Cada respuesta guarda el texto de su botón (campo `button_label`, diagrama aprobado el 2027-01-01) para que un reintento salga igual. Si la dirección de la web no empieza por `https://`, no se envía el botón.
 
 ## 7. Organización en `backend/`
 - `config/services.php`: lee la lista de números de prueba.
 - `app/Actions/WhatsApp/`: `HandleWhatsAppEvent`, `ReplyToPilotMessage`, `RecordStaffMessage`, `ResolveConversation`, `GenerateWhatsAppReply`, `RunBotTool`, `BusinessHours`, `ReserveAiBudget` y `SendPilotReply`.
 - `app/Jobs/ReplyToWhatsAppMessage.php`: prepara y envía la respuesta en la cola `whatsapp`.
-- `database/migrations/2026_12_31_220612_add_button_url_to_whatsapp_messages_table.php` y `app/Models/WhatsAppMessage.php`: el enlace del botón de cada respuesta.
+- `database/migrations/2026_12_31_220612_add_button_url_to_whatsapp_messages_table.php`, `database/migrations/2027_01_01_035005_add_button_label_to_whatsapp_messages_table.php` y `app/Models/WhatsAppMessage.php`: el enlace y el texto del botón de cada respuesta.
 - `app/Integrations/Anthropic/ClaudeClient.php` y `app/Integrations/WhatsApp/WhatsAppClient.php`: conexión con Claude y con Meta.
-- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest` y `WhatsAppCategoryTest`.
+- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest`, `WhatsAppCategoryTest` y `WhatsAppBookingButtonTest`.
 
 ## 8. Preguntas abiertas
 - Quién puede ver el historial de los chats y cuánto tiempo se guarda.
 - Quién hace la auditoría cruzada: Codex o el otro agente de Claude. **Por confirmar.**
 - El texto del mensaje de cierre que reactiva el bot (`WHATSAPP_RESUME_MESSAGE`). **Por confirmar.**
+- Quién pone el envío de la confirmación y el recordatorio de las citas por WhatsApp: este documento lo deja en el RQ-09 y la definición del RQ-09 dice que lo pone el RQ-08. **Por confirmar.**
 
 ## 9. Checklist
 
@@ -84,15 +88,16 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - [x] Paso 2. Varios números de prueba (hasta 5) en `WHATSAPP_TEST_RECIPIENT`, con sus pruebas
 - [x] Paso 3. La ubicación llega con el botón «Cómo llegar» en lugar de un enlace
 - [x] Paso 4. Responder por categoría
-- [ ] Paso 5. «Quiero hablar con alguien» pasa el chat a manual
-- [ ] Paso 6. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
-- [ ] Paso 7. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
-- [ ] Paso 8. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
+- [x] Paso 5. «Quiero reservar» llega con el botón «Reservar», con el servicio elegido si el cliente lo nombra
+- [ ] Paso 6. «Quiero hablar con alguien» pasa el chat a manual
+- [ ] Paso 7. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
+- [ ] Paso 8. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
+- [ ] Paso 9. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
 
 **Cierre**
 - [ ] Pasar el arreglo de horarios de Codex (8c23c45, rama `RQ-08-whatsapp-hours`) a esta rama, después de que el RQ-05 entre a `main`
 - [ ] Decidir quién ve el historial y cuánto se guarda
-- [ ] Jira: anotar que el enlace de reserva y el recordatorio pasan al RQ-09, y subir el diagrama con `button_url`
+- [ ] Jira: anotar que el recordatorio pasa al RQ-09 y que el enlace de reserva queda en el RQ-08, y subir el diagrama con `button_url` y `button_label`
 - [ ] Verificación mínima (AGENTS.md): `php -l`, `php artisan test`, Pint y curl
 - [ ] Auditoría cruzada
 - [ ] Probado en testting por el usuario

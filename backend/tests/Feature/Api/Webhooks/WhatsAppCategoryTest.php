@@ -65,8 +65,8 @@ class WhatsAppCategoryTest extends TestCase
         $this->work();
 
         Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
-            && array_column($request['tools'], 'name') === ['search_service_price', 'get_business_info', 'list_category_services']
-            && data_get($request['tools'], '2.input_schema.properties.category.enum') === ['ninas', 'bebes']);
+            && array_column($request['tools'], 'name') === ['search_service_price', 'get_business_info', 'get_booking_link', 'list_category_services']
+            && data_get($request['tools'], '3.input_schema.properties.category.enum') === ['ninas', 'bebes']);
         $this->assertTextSent("En Niñas tenemos:\n• Corte niña: \$35.000 COP\n• Trenza niña: \$40.000 COP");
     }
 
