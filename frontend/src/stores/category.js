@@ -10,7 +10,7 @@ function createCategoryList(fetchList) {
 }
 
 export const useCategoryStore = defineStore('category', () => {
-  const publicList = createCategoryList(categoryService.getCategories)
+  const publicList = createCategoryList((_, etag) => categoryService.getCategories(etag))
   const adminList = createCategoryList(categoryService.listCategories)
 
   function reloadLists() {

@@ -1,8 +1,8 @@
-import apiClient from '@/config/apiClient'
+import apiClient, { getConditional } from '@/config/apiClient'
 import { API_ENDPOINTS } from '@/config/apiEndpoints'
 
-export async function getCategories() {
-  return apiClient.get(API_ENDPOINTS.categories.publicList)
+export async function getCategories(etag) {
+  return getConditional(API_ENDPOINTS.categories.publicList, etag)
 }
 
 export async function listCategories() {
