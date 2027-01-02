@@ -1,7 +1,7 @@
 <script setup>
 // What the client has chosen so far. "compact" is the one-line mobile version.
 import { formatCOP } from '@/lib/format'
-import { formatDateLong, formatTime } from '@/lib/dateTime'
+import { dateOf, formatClockTime, formatDateLong } from '@/lib/dateTime'
 import { useBookingStore } from '@/stores/booking'
 
 defineProps({ compact: { type: Boolean, default: false } })
@@ -11,7 +11,7 @@ const booking = useBookingStore()
 <template>
   <p v-if="compact && booking.service" class="rounded-sm bg-sand px-4 py-3 text-sm font-medium text-primary-hover">
     {{ booking.service.name }}<template v-if="booking.worker"> · {{ booking.worker.name }}</template>
-    <template v-if="booking.time"> · {{ formatTime(booking.time) }}</template>
+    <template v-if="booking.slot"> · {{ formatClockTime(booking.slot.startsAt) }}</template>
   </p>
 
   <aside v-else-if="!compact" class="h-fit space-y-4 rounded-md border border-border bg-surface p-5 lg:sticky lg:top-28">
@@ -28,7 +28,7 @@ const booking = useBookingStore()
       <div>
         <dt class="text-ink-soft">Día y hora</dt>
         <dd class="font-medium first-letter:uppercase">
-          {{ booking.date ? `${formatDateLong(booking.date)}, ${formatTime(booking.time)}` : 'Sin elegir' }}
+          {{ booking.slot ? `${formatDateLong(dateOf(booking.slot.startsAt))}, ${formatClockTime(booking.slot.startsAt)}` : 'Sin elegir' }}
         </dd>
       </div>
     </dl>

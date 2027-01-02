@@ -81,4 +81,12 @@ export const API_ENDPOINTS = {
   reviews: {
     show: '/reviews',
   },
+  booking: {
+    services: '/booking/services',
+    workers: '/booking/workers',
+    days: '/booking/days',
+    slots: '/booking/slots',
+    hold: '/booking/hold',
+    appointments: '/booking/appointments',
+  },
 }

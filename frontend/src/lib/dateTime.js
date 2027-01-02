@@ -116,6 +116,9 @@ export const formatClockTime = (timestamp) => formatTime(clock.format(toMs(times
 // A moment, as the day it was in Bogotá: "21 de diciembre de 2026"
 export const formatDate = (timestamp) => zonedFullDate.format(toMs(timestamp))
 
+// "2027-01-08T15:00:00.000000Z" -> "2027-01-08", the day in Bogotá
+export const dateOf = (timestamp) => calendarDay.format(toMs(timestamp))
+
 // "2026-12-14" -> "lun"
 export const formatWeekdayShort = (iso) => shortWeekday.format(calendarDate(iso)).replace('.', '')
 

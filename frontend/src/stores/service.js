@@ -7,6 +7,10 @@ import { createService, getAdminService, getPublicServices, getServiceCounts, li
 // Value of the category filter that lists the services without a category.
 export const UNCATEGORIZED = ':none'
 
+export const toCatalogService = ({ category_slug, duration_min, image_url, video_url, ...service }) => ({
+  ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url, video: video_url,
+})
+
 function listParams({ page, search, status, category }) {
   const params = { page }
   if (search.trim()) params.search = search.trim()
@@ -41,9 +45,7 @@ export const useServiceStore = defineStore('service', () => {
   const counts = useCachedQuery(getServiceCounts, { initialValue: () => null })
   const workers = useCachedQuery(listServiceWorkers)
   const publicCatalog = useCachedQuery((_, etag) => getPublicServices(etag), {
-    select: ({ data }) => data.map(({ category_slug, duration_min, image_url, video_url, ...service }) => ({
-      ...service, categorySlug: category_slug, durationMin: duration_min, image: image_url, video: video_url,
-    })),
+    select: ({ data }) => data.map(toCatalogService),
   })
 
   const services = board.data

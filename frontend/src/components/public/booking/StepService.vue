@@ -8,7 +8,6 @@ import { formatDuration } from '@/lib/dateTime'
 import { withDefault } from '@/lib/images'
 import { useBookingStore } from '@/stores/booking'
 import { useCategoryStore } from '@/stores/category'
-import { useServiceStore } from '@/stores/service'
 import { useToast } from '@/composables/useToast'
 import { useFocusRevalidation } from '@/composables/useFocusRevalidation'
 import CategoryChips from '@/components/public/categories/CategoryChips.vue'
@@ -17,17 +16,16 @@ import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 const booking = useBookingStore()
 const route = useRoute()
-const serviceStore = useServiceStore()
 const categoryStore = useCategoryStore()
-const { publicServices, publicLoaded, publicError } = storeToRefs(serviceStore)
+const { services, servicesError } = storeToRefs(booking)
 const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
 const selected = ref(null)
 const toast = useToast()
 const loading = computed(() =>
-  (!publicLoaded.value && !publicError.value)
+  (services.value === null && !servicesError.value)
   || (!categoriesLoaded.value && !categoryError.value),
 )
-const failure = computed(() => publicError.value || categoryError.value)
+const failure = computed(() => servicesError.value || categoryError.value)
 let active = true
 let preselect = !booking.service && typeof route.query.service === 'string'
 
@@ -35,8 +33,8 @@ const imagesOf = (s) => withDefault(s.image, categories.value.find((c) => c.slug
 
 const visible = computed(() =>
   selected.value === null
-    ? publicServices.value
-    : publicServices.value.filter((service) => service.categorySlug === selected.value),
+    ? services.value
+    : services.value.filter((service) => service.categorySlug === selected.value),
 )
 
 watch([categories, categoriesLoaded], () => {
@@ -49,18 +47,11 @@ watch(failure, (message) => {
 })
 
 async function load() {
-  await Promise.all([serviceStore.loadPublic(), categoryStore.load()])
-  if (!active || booking.step !== 1 || publicError.value || !publicLoaded.value) return
+  await Promise.all([booking.loadServices(), categoryStore.load()])
+  if (!active || booking.step !== 1 || !preselect || !services.value) return
 
-  if (booking.service) {
-    const current = publicServices.value.find((service) => service.slug === booking.service.slug)
-    if (current) booking.service = current
-    else booking.reset()
-  }
-
-  if (!preselect) return
   preselect = false
-  const service = publicServices.value.find((service) => service.slug === route.query.service)
+  const service = services.value.find((service) => service.slug === route.query.service)
   if (service) booking.pickService(service)
 }
 
@@ -76,14 +67,19 @@ useFocusRevalidation(load)
     <div v-if="loading" class="space-y-2" aria-label="Cargando servicios" aria-busy="true">
       <div v-for="n in 3" :key="n" class="h-20 rounded-md bg-sand motion-safe:animate-pulse" />
     </div>
-    <p v-else-if="publicLoaded && !visible.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
+    <p v-else-if="services && !services.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
+      Por ahora no hay servicios para reservar en línea.
+    </p>
+    <p v-else-if="services && !visible.length" class="rounded-md bg-surface p-6 text-center text-ink-soft">
       No hay servicios en esta categoría.
     </p>
-    <ul v-else-if="publicLoaded" class="space-y-2">
+    <ul v-else-if="services" class="space-y-2">
       <li v-for="service in visible" :key="service.slug">
         <button
           type="button"
-          class="flex min-h-16 w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-left transition-colors hover:border-primary"
+          class="flex min-h-16 w-full items-center gap-3 rounded-md border px-4 py-3 text-left transition-colors hover:border-primary"
+          :class="booking.service?.slug === service.slug ? 'border-primary bg-primary-soft' : 'border-border bg-surface'"
+          :aria-pressed="booking.service?.slug === service.slug"
           @click="booking.pickService(service)"
         >
           <FallbackImage :sources="imagesOf(service)" class="h-12 w-16 shrink-0 rounded-sm object-cover" />

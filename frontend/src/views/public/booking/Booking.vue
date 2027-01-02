@@ -1,5 +1,5 @@
 <script setup>
-import { watch } from 'vue'
+import { onBeforeUnmount, watch } from 'vue'
 import BookingConfirmation from '@/components/public/booking/BookingConfirmation.vue'
 import BookingProgress from '@/components/public/booking/BookingProgress.vue'
 import BookingSummary from '@/components/public/booking/BookingSummary.vue'
@@ -11,7 +11,8 @@ import { scrollToTop } from '@/composables/useLenis'
 import { useBookingStore } from '@/stores/booking'
 
 const booking = useBookingStore()
-booking.reset() // every visit starts a new booking
+booking.start()
+onBeforeUnmount(booking.leave)
 watch(() => booking.step, scrollToTop)
 </script>
 
