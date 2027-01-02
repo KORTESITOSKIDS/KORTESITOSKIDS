@@ -90,6 +90,40 @@ class WhatsAppClarifyTest extends TestCase
         $this->assertSentBody("No encontré ese servicio.\n\nEstas son nuestras categorías:\n• Niñas\n\n¿Cuál quieres ver?");
     }
 
+    public function test_a_shortened_query_uses_the_full_name_the_customer_wrote(): void
+    {
+        $this->service('Primer corte', 35000);
+        $this->fakeClaude([$this->priceCall('corte'), $this->text('El servicio {{service}} cuesta {{price}}.')]);
+
+        $this->customer('Quiero informacion del primer corte')->assertNoContent(200);
+        $this->work();
+
+        $this->assertSentBody('El servicio Primer corte cuesta $35.000 COP.');
+    }
+
+    public function test_the_longest_name_in_the_message_wins(): void
+    {
+        $this->fakeClaude([$this->priceCall('flequillo'), $this->text('El servicio {{service}} cuesta {{price}}.')]);
+
+        $this->customer('¿Cuánto vale el corte de flequillo para bebé?')->assertNoContent(200);
+        $this->work();
+
+        $this->assertSentBody('El servicio Corte de flequillo para bebé cuesta $15.000 COP.');
+    }
+
+    public function test_two_named_services_keep_the_list(): void
+    {
+        $this->service('Primer corte', 35000);
+        $this->service('Corte bob', 35000);
+        $this->fakeClaude([$this->priceCall('corte')]);
+
+        $this->customer('¿Cuánto valen el corte bob y el primer corte?')->assertNoContent(200);
+        $this->work();
+
+        $this->assertSentBody("Encontré varios servicios:\n• Corte bob: \$35.000 COP\n• Corte de flequillo: \$15.000 COP"
+            ."\n• Corte de flequillo para bebé: \$15.000 COP\n• Primer corte: \$35.000 COP");
+    }
+
     public function test_the_help_text_mentions_bookings_and_how_to_reach_a_person(): void
     {
         $this->fakeClaude([$this->text('GENERAL_HELP')]);
