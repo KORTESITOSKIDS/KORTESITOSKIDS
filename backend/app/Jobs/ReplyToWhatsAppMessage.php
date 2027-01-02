@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\WhatsApp\ChatHistory;
 use App\Actions\WhatsApp\GenerateWhatsAppReply;
 use App\Actions\WhatsApp\HandOffToStaff;
 use App\Actions\WhatsApp\SendPilotReply;
@@ -24,7 +25,7 @@ class ReplyToWhatsAppMessage implements ShouldQueue
         $this->onConnection('whatsapp')->onQueue('whatsapp')->beforeCommit();
     }
 
-    public function handle(GenerateWhatsAppReply $generate, SendPilotReply $send, HandOffToStaff $handOff): void
+    public function handle(GenerateWhatsAppReply $generate, SendPilotReply $send, HandOffToStaff $handOff, ChatHistory $history): void
     {
         $reply = WhatsAppMessage::query()->with('conversation', 'replyToMessage')->find($this->replyId);
 
@@ -60,7 +61,7 @@ class ReplyToWhatsAppMessage implements ShouldQueue
             }
 
             if ($reply->body === null) {
-                $generated = $generate->handle($source->body ?? '');
+                $generated = $generate->handle($source->body ?? '', $history->before($source));
                 if ($generated['handoff']) {
                     $handOff->handle($reply);
                 } else {
