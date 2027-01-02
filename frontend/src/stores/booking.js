@@ -89,10 +89,22 @@ export const useBookingStore = defineStore('booking', () => {
     await releasing
   }
 
-  // A new visit or a reload starts from zero and lets go of the last hold.
-  async function start() {
+  // Every visit starts from zero and lets go of the last hold; true if the link's service can't be booked.
+  async function start(slug = null) {
     reset()
-    await release()
+    if (slug) step.value = 2
+    const [, missing] = await Promise.all([release(), slug ? openService(slug) : false])
+    return missing
+  }
+
+  // A service's link opens at the worker step; if the client already went back, the answer changes nothing.
+  async function openService(slug) {
+    const current = choice
+    await loadServices()
+    if (current !== choice) return false
+    service.value = services.items.value?.find((item) => item.slug === slug) ?? null
+    if (!service.value) step.value = 1
+    return !service.value && !services.error.value
   }
 
   async function leave() {

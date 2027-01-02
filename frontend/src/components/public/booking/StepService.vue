@@ -1,8 +1,7 @@
 <script setup>
 import { PhCaretRight } from '@phosphor-icons/vue'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useRoute } from 'vue-router'
 import { formatCOP } from '@/lib/format'
 import { formatDuration } from '@/lib/dateTime'
 import { withDefault } from '@/lib/images'
@@ -15,7 +14,6 @@ import AppButton from '@/components/ui/controls/AppButton.vue'
 import FallbackImage from '@/components/ui/display/FallbackImage.vue'
 
 const booking = useBookingStore()
-const route = useRoute()
 const categoryStore = useCategoryStore()
 const { services, servicesError } = storeToRefs(booking)
 const { categories, loaded: categoriesLoaded, error: categoryError } = storeToRefs(categoryStore)
@@ -26,8 +24,6 @@ const loading = computed(() =>
   || (!categoriesLoaded.value && !categoryError.value),
 )
 const failure = computed(() => servicesError.value || categoryError.value)
-let active = true
-let preselect = !booking.service && typeof route.query.service === 'string'
 
 const imagesOf = (s) => withDefault(s.image, categories.value.find((c) => c.slug === s.categorySlug)?.image)
 
@@ -48,15 +44,9 @@ watch(failure, (message) => {
 
 async function load() {
   await Promise.all([booking.loadServices(), categoryStore.load()])
-  if (!active || booking.step !== 1 || !preselect || !services.value) return
-
-  preselect = false
-  const service = services.value.find((service) => service.slug === route.query.service)
-  if (service) booking.pickService(service)
 }
 
 onMounted(load)
-onBeforeUnmount(() => { active = false })
 useFocusRevalidation(load)
 </script>
 

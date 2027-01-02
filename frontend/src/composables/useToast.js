@@ -11,6 +11,7 @@ export const COPY_FAILED = 'No pudimos copiar. Selecciónalo y cópialo a mano.'
 export const COPIED = { email: 'Copiamos el correo.', whatsapp: 'Copiamos el WhatsApp.', id: 'Copiamos el ID.' }
 export const SPREADSHEET_FAILED = 'No se pudo crear el archivo de Excel. Inténtalo de nuevo.'
 export const SPREADSHEET_WITHOUT_STOCK = 'El Excel se descargó sin las hojas del inventario de hoy porque no se pudieron cargar los productos.'
+export const BOOKING_SERVICE_UNAVAILABLE = 'Por ahora este servicio no se puede reservar en línea. Elige otro.'
 
 const resolve = (text, value) => (typeof text === 'function' ? text(value) : text)
 

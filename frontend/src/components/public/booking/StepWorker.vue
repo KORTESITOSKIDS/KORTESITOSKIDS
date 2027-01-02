@@ -1,6 +1,6 @@
 <script setup>
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useBookingStore } from '@/stores/booking'
 import { useToast } from '@/composables/useToast'
 import AppButton from '@/components/ui/controls/AppButton.vue'
@@ -15,7 +15,14 @@ watch(workersError, (message) => {
   if (message) toast.error(message, { action: { label: 'Reintentar', onClick: booking.loadWorkers } })
 })
 
-onMounted(booking.loadWorkers)
+// A service's link arrives here before its service does, so the list waits for it.
+watch(
+  () => booking.service,
+  (service) => {
+    if (service) booking.loadWorkers()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

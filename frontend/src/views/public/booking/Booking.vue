@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import BookingConfirmation from '@/components/public/booking/BookingConfirmation.vue'
 import BookingProgress from '@/components/public/booking/BookingProgress.vue'
 import BookingSummary from '@/components/public/booking/BookingSummary.vue'
@@ -8,10 +9,22 @@ import StepSchedule from '@/components/public/booking/StepSchedule.vue'
 import StepService from '@/components/public/booking/StepService.vue'
 import StepWorker from '@/components/public/booking/StepWorker.vue'
 import { scrollToTop } from '@/composables/useLenis'
+import { BOOKING_SERVICE_UNAVAILABLE, useToast } from '@/composables/useToast'
 import { useBookingStore } from '@/stores/booking'
 
 const booking = useBookingStore()
-booking.start()
+const toast = useToast()
+const route = useRoute()
+const slug = typeof route.query.service === 'string' ? route.query.service : null
+
+// The link's service is read once, so a reload starts from zero.
+if (slug) useRouter().replace({ name: 'book' })
+
+async function open() {
+  if (await booking.start(slug)) toast.info(BOOKING_SERVICE_UNAVAILABLE)
+}
+
+open()
 onBeforeUnmount(booking.leave)
 watch(() => booking.step, scrollToTop)
 </script>
