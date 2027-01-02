@@ -1,11 +1,13 @@
-# FIX-13 — Ajustar la foto del equipo antes de guardarla
+# FIX-13 — Ajustar la foto del equipo, nueva o ya guardada
 
-Ticket: KOR2004-44. Alcance aprobado el 2027-01-01. La rama sale de `RQ-07-public-site` y se une a `main` después de ella.
+Ticket: KOR2004-44. Alcance aprobado el 2027-01-01; la Parte 2 (ajustar la foto guardada), el 2027-01-02. La rama sale de `RQ-07-public-site` y se une a `main` después de ella.
 
 ## 1. Qué es y para qué
 Hoy la foto de un trabajador se sube tal cual y la app la muestra dentro de un círculo, recortada por el centro. Si la foto es de cuerpo entero o la persona no está en el centro, el círculo muestra el pecho o la pared, y no hay forma de corregirlo.
 
 Con este arreglo, al elegir una foto nueva aparece un editor: la persona la mueve, la acerca y la gira hasta que la cara quede dentro del círculo, y se guarda exactamente eso.
+
+Parte 2: una foto que ya está guardada también se puede ajustar con el mismo editor, sin buscar el archivo otra vez. R2 deja mostrar la foto, pero no deja que el navegador la lea para recortarla (no envía el permiso CORS), así que el backend se la entrega a la app.
 
 ## 2. Alcance: qué incluye y qué no
 
@@ -19,11 +21,13 @@ Con este arreglo, al elegir una foto nueva aparece un editor: la persona la muev
 - Teclado: flechas para mover, + y − para acercar.
 - Las dos pantallas que usan la misma ventana: la foto del trabajador (panel, Equipo) y la foto del administrador en «Mi cuenta».
 - La subida de hoy no cambia: el backend sigue revisando el archivo, enderezándolo, reduciéndolo a 600 px y guardándolo en R2 como WebP al 80 %.
+- Parte 2: «Ajustar foto» abre el editor con la foto guardada. Al guardar se sube como una foto nueva y se borra la anterior, como hoy.
 
 **No incluye**
-- Reencuadrar una foto que ya está guardada: para cambiar el encuadre se elige la foto otra vez (decisión del 2027-01-01).
+- Recuperar lo que ya se recortó: si una foto se guardó con el editor, solo queda ese cuadrado; se puede acercar, mover y girar, pero no alejar (guardar también la original se descartó el 2027-01-02).
+- Ajustar una foto de Google: no está en R2; se cambia eligiendo una nueva.
 - Filtros, brillo o recortes con otra forma.
-- Cambios en el backend, en la base de datos o en las imágenes de servicios y categorías.
+- Cambios en la base de datos o en las imágenes de servicios y categorías.
 - Librerías nuevas: se hace con lo que ya trae el navegador.
 
 ## 5. Casos reales y validaciones
@@ -37,8 +41,15 @@ Con este arreglo, al elegir una foto nueva aparece un editor: la persona la muev
 | Se equivocó de foto | «Cambiar imagen» abre otra y el encuadre vuelve a empezar |
 | Cierra la ventana sin guardar | No se sube nada y sigue la foto anterior |
 | PNG con fondo transparente | El fondo queda blanco |
+| Foto subida antes del editor (completa, 600 px) | «Ajustar foto» permite encuadrarla entera |
+| Foto ya recortada con el editor | Se puede acercar, mover y girar dentro de lo guardado |
+| Foto de Google | No aparece «Ajustar foto»; si se pide igual, el backend responde 404 |
+| La foto se borró de R2 por error | El backend responde 404 con «No encontramos la foto guardada. Sube una nueva.» |
+| Dos administradores ajustan la misma foto | Vale la última que se guarda, como hoy al subir una foto |
 
-## 7. Organización en `frontend/src/`
+## 7. Organización en `frontend/src/` y `backend/`
+
+**Parte 1**
 
 - `components/ui/forms/ImageCropper.vue` (nuevo): el editor, con el círculo, la barra de zoom, «Girar» y «Restablecer».
 - `composables/useImageCrop.js` (nuevo): mover, acercar con dos dedos o con la rueda, y el teclado.
@@ -46,7 +57,10 @@ Con este arreglo, al elegir una foto nueva aparece un editor: la persona la muev
 - `components/ui/forms/ImageUpload.vue`: un espacio opcional para mostrar el editor en lugar de la vista previa mientras hay una foto nueva.
 - `components/shared/PhotoSheet.vue`: usa el editor y sube la foto recortada.
 
-No hay cambios en el backend.
+**Parte 2**
+- Backend: `GET /admin/workers/photo/{member}` (solo administradores) y `GET /auth/account/photo` (el administrador, su propia foto). `app/Actions/Images/ReadStoredImage.php` lee la foto de R2 y la devuelve dentro de la respuesta de siempre (`data.image`, como `data:image/webp;base64,…`). Métodos nuevos en `TeamController` y `AccountController`; pruebas en `TeamMemberPhotoTest.php` y `AccountPhotoTest.php`.
+- Frontend: `workerService.js` y `authService.js` piden la foto; `stores/worker.js` y `stores/session.js` la devuelven como archivo (`lib/images.js`); `PhotoSheet.vue` muestra «Ajustar foto» (también `ImageUpload.vue`, con un espacio para ese botón); `TeamMember.vue` y `AccountPhoto.vue` le dicen de dónde sale la foto.
+- Sin cambios en la base de datos.
 
 ## 9. Checklist
 
@@ -71,6 +85,16 @@ No hay cambios en el backend.
 - [x] La foto guardada se ve en el círculo igual que en el editor (revisado píxel por píxel)
 - [x] Foto vertical del celular y PNG transparente
 - [x] Prueba del usuario en la app real, en local (2027-01-01): funciona bien
+
+**Parte 2: ajustar la foto guardada**
+- [x] Alcance aprobado por el usuario (2027-01-02: opción A, sin guardar la original)
+- [x] Ticket KOR2004-44 actualizado (2027-01-02: Parte 2, etiqueta `backend`, asignado a Abraham Stave)
+- [ ] Backend: rutas, `ReadStoredImage` y métodos de los controladores
+- [ ] Backend: pruebas (entrega, sin foto, foto de Google, archivo perdido, permisos)
+- [ ] Frontend: servicios, stores y archivo desde la respuesta
+- [ ] Frontend: «Ajustar foto» en `PhotoSheet.vue`, `TeamMember.vue` y `AccountPhoto.vue`
+- [ ] Verificación: `php -l`, `php artisan test`, Pint, curl y `npm run build`
+- [ ] Navegador en la app real en local: ajustar una foto guardada y guardarla
 
 **Cierre**
 - [ ] Auditoría cruzada
