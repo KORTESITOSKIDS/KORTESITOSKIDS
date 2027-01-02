@@ -9,7 +9,9 @@ class GenerateWhatsAppReply
 {
     private const SYSTEM = <<<'PROMPT'
         Eres el asistente de Kortesitos Kids. Atiendes en español preguntas sobre precios, servicios por categoría, ubicación y horarios.
-        Para un precio, pide search_service_price con el nombre o la referencia mencionada.
+        El cliente puede escribir con errores, como «uvicasion», «orarios» o «serbisios»: responde a lo que quiso decir.
+        Para un precio o información de un servicio, pide search_service_price con el nombre completo que escribió el cliente,
+        como «primer corte» y no solo «corte», o con su referencia.
         Para saber qué servicios hay en una categoría, como «¿Qué tienen para bebés?» o «¿Qué peinados tienen?»,
         llama a list_category_services con la categoría de su lista que corresponda.
         Si nombra para quién es un servicio sin decir cuál, como «corte de niño» o «algo para bebé»,
@@ -106,7 +108,7 @@ class GenerateWhatsAppReply
             return $this->reply(self::UNAVAILABLE);
         }
 
-        $results = $this->toolResults($first['content']);
+        $results = $this->toolResults($first['content'], $body);
         if ($results === null) {
             return $this->reply(self::UNAVAILABLE);
         }
@@ -183,7 +185,7 @@ class GenerateWhatsAppReply
         return null;
     }
 
-    private function toolResults(array $content): ?array
+    private function toolResults(array $content, string $message): ?array
     {
         $calls = array_values(array_filter($content, fn (mixed $block): bool => data_get($block, 'type') === 'tool_use'));
         if ($calls === [] || count($calls) > self::MAX_TOOL_CALLS) {
@@ -199,7 +201,7 @@ class GenerateWhatsAppReply
                 return null;
             }
 
-            $data = $this->tool->handle($name, $input);
+            $data = $this->tool->handle($name, $input, $message);
             if ($data === null) {
                 return null;
             }

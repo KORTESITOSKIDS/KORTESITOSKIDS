@@ -58,7 +58,7 @@ class RunBotTool
         return $definitions;
     }
 
-    public function handle(mixed $name, mixed $input): ?array
+    public function handle(mixed $name, mixed $input, string $message = ''): ?array
     {
         $tool = is_string($name) ? ($this->tools()[$name] ?? null) : null;
         if ($tool === null || ! is_array($input) || array_keys($input) !== [$tool['field']]) {
@@ -76,7 +76,7 @@ class RunBotTool
             ? in_array($value, $schema['enum'], true)
             : mb_strlen($value) >= $schema['minLength'] && mb_strlen($value) <= $schema['maxLength'];
 
-        return $valid ? $tool['run']($value) : null;
+        return $valid ? $tool['run']($value, $message) : null;
     }
 
     private function tools(): array
@@ -140,9 +140,9 @@ class RunBotTool
         ];
     }
 
-    private function bookingLink(string $query): array
+    private function bookingLink(string $query, string $message): array
     {
-        $services = $this->matchingServices($query, ['name', 'price', 'slug']);
+        $services = $this->matchingServices($query, ['name', 'price', 'slug'], $message);
 
         return [
             'booking_url' => $this->bookingUrl(),
@@ -155,9 +155,9 @@ class RunBotTool
         ];
     }
 
-    private function searchServicePrice(string $query): array
+    private function searchServicePrice(string $query, string $message): array
     {
-        return $this->matchingServices($query, ['name', 'price'])
+        return $this->matchingServices($query, ['name', 'price'], $message)
             ->map(fn (Service $service): array => [
                 'name' => $service->name,
                 'price' => $service->price,
@@ -166,9 +166,10 @@ class RunBotTool
             ->all();
     }
 
-    /** An exact name wins over partial matches. */
-    private function matchingServices(string $query, array $columns): Collection
+    /** An exact name wins over partial matches; a full name the customer wrote wins over a shortened query. */
+    private function matchingServices(string $query, array $columns, string $message): Collection
     {
+        $query = $this->fullNameInMessage($query, $message) ?? $query;
         $exact = Service::query()->filtered(['status' => 'visible'])
             ->whereRaw('LOWER(name) = ?', [mb_strtolower($query)])
             ->get($columns);
@@ -178,6 +179,17 @@ class RunBotTool
             ->alphabetical()
             ->limit(self::SEARCH_LIMIT)
             ->get($columns);
+    }
+
+    private function fullNameInMessage(string $query, string $message): ?string
+    {
+        $message = mb_strtolower($message);
+        $names = Service::query()->filtered(['status' => 'visible'])->pluck('name')
+            ->map(fn (string $name): string => mb_strtolower($name))
+            ->filter(fn (string $name): bool => str_contains($name, mb_strtolower($query)) && str_contains($message, $name));
+        $full = $names->reject(fn (string $name): bool => $names->contains(fn (string $other): bool => $other !== $name && str_contains($other, $name)));
+
+        return $full->count() === 1 ? $full->first() : null;
     }
 
     private function businessInfo(string $topic): array
