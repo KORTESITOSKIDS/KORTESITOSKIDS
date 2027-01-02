@@ -84,14 +84,15 @@ class RunBotTool
         $tools = [
             self::SERVICE_PRICE => [
                 'field' => 'query',
-                'description' => 'Busca un servicio público por nombre o referencia y devuelve su precio vigente en COP.',
+                'description' => 'Busca un servicio público por nombre o referencia y devuelve su precio vigente en COP, su duración y su descripción.',
                 'schema' => ['type' => 'string', 'minLength' => 2, 'maxLength' => 120],
                 'run' => $this->searchServicePrice(...),
             ],
             self::BUSINESS_INFO => [
                 'field' => 'topic',
-                'description' => 'Consulta la dirección y el mapa (location), el horario general (hours) o el horario de hoy en Bogotá (today_hours).',
-                'schema' => ['type' => 'string', 'enum' => ['location', 'hours', 'today_hours']],
+                'description' => 'Consulta la dirección y el mapa (location), el horario general (hours), el horario de hoy en Bogotá (today_hours), '
+                    .'el teléfono y las redes sociales (contact) o la presentación del local (about).',
+                'schema' => ['type' => 'string', 'enum' => ['location', 'hours', 'today_hours', 'contact', 'about']],
                 'run' => $this->businessInfo(...),
             ],
             self::BOOKING_LINK => [
@@ -157,11 +158,14 @@ class RunBotTool
 
     private function searchServicePrice(string $query, string $message): array
     {
-        return $this->matchingServices($query, ['name', 'price'], $message)
+        return $this->matchingServices($query, ['name', 'price', 'duration_min', 'description'], $message)
             ->map(fn (Service $service): array => [
                 'name' => $service->name,
                 'price' => $service->price,
                 'currency' => 'COP',
+                'price_text' => BotReplies::price($service->price),
+                'duration' => $this->duration($service->duration_min),
+                'description' => trim((string) $service->description),
             ])
             ->all();
     }
@@ -200,6 +204,8 @@ class RunBotTool
         }
 
         return match ($topic) {
+            'contact' => $this->contact($business),
+            'about' => ['description' => trim((string) $business->description)],
             'location' => $this->location($business),
             'today_hours' => BusinessHours::today((string) $business->hours),
             'hours' => ['hours' => trim((string) $business->hours)],
@@ -222,5 +228,28 @@ class RunBotTool
             'address' => $address,
             'maps_url' => $destination === '' ? null : 'https://www.google.com/maps/dir/?'.http_build_query($parameters, '', '&', PHP_QUERY_RFC3986),
         ];
+    }
+
+    private function contact(Business $business): array
+    {
+        return array_filter([
+            'phone' => trim((string) $business->phone),
+            'instagram_url' => trim((string) $business->instagram_url),
+            'tiktok_url' => trim((string) $business->tiktok_url),
+            'facebook_url' => trim((string) $business->facebook_url),
+        ]);
+    }
+
+    private function duration(int $minutes): string
+    {
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+        $text = match ($hours) {
+            0 => '',
+            1 => '1 hora',
+            default => "{$hours} horas",
+        };
+
+        return $rest === 0 ? $text : ($text === '' ? "{$rest} minutos" : "{$text} y {$rest} minutos");
     }
 }

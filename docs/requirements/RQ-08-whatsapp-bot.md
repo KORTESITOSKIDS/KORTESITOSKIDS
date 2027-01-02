@@ -64,6 +64,8 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - Si no encuentra el servicio, muestra las categorías para que el cliente elija.
 - Claude recibe como contexto hasta 6 mensajes del mismo chat, de los últimos 30 minutos. Las respuestas del bot que no se enviaron no entran.
 - Si el cliente escribe el nombre completo de un servicio y Claude busca solo una parte, se usa el nombre completo («información del primer corte» no trae todos los cortes). Si el mensaje nombra dos servicios, se muestra la lista.
+- Cuando la pregunta es sobre un solo servicio, Claude escribe la respuesta con el precio, la duración y la descripción del catálogo. Laravel la revisa antes de enviarla: no puede tener enlaces, más de 600 caracteres, cifras que no estén en el catálogo ni descuentos o algo «gratis» sin negarlo. Si no pasa, se envía «<servicio> cuesta <precio>.» con la descripción.
+- Si el cliente pide un dato que la app no tiene (parqueadero, formas de pago, una edad que la descripción no dice), el bot responde que no lo tiene y cómo hablar con una persona. Nunca lo inventa.
 
 ## 6. Opciones: cuál elegimos y por qué
 - **Varios números de prueba:** usar la misma variable `WHATSAPP_TEST_RECIPIENT`, con los números separados por comas. Un solo número sigue funcionando igual, así que Railway no necesita cambios para seguir como hoy. El límite de 5 es el mismo que pone Meta al número de prueba.
@@ -75,17 +77,18 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - **Nombre completo (paso 8):** en la prueba del usuario, «Quiero información del primer corte» trajo todos los cortes, porque Claude buscó solo «corte». Ahora las instrucciones piden el nombre completo y entender palabras mal escritas («uvicasion», «orarios»), y Laravel, si el mensaje trae el nombre completo de un servicio que contiene lo buscado, usa ese nombre. Se probaron 23 frases reales con Claude el 2027-01-01, todas con la respuesta esperada.
 - **Mensajes anteriores (paso 9):** Laravel pasa a Claude los mensajes del cliente, del bot y del equipo como contexto dentro del mensaje del cliente, no como respuestas que Claude ya dio. En la primera prueba, Claude imitaba esas respuestas y contestaba con sus palabras, y Laravel las descartaba; así sigue respondiendo con consultas y palabras clave, y Laravel sigue escribiendo la respuesta. Se probaron 7 conversaciones reales el 2027-01-01: «sí, quiero reservarlo» abre la reserva con el servicio ya elegido, «el segundo» y «¿y la de boxeadora?» dan el precio, y «ok» recibe «¡Con gusto!».
 - **Bienvenida (adelantada del paso 11, 2027-01-01):** cuando el mensaje es solo un saludo, Claude responde `GREETING` y Laravel envía una bienvenida fija con «buenos días», «buenas tardes» o «buenas noches» según la hora de Bogotá (antes de las 12 m., antes de las 6 p. m. o después). Si el cliente saluda y pregunta, el bot responde la pregunta. Si solo agradece o se despide («gracias», «chao»), Claude responde `THANKS` y Laravel envía «¡Con gusto! 😊 Si necesitas algo más, aquí estoy.». El saludo dentro de las demás respuestas llega con el paso 11.
+- **Respuestas con la verdad de la app (pasos 10 y 11, 2027-01-01):** Claude escribe con sus palabras solo las respuestas sobre un servicio, con el precio, la duración y la descripción del catálogo, y Laravel revisa cada cifra antes de enviarla. El teléfono y las redes, «quiénes son», los descuentos, «¿es con cita?» y «ese dato no lo tengo» son textos fijos de Laravel con los datos del panel, porque ahí no hay nada que redactar. La ubicación y el horario siguen igual. Kortesitos Kids no tiene descuentos en la app, así que el bot responde que no los hay (pedido del usuario). Se probaron 28 preguntas reales con Claude y los datos de testting el 2027-01-01 (unos USD 0,015), incluidos intentos de inventar precios y descuentos: ninguno pasó.
 - **Aviso al equipo:** cuando un chat pasa a manual, el equipo se entera por la notificación de WhatsApp Business: con la coexistencia, la app refleja todos los mensajes, y en la lista de chats el último mensaje es el aviso del bot. El aviso propio de la app («Un cliente pidió hablar con una persona») se propone para el RQ-20, Notificaciones push (decisión del usuario, 2027-01-01).
 
 ## 7. Organización en `backend/`
 - `config/services.php`: lee la lista de números de prueba.
-- `app/Actions/WhatsApp/`: `HandleWhatsAppEvent`, `ReplyToPilotMessage`, `RecordStaffMessage`, `HandOffToStaff`, `SwitchConversationMode`, `ResolveConversation`, `ChatHistory`, `GenerateWhatsAppReply`, `RunBotTool`, `BusinessHours`, `ReserveAiBudget` y `SendPilotReply`.
+- `app/Actions/WhatsApp/`: `HandleWhatsAppEvent`, `ReplyToPilotMessage`, `RecordStaffMessage`, `HandOffToStaff`, `SwitchConversationMode`, `ResolveConversation`, `ChatHistory`, `GenerateWhatsAppReply`, `BotPrompt` (las instrucciones de Claude), `BotReplies` (los textos fijos), `CheckBotAnswer` (revisa lo que escribe Claude), `RunBotTool`, `BusinessHours`, `ReserveAiBudget` y `SendPilotReply`.
 - `app/Jobs/ReplyToWhatsAppMessage.php`: prepara y envía la respuesta en la cola `whatsapp`.
 - `database/migrations/2026_12_31_220612_add_button_url_to_whatsapp_messages_table.php`, `database/migrations/2027_01_01_035005_add_button_label_to_whatsapp_messages_table.php` y `app/Models/WhatsAppMessage.php`: el enlace y el texto del botón de cada respuesta.
 - `database/migrations/2027_01_01_230746_add_is_handoff_to_whatsapp_messages_table.php`: marca el aviso de que una persona del equipo va a atender.
 - `app/Console/Commands/ResumeWhatsAppChat.php`: el comando `whatsapp:resume`.
 - `app/Integrations/Anthropic/ClaudeClient.php` y `app/Integrations/WhatsApp/WhatsAppClient.php`: conexión con Claude y con Meta.
-- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest`, `WhatsAppCategoryTest`, `WhatsAppBookingButtonTest`, `WhatsAppHandoffTest`, `WhatsAppClarifyTest` y `WhatsAppChatHistoryTest`.
+- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest`, `WhatsAppCategoryTest`, `WhatsAppBookingButtonTest`, `WhatsAppHandoffTest`, `WhatsAppClarifyTest`, `WhatsAppChatHistoryTest`, `WhatsAppAnswerCheckTest` y `WhatsAppServiceDetailsTest`.
 
 ## 8. Preguntas abiertas
 - Quién puede ver el historial de los chats y cuánto tiempo se guarda.
@@ -115,8 +118,8 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - [x] Paso 7. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
 - [x] Paso 8. Usar el nombre completo que escribe el cliente («información del primer corte») y entender palabras mal escritas
 - [x] Paso 9. Leer los últimos mensajes del chat (hasta 6, de los últimos 30 minutos)
-- [ ] Paso 10. Responder con la verdad de la app: descripción y duración del servicio, datos del local y descuentos, con la regla de los tres casos
-- [ ] Paso 11. Tono cálido y bienvenida: Claude escribe y Laravel revisa antes de enviar. **La bienvenida fija se adelantó el 2027-01-01.**
+- [x] Paso 10. Responder con la verdad de la app: descripción y duración del servicio, datos del local y descuentos, con la regla de los tres casos
+- [x] Paso 11. Tono cálido y bienvenida: Claude escribe y Laravel revisa antes de enviar. **La bienvenida fija se adelantó el 2027-01-01.**
 - [ ] Paso 12. Texto de ayuda de la descripción en el editor de servicios del panel
 - [ ] Paso 13. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
 - [ ] Paso 14. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
