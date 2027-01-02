@@ -73,9 +73,9 @@ class WhatsAppClaudePriceTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === self::CLAUDE_URL
             && data_get($request->data(), 'messages.2.content.0.tool_use_id') === 'toolu_price'
             && json_decode(data_get($request->data(), 'messages.2.content.0.content', ''), true) === [
-                'name' => 'Corte infantil',
-                'price' => 42000,
-                'currency' => 'COP',
+                'name' => 'Corte infantil', 'price' => 42000, 'currency' => 'COP',
+                'price_text' => '$42.000 COP', 'duration' => '30 minutos',
+                'description' => '',
             ]);
         $this->assertSentBody('El servicio Corte infantil está a $42.000 COP.');
         $this->assertDatabaseHas('whatsapp_messages', [
