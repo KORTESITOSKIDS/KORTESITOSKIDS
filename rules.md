@@ -364,7 +364,6 @@ app/Policies/                   quién puede hacer qué
 app/Support/                    piezas reutilizables sin tabla: la hora del negocio (BusinessTime) y la caché de consultas (Cache/)
 routes/api.php                  carga un archivo de rutas por tema
 routes/api/<tema>.php           las rutas de un tema (auth.php)
-routes/channels.php             los canales de tiempo real (solo públicos y sin datos personales)
 lang/es/                        textos en español de validación
 tests/Feature/Api/<Tema>/       una prueba por endpoint
 ```

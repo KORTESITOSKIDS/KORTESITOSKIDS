@@ -217,7 +217,7 @@ Propuesta; se ajusta al implementar.
 - `rules.md` 1.5: `realtimeClient.js` es el único cliente de tiempo real y solo lo usa `services/`.
 - `rules.md` 1.6: los mensajes de tiempo real no usan la forma de las respuestas de la API.
 - `rules.md` 4.1: `realtimeClient.js` en `config/`, y las carpetas `admin/appointments/` (RQ-09) y `admin/workers/` (también RQ-09, por las ausencias).
-- `rules.md` 4.2: la carpeta `app/Events/` y `routes/channels.php`.
+- `rules.md` 4.2: la carpeta `app/Events/`. Los canales son públicos, así que no hace falta `routes/channels.php`: Laravel solo lo usa para los canales privados.
 
 **Plantillas de WhatsApp** (nombre en inglés, texto en español; el texto se puede ajustar al crearlas en Meta)
 - `appointment_reminder`: «Hola {{1}}, te recordamos tu cita de {{2}} con {{3}} el {{4}} a las {{5}}. Te esperamos en Kortesitos Kids.» (nombre, servicio, peluquero, fecha y hora).
@@ -266,7 +266,7 @@ Propuesta; se ajusta al implementar.
 - [x] 1.9 Política de datos en `components/shared/`, con los recordatorios y avisos por WhatsApp, y textos corregidos
 
 **Parte 2 — Tiempo real**
-- [ ] 2.1 Reverb instalado y configurado en local
+- [x] 2.1 Reverb instalado y configurado en local
 - [ ] 2.2 Publicar los cambios de cada horario en el canal del día
 - [ ] 2.3 Pantalla con libre, en proceso y reservado, cuenta regresiva y aviso al último minuto
 - [ ] 2.4 Reconexión y funcionamiento sin Reverb
