@@ -3,7 +3,9 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
+import { DEFAULT_CROP, cropImage } from '@/lib/images'
 import AppButton from '@/components/ui/controls/AppButton.vue'
+import ImageCropper from '@/components/ui/forms/ImageCropper.vue'
 import ImageUpload from '@/components/ui/forms/ImageUpload.vue'
 import UploadProgress from '@/components/ui/forms/UploadProgress.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
@@ -20,13 +22,15 @@ const { reportErrors } = useFormErrors()
 const formId = useId()
 const form = ref(null)
 const image = ref(null)
+const crop = ref({ ...DEFAULT_CROP })
 const error = ref('')
 const saving = ref(false)
 const uploadStage = ref(null)
 const uploadPercent = ref(null)
 
 const removing = computed(() => image.value === null && Boolean(props.photo))
-const changed = computed(() => image.value instanceof File || removing.value)
+const choosing = computed(() => image.value instanceof File)
+const changed = computed(() => choosing.value || removing.value)
 
 watch(open, (isOpen) => {
   if (isOpen) image.value = props.photo
@@ -47,11 +51,11 @@ function updateProgress({ loaded, total }) {
 async function submit() {
   if (saving.value || !changed.value) return
 
-  const file = image.value instanceof File ? image.value : null
   saving.value = true
-  if (file) uploadStage.value = 'uploading'
 
   try {
+    const file = choosing.value ? await cropImage(image.value, crop.value) : null
+    if (file) uploadStage.value = 'uploading'
     toast.success(await props.save(file, updateProgress))
     open.value = false
   } catch (cause) {
@@ -74,11 +78,14 @@ async function submit() {
           v-model="image"
           class="mx-auto w-full max-w-80"
           label="Foto"
-          hint="JPG, PNG o WebP de hasta 10 MB. En la app se ve dentro de un círculo."
+          :hint="choosing ? '' : 'JPG, PNG o WebP de hasta 10 MB. En la app se ve dentro de un círculo.'"
           :error="error"
           upload-original
           expanded
         >
+          <template #editor="{ src }">
+            <ImageCropper v-model:crop="crop" :src="src" :error="Boolean(error)" />
+          </template>
           <template #status>
             <UploadProgress
               v-if="uploadStage"

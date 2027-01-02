@@ -37,3 +37,56 @@ export async function resizeImage(file, maxSide = 800, quality = 0.8) {
     URL.revokeObjectURL(url)
   }
 }
+
+export const DEFAULT_CROP = Object.freeze({ zoom: 1, x: 0, y: 0, rotation: 0 })
+export const MAX_CROP_ZOOM = 4
+const MAX_CROP_SIDE = 1200 // the server shrinks it again to its own size
+
+// A crop frames a square: x and y move the photo's center, as a share of the square's side.
+function coverScale(width, height, zoom) {
+  return zoom / Math.min(width, height)
+}
+
+// Keeps the zoom in range and the photo covering the whole square.
+export function clampCrop(width, height, crop) {
+  const zoom = Math.min(MAX_CROP_ZOOM, Math.max(1, crop.zoom))
+  const [shownWidth, shownHeight] = crop.rotation % 180 ? [height, width] : [width, height]
+  const scale = coverScale(width, height, zoom)
+  const limitX = Math.max(0, (shownWidth * scale - 1) / 2)
+  const limitY = Math.max(0, (shownHeight * scale - 1) / 2)
+  const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value))
+  return { ...crop, zoom, x: clamp(crop.x, limitX), y: clamp(crop.y, limitY) }
+}
+
+// Size of the photo inside the square, as a share of its side.
+export function cropBox(width, height, zoom) {
+  const scale = coverScale(width, height, zoom)
+  return { width: width * scale, height: height * scale }
+}
+
+// Draws the framed square of a photo and returns it as a JPG ready to upload.
+export async function cropImage(file, crop) {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await loadImage(url)
+    const { naturalWidth: width, naturalHeight: height } = img
+    const side = Math.max(1, Math.min(MAX_CROP_SIDE, Math.round(Math.min(width, height) / crop.zoom)))
+    const scale = side * coverScale(width, height, crop.zoom)
+    const canvas = document.createElement('canvas')
+    canvas.width = side
+    canvas.height = side
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff' // JPEG has no transparency: avoid black backgrounds on PNGs
+    ctx.fillRect(0, 0, side, side)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.translate(side * (0.5 + crop.x), side * (0.5 + crop.y))
+    ctx.rotate((crop.rotation * Math.PI) / 180)
+    ctx.scale(scale, scale)
+    ctx.drawImage(img, -width / 2, -height / 2)
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92))
+    if (!blob) throw new Error('No pudimos preparar la foto. Prueba con otra.')
+    return new File([blob], 'foto.jpg', { type: 'image/jpeg' })
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}

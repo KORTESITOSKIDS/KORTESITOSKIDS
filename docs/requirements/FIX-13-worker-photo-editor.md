@@ -59,17 +59,18 @@ No hay cambios en el backend.
 - [x] Revisar que no choca con otro agente (2027-01-01: Codex no tiene cambios en estos archivos)
 
 **Paso 1: editor de la foto**
-- [ ] Límites del encuadre y `cropImage()` en `lib/images.js`
-- [ ] `useImageCrop.js`: mover, dos dedos, rueda y teclado
-- [ ] `ImageCropper.vue`: círculo, barra de zoom, «Girar» y «Restablecer»
-- [ ] `ImageUpload.vue`: espacio para el editor
-- [ ] `PhotoSheet.vue`: usa el editor y sube la foto recortada
+- [x] Límites del encuadre y `cropImage()` en `lib/images.js`
+- [x] `useImageCrop.js`: mover, dos dedos, rueda (también en Firefox) y teclado
+- [x] `ImageCropper.vue`: círculo, barra de zoom, «Girar» y «Restablecer». Recuadro de 240 px en el celular y 272 px en el computador, para que todo quepa sin scroll
+- [x] `ImageUpload.vue`: espacio para el editor
+- [x] `PhotoSheet.vue`: usa el editor y sube la foto recortada. Mientras se edita no muestra el texto de ayuda (queda para lectores de pantalla)
 
 **Paso 2: verificación**
-- [ ] `npm run build` sin errores
-- [ ] Navegador en celular y computador: mover, acercar, girar, restablecer, guardar y cancelar
-- [ ] La foto guardada se ve en el círculo igual que en el editor
-- [ ] Foto vertical del celular y PNG transparente
+- [x] `npm run build` sin errores (2027-01-01)
+- [x] Navegador en celular y computador: mover, acercar, girar, restablecer, guardar y cancelar (2027-01-01, 32 comprobaciones)
+- [x] La foto guardada se ve en el círculo igual que en el editor (revisado píxel por píxel)
+- [x] Foto vertical del celular y PNG transparente
+- [x] Prueba del usuario en la app real, en local (2027-01-01): funciona bien
 
 **Cierre**
 - [ ] Auditoría cruzada
