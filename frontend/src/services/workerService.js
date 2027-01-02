@@ -11,6 +11,8 @@ export const getTeamMember = (id) => apiClient.get(workers.member(id))
 export const updateTeamMember = (id, details) => apiClient.put(workers.member(id), details)
 export const setTeamMemberStatus = (id, payload) => apiClient.put(workers.memberStatus(id), payload)
 
+export const getTeamMemberPhoto = (id) => apiClient.get(workers.memberPhoto(id))
+
 export function saveTeamMemberPhoto(id, image, onUploadProgress) {
   const payload = new FormData()
   payload.set('image', image)

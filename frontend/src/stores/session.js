@@ -4,6 +4,7 @@ import * as authService from '@/services/authService'
 import * as workerService from '@/services/workerService'
 import { useSessionSync } from '@/composables/useSessionSync'
 import { timestampIn } from '@/lib/dateTime'
+import { dataUrlToFile } from '@/lib/images'
 
 // Survives the reload to the login page, which shows it once.
 const NOTICE_KEY = 'kortesitos-session-notice'
@@ -169,6 +170,7 @@ export const useSessionStore = defineStore('session', () => {
 
   const updateAccount = (details) => updateSignedInUser(() => authService.updateAccount(details))
   const changePassword = (details) => updateSignedInUser(() => authService.changePassword(details))
+  const loadPhoto = async () => dataUrlToFile((await authService.getAccountPhoto()).data.image)
   // Without an image, the photo is removed.
   const savePhoto = (image, onUploadProgress) => updateSignedInUser(() => (image
     ? authService.saveAccountPhoto(image, onUploadProgress)
@@ -213,6 +215,7 @@ export const useSessionStore = defineStore('session', () => {
     acceptInvitation,
     updateAccount,
     changePassword,
+    loadPhoto,
     savePhoto,
     syncUser,
     logout,

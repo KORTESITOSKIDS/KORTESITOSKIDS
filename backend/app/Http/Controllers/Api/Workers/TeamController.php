@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Workers;
 
+use App\Actions\Images\ReadStoredImage;
 use App\Actions\Workers\DeactivateStaff;
 use App\Actions\Workers\ReactivateStaff;
 use App\Actions\Workers\SaveStaffPhoto;
@@ -59,6 +60,13 @@ class TeamController extends Controller
             : "Desactivamos la cuenta de {$found->name}. Ya no puede entrar ni aparece en las reservas.";
 
         return ApiResponse::success(new TeamMemberDetailResource($this->find($found->id)), $message);
+    }
+
+    public function showPhoto(string $member, ReadStoredImage $readImage): JsonResponse
+    {
+        $found = User::query()->team()->findOrFail($member);
+
+        return ApiResponse::success(['image' => $readImage->handle($found->storedAvatarPath())]);
     }
 
     public function savePhoto(StaffPhotoRequest $request, string $member, SaveStaffPhoto $savePhoto): JsonResponse

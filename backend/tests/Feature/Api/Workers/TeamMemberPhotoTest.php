@@ -60,6 +60,37 @@ class TeamMemberPhotoTest extends TestCase
         $this->deleteJson(self::PHOTO.$laura->id)->assertOk()->assertJsonPath('data.avatar', null);
     }
 
+    public function test_admin_gets_the_stored_photo_to_adjust_it(): void
+    {
+        $disk = Storage::fake('s3');
+        $laura = $this->hiredWorker();
+        $this->upload($laura, UploadedFile::fake()->image('laura.jpg', 1200, 900))->assertOk();
+        $stored = $disk->get($laura->refresh()->storedAvatarPath());
+
+        $this->getJson(self::PHOTO.$laura->id)
+            ->assertOk()
+            ->assertJsonPath('data.image', 'data:image/webp;base64,'.base64_encode($stored));
+    }
+
+    public function test_there_is_nothing_to_adjust_without_a_stored_photo(): void
+    {
+        Storage::fake('s3');
+        $laura = $this->hiredWorker();
+        $missing = 'No hay una foto guardada para ajustar. Sube una nueva.';
+
+        $this->fromFrontend()->actingAs($this->admin)->getJson(self::PHOTO.$laura->id)
+            ->assertNotFound()
+            ->assertJsonPath('message', $missing);
+
+        $laura->forceFill(['avatar' => 'https://lh3.googleusercontent.com/a/laura'])->save();
+        $this->getJson(self::PHOTO.$laura->id)->assertNotFound()->assertJsonPath('message', $missing);
+
+        $laura->forceFill(['avatar' => 'team/lost.webp'])->save();
+        $this->getJson(self::PHOTO.$laura->id)
+            ->assertNotFound()
+            ->assertJsonPath('message', 'No encontramos la foto guardada. Sube una nueva.');
+    }
+
     public function test_a_pending_person_gets_a_photo_only_after_accepting(): void
     {
         $disk = Storage::fake('s3');
@@ -100,9 +131,11 @@ class TeamMemberPhotoTest extends TestCase
                 ->post(self::PHOTO.$laura->id, ['image' => UploadedFile::fake()->image('laura.jpg')])
                 ->assertForbidden();
             $this->actingAs($user)->deleteJson(self::PHOTO.$laura->id)->assertForbidden();
+            $this->actingAs($user)->getJson(self::PHOTO.$laura->id)->assertForbidden();
         }
 
         $this->upload($client, UploadedFile::fake()->image('client.jpg'))->assertNotFound();
+        $this->actingAs($this->admin)->getJson(self::PHOTO.$client->id)->assertNotFound();
         $this->assertSame([], $disk->allFiles());
     }
 

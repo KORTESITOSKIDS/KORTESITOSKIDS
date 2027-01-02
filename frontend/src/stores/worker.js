@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { dataUrlToFile } from '@/lib/images'
 import * as workerService from '@/services/workerService'
 import { useSessionStore } from '@/stores/session'
 
@@ -88,6 +89,12 @@ export const useWorkerStore = defineStore('worker', () => {
     const { data, message } = await workerService.setTeamMemberStatus(id, { active, current_password: currentPassword })
     keep(data)
     return message
+  }
+
+  // The saved photo comes back as a file, so the editor can frame it again.
+  async function loadMemberPhoto(id) {
+    const { data } = await workerService.getTeamMemberPhoto(id)
+    return dataUrlToFile(data.image)
   }
 
   // Without an image, the photo is removed.
@@ -190,6 +197,7 @@ export const useWorkerStore = defineStore('worker', () => {
     invite,
     updateMember,
     setMemberStatus,
+    loadMemberPhoto,
     saveMemberPhoto,
     saveMemberShifts,
     resendInvitation,
