@@ -1,6 +1,6 @@
 <script setup>
 import { PhImage, PhTrash, PhUploadSimple } from '@phosphor-icons/vue'
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId, useSlots, watch } from 'vue'
 import { useToast } from '@/composables/useToast'
 import { MAX_IMAGE_BYTES, resizeImage } from '@/lib/images'
 
@@ -23,6 +23,9 @@ const input = ref(null)
 const loading = ref(false)
 const localPreview = ref(null)
 const preview = computed(() => (model.value instanceof File ? localPreview.value : model.value) || props.fallback)
+const slots = useSlots()
+// The "editor" slot replaces the preview while a new file is chosen.
+const editing = computed(() => Boolean(slots.editor && localPreview.value))
 
 watch(model, (image, _, onCleanup) => {
   if (!(image instanceof File)) {
@@ -68,8 +71,9 @@ async function onChange(event) {
       <span v-if="optional" class="text-sm text-ink-soft">Opcional</span>
     </div>
     <div :class="expanded ? 'space-y-2' : 'flex items-center gap-3'">
-      <div :class="expanded ? 'mx-auto w-full max-w-56 space-y-2 lg:max-w-none' : 'w-32 shrink-0'">
-        <div class="aspect-[4/3] overflow-hidden rounded-sm border bg-bg" :class="error ? 'border-error' : 'border-border'">
+      <div :class="expanded ? (editing ? 'w-full space-y-2' : 'mx-auto w-full max-w-56 space-y-2 lg:max-w-none') : 'w-32 shrink-0'">
+        <slot v-if="editing" name="editor" :src="localPreview" />
+        <div v-else class="aspect-[4/3] overflow-hidden rounded-sm border bg-bg" :class="error ? 'border-error' : 'border-border'">
           <img v-if="preview" :src="preview" alt="" class="size-full object-cover" />
           <button
             v-else-if="expanded && !showAction"
