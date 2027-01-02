@@ -55,6 +55,9 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - Se buscan frases completas: «¿tienen asesoría?» no pasa el chat a manual.
 - Si el chat ya está en manual y el cliente vuelve a pedir una persona, el bot no repite el aviso.
 - El aviso es lo único que el bot envía en un chat manual. Si Meta falla, el reintento también lo envía; si el equipo ya escribió o el chat volvió al bot, se descarta.
+- Si el nombre coincide exacto con un servicio, el precio sale solo de ese («corte de flequillo» no trae el de bebé).
+- Si varios servicios coinciden, se listan con su precio, hasta 5. Con 5 se agrega «Si no está el que buscas, dime su nombre.».
+- Si no encuentra el servicio, muestra las categorías para que el cliente elija.
 
 ## 6. Opciones: cuál elegimos y por qué
 - **Varios números de prueba:** usar la misma variable `WHATSAPP_TEST_RECIPIENT`, con los números separados por comas. Un solo número sigue funcionando igual, así que Railway no necesita cambios para seguir como hoy. El límite de 5 es el mismo que pone Meta al número de prueba.
@@ -62,6 +65,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - **Categorías:** en cada mensaje Laravel le pasa a Claude la lista de categorías visibles, y Claude solo puede pedir una de esa lista. Así entiende «ninas» sin tilde o «los niños» sin búsquedas de texto, y Laravel rechaza cualquier otra. Las listas las escribe Laravel con los nombres y precios del catálogo, en el orden de la web, hasta 10 servicios por categoría (aprobado el 2026-12-31).
 - **Reservar:** el botón «Reservar» de Meta, igual que «Cómo llegar». Laravel arma el enlace con la dirección de la web (`FRONTEND_URL`) y el servicio del catálogo (`/book?service=<slug>`), que la página de reservas ya sabe abrir con el servicio elegido. Si el nombre coincide exacto con un servicio, se usa ese; si hay varios parecidos, se muestran con su precio y el botón abre la página de reservas general, porque el bot solo lee el último mensaje. Cada respuesta guarda el texto de su botón (campo `button_label`, diagrama aprobado el 2027-01-01) para que un reintento salga igual. Si la dirección de la web no empieza por `https://`, no se envía el botón.
 - **Hablar con una persona:** las frases comunes («hablar con alguien», «con una persona», «con un asesor», «atención humana») en Laravel, para que no gasten IA, y la palabra `HANDOFF` de Claude para el resto. El aviso se marca en su respuesta (campo `is_handoff`, diagrama aprobado el 2027-01-01) para que salga aunque el chat ya esté en manual. Para las pruebas, el comando `php artisan whatsapp:resume <número>` devuelve al bot un chat de la lista de prueba, porque el número de prueba de Meta no puede enviar el mensaje de cierre (aprobado el 2027-01-01).
+- **Aclaraciones (paso 7):** se probaron 16 frases reales con Claude y el catálogo de testting (2027-01-01). Con los ajustes, «el corte» lista los cortes con su precio, «corte de niño» muestra la categoría Niños, una cita con día u hora envía el botón «Reservar», y las preguntas que el bot no cubre (parqueadero, duración de un servicio) reciben la ayuda general, que ahora menciona las reservas y cómo hablar con una persona. El bot sigue leyendo solo el último mensaje: con las listas de precios casi nunca necesita el anterior (decisión del usuario, 2027-01-01). Responder la duración o la descripción de un servicio queda fuera del ticket.
 
 ## 7. Organización en `backend/`
 - `config/services.php`: lee la lista de números de prueba.
@@ -71,7 +75,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - `database/migrations/2027_01_01_230746_add_is_handoff_to_whatsapp_messages_table.php`: marca el aviso de que una persona del equipo va a atender.
 - `app/Console/Commands/ResumeWhatsAppChat.php`: el comando `whatsapp:resume`.
 - `app/Integrations/Anthropic/ClaudeClient.php` y `app/Integrations/WhatsApp/WhatsAppClient.php`: conexión con Claude y con Meta.
-- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest`, `WhatsAppCategoryTest`, `WhatsAppBookingButtonTest` y `WhatsAppHandoffTest`.
+- `tests/Feature/Api/Webhooks/`: `WhatsAppWebhookTest`, `WhatsAppStaffWebhookTest`, `WhatsAppClaudePriceTest`, `WhatsAppTestRecipientsTest`, `WhatsAppLocationButtonTest`, `WhatsAppCategoryTest`, `WhatsAppBookingButtonTest`, `WhatsAppHandoffTest` y `WhatsAppClarifyTest`.
 
 ## 8. Preguntas abiertas
 - Quién puede ver el historial de los chats y cuánto tiempo se guarda.
@@ -98,7 +102,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - [x] Paso 4. Responder por categoría
 - [x] Paso 5. «Quiero reservar» llega con el botón «Reservar», con el servicio elegido si el cliente lo nombra
 - [x] Paso 6. «Quiero hablar con alguien» pasa el chat a manual
-- [ ] Paso 7. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
+- [x] Paso 7. Pedir aclaración cuando falta un dato o la pregunta es ambigua: probar y ajustar
 - [ ] Paso 8. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
 - [ ] Paso 9. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
 

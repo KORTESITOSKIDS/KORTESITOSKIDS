@@ -5,6 +5,7 @@ namespace App\Actions\WhatsApp;
 use App\Models\Business;
 use App\Models\Category;
 use App\Models\Service;
+use Illuminate\Database\Eloquent\Collection;
 
 class RunBotTool
 {
@@ -15,6 +16,8 @@ class RunBotTool
     public const CATEGORY_SERVICES = 'list_category_services';
 
     public const BOOKING_LINK = 'get_booking_link';
+
+    public const SEARCH_LIMIT = 5;
 
     private const CATEGORY_SERVICE_LIMIT = 10;
 
@@ -139,14 +142,7 @@ class RunBotTool
 
     private function bookingLink(string $query): array
     {
-        $exact = Service::query()->filtered(['status' => 'visible'])
-            ->whereRaw('LOWER(name) = ?', [mb_strtolower($query)])
-            ->get(['name', 'price', 'slug']);
-        $services = $exact->count() === 1 ? $exact : Service::query()
-            ->filtered(['status' => 'visible', 'search' => $query])
-            ->alphabetical()
-            ->limit(5)
-            ->get(['name', 'price', 'slug']);
+        $services = $this->matchingServices($query, ['name', 'price', 'slug']);
 
         return [
             'booking_url' => $this->bookingUrl(),
@@ -161,17 +157,27 @@ class RunBotTool
 
     private function searchServicePrice(string $query): array
     {
-        return Service::query()
-            ->filtered(['status' => 'visible', 'search' => $query])
-            ->alphabetical()
-            ->limit(5)
-            ->get(['name', 'price'])
+        return $this->matchingServices($query, ['name', 'price'])
             ->map(fn (Service $service): array => [
                 'name' => $service->name,
                 'price' => $service->price,
                 'currency' => 'COP',
             ])
             ->all();
+    }
+
+    /** An exact name wins over partial matches. */
+    private function matchingServices(string $query, array $columns): Collection
+    {
+        $exact = Service::query()->filtered(['status' => 'visible'])
+            ->whereRaw('LOWER(name) = ?', [mb_strtolower($query)])
+            ->get($columns);
+
+        return $exact->count() === 1 ? $exact : Service::query()
+            ->filtered(['status' => 'visible', 'search' => $query])
+            ->alphabetical()
+            ->limit(self::SEARCH_LIMIT)
+            ->get($columns);
     }
 
     private function businessInfo(string $topic): array
