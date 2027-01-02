@@ -263,7 +263,7 @@ Propuesta; se ajusta al implementar.
 - [x] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres
 - [x] 1.7 Frontend: endpoints, servicio, store y pasos en el orden nuevo, con sus tres estados
 - [x] 1.8 La página del servicio abre la reserva con el servicio elegido
-- [ ] 1.9 Política de datos en `components/shared/`, con los recordatorios y avisos por WhatsApp, y textos corregidos
+- [x] 1.9 Política de datos en `components/shared/`, con los recordatorios y avisos por WhatsApp, y textos corregidos
 
 **Parte 2 — Tiempo real**
 - [ ] 2.1 Reverb instalado y configurado en local

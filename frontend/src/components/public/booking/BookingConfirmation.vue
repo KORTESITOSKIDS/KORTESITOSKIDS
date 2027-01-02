@@ -1,5 +1,5 @@
 <script setup>
-import { PhCheckCircle, PhEnvelopeSimple, PhNavigationArrow, PhWhatsappLogo } from '@phosphor-icons/vue'
+import { PhCheckCircle, PhNavigationArrow, PhWhatsappLogo } from '@phosphor-icons/vue'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted } from 'vue'
 import { formatCOP } from '@/lib/format'
@@ -47,11 +47,13 @@ onMounted(businessStore.load)
         <dt class="text-ink-soft">Dirección</dt><dd class="text-end font-semibold">{{ business.address }}</dd>
       </div>
     </dl>
-    <div class="space-y-2 rounded-md bg-success-bg p-4 text-left text-sm">
-      <p class="font-semibold text-success">Te enviamos la confirmación a:</p>
-      <p class="flex items-center gap-2"><PhWhatsappLogo :size="20" class="shrink-0 text-success" aria-hidden="true" />{{ phone }}</p>
-      <p class="flex items-center gap-2 break-all"><PhEnvelopeSimple :size="20" class="shrink-0 text-success" aria-hidden="true" />{{ draft.email }}</p>
-    </div>
+    <p class="flex items-start gap-3 text-left text-ink-soft">
+      <PhWhatsappLogo :size="24" weight="fill" class="shrink-0 text-whatsapp" aria-hidden="true" />
+      <span v-if="result.reminderAt">
+        Te escribiremos al <strong class="whitespace-nowrap text-ink">{{ phone }}</strong> por WhatsApp 2 horas antes de tu cita para recordártela.
+      </span>
+      <span v-else>Tu cita es en menos de 2 horas, así que no te enviaremos recordatorio.</span>
+    </p>
     <div class="grid gap-3">
       <AppButton v-if="business?.latitude" variant="secondary" block :href="directionsUrl(location)">
         <PhNavigationArrow :size="22" weight="fill" aria-hidden="true" /> Cómo llegar

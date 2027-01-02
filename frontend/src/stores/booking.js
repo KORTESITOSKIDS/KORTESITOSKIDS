@@ -13,8 +13,8 @@ const toDay = ({ special_reason, ...day }) => ({ ...day, specialReason: special_
 const toSlot = ({ starts_at, ends_at, state, hold_expires_at }) => ({
   startsAt: starts_at, endsAt: ends_at, state, holdExpiresAt: hold_expires_at,
 })
-const toAppointment = ({ service, worker, starts_at, price, client_name }) => ({
-  serviceName: service.name, workerName: worker.name, startsAt: starts_at, price, clientName: client_name,
+const toAppointment = ({ service, worker, starts_at, price, client_name, reminder_at }) => ({
+  serviceName: service.name, workerName: worker.name, startsAt: starts_at, price, clientName: client_name, reminderAt: reminder_at,
 })
 
 // One list of the flow with its loading and error; an older answer never replaces a newer one.

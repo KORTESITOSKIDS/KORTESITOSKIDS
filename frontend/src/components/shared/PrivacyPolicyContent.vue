@@ -16,7 +16,8 @@ const owner = {
 
 const purposes = [
   'Crear y administrar tu cuenta en la app.',
-  'Agendar tus citas y enviarte la confirmación por WhatsApp y correo.',
+  'Agendar tus citas, tengas o no una cuenta.',
+  'Escribirte sobre tus citas: la confirmación por WhatsApp y correo, un recordatorio por WhatsApp 2 horas antes y un aviso por WhatsApp si la cancelamos o la cambiamos.',
   'Llevar el registro de los servicios que tomas en el local.',
   'Atender tus consultas, quejas y solicitudes.',
 ]

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
-import PrivacyPolicyContent from '@/components/auth/shared/PrivacyPolicyContent.vue'
+import PrivacyPolicyContent from '@/components/shared/PrivacyPolicyContent.vue'
 
 defineProps({ error: { type: String, default: '' } })
 const accepted = defineModel({ type: Boolean, default: false })
