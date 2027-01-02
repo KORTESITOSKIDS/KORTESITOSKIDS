@@ -197,6 +197,7 @@ Propuesta; se ajusta al implementar.
 - `routes/api/booking.php` (público), `routes/api/appointments.php` (administradoras) y las ausencias en `routes/api/workers.php`.
 - `config/booking.php` (semana, anticipación, apartado y paso) y la configuración de Reverb.
 - `tests/Feature/Api/Booking/`, `Api/Appointments/` y `Api/Workers/`: una prueba por endpoint, más las de horarios, apartado, historial, ausencias, recordatorio y concurrencia.
+- Las pruebas de Postgres (grupo `pgsql`: la regla de la base contra los choques y varios clientes a la vez) se corren aparte, en una base vacía cuyo nombre termina en `_test`: `TEST_PGSQL_DATABASE=kortesitoskids_test php artisan test --group=pgsql`. `php artisan test` no las incluye.
 
 **Frontend**
 - `config/apiEndpoints.js`: los grupos `booking` y `appointments`, y las ausencias en `workers`.
@@ -259,7 +260,7 @@ Propuesta; se ajusta al implementar.
 - [x] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
 - [x] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
 - [x] 1.5 Confirmar la cita, con autorización de datos y precio del momento
-- [ ] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres
+- [x] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres
 - [ ] 1.7 Frontend: endpoints, servicio, store y pasos en el orden nuevo, con sus tres estados
 - [ ] 1.8 La página del servicio abre la reserva con el servicio elegido
 - [ ] 1.9 Política de datos en `components/shared/`, con los recordatorios y avisos por WhatsApp, y textos corregidos

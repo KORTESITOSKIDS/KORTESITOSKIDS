@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Business;
 use App\Models\BusinessHour;
+use App\Models\Country;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Worker;
@@ -57,7 +58,7 @@ trait BuildsBookingWeek
         Business::current()->specialDates()->create(['date' => $date, 'opens_at' => $opensAt, 'closes_at' => $closesAt, 'reason' => $reason]);
     }
 
-    // A hold expires $holdMinutes after now; a negative number is a hold that already expired.
+    // A hold expires $holdMinutes after now (negative: already expired); the others carry the client data Postgres requires.
     private function appointment(Worker $worker, AppointmentStatus $status, string $date, string $from, string $to, ?int $holdMinutes = null): Appointment
     {
         $startsAt = BusinessTime::toUtc($date, $from);
@@ -72,6 +73,14 @@ trait BuildsBookingWeek
             'ends_at' => $endsAt,
             'duration_min' => $duration,
             'hold_expires_at' => $holdMinutes === null ? null : now()->addMinutes($holdMinutes),
+            ...$status === AppointmentStatus::Held ? [] : [
+                'client_name' => 'Camila',
+                'client_phone' => '3001234567',
+                'client_phone_country_id' => Country::query()->where('iso_code', 'CO')->value('id'),
+                'price' => 35000,
+                'confirmed_at' => now(),
+            ],
+            ...$status === AppointmentStatus::Cancelled ? ['cancelled_at' => now()] : [],
         ]);
     }
 }
