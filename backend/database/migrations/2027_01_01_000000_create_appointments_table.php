@@ -25,7 +25,6 @@ return new class extends Migration
             $table->rawColumn('price', 'integer constraint appointments_price_positive check (price > 0)')->nullable();
             $table->timestamp('hold_expires_at')->nullable();
             $table->timestamp('terms_accepted_at')->nullable();
-            $table->boolean('reminder_opt_in')->default(false);
             $table->timestamp('reminder_at')->nullable();
             $table->timestamp('reminder_sent_at')->nullable();
             $table->timestamp('confirmed_at')->nullable();

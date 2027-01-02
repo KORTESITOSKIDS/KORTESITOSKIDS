@@ -8,7 +8,7 @@ use Illuminate\Validation\Validator;
 
 class BookingWorkersRequest extends FormRequest
 {
-    private const SERVICE_GONE = 'Este servicio ya no está disponible. Elige otro.';
+    public const SERVICE_GONE = 'Este servicio ya no está disponible. Elige otro.';
 
     private ?Service $service = null;
 

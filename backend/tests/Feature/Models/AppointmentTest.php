@@ -27,7 +27,7 @@ class AppointmentTest extends TestCase
         $fresh = $appointment->fresh();
         $this->assertSame(AppointmentStatus::Held, $fresh->status);
         $this->assertSame(1, $fresh->version);
-        $this->assertFalse($fresh->reminder_opt_in);
+        $this->assertNull($fresh->reminder_at);
         $this->assertInstanceOf(CarbonImmutable::class, $fresh->starts_at);
         $this->assertSame('2027-01-08 15:00:00', $fresh->starts_at->format('Y-m-d H:i:s'));
         $this->assertSame('Laura', $fresh->worker->user->name);
@@ -40,7 +40,7 @@ class AppointmentTest extends TestCase
             'client_name' => 'Camila',
             'client_phone' => '3001234567',
             'client_email' => 'camila@correo.com',
-            'reminder_opt_in' => true,
+            'reminder_at' => '2027-01-08 13:00:00',
             'status' => 'confirmed',
             'price' => 1000,
             'version' => 9,
@@ -50,12 +50,12 @@ class AppointmentTest extends TestCase
         ]);
 
         $this->assertSame('Camila', $appointment->client_name);
-        $this->assertTrue($appointment->reminder_opt_in);
         $this->assertNull($appointment->status);
         $this->assertNull($appointment->price);
         $this->assertSame(1, $appointment->version);
         $this->assertNull($appointment->worker_id);
         $this->assertNull($appointment->cancelled_by);
+        $this->assertNull($appointment->reminder_at);
         $this->assertNull($appointment->reminder_sent_at);
     }
 

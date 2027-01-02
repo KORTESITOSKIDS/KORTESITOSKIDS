@@ -24,7 +24,10 @@ class HoldSlot
     // Postgres rejects two holds or appointments of one worker that overlap (appointments_no_overlap).
     private const OVERLAP = '23P01';
 
-    public function __construct(private readonly FindDaySlots $findDaySlots) {}
+    public function __construct(
+        private readonly LockWorkers $lockWorkers,
+        private readonly FindDaySlots $findDaySlots,
+    ) {}
 
     /**
      * Holds a start time for the session; its previous hold is released in the same transaction.
@@ -35,7 +38,7 @@ class HoldSlot
         try {
             $hold = DB::transaction(function () use ($session, $worker, $service, $startsAt) {
                 $previous = $session->get(self::SESSION_KEY);
-                $this->takeTurn($worker, $previous);
+                $this->lockWorkers->handle($worker->id, $previous ? Appointment::query()->whereKey($previous)->value('worker_id') : null);
 
                 if ($previous) {
                     Appointment::query()->whereKey($previous)->where('status', AppointmentStatus::Held)->delete();
@@ -64,14 +67,6 @@ class HoldSlot
         $session->put(self::SESSION_KEY, $hold->id);
 
         return $hold;
-    }
-
-    // Holds of the same worker wait in line; locking in id order keeps two workers from deadlocking.
-    private function takeTurn(Worker $worker, ?string $previous): void
-    {
-        $workers = collect([$worker->id, $previous ? Appointment::query()->whereKey($previous)->value('worker_id') : null]);
-
-        Worker::query()->whereKey($workers->filter()->unique()->all())->orderBy('id')->lockForUpdate()->pluck('id');
     }
 
     // The time must be one the booking offers today (week, notice, shifts and hours) and still be free.

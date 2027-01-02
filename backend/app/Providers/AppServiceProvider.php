@@ -52,6 +52,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(30)->by('ip|'.$request->ip()),
         ]);
 
+        // Provisional too: confirming counts apart, so a client fixing a typo doesn't use up their holds.
+        RateLimiter::for('booking-confirm', fn (Request $request) => [
+            Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
+            Limit::perMinute(30)->by('ip|'.$request->ip()),
+        ]);
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),

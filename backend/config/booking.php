@@ -15,4 +15,7 @@ return [
     // Minutes between one start time and the next.
     'step_min' => 30,
 
+    // Minutes before the appointment that its WhatsApp reminder goes out.
+    'reminder_min' => 120,
+
 ];

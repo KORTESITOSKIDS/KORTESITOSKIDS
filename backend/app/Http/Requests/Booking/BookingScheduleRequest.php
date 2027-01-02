@@ -8,7 +8,7 @@ use Illuminate\Validation\Validator;
 
 class BookingScheduleRequest extends BookingWorkersRequest
 {
-    private const WORKER_GONE = 'Este peluquero ya no hace este servicio. Elige otro.';
+    public const WORKER_GONE = 'Este peluquero ya no hace este servicio. Elige otro.';
 
     private ?Worker $worker = null;
 

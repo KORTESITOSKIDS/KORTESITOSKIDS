@@ -88,6 +88,14 @@ class FindDaySlotsTest extends TestCase
         $this->assertSame(['12:00', '12:30', '13:00', '13:30'], array_keys($this->states($this->slots())));
     }
 
+    public function test_without_notice_the_times_start_from_now_but_never_in_the_past(): void
+    {
+        $this->at(self::TUESDAY, '09:50');
+        $day = app(FindDaySlots::class)->handle($this->laura, $this->service(), self::TUESDAY, withNotice: false);
+
+        $this->assertSame(['10:00', '10:30', '11:00', '11:30'], array_keys($this->states($day)));
+    }
+
     public function test_a_day_whose_times_already_passed_has_none(): void
     {
         $this->at(self::TUESDAY, '10:00');

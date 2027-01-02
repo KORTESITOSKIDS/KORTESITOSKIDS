@@ -3,7 +3,7 @@
 Ticket: KOR2004-17. Alcance aprobado en Jira, ampliado en las conversaciones del 2026-12-31 y del 2027-01-01: tiempo real, apartado del horario, solo la semana actual, cancelar y mover citas, ausencias del equipo y avisos por WhatsApp. La rama `RQ-09-booking` sale de `RQ-19-google-reviews`, que ya trae RQ-07 (los colores nuevos), RQ-05 y las reseñas de Google. Se une a `main` después de RQ-19 y de RQ-05, porque las ausencias tocan las carpetas del equipo. Las correcciones que lleguen a RQ-19 se traen a esta rama. Antes de la Parte 6 se trae `RQ-08-whatsapp-bot`, porque RQ-09 agrega el envío de plantillas a su cliente de WhatsApp; por eso RQ-09 también llega a `main` después de RQ-08.
 
 ## 1. Qué es y para qué
-Que cualquier cliente reserve una cita desde la web, con cuenta o sin ella, eligiendo servicio, peluquero, día y hora, sin dobles reservas. Como en la elección de asientos de un cine, cada horario se ve libre, en proceso o reservado, y cambia en vivo cuando otra persona lo aparta. Si lo acepta, le llega un recordatorio por WhatsApp 2 horas antes.
+Que cualquier cliente reserve una cita desde la web, con cuenta o sin ella, eligiendo servicio, peluquero, día y hora, sin dobles reservas. Como en la elección de asientos de un cine, cada horario se ve libre, en proceso o reservado, y cambia en vivo cuando otra persona lo aparta. Le llega un recordatorio por WhatsApp 2 horas antes.
 
 Las administradoras ven las citas en el panel, las cancelan o las mueven, y al cliente le llega un aviso por WhatsApp. También marcan las ausencias del equipo, para que nadie reserve con un peluquero que no va a estar.
 
@@ -21,7 +21,7 @@ Hoy las citas se piden por WhatsApp o en persona. El prototipo ya tiene las pant
 - Tiempo real con WebSockets (Laravel Reverb): los demás ven el horario «En proceso» o «Reservado» al instante.
 - El servidor no deja reservar horas pasadas, fuera de la semana actual ni dobles reservas, aunque dos personas confirmen en el mismo segundo.
 - Autorización de tratamiento de datos (Ley 1581) para quien reserva sin cuenta.
-- Recordatorio por WhatsApp 2 horas antes para quien marca la casilla.
+- Recordatorio por WhatsApp 2 horas antes para toda cita.
 - El envío de plantillas de WhatsApp: un método nuevo (`sendTemplate`) en el cliente de WhatsApp de RQ-08, que también usará RQ-10.
 - La cita guarda el precio y la duración del momento de reservar.
 - La página de un servicio abre la reserva con ese servicio elegido (`/book?service=<slug>`).
@@ -45,7 +45,7 @@ Hoy las citas se piden por WhatsApp o en persona. El prototipo ya tiene las pant
 1. **Servicio:** los servicios activos que hace al menos un peluquero activo, con precio y duración. Si se llega desde la página de un servicio, este paso se salta.
 2. **Peluquero:** solo quienes hacen ese servicio, con foto y cargo. Hay que elegir uno para seguir.
 3. **Día y hora:** una fila con los días que quedan de la semana y, debajo, los horarios del día elegido. Un día sin horarios se ve apagado y dice por qué («Cerrado: Año Nuevo», «Laura no atiende este día»). La causa de una ausencia nunca se muestra. Si ya no queda ningún horario esta semana: «Ya no quedan horarios esta semana. Podrás reservar la semana siguiente desde el lunes.»
-4. **Datos** (solo sin sesión, o con sesión sin WhatsApp): nombre, WhatsApp con indicativo y correo. Debajo del WhatsApp: «A este número te escribiremos por WhatsApp sobre tu cita». Dos casillas: la autorización de datos (obligatoria, con la política) y «Quiero un recordatorio por WhatsApp 2 horas antes» (opcional). Al lado, «¿Ya tienes cuenta? Ingresa».
+4. **Datos** (solo sin sesión, o con sesión sin WhatsApp): nombre, WhatsApp con indicativo y correo. Debajo del WhatsApp: «A este número te escribiremos por WhatsApp sobre tu cita y te recordaremos 2 horas antes.» Una casilla: la autorización de datos (obligatoria, con la política). Al lado, «¿Ya tienes cuenta? Ingresa».
 5. **Confirmación en pantalla:** servicio, peluquero, fecha, hora, precio, dirección y «Cómo llegar».
 
 El resumen de lo elegido va arriba en el celular y a la derecha en el computador. Volver un paso no borra lo elegido.
@@ -110,7 +110,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Se calcula en hora de Bogotá y se guarda en UTC (regla 1.7).
 
 ### 3.10 WhatsApp
-- **Recordatorio:** 2 horas antes, solo si el cliente marcó la casilla. Si quedan 2 horas o menos al confirmar, no se programa.
+- **Recordatorio:** 2 horas antes, para toda cita. Si quedan 2 horas o menos al confirmar, no se programa.
 - Antes de enviar el recordatorio se revisa que la cita siga confirmada y a la misma hora. Si se canceló, se descarta; si se movió, se recalcula con la misma regla. Los reintentos no envían dos veces.
 - **Aviso al cancelar y al mover:** se envía en segundo plano. Si falla, la cancelación o el cambio quedan igual y el fallo queda en el registro del servidor.
 - Ninguno llama a Claude ni cambia el modo de la conversación del bot.
@@ -118,7 +118,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - En testting solo se envía a los números de prueba de Meta.
 
 ## 4. Casos de uso
-- Camila, sin cuenta, elige «Corte clásico», a Laura y el viernes a las 10:00. Llena sus datos en 2 minutos, marca el recordatorio y confirma. El viernes a las 8:00 le llega el WhatsApp.
+- Camila, sin cuenta, elige «Corte clásico», a Laura y el viernes a las 10:00. Llena sus datos en 2 minutos y confirma. El viernes a las 8:00 le llega el WhatsApp.
 - Mientras Camila llena sus datos, otra mamá mira a Laura ese viernes y ve las 10:00 en gris con «En proceso».
 - Camila se demora más de 10 minutos: ve un aviso y vuelve a «Día y hora» con sus datos guardados; si las 10:00 siguen libres, las toma otra vez.
 - Camila entra con su cuenta: elige servicio, peluquero y hora, y confirma sin escribir nada.
@@ -165,6 +165,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - **Solo la semana actual** (2026-12-31, decisión del cliente). Se reserva de lunes a domingo de la semana en curso. El costo: al final de la semana quedan pocos días; la semana nueva se abre el lunes a las 12 de la noche. La regla vive en `config/booking.php` por si el cliente la cambia.
 - **El peluquero se elige siempre** (2027-01-01, decisión del usuario). Se descartó «Sin preferencia».
 - **La confirmación es de RQ-10** (2027-01-01). RQ-10 viene del contrato y pide WhatsApp y correo; la regla 2.2 no deja mezclar requerimientos. RQ-09 se queda con el recordatorio, que sí pide su ticket.
+- **Recordatorio para toda cita** (2027-01-01, decisión del usuario). Ayuda a que nadie olvide su cita. Como no hay casilla, el formulario lo dice debajo del WhatsApp y la política de datos lo incluye entre sus finalidades: así cumple el permiso que pide Meta para escribir primero y la Ley 1581. El costo: una plantilla de Meta por cada cita, no solo por las que la pedían.
 - **Cancelar y mover dentro de RQ-09, solo para administradoras** (2027-01-01). Ningún otro ticket tenía los botones; el cliente pide el cambio por WhatsApp, como hoy.
 - **Aviso automático al cancelar o mover** (2027-01-01). Al cliente le llega el cambio sin que la administradora le escriba. El costo: 2 plantillas más aprobadas por Meta.
 - **El envío de plantillas lo agrega RQ-09** (2027-01-01, decisión del usuario). La definición de RQ-08 deja los recordatorios en RQ-09 y su cliente de WhatsApp no envía plantillas; si cada ticket esperara al otro, los mensajes nunca saldrían. Se agrega como un método del cliente que ya existe, para no crear un segundo cliente de WhatsApp.
@@ -208,6 +209,7 @@ Propuesta; se ajusta al implementar.
 - `components/admin/workers/`: la sección de ausencias en la ficha del peluquero (`views/admin/workers/TeamMember.vue`). Toca archivos de RQ-05.
 - `components/auth/shared/PrivacyPolicyContent.vue` pasa a `components/shared/`, porque también lo usa la reserva (regla 4.1).
 - Se corrige el texto «Te enviamos la confirmación a: WhatsApp y correo» del prototipo.
+- La política de datos agrega entre sus finalidades los recordatorios y avisos de la cita por WhatsApp.
 
 **Reglas**
 - `rules.md` 1.4: `laravel/reverb` en el backend; `laravel-echo` y `pusher-js` en el frontend (solo dentro de `config/realtimeClient.js`).
@@ -240,7 +242,7 @@ Propuesta; se ajusta al implementar.
 
 ## 8. Preguntas abiertas
 1. **Mover a la semana siguiente:** al mover se respeta la semana actual, así que si Laura se enferma el viernes, Ana no puede pasar sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
-2. **Límite de consultas por IP** (observación del 2027-01-01): las rutas públicas de la reserva aceptan 60 consultas por minuto por IP, sumando las cuatro (paso 1.3). Se va a cambiar. Por confirmar: cómo se contará y si el cambio también aplica al límite de los apartados (paso 1.4).
+2. **Límite de consultas por IP** (observación del 2027-01-01): las rutas públicas de la reserva aceptan 60 consultas por minuto por IP, sumando las cuatro (paso 1.3). Se va a cambiar. Por confirmar: cómo se contará y si el cambio también aplica a los límites de apartar y de confirmar (pasos 1.4 y 1.5), que hoy son provisionales: 10 por minuto por sesión y 30 por IP cada uno.
 
 ## 9. Checklist
 
@@ -256,11 +258,11 @@ Propuesta; se ajusta al implementar.
 - [x] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
 - [x] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
 - [x] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
-- [ ] 1.5 Confirmar la cita, con autorización de datos y precio del momento
+- [x] 1.5 Confirmar la cita, con autorización de datos y precio del momento
 - [ ] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres
 - [ ] 1.7 Frontend: endpoints, servicio, store y pasos en el orden nuevo, con sus tres estados
 - [ ] 1.8 La página del servicio abre la reserva con el servicio elegido
-- [ ] 1.9 Política de datos en `components/shared/` y textos corregidos
+- [ ] 1.9 Política de datos en `components/shared/`, con los recordatorios y avisos por WhatsApp, y textos corregidos
 
 **Parte 2 — Tiempo real**
 - [ ] 2.1 Reverb instalado y configurado en local
@@ -289,7 +291,7 @@ Propuesta; se ajusta al implementar.
 
 **Parte 6 — WhatsApp**
 - [ ] 6.1 Traer `RQ-08-whatsapp-bot` a esta rama y agregar `sendTemplate` a su cliente de WhatsApp
-- [ ] 6.2 Recordatorio 2 horas antes: casilla, revisión antes de enviar, cancelación, cambio de hora y sin duplicados
+- [ ] 6.2 Recordatorio 2 horas antes para toda cita: revisión antes de enviar, cancelación, cambio de hora y sin duplicados
 - [ ] 6.3 Aviso al cancelar y al mover
 - [ ] 6.4 Prueba en testting con los números de prueba de Meta
 

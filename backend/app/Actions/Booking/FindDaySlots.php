@@ -19,10 +19,11 @@ class FindDaySlots
      * The times a worker can start a service on one day of the booking weeks, each "free", "held" or "booked".
      * A day without any says why: "closed" (with the special date's reason, if any), "day_off" or "none".
      * $ignoring is an appointment whose time stays free, like the client's own hold.
+     * Without notice the times start from now, as when confirming a live hold or moving an appointment.
      *
      * @return array{date: string, reason: ?string, special_reason: ?string, slots: list<array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, state: string, hold_expires_at: ?CarbonImmutable}>}
      */
-    public function handle(Worker $worker, Service $service, string $date, ?string $ignoring = null): array
+    public function handle(Worker $worker, Service $service, string $date, ?string $ignoring = null, bool $withNotice = true): array
     {
         $weekday = CarbonImmutable::parse($date)->isoWeekday();
         $special = BusinessSpecialDate::query()->whereDate('date', $date)->first();
@@ -36,7 +37,7 @@ class FindDaySlots
             return $this->day($date, 'day_off');
         }
 
-        $starts = $shifts->flatMap(fn (WorkerShift $shift) => $this->starts($date, $shift, $hours, $service->duration_min));
+        $starts = $shifts->flatMap(fn (WorkerShift $shift) => $this->starts($date, $shift, $hours, $service->duration_min, $withNotice));
         if ($starts->isEmpty()) {
             return $this->day($date, 'none');
         }
@@ -49,12 +50,12 @@ class FindDaySlots
             ->all());
     }
 
-    // The starts inside the shift and the business hours, from the notice after now until the booking weeks end.
-    private function starts(string $date, WorkerShift $shift, BusinessHour|BusinessSpecialDate $hours, int $duration): Collection
+    // The starts inside the shift and the business hours, from now (plus the notice) until the booking weeks end.
+    private function starts(string $date, WorkerShift $shift, BusinessHour|BusinessSpecialDate $hours, int $duration, bool $withNotice): Collection
     {
         $from = BusinessTime::toUtc($date, max(substr($shift->starts_at, 0, 5), substr($hours->opens_at, 0, 5)));
         $until = BusinessTime::toUtc($date, min(substr($shift->ends_at, 0, 5), substr($hours->closes_at, 0, 5)));
-        $earliest = now()->addMinutes(config('booking.notice_min'));
+        $earliest = now()->addMinutes($withNotice ? config('booking.notice_min') : 0);
         $latest = BusinessTime::endOfWeek(config('booking.weeks'));
 
         $starts = collect();

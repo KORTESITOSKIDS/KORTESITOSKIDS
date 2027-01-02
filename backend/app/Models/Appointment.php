@@ -13,14 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // A booking in its current version; a held row is the 10-minute hold while the client confirms.
 // Only the client's own data is fillable; the actions set everything else with forceFill.
-#[Fillable(['client_name', 'client_phone', 'client_phone_country_id', 'client_email', 'reminder_opt_in'])]
+#[Fillable(['client_name', 'client_phone', 'client_phone_country_id', 'client_email'])]
 class Appointment extends Model
 {
     use HasUuids;
     use MassPrunable;
 
     protected $attributes = [
-        'reminder_opt_in' => false,
         'version' => 1,
     ];
 
@@ -34,7 +33,6 @@ class Appointment extends Model
             'price' => 'integer',
             'hold_expires_at' => 'immutable_datetime',
             'terms_accepted_at' => 'immutable_datetime',
-            'reminder_opt_in' => 'boolean',
             'reminder_at' => 'immutable_datetime',
             'reminder_sent_at' => 'immutable_datetime',
             'confirmed_at' => 'immutable_datetime',

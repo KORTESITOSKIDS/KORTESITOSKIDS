@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Booking\BookingAppointmentController;
 use App\Http\Controllers\Api\Booking\BookingCatalogController;
 use App\Http\Controllers\Api\Booking\BookingHoldController;
 use App\Http\Controllers\Api\Booking\BookingScheduleController;
@@ -15,4 +16,8 @@ Route::middleware('throttle:booking')->group(function () {
 Route::middleware(['session.required', 'throttle:booking-hold'])->group(function () {
     Route::post('/hold', [BookingHoldController::class, 'store']);
     Route::delete('/hold', [BookingHoldController::class, 'destroy']);
+});
+
+Route::middleware(['session.required', 'throttle:booking-confirm'])->group(function () {
+    Route::post('/appointments', [BookingAppointmentController::class, 'store']);
 });
