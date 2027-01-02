@@ -27,7 +27,8 @@ class WhatsAppHandoffTest extends TestCase
 
     private const META_URL = 'https://graph.facebook.com/v25.0/'.self::PHONE_NUMBER_ID.'/messages';
 
-    private const HELP = 'Puedo ayudarte con los servicios, los precios, la ubicación y los horarios de Kortesitos Kids. ¿Qué quieres consultar?';
+    private const HELP = "Puedo ayudarte con los servicios, los precios, la ubicación, los horarios y las reservas de Kortesitos Kids. ¿Qué quieres consultar?\n"
+        .'Si prefieres hablar con una persona, escribe «quiero hablar con alguien».';
 
     protected function setUp(): void
     {

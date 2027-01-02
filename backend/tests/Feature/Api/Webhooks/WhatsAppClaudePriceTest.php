@@ -160,7 +160,7 @@ class WhatsAppClaudePriceTest extends TestCase
         $this->assertSame([], $tool->handle('get_business_info', ['topic' => 'hours']));
     }
 
-    public function test_multiple_public_matches_require_clarification_without_quoting_a_price(): void
+    public function test_multiple_public_matches_list_each_service_with_its_price(): void
     {
         $this->service('Corte infantil sencillo', 35000);
         $this->service('Corte infantil con diseño', 45000);
@@ -174,7 +174,7 @@ class WhatsAppClaudePriceTest extends TestCase
         $this->work();
 
         Http::assertSentCount(3);
-        $this->assertSentBody("Encontré varios servicios. ¿Cuál quieres consultar?\n\nCorte infantil con diseño\nCorte infantil sencillo");
+        $this->assertSentBody("Encontré varios servicios:\n• Corte infantil con diseño: \$45.000 COP\n• Corte infantil sencillo: \$35.000 COP");
     }
 
     public function test_a_fabricated_price_is_replaced_with_the_catalog_value(): void
