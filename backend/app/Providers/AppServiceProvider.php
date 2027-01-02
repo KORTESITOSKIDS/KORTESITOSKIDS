@@ -43,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
         // A visit asks once per tab: five an hour keep one visitor from spending the day's Google quota.
         RateLimiter::for('reviews', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
 
+        // The booking screen asks for days and times on every tap; this keeps one connection from flooding them.
+        RateLimiter::for('booking', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),

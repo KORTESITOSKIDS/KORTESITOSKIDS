@@ -239,6 +239,7 @@ Propuesta; se ajusta al implementar.
 
 ## 8. Preguntas abiertas
 1. **Mover a la semana siguiente:** al mover se respeta la semana actual, así que si Laura se enferma el viernes, Ana no puede pasar sus citas al lunes siguiente. Propuesta: dejarlo así y revisarlo si el salón lo pide.
+2. **Límite de consultas por IP** (observación del 2027-01-01): las rutas públicas de la reserva aceptan 60 consultas por minuto por IP, sumando las cuatro (paso 1.3). Se va a cambiar. Por confirmar: cómo se contará y si el cambio también aplica al límite de los apartados (paso 1.4).
 
 ## 9. Checklist
 
@@ -252,7 +253,7 @@ Propuesta; se ajusta al implementar.
 **Parte 1 — Reserva sin cuenta**
 - [x] 1.1 Migración, modelo y estados de la cita
 - [x] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
-- [ ] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
+- [x] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
 - [ ] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
 - [ ] 1.5 Confirmar la cita, con autorización de datos y precio del momento
 - [ ] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres

@@ -20,9 +20,9 @@ trait BuildsBookingWeek
         $this->travelTo(BusinessTime::toUtc($date, $time));
     }
 
-    private function worker(string $name, array $shifts = []): Worker
+    private function worker(string $name, array $shifts = [], array $user = []): Worker
     {
-        $worker = User::factory()->create(['name' => $name])->worker()->forceCreate([
+        $worker = User::factory()->worker()->create(['name' => $name, ...$user])->worker()->forceCreate([
             'worker_type_id' => WorkerType::query()->where('code', 'hairdresser')->value('id'),
         ]);
         foreach ($shifts as [$weekday, $startsAt, $endsAt]) {
@@ -30,6 +30,13 @@ trait BuildsBookingWeek
         }
 
         return $worker;
+    }
+
+    private function offers(Worker $worker, Service ...$services): void
+    {
+        foreach ($services as $service) {
+            $worker->services()->attach($service->id, ['updated_at' => now()]);
+        }
     }
 
     private function service(int $duration = 30): Service

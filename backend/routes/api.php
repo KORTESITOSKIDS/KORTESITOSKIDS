@@ -11,3 +11,4 @@ Route::group([], base_path('routes/api/services.php'));
 Route::prefix('webhooks')->group(base_path('routes/api/webhooks.php'));
 Route::group([], base_path('routes/api/inventory.php'));
 Route::group([], base_path('routes/api/reviews.php'));
+Route::prefix('booking')->group(base_path('routes/api/booking.php'));
