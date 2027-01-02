@@ -65,7 +65,10 @@ function describedBy(field, ...extra) {
         placeholder="Describe qué incluye el servicio."
         rows="3"
       />
-      <p id="service-description-help" class="mt-1 text-sm text-ink-soft">Los clientes la verán antes de reservar.</p>
+      <p id="service-description-help" class="mt-1 text-sm text-ink-soft">
+        Esta descripción aparece en la web y es la que usa el bot de WhatsApp para responder a los clientes. Escríbela clara
+        y completa: mientras mejor la describas, mejores serán sus respuestas.
+      </p>
       <span v-if="errors.description" id="service-description-error" class="sr-only">{{ errors.description }}</span>
     </div>
 

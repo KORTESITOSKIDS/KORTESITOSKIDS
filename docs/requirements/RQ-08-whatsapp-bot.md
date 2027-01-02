@@ -120,7 +120,7 @@ Con el bot, la mamá recibe en segundos el precio vigente, la dirección o el ho
 - [x] Paso 9. Leer los últimos mensajes del chat (hasta 6, de los últimos 30 minutos)
 - [x] Paso 10. Responder con la verdad de la app: descripción y duración del servicio, datos del local y descuentos, con la regla de los tres casos
 - [x] Paso 11. Tono cálido y bienvenida: Claude escribe y Laravel revisa antes de enviar. **La bienvenida fija se adelantó el 2027-01-01.**
-- [ ] Paso 12. Texto de ayuda de la descripción en el editor de servicios del panel
+- [x] Paso 12. Texto de ayuda de la descripción en el editor de servicios del panel
 - [ ] Paso 13. Pruebas reales en testting con dos celulares: precio cambiado en el panel, pregunta ambigua y fuera de tema, dos chats a la vez, reactivación y tope de gasto de prueba (`AI_MONTHLY_BUDGET_USD` bajo por un momento)
 - [ ] Paso 14. Toma de control real desde WhatsApp Business, con un número que permita usar la app y la API a la vez
 
