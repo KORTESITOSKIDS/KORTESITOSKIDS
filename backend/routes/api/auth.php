@@ -40,6 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::middleware('role:admin')->group(function () {
+        Route::get('/account/photo', [AccountController::class, 'showPhoto']);
         Route::post('/account/photo', [AccountController::class, 'savePhoto']);
         Route::delete('/account/photo', [AccountController::class, 'removePhoto']);
     });

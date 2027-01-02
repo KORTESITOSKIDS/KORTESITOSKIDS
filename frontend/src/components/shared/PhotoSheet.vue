@@ -1,9 +1,10 @@
 <script setup>
 // Window to add, change or remove a team photo; whoever opens it says where the photo is saved.
+import { PhCrop } from '@phosphor-icons/vue'
 import { computed, ref, useId, watch } from 'vue'
 import { useFormErrors } from '@/composables/useFormErrors'
 import { useToast } from '@/composables/useToast'
-import { DEFAULT_CROP, cropImage } from '@/lib/images'
+import { DEFAULT_CROP, cropImage, isGooglePhoto } from '@/lib/images'
 import AppButton from '@/components/ui/controls/AppButton.vue'
 import ImageCropper from '@/components/ui/forms/ImageCropper.vue'
 import ImageUpload from '@/components/ui/forms/ImageUpload.vue'
@@ -13,6 +14,7 @@ import BottomSheet from '@/components/ui/overlays/BottomSheet.vue'
 const props = defineProps({
   title: { type: String, required: true },
   photo: { type: String, default: null },
+  load: { type: Function, default: null }, // () => the saved photo as a file, to adjust it
   save: { type: Function, required: true }, // (file or null to remove, onUploadProgress) => message
 })
 
@@ -25,12 +27,15 @@ const image = ref(null)
 const crop = ref({ ...DEFAULT_CROP })
 const error = ref('')
 const saving = ref(false)
+const opening = ref(false)
 const uploadStage = ref(null)
 const uploadPercent = ref(null)
 
 const removing = computed(() => image.value === null && Boolean(props.photo))
 const choosing = computed(() => image.value instanceof File)
 const changed = computed(() => choosing.value || removing.value)
+// A Google photo is not stored by the app, so it can only be replaced.
+const adjustable = computed(() => Boolean(props.load) && typeof image.value === 'string' && !isGooglePhoto(image.value))
 
 watch(open, (isOpen) => {
   if (isOpen) image.value = props.photo
@@ -46,6 +51,17 @@ function updateProgress({ loaded, total }) {
   const sent = loaded >= total
   uploadStage.value = sent ? 'processing' : 'uploading'
   uploadPercent.value = sent ? null : Math.floor((loaded / total) * 100)
+}
+
+async function adjust() {
+  opening.value = true
+  try {
+    image.value = await props.load()
+  } catch (cause) {
+    toast.error(cause.message)
+  } finally {
+    opening.value = false
+  }
 }
 
 async function submit() {
@@ -85,6 +101,17 @@ async function submit() {
         >
           <template #editor="{ src }">
             <ImageCropper v-model:crop="crop" :src="src" :error="Boolean(error)" />
+          </template>
+          <template v-if="adjustable" #actions>
+            <button
+              type="button"
+              class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-sand px-4 font-medium text-primary-hover hover:bg-border"
+              :disabled="opening"
+              @click="adjust"
+            >
+              <PhCrop :size="20" aria-hidden="true" />
+              {{ opening ? 'Abriendo…' : 'Ajustar foto' }}
+            </button>
           </template>
           <template #status>
             <UploadProgress

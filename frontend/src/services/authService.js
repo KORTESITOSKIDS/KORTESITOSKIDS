@@ -51,6 +51,10 @@ export async function changePassword(details) {
   return apiClient.put(API_ENDPOINTS.auth.accountPassword, details)
 }
 
+export async function getAccountPhoto() {
+  return apiClient.get(API_ENDPOINTS.auth.accountPhoto)
+}
+
 export async function saveAccountPhoto(image, onUploadProgress) {
   const payload = new FormData()
   payload.set('image', image)

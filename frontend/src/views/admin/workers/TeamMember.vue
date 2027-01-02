@@ -51,6 +51,10 @@ function load() {
   workerStore.loadMember(props.id)
 }
 
+function loadPhoto() {
+  return workerStore.loadMemberPhoto(props.id)
+}
+
 function savePhoto(image, onUploadProgress) {
   return workerStore.saveMemberPhoto(props.id, image, onUploadProgress)
 }
@@ -102,6 +106,6 @@ watch(() => props.id, load, { immediate: true })
     </template>
 
     <TeamMemberEditSheet v-if="person" v-model:open="editing" :person="person" />
-    <PhotoSheet v-if="person" v-model:open="choosingPhoto" :title="`Foto de ${person.name}`" :photo="person.avatar" :save="savePhoto" />
+    <PhotoSheet v-if="person" v-model:open="choosingPhoto" :title="`Foto de ${person.name}`" :photo="person.avatar" :load="loadPhoto" :save="savePhoto" />
   </div>
 </template>

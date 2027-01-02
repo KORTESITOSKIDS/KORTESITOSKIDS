@@ -97,6 +97,7 @@ async function onChange(event) {
       </div>
       <p v-if="expanded && hint" class="text-sm text-ink-soft">{{ hint }}</p>
       <div v-if="!expanded || preview || showAction" class="flex gap-1" :class="expanded ? 'flex-wrap items-center justify-between' : 'flex-col items-start'">
+        <slot name="actions" />
         <button
           type="button"
           class="inline-flex min-h-12 items-center gap-2 rounded-pill bg-sand px-4 font-medium text-primary-hover hover:bg-border"

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Auth;
 
+use App\Actions\Images\ReadStoredImage;
 use App\Actions\Workers\SaveStaffPhoto;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\UpdateAccountRequest;
@@ -41,6 +42,11 @@ class AccountController extends Controller
     }
 
     // Only admins choose their own photo; a worker's is chosen by an admin.
+    public function showPhoto(Request $request, ReadStoredImage $readImage): JsonResponse
+    {
+        return ApiResponse::success(['image' => $readImage->handle($request->user()->storedAvatarPath())]);
+    }
+
     public function savePhoto(StaffPhotoRequest $request, SaveStaffPhoto $savePhoto): JsonResponse
     {
         $user = $request->user();

@@ -13,5 +13,5 @@ const choosing = ref(false)
 
 <template>
   <ProfilePhoto :person="user" size="xl" own :editable="isAdmin" @change="choosing = true" />
-  <PhotoSheet v-if="isAdmin" v-model:open="choosing" title="Tu foto" :photo="user.avatar" :save="session.savePhoto" />
+  <PhotoSheet v-if="isAdmin" v-model:open="choosing" title="Tu foto" :photo="user.avatar" :load="session.loadPhoto" :save="session.savePhoto" />
 </template>

@@ -90,3 +90,13 @@ export async function cropImage(file, crop) {
     URL.revokeObjectURL(url)
   }
 }
+
+export const isGooglePhoto = (url) => /\.googleusercontent\.com\//.test(url ?? '')
+
+// The server sends a saved photo as a data URL; the editor works with files.
+export function dataUrlToFile(dataUrl, name = 'foto') {
+  const [header, base64] = dataUrl.split(',')
+  const type = header.match(/^data:([^;]+);base64$/)?.[1] ?? 'image/webp'
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
+  return new File([bytes], `${name}.${type.split('/')[1]}`, { type })
+}

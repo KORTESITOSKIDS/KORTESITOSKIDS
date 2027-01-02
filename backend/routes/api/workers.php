@@ -27,6 +27,7 @@ Route::prefix('admin/workers')->middleware(['auth:sanctum', 'role:admin'])->grou
     Route::get('/{member}', [TeamController::class, 'show'])->whereUuid('member');
     Route::put('/{member}', [TeamController::class, 'update'])->whereUuid('member');
     Route::put('/status/{member}', [TeamController::class, 'status'])->whereUuid('member')->middleware('throttle:account-password');
+    Route::get('/photo/{member}', [TeamController::class, 'showPhoto'])->whereUuid('member');
     Route::post('/photo/{member}', [TeamController::class, 'savePhoto'])->whereUuid('member');
     Route::delete('/photo/{member}', [TeamController::class, 'removePhoto'])->whereUuid('member');
     Route::put('/shifts/{member}', [WorkerShiftsController::class, 'update'])->whereUuid('member');

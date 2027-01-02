@@ -89,12 +89,12 @@ Parte 2: una foto que ya está guardada también se puede ajustar con el mismo e
 **Parte 2: ajustar la foto guardada**
 - [x] Alcance aprobado por el usuario (2027-01-02: opción A, sin guardar la original)
 - [x] Ticket KOR2004-44 actualizado (2027-01-02: Parte 2, etiqueta `backend`, asignado a Abraham Stave)
-- [ ] Backend: rutas, `ReadStoredImage` y métodos de los controladores
-- [ ] Backend: pruebas (entrega, sin foto, foto de Google, archivo perdido, permisos)
-- [ ] Frontend: servicios, stores y archivo desde la respuesta
-- [ ] Frontend: «Ajustar foto» en `PhotoSheet.vue`, `TeamMember.vue` y `AccountPhoto.vue`
-- [ ] Verificación: `php -l`, `php artisan test`, Pint, curl y `npm run build`
-- [ ] Navegador en la app real en local: ajustar una foto guardada y guardarla
+- [x] Backend: rutas, `ReadStoredImage` y métodos de los controladores
+- [x] Backend: pruebas (entrega, sin foto, foto de Google, archivo perdido, permisos)
+- [x] Frontend: servicios, stores y archivo desde la respuesta
+- [x] Frontend: «Ajustar foto» en `PhotoSheet.vue`, `TeamMember.vue` y `AccountPhoto.vue`
+- [x] Verificación: `php -l`, `php artisan test` (460 de 462: las 2 del bot fallan igual sin este cambio), Pint, curl y `npm run build` (2027-01-02)
+- [x] Navegador en la app real en local: ajustar una foto guardada y guardarla (2027-01-02, 9 comprobaciones)
 
 **Cierre**
 - [ ] Auditoría cruzada
