@@ -267,7 +267,7 @@ Propuesta; se ajusta al implementar.
 
 **Parte 2 — Tiempo real**
 - [x] 2.1 Reverb instalado y configurado en local
-- [ ] 2.2 Publicar los cambios de cada horario en el canal del día
+- [x] 2.2 Publicar los cambios de cada horario en el canal del día
 - [ ] 2.3 Pantalla con libre, en proceso y reservado, cuenta regresiva y aviso al último minuto
 - [ ] 2.4 Reconexión y funcionamiento sin Reverb
 

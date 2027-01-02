@@ -27,20 +27,23 @@ class HoldSlot
     public function __construct(
         private readonly LockWorkers $lockWorkers,
         private readonly FindDaySlots $findDaySlots,
+        private readonly PublishSlotChange $publish,
     ) {}
 
     /**
      * Holds a start time for the session; its previous hold is released in the same transaction.
-     * If the new time can't be held, the previous hold stays.
+     * If the new time can't be held, the previous hold stays. Both changes are published once saved.
      */
     public function handle(Session $session, Worker $worker, Service $service, CarbonImmutable $startsAt): Appointment
     {
         try {
-            $hold = DB::transaction(function () use ($session, $worker, $service, $startsAt) {
+            [$hold, $released] = DB::transaction(function () use ($session, $worker, $service, $startsAt) {
                 $previous = $session->get(self::SESSION_KEY);
                 $this->lockWorkers->handle($worker->id, $previous ? Appointment::query()->whereKey($previous)->value('worker_id') : null);
 
+                $released = null;
                 if ($previous) {
+                    $released = Appointment::query()->whereKey($previous)->where('status', AppointmentStatus::Held)->where('hold_expires_at', '>', now())->first();
                     Appointment::query()->whereKey($previous)->where('status', AppointmentStatus::Held)->delete();
                 }
                 Appointment::query()->where('worker_id', $worker->id)
@@ -50,7 +53,7 @@ class HoldSlot
 
                 $this->ensureFree($worker, $service, $startsAt);
 
-                return Appointment::query()->forceCreate([
+                return [Appointment::query()->forceCreate([
                     'status' => AppointmentStatus::Held,
                     'worker_id' => $worker->id,
                     'service_id' => $service->id,
@@ -58,13 +61,17 @@ class HoldSlot
                     'ends_at' => $startsAt->addMinutes($service->duration_min),
                     'duration_min' => $service->duration_min,
                     'hold_expires_at' => now()->addMinutes(config('booking.hold_min')),
-                ]);
+                ]), $released];
             });
         } catch (QueryException $error) {
             throw ($error->errorInfo[0] ?? null) === self::OVERLAP ? new ApiException(409, self::BOOKED) : $error;
         }
 
         $session->put(self::SESSION_KEY, $hold->id);
+        if ($released) {
+            $this->publish->handle($released, 'free');
+        }
+        $this->publish->handle($hold, 'held');
 
         return $hold;
     }

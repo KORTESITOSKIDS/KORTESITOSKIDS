@@ -25,6 +25,7 @@ class ConfirmBooking
         private readonly LockWorkers $lockWorkers,
         private readonly FindDaySlots $findDaySlots,
         private readonly RecordAppointmentVersion $recordVersion,
+        private readonly PublishSlotChange $publish,
     ) {}
 
     /**
@@ -63,6 +64,7 @@ class ConfirmBooking
         });
 
         $session->forget(HoldSlot::SESSION_KEY);
+        $this->publish->handle($appointment, 'booked');
 
         return $appointment;
     }
