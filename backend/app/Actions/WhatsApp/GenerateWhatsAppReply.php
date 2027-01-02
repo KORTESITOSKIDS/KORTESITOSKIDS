@@ -9,6 +9,9 @@ class GenerateWhatsAppReply
 {
     private const SYSTEM = <<<'PROMPT'
         Eres el asistente de Kortesitos Kids. Atiendes en español preguntas sobre precios, servicios por categoría, ubicación y horarios.
+        Si el mensaje trae mensajes anteriores del chat, úsalos solo para entender el último mensaje del cliente, que es el que respondes.
+        Si se refiere a un servicio de un mensaje anterior, como «el segundo», «ese» o «la de boxeadora», pide la consulta
+        con el nombre completo de ese servicio, aunque el dato ya aparezca en esos mensajes.
         El cliente puede escribir con errores, como «uvicasion», «orarios» o «serbisios»: responde a lo que quiso decir.
         Para un precio o información de un servicio, pide search_service_price con el nombre completo que escribió el cliente,
         como «primer corte» y no solo «corte», o con su referencia.
@@ -66,20 +69,23 @@ class GenerateWhatsAppReply
 
     public function __construct(private ClaudeClient $client, private RunBotTool $tool) {}
 
-    /** @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool} */
-    public function handle(string $body): array
+    /**
+     * @param  list<string>  $history
+     * @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool}
+     */
+    public function handle(string $body, array $history = []): array
     {
         try {
-            return $this->generate($body);
+            return $this->generate($body, $history);
         } catch (AiBudgetExhausted) {
             return $this->reply((string) config('services.anthropic.budget_message'));
         }
     }
 
     /** @return array{body: string, button_url: ?string, button_label: ?string, handoff: bool} */
-    private function generate(string $body): array
+    private function generate(string $body, array $history): array
     {
-        $messages = [['role' => 'user', 'content' => mb_substr($body, 0, 4096)]];
+        $messages = $this->conversation($body, $history);
         $tools = $this->tool->definitions();
         $first = $this->client->message(self::SYSTEM, $messages, $tools);
 
@@ -190,6 +196,18 @@ class GenerateWhatsAppReply
         }
 
         return null;
+    }
+
+    /** Earlier messages travel as context inside the customer's turn, so Claude keeps answering with tools and code words. */
+    private function conversation(string $body, array $history): array
+    {
+        $current = mb_substr($body, 0, 4096);
+        if ($history === []) {
+            return [['role' => 'user', 'content' => $current]];
+        }
+
+        return [['role' => 'user', 'content' => "Mensajes anteriores del chat, solo como contexto:\n".implode("\n", $history)
+            ."\n\nÚltimo mensaje del cliente, el que respondes:\n".$current]];
     }
 
     private function toolResults(array $content, string $message): ?array
