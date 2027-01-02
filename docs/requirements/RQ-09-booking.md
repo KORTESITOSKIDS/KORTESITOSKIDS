@@ -84,7 +84,7 @@ Los horarios van de 30 en 30 minutos, porque las duraciones posibles son 30, 60,
 - La lista de citas y las ausencias son solo para administradoras (`role:admin` en las rutas, regla 4.2).
 
 ### 3.6 Dobles reservas
-La base de datos no deja guardar dos citas o apartados que se crucen para el mismo peluquero. Si dos personas apartan o confirman el mismo horario en el mismo segundo, una lo logra y la otra recibe «Ese horario ya no está disponible.» (409) y vuelve al paso 3 con los horarios actualizados, sin perder sus datos. Mover una cita usa la misma protección.
+La base de datos no deja guardar dos citas o apartados que se crucen para el mismo peluquero: es la garantía final. Antes de revisar el horario, cada apartado toma el turno del peluquero, así que si dos personas eligen el mismo horario en el mismo segundo, gana la primera. La otra recibe «Esta hora ya fue reservada. Elige otra.» si chocó con una cita confirmada, u «Otra persona está reservando esta hora. Elige otra.» si chocó con un apartado (409), y vuelve al paso 3 con los horarios actualizados, sin perder sus datos. Confirmar y mover una cita usan el mismo turno y la misma protección.
 
 ### 3.7 Citas en el panel
 - Una sección nueva del panel, «Citas», con las citas de hoy en adelante, ordenadas por fecha y hora. Se filtran por peluquero y por día, y las páginas se arman en el servidor.
@@ -135,7 +135,8 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - Laura va al médico el martes de 2 a 4. Ana marca esas horas y Laura sigue atendiendo el resto del día.
 
 ## 5. Casos reales y validaciones
-- Dos personas apartan el mismo horario a la vez: una lo logra, la otra ve «Ese horario ya no está disponible.» (409).
+- Dos personas apartan el mismo horario a la vez: gana la primera y la otra ve «Otra persona está reservando esta hora. Elige otra.» (409).
+- Alguien aparta un horario que ya tiene una cita confirmada: «Esta hora ya fue reservada. Elige otra.» (409).
 - El apartado venció antes de confirmar: «Se acabó el tiempo para confirmar. Elige el horario otra vez.» (409).
 - Un horario que ya pasó, dentro de las 2 horas o después del domingo de esta semana: «Ese horario ya no se puede reservar.» (422).
 - El servicio se desactivó, el peluquero se desactivó o ya no hace el servicio entre el paso 1 y la confirmación: 422 con un mensaje que lo dice, y vuelve al paso que corresponde.
@@ -144,7 +145,7 @@ La base de datos no deja guardar dos citas o apartados que se crucen para el mis
 - WhatsApp inválido para su país: se valida con `App\Rules\PhoneNumber`.
 - Alguien aparta muchos horarios borrando las cookies: un límite por conexión lo frena (429).
 - El precio del servicio cambia entre apartar y confirmar: la cita guarda el precio del momento de confirmar.
-- Mover una cita a un horario ocupado: «Ese horario ya no está disponible.» (409).
+- Mover una cita a un horario ocupado: «Esta hora ya fue reservada. Elige otra.» si hay una cita, u «Otra persona está reservando esta hora. Elige otra.» si hay un apartado (409).
 - Mover una cita a una hora que ya pasó: «Ese horario ya no se puede reservar.» (422).
 - Cancelar o mover una cita que ya empezó o que ya se canceló: «Esta cita ya no se puede cambiar.» (422).
 - Dos administradoras cambian la misma cita a la vez: la segunda ve «Otra persona cambió esta cita mientras la tenías abierta. Revisa los cambios y vuelve a guardar.» (409).
@@ -254,7 +255,7 @@ Propuesta; se ajusta al implementar.
 - [x] 1.1 Migración, modelo y estados de la cita
 - [x] 1.2 Cálculo de horarios libres (franjas, local, días especiales, citas, apartados, semana actual y 2 horas), con sus pruebas
 - [x] 1.3 Peluqueros de un servicio y horarios de un día (rutas públicas)
-- [ ] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
+- [x] 1.4 Apartar y soltar un horario, ligado a la sesión, con su límite por conexión
 - [ ] 1.5 Confirmar la cita, con autorización de datos y precio del momento
 - [ ] 1.6 Bloqueo de dobles reservas en la base, probado con dos peticiones a la vez en Postgres
 - [ ] 1.7 Frontend: endpoints, servicio, store y pasos en el orden nuevo, con sus tres estados

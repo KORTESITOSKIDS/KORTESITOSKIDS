@@ -25,6 +25,12 @@ class BusinessTime
         return self::current()->endOfWeek(CarbonInterface::SUNDAY)->addWeeks($weeks - 1);
     }
 
+    // The calendar day of a moment on the business's clock: 2027-01-06 02:00 UTC -> "2027-01-05".
+    public static function dateOf(CarbonInterface $moment): string
+    {
+        return CarbonImmutable::instance($moment)->setTimezone(self::zone())->toDateString();
+    }
+
     // A date and time on the business's clock as the exact moment in UTC: ('2026-12-28', '15:00') -> 20:00 UTC.
     // A day may arrive as "2026-12-28 00:00:00"; only its date counts.
     public static function toUtc(string $date, string $time = '00:00'): CarbonImmutable

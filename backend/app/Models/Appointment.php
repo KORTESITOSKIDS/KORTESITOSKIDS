@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Enums\AppointmentStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Appointment extends Model
 {
     use HasUuids;
+    use MassPrunable;
 
     protected $attributes = [
         'reminder_opt_in' => false,
@@ -38,6 +41,12 @@ class Appointment extends Model
             'cancelled_at' => 'immutable_datetime',
             'version' => 'integer',
         ];
+    }
+
+    // Holds that expired without being confirmed; they never have a history to keep.
+    public function prunable(): Builder
+    {
+        return static::query()->where('status', AppointmentStatus::Held)->where('hold_expires_at', '<=', now());
     }
 
     public function worker(): BelongsTo

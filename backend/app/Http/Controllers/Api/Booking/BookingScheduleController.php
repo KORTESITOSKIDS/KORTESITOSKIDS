@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Booking;
 
 use App\Actions\Booking\FindDaySlots;
+use App\Actions\Booking\HoldSlot;
 use App\Actions\Booking\ListBookingDays;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\BookingScheduleRequest;
@@ -20,7 +21,9 @@ class BookingScheduleController extends Controller
 
     public function slots(BookingSlotsRequest $request, FindDaySlots $findSlots): JsonResponse
     {
-        $day = $findSlots->handle($request->worker(), $request->service(), $request->validated('date'));
+        // The client's own hold looks free to them, so they can move it to a time next to it.
+        $ownHold = $request->hasSession() ? $request->session()->get(HoldSlot::SESSION_KEY) : null;
+        $day = $findSlots->handle($request->worker(), $request->service(), $request->validated('date'), $ownHold);
 
         return ApiResponse::success([...$day, 'slots' => BookingSlotResource::collection($day['slots'])]);
     }

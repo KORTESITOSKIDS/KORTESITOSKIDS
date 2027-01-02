@@ -18,10 +18,11 @@ class FindDaySlots
     /**
      * The times a worker can start a service on one day of the booking weeks, each "free", "held" or "booked".
      * A day without any says why: "closed" (with the special date's reason, if any), "day_off" or "none".
+     * $ignoring is an appointment whose time stays free, like the client's own hold.
      *
      * @return array{date: string, reason: ?string, special_reason: ?string, slots: list<array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, state: string, hold_expires_at: ?CarbonImmutable}>}
      */
-    public function handle(Worker $worker, Service $service, string $date): array
+    public function handle(Worker $worker, Service $service, string $date, ?string $ignoring = null): array
     {
         $weekday = CarbonImmutable::parse($date)->isoWeekday();
         $special = BusinessSpecialDate::query()->whereDate('date', $date)->first();
@@ -40,7 +41,7 @@ class FindDaySlots
             return $this->day($date, 'none');
         }
 
-        $taken = $this->appointments($worker, $date);
+        $taken = $this->appointments($worker, $date, $ignoring);
 
         return $this->day($date, slots: $starts
             ->map(fn (CarbonImmutable $start) => $this->slot($start, $start->addMinutes($service->duration_min), $taken))
@@ -67,10 +68,11 @@ class FindDaySlots
     }
 
     // The worker's confirmed appointments and live holds that day; cancelled ones and expired holds free their time.
-    private function appointments(Worker $worker, string $date): Collection
+    private function appointments(Worker $worker, string $date, ?string $ignoring): Collection
     {
         return Appointment::query()
             ->where('worker_id', $worker->id)
+            ->when($ignoring, fn ($query) => $query->whereKeyNot($ignoring))
             ->where(fn ($query) => $query->where('status', AppointmentStatus::Confirmed)
                 ->orWhere(fn ($query) => $query->where('status', AppointmentStatus::Held)->where('hold_expires_at', '>', now())))
             ->where('starts_at', '<', BusinessTime::toUtc($date)->addDay())

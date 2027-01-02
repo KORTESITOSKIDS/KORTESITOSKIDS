@@ -46,6 +46,12 @@ class AppServiceProvider extends ServiceProvider
         // The booking screen asks for days and times on every tap; this keeps one connection from flooding them.
         RateLimiter::for('booking', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 
+        // Provisional (RQ-09, open question 2): the session stops repeated taps; the IP, whoever clears cookies to hold many times.
+        RateLimiter::for('booking-hold', fn (Request $request) => [
+            Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
+            Limit::perMinute(30)->by('ip|'.$request->ip()),
+        ]);
+
         RateLimiter::for('verification', fn (Request $request) => [
             Limit::perMinute(10)->by('session|'.($request->hasSession() ? $request->session()->getId() : '').'|'.$request->ip()),
             Limit::perMinute(30)->by('ip|'.$request->ip()),

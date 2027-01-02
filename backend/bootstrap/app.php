@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureSession;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureVerificationPending;
 use App\Http\Middleware\RejectIfAuthenticated;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
             'guest' => RejectIfAuthenticated::class,
             'verification.pending' => EnsureVerificationPending::class,
+            'session.required' => EnsureSession::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

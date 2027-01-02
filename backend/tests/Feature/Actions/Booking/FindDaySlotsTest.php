@@ -138,6 +138,15 @@ class FindDaySlotsTest extends TestCase
         $this->assertSame(['booked', 'booked', 'held'], [$states['09:30'], $states['10:00'], $states['10:30']]);
     }
 
+    public function test_an_ignored_appointment_keeps_its_time_free(): void
+    {
+        $own = $this->appointment($this->laura, AppointmentStatus::Held, self::TUESDAY, '10:00', '11:00', holdMinutes: 5);
+
+        $day = app(FindDaySlots::class)->handle($this->laura, $this->service(60), self::TUESDAY, ignoring: $own->id);
+
+        $this->assertSame(['free'], array_values(array_unique($this->states($day))));
+    }
+
     public function test_another_workers_appointments_do_not_take_lauras_times(): void
     {
         $valentina = $this->worker('Valentina', [[2, '09:00', '12:00']]);
