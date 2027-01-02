@@ -7,9 +7,11 @@ use App\Models\Category;
 use App\Models\Service;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class WhatsAppClarifyTest extends TestCase
@@ -122,6 +124,39 @@ class WhatsAppClarifyTest extends TestCase
 
         $this->assertSentBody("Encontré varios servicios:\n• Corte bob: \$35.000 COP\n• Corte de flequillo: \$15.000 COP"
             ."\n• Corte de flequillo para bebé: \$15.000 COP\n• Primer corte: \$35.000 COP");
+    }
+
+    #[DataProvider('greetingTimes')]
+    public function test_a_greeting_gets_a_warm_welcome_for_the_time_of_day(string $time, string $greeting): void
+    {
+        $this->travelTo(Carbon::parse("2027-01-04 {$time}", 'America/Bogota'));
+        $this->fakeClaude([$this->text('GREETING')]);
+
+        $this->customer('Hola buenas tardes')->assertNoContent(200);
+        $this->work();
+
+        $this->assertSentBody("¡Hola, {$greeting}! 👋 Qué bueno tenerte en Kortesitos Kids.\n"
+            ."Te cuento precios, servicios, horarios y dónde estamos, y te ayudo a reservar. ¿En qué te ayudo hoy?\n"
+            .'Si prefieres hablar con una persona, escribe «quiero hablar con alguien».');
+    }
+
+    public static function greetingTimes(): array
+    {
+        return [
+            'mañana' => ['09:00', 'buenos días'],
+            'tarde' => ['15:00', 'buenas tardes'],
+            'noche' => ['20:00', 'buenas noches'],
+        ];
+    }
+
+    public function test_thanks_get_a_short_reply_instead_of_the_welcome(): void
+    {
+        $this->fakeClaude([$this->text('THANKS')]);
+
+        $this->customer('gracias')->assertNoContent(200);
+        $this->work();
+
+        $this->assertSentBody('¡Con gusto! 😊 Si necesitas algo más, aquí estoy.');
     }
 
     public function test_the_help_text_mentions_bookings_and_how_to_reach_a_person(): void
